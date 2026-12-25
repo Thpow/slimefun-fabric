@@ -91,8 +91,7 @@ public final class CrystamaeMachines implements ModInitializer {
     private static final Map<UUID, BlockPos> BROKEN_ALTARS = new HashMap<>();
     private static final Map<UUID, Integer> BROKEN_GILDERS = new HashMap<>();
     private static final Set<String> SPELL_OUTPUTS = Set.of(
-            "CRY_CHARGED_PLATE_1", "CRY_SPELL_TROPHY",
-            "CRY_STAVE_CONFIGURATOR");
+            "CRY_CHARGED_PLATE_1", "CRY_STAVE_CONFIGURATOR");
     private static final Set<String> META_BYPASS = Set.of(
             "BEE_NEST", "BEEHIVE", "ENCHANTED_BOOK", "FILLED_MAP", "FIREWORK_ROCKET",
             "FIREWORK_STAR", "LINGERING_POTION", "PLAYER_HEAD", "POTION",
@@ -142,7 +141,7 @@ public final class CrystamaeMachines implements ModInitializer {
     }
     private record BasinRecipe(Ingredient input, Ingredient output, String outputId,
             Map<String, Integer> liquids, String requirement) {}
-    private record CrystalPart(int rarity, int type) {}
+    record CrystalPart(int rarity, int type) {}
 
     public static String materialKey(ItemStack stack) {
         return BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().toUpperCase(Locale.ROOT);
@@ -1070,7 +1069,7 @@ public final class CrystamaeMachines implements ModInitializer {
         return true;
     }
 
-    private static CrystalPart crystalPart(String sfId) {
+    static CrystalPart crystalPart(String sfId) {
         if (sfId == null || !sfId.startsWith("CRY_CRYSTAL_")) {
             return null;
         }
@@ -1097,14 +1096,26 @@ public final class CrystamaeMachines implements ModInitializer {
             return ItemStack.EMPTY;
         }
         Set<String> elements = Set.of(liquids.get(0).getKey(), liquids.get(1).getKey(), liquids.get(2).getKey());
-        ItemStack charged = CrystamaeHistoriaMagic.chargePlate(plate, elements, fillLevel(state));
+        var spell = CrystamaeHistoriaMagic.spellForElements(elements);
+        ItemStack charged = CrystamaeHistoriaMagic.chargePlate(plate, spell, fillLevel(state));
         emptyBasin(state);
         touch(level);
         if (!charged.isEmpty()) {
+            if ("CRY_SPELL_PLATE_1".equals(SlimefunItems.idOf(plate))) {
+                UUID owner = basinOwner(level, pos);
+                if (owner != null) {
+                    unlockSpell(level, owner, spell.id());
+                }
+            }
             spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     ParticleTypes.WITCH, 20);
         }
         return charged;
+    }
+
+    private static UUID basinOwner(ServerLevel level, BlockPos pos) {
+        return parseUuid(SlimefunStorage.get(level.getServer()).blockOwner(
+                dimKey(level), pos.getX(), pos.getY(), pos.getZ()));
     }
 
     private static List<Map.Entry<String, Integer>> dominantLiquids(CompoundTag state) {
@@ -1125,15 +1136,16 @@ public final class CrystamaeMachines implements ModInitializer {
         if (liquids.size() != 3) {
             return false;
         }
-        UUID owner = parseUuid(SlimefunStorage.get(level.getServer()).blockOwner(
-                dimKey(level), pos.getX(), pos.getY(), pos.getZ()));
+        UUID owner = basinOwner(level, pos);
         for (BasinRecipe recipe : basinRecipes()) {
             if (!recipe.input().matchesIgnoreCount(input)
                     || !recipeMatches(recipe, liquids)
                     || !meetsRequirement(recipe.requirement(), level, pos, owner)) {
                 continue;
             }
-            spawnMachineDrop(level, Vec3.atCenterOf(outputPos), recipe.output().stack());
+            ItemStack output = recipe.output().stack();
+            CrystamaeSatchel.preserveUpgradeContents(input, output);
+            spawnMachineDrop(level, Vec3.atCenterOf(outputPos), output);
             emptyBasin(state);
             spawnParticles(level, pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5,
                     ParticleTypes.WITCH, 20);
@@ -1260,7 +1272,7 @@ public final class CrystamaeMachines implements ModInitializer {
                     && storiesUnlocked(level, owner) >= CrystamaeMachinesData.BLOCKS.size();
             case "max_gilding_rank" -> owner != null
                     && storiesGilded(level, owner) >= CrystamaeMachinesData.BLOCKS.size();
-            case "max_spell_rank" -> false;
+            case "max_spell_rank" -> owner != null && spellRank(level, owner) == SpellRank.GRANDMASTER_MAGI;
             default -> false;
         };
     }
@@ -1566,6 +1578,69 @@ public final class CrystamaeMachines implements ModInitializer {
 
     private static CompoundTag playerStats(Level level, UUID player) {
         return SlimefunStorage.get(level.getServer()).machineState(PLAYER_PREFIX + player);
+    }
+
+    public enum SpellRank {
+        GRANDMASTER_MAGI(100), MASTER_MAGI(90), MAGI(70), SORCERER(50),
+        CONJURER(30), WIZARD(20), MAGE(10), APPRENTICE(0);
+
+        private final int percentRequired;
+
+        SpellRank(int percentRequired) {
+            this.percentRequired = percentRequired;
+        }
+    }
+
+    public static SpellRank spellRank(Level level, UUID player) {
+        int total = CrystamaeHistoriaMagic.SPELLS.size();
+        int percent = total == 0 ? 0 : spellsUnlocked(level, player) * 100 / total;
+        for (SpellRank rank : SpellRank.values()) {
+            if (percent >= rank.percentRequired) return rank;
+        }
+        return SpellRank.APPRENTICE;
+    }
+
+    public static int spellsUnlocked(Level level, UUID player) {
+        CompoundTag spells = readSpellStats(level, player);
+        int unlocked = 0;
+        for (String spell : CrystamaeHistoriaMagic.SPELLS.keySet()) {
+            if (spells.getCompoundOrEmpty(spell).getBooleanOr("unlocked", false)) {
+                unlocked++;
+            }
+        }
+        return unlocked;
+    }
+
+    public static int spellUsages(Level level, UUID player, String spell) {
+        return readSpellStats(level, player).getCompoundOrEmpty(spell).getIntOr("uses", 0);
+    }
+
+    private static CompoundTag readSpellStats(Level level, UUID player) {
+        CompoundTag stats = SlimefunStorage.get(level.getServer()).machineStateOrNull(PLAYER_PREFIX + player);
+        return stats == null ? new CompoundTag() : stats.getCompoundOrEmpty("spells");
+    }
+
+    private static CompoundTag spellStats(Level level, UUID player, String spell) {
+        CompoundTag stats = playerStats(level, player);
+        CompoundTag spells = stats.getCompoundOrEmpty("spells");
+        CompoundTag progress = spells.getCompoundOrEmpty(spell);
+        spells.put(spell, progress);
+        stats.put("spells", spells);
+        return progress;
+    }
+
+    static void unlockSpell(Level level, UUID player, String spell) {
+        spellStats(level, player, spell).putBoolean("unlocked", true);
+        touch(level);
+    }
+
+    static void addSpellUsage(Level level, UUID player, String spell) {
+        CompoundTag progress = spellStats(level, player, spell);
+        int casts = progress.getIntOr("uses", 0);
+        if (casts < Integer.MAX_VALUE) {
+            progress.putInt("uses", casts + 1);
+            touch(level);
+        }
     }
 
     // ------------------------------------------------------------------

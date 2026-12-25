@@ -88,6 +88,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -10012,6 +10014,180 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void foxyBossBarsTrackPlayersAndMountDamage(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        var center = Vec3.atBottomCenterOf(pos);
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.CREATIVE);
+        player.setPos(center.add(30, 0, 0));
+        var queen = foxyBoss(helper, "PIXIE_QUEEN", center);
+        var queenBar = FoxyMobsEntities.bossBar(queen);
+        helper.assertTrue(queenBar != null && queenBar.getName().getString().equals("Pixie Queen")
+                        && queenBar.getColor() == net.minecraft.world.BossEvent.BossBarColor.GREEN
+                        && queenBar.shouldPlayBossMusic() && queenBar.getPlayers().contains(player),
+                "the Queen's green music bar must include a player exactly 30 blocks away on spawn");
+        var explosion = level.damageSources().explosion(null, player);
+        helper.assertTrue(!queen.hurtServer(level, explosion, 12)
+                        && !queen.hurtServer(level, level.damageSources().thorns(player), 12)
+                        && queen.getHealth() == 800, "the Queen must resist both explosions and thorns");
+        queen.hurtServer(level, level.damageSources().generic(), 100);
+        helper.assertTrue(Math.abs(queenBar.getProgress() - 0.875f) < 0.001f,
+                "the Queen's bar must update immediately after nonlethal damage");
+        player.setPos(center.add(30.01, 0, 0));
+        FoxyMobsEntities.tickMob(queen, 100);
+        helper.assertTrue(!queenBar.getPlayers().contains(player), "the bar must remove an out-of-range player");
+        player.setPos(center.add(29, 0, 0));
+        FoxyMobsEntities.tickMob(queen, 100);
+        helper.assertTrue(queenBar.getPlayers().contains(player), "the bar must add a returning player");
+        queen.discard();
+        helper.assertTrue(FoxyMobsEntities.bossBar(queen) == null && !queenBar.isVisible() && queenBar.getPlayers().isEmpty(),
+                "discarding the Queen must close her bar");
+
+        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var horse = (LivingEntity) rider.getVehicle();
+        var riderBar = FoxyMobsEntities.bossBar(rider);
+        helper.assertTrue(horse != null && riderBar != null && riderBar.getName().getString().equals("Headless Horseman")
+                        && riderBar.getColor() == net.minecraft.world.BossEvent.BossBarColor.RED
+                        && riderBar.shouldPlayBossMusic() && riderBar.getProgress() == 1,
+                "a new mounted Horseman must have a full red music bar");
+        helper.assertTrue(!rider.hurtServer(level, level.damageSources().generic(), 12)
+                        && !horse.hurtServer(level, explosion, 12)
+                        && !horse.hurtServer(level, level.damageSources().cramming(), 12),
+                "the mounted rider must be protected, and its mount must resist explosions and cramming");
+        horse.hurtServer(level, level.damageSources().fellOutOfWorld(), 33);
+        helper.assertTrue(horse.getHealth() == 99 && rider.getHealth() == 1
+                        && Math.abs(riderBar.getProgress() - 100f / 133f) < 0.001f,
+                "mount damage must affect the combined bar, not the rider's own health");
+        horse.kill(level);
+        helper.assertTrue(!rider.isAlive() && foxyNearbyItems(level, pos, "VILE_PUMPKIN") == 1,
+                "killing the mount must kill the rider and drop one Vile Pumpkin");
+        helper.assertTrue(FoxyMobsEntities.bossBar(rider) == null && !riderBar.isVisible() && riderBar.getPlayers().isEmpty(),
+                "the rider's death must close the bar");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void foxyQueenChargesShootsAndSummons(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var queen = (net.minecraft.world.entity.monster.Vex) foxyBoss(helper, "PIXIE_QUEEN", center);
+        var player = survivalPlayerInLevel(helper);
+        player.setPos(center.add(2, 0, 0));
+        var near = survivalPlayerInLevel(helper);
+        forceClientLoaded(near);
+        clearInvulnerability(near);
+        near.setPos(center.add(1, 0, 0));
+        queen.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE).setBaseValue(4);
+        queen.setIsCharging(true);
+        FoxyMobsEntities.tickMob(queen, 10);
+        helper.assertTrue(queen.getTarget() == near && !queen.isCharging()
+                        && Math.abs(queen.getDeltaMovement().x - 0.32) < 0.001,
+                "charge must steer at the nearest survival player and clear vanilla charging");
+        helper.assertTrue(near.getHealth() < near.getMaxHealth() && player.getHealth() == player.getMaxHealth(),
+                "charge must attack only players in melee range");
+
+        FoxyMobsEntities.setPattern(queen, FoxyMobsEntities.Pattern.SHOOT);
+        FoxyMobsEntities.tickMob(queen, 4);
+        var area = new AABB(center, center).inflate(5);
+        helper.assertTrue(level.getEntitiesOfClass(Arrow.class, area, a -> a.getOwner() == queen).isEmpty(),
+                "shoot must wait for a fifth tick");
+        FoxyMobsEntities.tickMob(queen, 5);
+        assertFoxyBossArrow(helper, queen, area, 24, 1.42).discard();
+
+        FoxyMobsEntities.setPattern(queen, FoxyMobsEntities.Pattern.SUMMON);
+        FoxyMobsEntities.tickMob(queen, 25);
+        var pixies = level.getEntitiesOfClass(net.minecraft.world.entity.monster.Vex.class, area,
+                mob -> mob.entityTags().contains("foxymachines:mob/PIXIE"));
+        helper.assertTrue(pixies.size() >= 3 && pixies.size() <= 4, "the Queen must summon 3 or 4 Pixies");
+        pixies.forEach(Entity::discard);
+        queen.discard();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 30)
+    public void foxyHorsemanShootsSummonsAndStrikes(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        clearInvulnerability(player);
+        player.setPos(center.add(2, 0, 0));
+        player.setNoGravity(true);
+        var area = new AABB(center, center).inflate(5);
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
+        FoxyMobsEntities.tickMob(rider, 25);
+        var dogs = level.getEntitiesOfClass(net.minecraft.world.entity.animal.wolf.Wolf.class, area,
+                mob -> mob.entityTags().contains("foxymachines:mob/HELLDOG"));
+        helper.assertTrue(dogs.size() == 3 && dogs.stream().allMatch(dog -> dog.hasEffect(MobEffects.FIRE_RESISTANCE)),
+                "the Horseman must summon three fire-resistant Helldogs");
+        for (var dog : dogs) dog.discard();
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SHOOT);
+        FoxyMobsEntities.tickMob(rider, 1);
+        helper.assertTrue(rider.getTarget() == player, "the Horseman must target a nearby survival player");
+        FoxyMobsEntities.tickMob(rider, 5);
+        assertFoxyBossArrow(helper, rider, area, 22, 1.64).discard();
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.LIGHTNING);
+        FoxyMobsEntities.tickMob(rider, 8);
+        player.setPos(player.position().add(1, 0, 0));
+        FoxyMobsEntities.tickMob(rider, 8);
+        FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
+        player.setPos(player.position().add(0, 0, 1));
+        helper.assertTrue(player.getHealth() == player.getMaxHealth(), "lightning must not deal immediate damage");
+        helper.runAfterDelay(5, () -> {
+            helper.assertTrue(Math.abs(player.getHealth() - (20 - 12.4f - 1.72f)) < 0.01f,
+                    "the delayed strikes must miss after horizontal X movement but hit after Z-only movement");
+            rider.getVehicle().discard();
+            rider.discard();
+            helper.succeed();
+        });
+    }
+
+    @GameTest
+    public void foxyMobAttacksBypassPartOfArmor(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
+        var queen = foxyBoss(helper, "PIXIE_QUEEN", center);
+        var pig = EntityTypes.PIG.create(level, net.minecraft.world.entity.EntitySpawnReason.COMMAND);
+        pig.setPos(center.add(1, 0, 0));
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.ARMOR).setBaseValue(20);
+        level.addFreshEntity(pig);
+        pig.hurtServer(level, level.damageSources().mobAttack(queen), 10);
+        helper.assertTrue(Math.abs(pig.getHealth() - (10 - 4f - 6f * 0.12f)) < 0.01f,
+                "the Queen must bypass 12% of the damage absorbed by armor; health was " + pig.getHealth());
+        clearInvulnerability(pig);
+        pig.setHealth(pig.getMaxHealth());
+        pig.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_ABSORPTION).setBaseValue(4.5);
+        pig.setAbsorptionAmount(4.5f);
+        var pixie = foxyBoss(helper, "PIXIE", center);
+        pig.hurtServer(level, level.damageSources().mobAttack(pixie), 10);
+        helper.assertTrue(pig.getAbsorptionAmount() == 0 && Math.abs(pig.getHealth() - 8.5f) < 0.01f,
+                "a Pixie's 20% bonus must drain the last 0.5 absorption before health; health was " + pig.getHealth());
+        pixie.discard();
+        queen.discard();
+        helper.succeed();
+    }
+
+    private static Mob foxyBoss(GameTestHelper helper, String id, Vec3 center) {
+        var mob = (Mob) FoxyMobsEntities.spawn(helper.getLevel(), id, center.x, center.y, center.z);
+        mob.setNoAi(true);
+        return mob;
+    }
+
+    private static Arrow assertFoxyBossArrow(GameTestHelper helper, Mob boss, AABB area, double damage, double speed) {
+        var arrows = helper.getLevel().getEntitiesOfClass(Arrow.class, area, a -> a.getOwner() == boss);
+        helper.assertTrue(arrows.size() == 1, "the boss must launch one arrow");
+        var arrow = arrows.getFirst();
+        helper.assertTrue(((com.slimefun.fabric.mixin.AbstractArrowAccessor) arrow).slimefun$getBaseDamage() == damage
+                        && Math.abs(arrow.getDeltaMovement().length() - speed) < 0.001
+                        && arrow.isCurrentlyGlowing() && arrow.isSilent() && arrow.isNoGravity()
+                        && arrow.pickup == net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup.DISALLOWED,
+                "the boss arrow must have the specified damage, speed and flags");
+        return arrow;
+    }
+
     @GameTest(maxTicks = 60)
     public void foxySwordQuestRewardsAndAltarReset(GameTestHelper helper) {
         var level = helper.getLevel();
@@ -10435,6 +10611,283 @@ public final class SlimefunGameTest {
             helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.NIGHT_VISION),
                     "basic helmet must not apply thornium effects");
             helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeSatchelRecoversLegacyBackpackItems(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        player.snapTo(Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2))), 0, 0);
+        var inventory = player.getInventory();
+        var satchel = SlimefunItems.stack("CRY_SATCHEL_3");
+        var legacy = new net.minecraft.world.SimpleContainer(27);
+        legacy.setItem(0, new ItemStack(Items.IRON_INGOT, 7));
+        legacy.setItem(26, new ItemStack(Items.GOLD_INGOT, 3));
+        com.slimefun.fabric.item.Backpacks.saveBackpack(player, satchel, legacy);
+        var legacyId = com.slimefun.fabric.item.Backpacks.boundId(satchel);
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        for (int i = 0; i < 36; i++) {
+            if (i != inventory.getSelectedSlot()) inventory.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        int freeSlot = inventory.getSelectedSlot() == 0 ? 1 : 0;
+        inventory.setItem(freeSlot, ItemStack.EMPTY);
+        var use = UseItemCallback.EVENT.invoker();
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(inventory.getItem(freeSlot).is(Items.IRON_INGOT)
+                        && inventory.getItem(freeSlot).getCount() == 7,
+                "opening a legacy satchel must return its original items");
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(player.blockPosition()).inflate(2),
+                item -> item.getItem().is(Items.GOLD_INGOT));
+        helper.assertTrue(drops.size() == 1 && drops.getFirst().getItem().getCount() == 3,
+                "recovery must drop items that do not fit");
+        helper.assertTrue(com.slimefun.fabric.item.Backpacks.load(level.getServer(), legacyId, 27).isEmpty(),
+                "recovered contents must not remain in legacy storage");
+        player.closeContainer();
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(loreText(satchel).contains("Stored: 0 crystals") && inventory.countItem(Items.IRON_INGOT) == 7,
+                "reopening the converted satchel must not recover items again");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeBasinUpgradePreservesStoredCrystals(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var satchel = SlimefunItems.stack("CRY_SATCHEL_1");
+        var use = UseItemCallback.EVENT.invoker();
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        touchCrystamaeCrystal(helper, player, "CRY_CRYSTAL_UNIQUE_ELEMENTAL", 8);
+        player.closeContainer();
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        for (String element : List.of("ALCHEMICAL", "ANIMAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 35);
+        }
+        var input = crystamaeDrop(helper, Vec3.atCenterOf(basin), satchel);
+        CrystamaeMachines.consumeBasinItems(level, basin, 500);
+        var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(basin),
+                item -> "CRY_SATCHEL_2".equals(SlimefunItems.idOf(item.getItem())));
+        helper.assertTrue(input.isRemoved() && drops.size() == 1, "the basin must consume the tier-one satchel");
+        ItemStack upgraded = drops.getFirst().getItem().copy();
+        drops.getFirst().discard();
+        helper.assertTrue(loreText(upgraded).contains("Stored: 8 crystals") && upgraded.getMaxStackSize() == 1,
+                "the upgraded satchel must retain stored crystal counts and visible summary");
+        player.setItemInHand(InteractionHand.MAIN_HAND, upgraded);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        helper.assertTrue(loreText(menu.getSlot(0).getItem()).contains("Amount: 8")
+                        && "CRY_CRYSTAL_COMMON_ELEMENTAL".equals(SlimefunItems.idOf(menu.getSlot(9).getItem())),
+                "the upgraded menu must expose the preserved crystals and the higher rarity row");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeHeldSatchelUsesPreparedBasinBeforeOpeningMenu(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                basin.getX(), basin.getY(), basin.getZ(), "CRY_LIQUEFACTION_BASIN_1");
+        var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atCenterOf(basin), Direction.UP, basin, false);
+        var useBlock = UseBlockCallback.EVENT.invoker();
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("CRY_SATCHEL_1"));
+        useBlock.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu != player.inventoryMenu && !player.getMainHandItem().isEmpty(),
+                "an empty basin should let the satchel open normally");
+        player.closeContainer();
+        for (String element : List.of("ALCHEMICAL", "ANIMAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 35);
+        }
+        var result = useBlock.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result.consumesAction() && player.containerMenu == player.inventoryMenu
+                        && player.getMainHandItem().isEmpty(),
+                "a prepared basin must craft the held satchel upgrade without opening the menu");
+        helper.assertTrue(level.getEntitiesOfClass(ItemEntity.class, new AABB(basin.above()),
+                item -> "CRY_SATCHEL_2".equals(SlimefunItems.idOf(item.getItem()))).size() == 1,
+                "right-clicking the prepared basin must produce the upgraded satchel");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeSatchelCollectsAndWithdrawsCrystals(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var inventory = player.getInventory();
+        var use = UseItemCallback.EVENT.invoker();
+        String unique = "CRY_CRYSTAL_UNIQUE_ELEMENTAL";
+        String common = "CRY_CRYSTAL_COMMON_ELEMENTAL";
+        ItemStack stacked = SlimefunItems.stack("CRY_SATCHEL_1", 2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stacked);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu == player.inventoryMenu, "stacked satchels must not open");
+
+        ItemStack satchel = SlimefunItems.stack("CRY_SATCHEL_1");
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        touchCrystamaeCrystal(helper, player, unique, 1);
+        helper.assertTrue(inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack))),
+                "an unopened satchel must not intercept pickup");
+        inventory.clearContent();
+        player.setItemInHand(InteractionHand.MAIN_HAND, satchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        var menu = player.containerMenu;
+        helper.assertTrue(menu != player.inventoryMenu && menu.slots.size() == 90,
+                "a satchel should open a six-row chest menu");
+        helper.assertTrue(unique.equals(SlimefunItems.idOf(menu.getSlot(0).getItem()))
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 0")
+                        && menu.getSlot(9).getItem().is(Items.STAINED_GLASS_PANE.black()),
+                "the first row must show empty Unique slots; tier one must lock the Common row");
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(!inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack))),
+                "clicking an empty display slot must not create a crystal");
+        touchCrystamaeCrystal(helper, player, common, 1);
+        helper.assertTrue(inventory.contains(stack -> common.equals(SlimefunItems.idOf(stack))),
+                "tier-one satchels must leave Common crystals to normal pickup");
+        touchCrystamaeCrystal(helper, player, unique, 64);
+        touchCrystamaeCrystal(helper, player, unique, 3);
+        helper.assertTrue(!inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack)))
+                        && loreText(satchel).contains("Stored: 67 crystals")
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 67"),
+                "ground pickups must go to the satchel and refresh the open menu");
+        player.closeContainer();
+        ItemStack savedSatchel = satchel.copy();
+        player.setItemInHand(InteractionHand.MAIN_HAND, savedSatchel);
+        use.interact(player, level, InteractionHand.MAIN_HAND);
+        menu = player.containerMenu;
+        menu.clicked(0, 0, ContainerInput.PICKUP, player);
+        helper.assertTrue(inventory.contains(stack -> unique.equals(SlimefunItems.idOf(stack)) && stack.getCount() == 1)
+                        && loreText(savedSatchel).contains("Stored: 66 crystals"),
+                "a normal click must withdraw one crystal from the saved satchel");
+        menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(loreText(savedSatchel).contains("Stored: 2 crystals"),
+                "shift-click must withdraw at most one stack");
+        for (int i = 0; i < 36; i++) {
+            if (i != inventory.getSelectedSlot()) inventory.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+        menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+        helper.assertTrue(loreText(savedSatchel).contains("Stored: 2 crystals")
+                        && loreText(menu.getSlot(0).getItem()).contains("Amount: 2"),
+                "full inventories must not lose stored crystals");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    private static void touchCrystamaeCrystal(GameTestHelper helper, ServerPlayer player, String id, int count) {
+        var drop = crystamaeDrop(helper, player.position(), SlimefunItems.stack(id, count));
+        drop.setNoPickUpDelay();
+        drop.playerTouch(player);
+        helper.assertTrue(drop.isRemoved(), "pickup must consume the dropped item");
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeSpellCollectionUnlocksRankGatedRecipe(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var owner = java.util.UUID.randomUUID();
+        var level = helper.getLevel();
+        var basin = helper.absolutePos(new BlockPos(1, 1, 1));
+        String machine = "CRY_LIQUEFACTION_BASIN_1";
+        level.setBlockAndUpdate(basin, Blocks.CAULDRON.defaultBlockState());
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, basin.getX(), basin.getY(), basin.getZ(), machine);
+        storage.putBlockOwner(dim, basin.getX(), basin.getY(), basin.getZ(), owner.toString());
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 100);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
+        helper.assertTrue(CrystamaeMachines.spellRank(level, owner) == CrystamaeMachines.SpellRank.APPRENTICE
+                        && CrystamaeMachines.interactBasin(player, level, basin, machine) == InteractionResult.PASS,
+                "an empty collection must not satisfy the trophy recipe");
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 0);
+        }
+        var spells = List.copyOf(CrystamaeHistoriaMagic.SPELLS.values());
+        for (var spell : spells) {
+            for (String element : spell.recipeElements()) {
+                CrystamaeMachines.setBasinAmount(level, basin, element, 10);
+            }
+            ItemStack blank = SlimefunItems.stack("CRY_SPELL_PLATE_1");
+            if (spell == spells.getFirst()) {
+                ItemEntity dropped = crystamaeDrop(helper, Vec3.atCenterOf(basin), blank);
+                CrystamaeMachines.consumeBasinItems(level, basin, 500);
+                helper.assertTrue(dropped.isRemoved() && CrystamaeMachines.spellsUnlocked(level, owner) == 1,
+                        "a dropped blank plate must credit the basin owner");
+                continue;
+            }
+            player.setItemInHand(InteractionHand.MAIN_HAND, blank);
+            CrystamaeMachines.interactBasin(player, level, basin, machine);
+            ItemStack charged = player.getMainHandItem();
+            helper.assertTrue(loreText(charged).contains("Spell: " + spell.id() + " / Crysta: 30"),
+                    "spell must be attainable through its own basin recipe: " + spell.id());
+        }
+        helper.assertTrue(CrystamaeMachines.spellsUnlocked(level, player.getUUID()) == 0
+                        && CrystamaeMachines.spellsUnlocked(level, owner) == spells.size()
+                        && CrystamaeMachines.spellRank(level, owner) == CrystamaeMachines.SpellRank.GRANDMASTER_MAGI,
+                "discoveries must belong to the basin owner and every spell must count toward max rank");
+        for (String element : List.of("ELEMENTAL", "ALCHEMICAL", "VOID")) {
+            CrystamaeMachines.setBasinAmount(level, basin, element, 100);
+        }
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.PAPER));
+        helper.assertTrue(CrystamaeMachines.interactBasin(player, level, basin, machine).consumesAction()
+                        && player.getMainHandItem().isEmpty()
+                        && !level.getEntitiesOfClass(ItemEntity.class, new AABB(basin.above()),
+                                item -> "CRY_SPELL_TROPHY".equals(SlimefunItems.idOf(item.getItem()))).isEmpty(),
+                "Grandmaster Magi must satisfy the Spell Trophy recipe");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void crystamaeStaveCastsOnBlockAndAirPunch(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var block = helper.absolutePos(new BlockPos(2, 2, 2));
+        player.snapTo(Vec3.atBottomCenterOf(block.north(2)), 0, 0);
+        level.setBlockAndUpdate(block, Blocks.STONE.defaultBlockState());
+        player.setHealth(10);
+        ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
+        stave.set(DataComponents.LORE, new net.minecraft.world.item.component.ItemLore(List.of(
+                Component.literal("Left Click / HEAL / Crysta: 20"),
+                Component.literal("Shift Left Click / HEAL / Crysta: 10"))));
+        player.setItemInHand(InteractionHand.MAIN_HAND, stave);
+        player.connection.handlePlayerAction(new ServerboundPlayerActionPacket(
+                ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK, block, Direction.NORTH));
+        helper.assertTrue(player.getHealth() == 12 && loreText(stave).contains("Left Click / HEAL / Crysta: 10"),
+                "starting a block attack must cast the ordinary left-click slot before the punch packet");
+        player.setShiftKeyDown(true);
+        player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+        helper.assertTrue(player.getHealth() == 12 && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 1,
+                "the companion punch packet must not cast again even in a different slot");
+        helper.runAfterDelay(1, () -> {
+            player.absSnapRotationTo(0, -90);
+            player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+            helper.assertTrue(player.getHealth() == 14
+                            && loreText(stave).contains("Shift Left Click / HEAL / Crysta: 0")
+                            && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 2
+                            && CrystamaeMachines.spellsUnlocked(level, player.getUUID()) == 0,
+                    "a later sneak air punch must cast the shift slot and track usage without unlocking the spell");
+            helper.runAfterDelay(1, () -> {
+                player.connection.handlePunch(ServerboundPunchPacket.INSTANCE);
+                helper.assertTrue(player.getHealth() == 14
+                                && CrystamaeMachines.spellUsages(level, player.getUUID(), "HEAL") == 2,
+                        "an unfunded cast must not increment usage");
+                helper.succeed();
+            });
         });
     }
 
