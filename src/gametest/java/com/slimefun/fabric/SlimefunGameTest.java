@@ -1075,6 +1075,28 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A required count can be split across slots, including counts above one stack. */
+    @GameTest(maxTicks = 40)
+    public void smelteryCountsSplitStacks(GameTestHelper helper) {
+        DispenserBlockEntity dispenser = craftInSmeltery(helper, "Smeltery", researcher(helper),
+                "STICKY_RESIN", "STICKY_RESIN", "STICKY_RESIN", "STICKY_RESIN");
+        helper.assertTrue(dispenserHolds(dispenser, "AMBER") == 1 && dispenserItems(dispenser) == 1,
+                "four split resin should make one amber");
+
+        ItemStack iron = SlimefunItems.stack("IRON_LIQUID");
+        iron.setCount(64);
+        ItemStack rest = iron.copyWithCount(7);
+        dispenser = craftInSmeltery(helper, "Smeltery", researcher(helper),
+                SlimefunItems.stack("CAST_CHEST_PLATE"), iron.copy(), rest.copy());
+        helper.assertTrue(dispenserItems(dispenser) == 72, "71 molten iron is one short");
+        rest.setCount(8);
+        dispenser = craftInSmeltery(helper, "Smeltery", researcher(helper),
+                SlimefunItems.stack("CAST_CHEST_PLATE"), iron, rest);
+        helper.assertTrue(dispenserHolds(dispenser, "PART_PLATES_CHESTPLATEIRON") == 1
+                && dispenserItems(dispenser) == 1, "72 molten iron across two stacks should cast the plates");
+        helper.succeed();
+    }
+
     /** Upstream Electric Smeltery only alloys: a lone dust waits for the rest,
      *  and larger recipes win over the ones contained in them. */
     @GameTest(maxTicks = 40)
@@ -1161,6 +1183,12 @@ public final class SlimefunGameTest {
 
     private static DispenserBlockEntity craftInSmeltery(
             GameTestHelper helper, String name, Player player, String... inputs) {
+        return craftInSmeltery(helper, name, player, java.util.Arrays.stream(inputs)
+                .map(SlimefunGameTest::ingredientStack).toArray(ItemStack[]::new));
+    }
+
+    private static DispenserBlockEntity craftInSmeltery(
+            GameTestHelper helper, String name, Player player, ItemStack... inputs) {
         boolean makeshift = name.equals("MakeshiftSmeltery");
         BlockPos dispPos = new BlockPos(1, 1, 1);
         helper.setBlock(dispPos.below(), Blocks.FIRE);
@@ -1172,7 +1200,7 @@ public final class SlimefunGameTest {
         DispenserBlockEntity dispenser = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
         dispenser.clearContent();
         for (int i = 0; i < inputs.length; i++) {
-            dispenser.setItem(i, ingredientStack(inputs[i]));
+            dispenser.setItem(i, inputs[i]);
         }
         Machines.interact(Machines.get(name), player, helper.getLevel(), helper.absolutePos(dispPos.above()));
         return dispenser;

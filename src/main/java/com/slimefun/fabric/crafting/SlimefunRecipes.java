@@ -176,7 +176,8 @@ public final class SlimefunRecipes {
 
     /**
      * Smeltery-style matching: every non-null recipe input must exist
-     * somewhere in the dispenser in its required amount (position is ignored).
+     * somewhere in the dispenser in its required amount, possibly split across
+     * stacks (position is ignored).
      * The recipe with the most inputs wins (upstream getRecipeInputList), so a
      * subset such as dust -&gt; ingot cannot shadow an alloy.
      */
@@ -191,14 +192,13 @@ public final class SlimefunRecipes {
                     continue;
                 }
                 inputs++;
-                boolean found = false;
+                int held = 0;
                 for (int i = 0; i < dispenser.getContainerSize(); i++) {
-                    if (in.matches(dispenser.getItem(i))) {
-                        found = true;
-                        break;
+                    if (in.matchesIgnoreCount(dispenser.getItem(i))) {
+                        held += dispenser.getItem(i).getCount();
                     }
                 }
-                if (!found) {
+                if (held < in.count()) {
                     continue outer;
                 }
             }
