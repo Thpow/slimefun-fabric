@@ -16122,5 +16122,437 @@
     "count": 1
    }
   ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_ANVIL_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ANVIL_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_MINER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "MINER_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_FARMER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "FARMER_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_HUNTER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "HUNTER_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_LAVA_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "LAVA_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_WATER_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "WATER_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_ANGEL_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ANGEL_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_FIRE_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "FIRE_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_MAGICIAN_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "MAGICIAN_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_TRAVELLER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "TRAVELLER_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_WARRIOR_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "WARRIOR_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_KNIGHT_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "KNIGHT_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_CAVEMAN_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "CAVEMAN_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_WISE_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "WISE_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_WHIRLWIND_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "WHIRLWIND_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans2",
+  "out": "ENDER_WIZARD_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "WIZARD_TALISMAN"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3"
+   }
+  ]
  }
 ]

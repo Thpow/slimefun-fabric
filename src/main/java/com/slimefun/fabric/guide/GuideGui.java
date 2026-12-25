@@ -622,7 +622,7 @@ public final class GuideGui {
 
     private static final Map<String, List<SlimefunRecipes.GridRecipe>> RECIPES_FOR_CACHE = new java.util.concurrent.ConcurrentHashMap<>();
 
-    private static List<SlimefunRecipes.GridRecipe> recipesFor(String itemId) {
+    public static List<SlimefunRecipes.GridRecipe> recipesFor(String itemId) {
         List<SlimefunRecipes.GridRecipe> cached = RECIPES_FOR_CACHE.get(itemId);
         if (cached != null) {
             return cached;
@@ -631,6 +631,14 @@ public final class GuideGui {
         for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
             if (itemId.equals(r.out().sfId())) {
                 out.add(r);
+            }
+        }
+        // AlchimiaVitae's AV_ transmutation entries show the Divine Altar recipe for the plain item
+        if (out.isEmpty() && itemId.startsWith("AV_")) {
+            for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+                if ("AV_DIVINE_ALTAR".equals(r.type()) && itemId.substring(3).equals(r.out().sfId())) {
+                    out.add(r);
+                }
             }
         }
         List<SlimefunRecipes.GridRecipe> fin = java.util.Collections.unmodifiableList(out);

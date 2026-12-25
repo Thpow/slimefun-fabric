@@ -6699,7 +6699,7 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var reference = helper.absolutePos(new BlockPos(4, 3, 4));
         var chunk = level.getChunkAt(reference);
-        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY(), chunk.getPos().getMinBlockZ() + 8);
+        var center = new BlockPos(chunk.getPos().getMinBlockX() + 8, reference.getY() + 40, chunk.getPos().getMinBlockZ() + 8);
         GalactifunWorld.satellite(level, chunk, center, true, false, true);
         helper.assertTrue("GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.east()))
                         && !"GF_BROKEN_SOLAR_PANEL_RELIC".equals(SlimefunBlocks.idAt(level, center.west())),
@@ -19008,6 +19008,86 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Upstream registers a ghost block for every solid, occluding material, not only full render cubes. */
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void ghostBlocksCoverUpstreamOccludingMaterials(GameTestHelper helper) {
+        for (String base : new String[]{"STONE", "SHULKER_BOX", "SLIME_BLOCK", "MANGROVE_ROOTS", "VAULT"}) {
+            helper.assertTrue(SlimefunItems.ids().contains("GHOST_BLOCK_" + base), "missing ghost " + base);
+        }
+        helper.assertTrue(!SlimefunItems.ids().contains("GHOST_BLOCK_GLASS"), "glass does not occlude");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void cultivationLeavesNeverDropThemselves(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.ACACIA_LEAVES);
+        BlockPos abs = helper.absolutePos(pos);
+        SlimefunStorage.get(helper.getLevel().getServer()).putBlock(
+                helper.getLevel().dimension().identifier().toString(),
+                abs.getX(), abs.getY(), abs.getZ(), "CLT_LEAVES_TREE_LEMON");
+        player.gameMode.destroyBlock(abs);
+        var drops = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(1));
+        helper.assertTrue(drops.stream().noneMatch(
+                        d -> "CLT_LEAVES_TREE_LEMON".equals(SlimefunItems.idOf(d.getItem()))),
+                "upstream CultivationLeaves never drop themselves");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void enderTalismanFiresFromEnderChestOnly(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(0, SlimefunItems.stack("ENDER_LAVA_TALISMAN"));
+        helper.assertTrue(!com.slimefun.fabric.Talismans.trigger(player, "LAVA_TALISMAN"),
+                "ender talisman must not fire from the inventory");
+        player.getInventory().setItem(0, ItemStack.EMPTY);
+        player.getEnderChestInventory().setItem(0, SlimefunItems.stack("ENDER_LAVA_TALISMAN"));
+        helper.assertTrue(com.slimefun.fabric.Talismans.trigger(player, "LAVA_TALISMAN"),
+                "ender talisman should fire from the ender chest");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void mineralizedApiaryProducesAndBeesSpeedItUp(GameTestHelper helper) {
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String id = "DYNATECH_IRONMINERALIZED_APIARY";
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        var state = storage.machineState(key);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 120,
+                "empty hive takes 60s, got " + state.getIntOr("progress_max", 0));
+
+        var hive = helper.getBlockEntity(pos,
+                net.minecraft.world.level.block.entity.BeehiveBlockEntity.class);
+        hive.storeBee(net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.create(0));
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 120,
+                "a running batch keeps its duration, got " + state.getIntOr("progress_max", 0));
+        state.putInt("progress", 119);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.toString().contains("minecraft:iron_ingot"),
+                "apiary should have produced its material: " + state);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key, id, cfg);
+        helper.assertTrue(state.getIntOr("progress_max", 0) == 60,
+                "the next batch with one bee takes 30s, got " + state.getIntOr("progress_max", 0));
+        helper.succeed();
+    }
+
     /** Runs the action with one relic's settings overridden, then restores the file. */
     private static void withRelicSettings(net.minecraft.server.level.ServerLevel level, String relic,
             java.util.function.Consumer<com.google.gson.JsonObject> edit, Runnable action) {
@@ -19114,5 +19194,78 @@ public final class SlimefunGameTest {
                     "must drop one vanilla copper ingot: " + stacks);
             helper.succeed();
         });
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void silkTouchedSlimefunHiveReleasesItsBees(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(3, 2, 3);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        SlimefunStorage.get(level.getServer()).putBlock(level.dimension().identifier().toString(),
+                abs.getX(), abs.getY(), abs.getZ(), "DYNATECH_IRONMINERALIZED_APIARY");
+        helper.getBlockEntity(pos, net.minecraft.world.level.block.entity.BeehiveBlockEntity.class)
+                .storeBee(net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant.create(0));
+        ItemStack tool = new ItemStack(Items.DIAMOND_AXE);
+        tool.enchant(level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ENCHANTMENT)
+                .getOrThrow(net.minecraft.world.item.enchantment.Enchantments.SILK_TOUCH), 1);
+        player.setItemInHand(InteractionHand.MAIN_HAND, tool);
+        player.gameMode.destroyBlock(abs);
+        var bees = level.getEntitiesOfClass(net.minecraft.world.entity.animal.bee.Bee.class,
+                new net.minecraft.world.phys.AABB(abs).inflate(2));
+        helper.assertTrue(!bees.isEmpty(), "the stored bee must survive");
+        helper.assertTrue(bees.stream().allMatch(bee -> bee.getTarget() == null),
+                "Silk Touch must not turn the bee on the breaker");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void fullMineralizedApiaryStaysIdle(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.BEEHIVE);
+        BlockPos abs = helper.absolutePos(pos);
+        String id = "DYNATECH_IRONMINERALIZED_APIARY";
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, abs);
+        var state = storage.machineState(key);
+        var out = state.getListOrEmpty("out").copy();
+        com.slimefun.fabric.electric.Electric.insertOutput(out, new ItemStack(Items.IRON_INGOT, 6 * 64), 6);
+        state.put("out", out);
+        boolean working = com.slimefun.fabric.electric.Electric.tickMachine(storage, level, key, id,
+                com.slimefun.fabric.electric.Electric.machine(id));
+        helper.assertTrue(!working && state.getIntOr("active", -1) < 0, "a full apiary must not draw power");
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void newTinkerPartsCannotBePlaced(GameTestHelper helper) {
+        var player = (net.minecraft.server.level.ServerPlayer)
+                helper.makeMockServerPlayer(GameType.SURVIVAL);
+        BlockPos floor = new BlockPos(1, 1, 1);
+        helper.setBlock(floor, Blocks.STONE);
+        BlockPos abs = helper.absolutePos(floor);
+        for (String id : new String[]{"PART_BINDING_SLIME_STEEL", "PART_GAMBESON_SLIME_STEEL"}) {
+            player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack(id));
+            var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                    player, helper.getLevel(), InteractionHand.MAIN_HAND,
+                    new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(abs),
+                            net.minecraft.core.Direction.UP, abs, false));
+            helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL, id + " must not be placeable");
+        }
+        helper.succeed();
+    }
+
+    @net.fabricmc.fabric.api.gametest.v1.GameTest
+    public void transmutationGuideEntriesShowTheAltarRecipe(GameTestHelper helper) {
+        for (String id : new String[]{"AV_STEEL_INGOT", "AV_DAMASCUS_STEEL_INGOT", "AV_REINFORCED_ALLOY_INGOT",
+                "AV_HARDENED_METAL_INGOT", "AV_COMPRESSED_CARBON"}) {
+            helper.assertTrue(com.slimefun.fabric.guide.GuideGui.recipesFor(id).size() == 1, id + " needs a grid");
+        }
+        helper.succeed();
     }
 }

@@ -5,11 +5,14 @@ import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.BeehiveBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -46,6 +49,7 @@ public abstract class SlimefunBlockDropMixin {
             return;
         }
         if (SlimefunItems.get(id) != null
+                && com.slimefun.fabric.CultivationTrees.treeOfLeaf(id) == null
                 && !com.slimefun.fabric.Mechanics.suppressSelfDrop(id)) {
             // DynaTech degrading mills: an exhausted mill drops its degraded variant
             // (upstream WaterMill/WindMill/EggMill break handlers)
@@ -66,6 +70,12 @@ public abstract class SlimefunBlockDropMixin {
             ItemStack drop = CultivationMechanics.blockDrop(dropId, machineState);
             com.slimefun.fabric.InfinityStorageMechanics.decorateDrop(drop, id, machineState);
             Block.popResource(level, pos, drop);
+            // vanilla keeps Silk-Touched bees in the block item this drop replaces
+            if (blockEntity instanceof BeehiveBlockEntity hive
+                    && EnchantmentHelper.hasTag(tool, EnchantmentTags.PREVENTS_BEE_SPAWNS_WHEN_MINING)) {
+                // a null player releases them without making them attack the breaker
+                hive.emptyAllLivingFromHive(null, state, BeehiveBlockEntity.BeeReleaseStatus.EMERGENCY);
+            }
         }
         ci.cancel();
     }

@@ -28565,6 +28565,141 @@
         }
       ],
       "texture": "e134dbb2e6d1c673b47b0f3a086160b480cb5d92a420c64c8f5c45ddb3e64015"
+    },
+    "CLT_LEAVES_TREE_BANANA": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_LEMON": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_ORANGE": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_GREEN_APPLE": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_PINEAPPLE": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_MANGO": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_PEACH": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_APRICOT": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_PEAR": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_CHERRY": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_KIWI": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_LIME": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_CHESTNUT": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_HAZELNUT": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
+    },
+    "CLT_LEAVES_TREE_PECAN": {
+      "base": "ACACIA_LEAVES",
+      "name": {
+        "text": "Cultivation Leaves"
+      },
+      "name_en": {
+        "text": "Cultivation Leaves"
+      }
     }
   },
   "groups": {

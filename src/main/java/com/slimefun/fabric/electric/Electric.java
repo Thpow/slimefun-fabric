@@ -106,6 +106,16 @@ public final class Electric {
         return 1;
     }
 
+    /** Upstream MineralizedApiary: bees in the hive shorten the cycle to 30s, 20s, 10s. */
+    private static int apiarySeconds(net.minecraft.world.level.Level level,
+            String pos, int seconds) {
+        if (level.getBlockEntity(blockPos(pos)) instanceof net.minecraft.world.level.block.entity.BeehiveBlockEntity hive
+                && hive.getOccupantCount() > 0) {
+            return 30 - (hive.getOccupantCount() - 1) * 10;
+        }
+        return seconds;
+    }
+
     public record MRecipe(int seconds, List<Ingredient> in, List<Ingredient> out, int chance) {
         // chance: percent probability the output is produced at completion (upstream
         // supreme TechMutation-style recipes); failure consumes inputs with no output
@@ -1204,7 +1214,7 @@ public final class Electric {
             // MachineRecipe doubles seconds into slimefun-tick targets and progress
             // advances by machine speed per tick, so completion is at
             // seconds*2 slimefun ticks accumulated at speed-per-tick.
-            int target = recipe.seconds() * 2;
+            int target = state.getIntOr("apiary_seconds", recipe.seconds()) * 2;
             if (growthChamber) target /= cfg.speed();
             state.putInt("progress_max", target);
             int progress = state.getIntOr("progress", 0);
@@ -1260,12 +1270,16 @@ public final class Electric {
         for (int r = 0; r < recipes.size(); r++) {
             MRecipe recipe = recipes.get(r);
             if (matchesMultiset(recipe.in(), ins)) {
-                if (growthChamber && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
+                if ((growthChamber || id.endsWith("MINERALIZED_APIARY"))
+                        && !pushOutputs(state.copy(), recipe.out().stream().map(Ingredient::stack).toList(), 6)) {
                     return false;
                 }
                 consumeInputs(state, recipe.in());
                 state.putInt("active", r);
                 state.putInt("progress", 0);
+                if (id.endsWith("MINERALIZED_APIARY")) {
+                    state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
+                }
                 return !growthChamber;
             }
         }

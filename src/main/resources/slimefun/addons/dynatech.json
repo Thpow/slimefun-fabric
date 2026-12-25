@@ -1,7 +1,7 @@
 {
  "id": "dynatech",
  "name": "DynaTech",
- "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport (the Wireless Energy Bank is a capacitor; the Tesseract and Wireless Energy Point are energy providers). Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; mineralized apiaries, the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank.",
+ "description": "DynaTech: timed inventory Growth Chambers for Overworld, End, Nether and Ocean (both tiers), a Kitchen Auto Crafter, degrading wind/water/egg mills, weather and entity-effect machines, an External Heater and wireless item/energy transport (the Wireless Energy Bank is a capacitor; the Tesseract and Wireless Energy Point are energy providers). Water mills require waterlogged cobblestone or prismarine walls. The Durability Generator uses remaining durability of breakable equipment, and the Food Generator uses upstream vanilla fuel durations. Wireless Item Output checks its output can fit the whole stack before moving it and charging both endpoints. The Orechid uses Fabric's weighted stone/netherrack/deepslate conversions. Material Hive duplicates material with bees; the experimental Petal Apothecary and optional upstream Growth Chamber and Food Generator addon integration recipes are not ported. Other mechanics include the Coal Coke Oven (shell-count validation), Dimensional Home (private barrier-walled chunks), Picnic Baskets, the Angel Gem, item bands, automation upgrades and the portable Liquid Tank. Mineralized apiaries produce faster with bees inside (60s empty; 30s, 20s, 10s with 1-3 bees).",
  "items": {
   "DYNATECH_WOOD_MACHINE_CORE": {
    "base": "MANGROVE_WOOD",
@@ -2933,6 +2933,4154 @@
     }
    ],
    "class": "SlimefunItem"
+  },
+  "DYNATECH_COPPERMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Copper Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Copper Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_TINMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Tin Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Tin Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_SILVERMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Silver Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Silver Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_ALUMINUMMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Aluminum Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Aluminum Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_LEADMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Lead Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Lead Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_ZINCMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Zinc Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Zinc Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_MAGNESIUMMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Magnesium Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Magnesium Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_STEELMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Steel Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Steel Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_DURALUMINMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Duralumin Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Duralumin Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_BILLONMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Billon Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Billon Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_BRASSMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Brass Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Brass Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Aluminum Brass Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Aluminum Brass Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Aluminum Bronze Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Aluminum Bronze Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_CORINTHIAN_BRONZEMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Corinthian Bronze Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Corinthian Bronze Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_SOLDERMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Solder Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Solder Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_DAMASCUS_STEELMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Damascus Steel Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Damascus Steel Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_HARDENED_METALMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Hardened Metal Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Hardened Metal Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_REINFORCED_ALLOYMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Reinforced Alloy Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Reinforced Alloy Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_FERROSILICONMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Ferrosilicon Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Ferrosilicon Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_GILDED_IRONMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Gilded Iron Mineralized Apiary",
+    "color": 16755200,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Gilded Iron Mineralized Apiary",
+    "color": 16755200,
+    "bold": true
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_NICKELMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Nickel Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Nickel Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_COBALTMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Cobalt Mineralized Apiary",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Cobalt Mineralized Apiary",
+    "color": 5592575
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_REDSTONE_ALLOYMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Redstone Alloy Mineralized Apiary",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Redstone Alloy Mineralized Apiary",
+    "color": 16733525
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_SYNTHETIC_DIAMONDMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Synthetic Diamond Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Synthetic Diamond Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_SYNTHETIC_EMERALDMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Synthetic Emerald Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Synthetic Emerald Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Synthetic Sapphire Mineralized Apiary",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Synthetic Sapphire Mineralized Apiary",
+    "color": 5636095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_CARBONADOMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "Carbonado Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "name_en": {
+    "text": "Carbonado Mineralized Apiary",
+    "color": 5636095,
+    "bold": true
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_IRONMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Iron] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Iron] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_GOLDMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Gold] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Gold] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_NETHERITEMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Netherite] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Netherite] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_DIAMONDMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Diamond] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Diamond] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_EMERALDMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Emerald] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Emerald] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_LAPIS_LAZULIMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Lapis Lazuli] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Lapis Lazuli] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_QUARTZMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Nether Quartz] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Nether Quartz] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_REDSTONEMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Redstone Dust] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Redstone Dust] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
+  },
+  "DYNATECH_COALMINERALIZED_APIARY": {
+   "base": "BEEHIVE",
+   "name": {
+    "text": "[Coal] Mineralized Apiary",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "[Coal] Mineralized Apiary",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Produces a material",
+     "color": 16777215
+    },
+    {
+     "text": "with the help of bees",
+     "color": 16777215
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "End-Game Machine",
+     "color": 11141120
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "16384 J Buffer",
+       "color": 11184810
+      }
+     ]
+    },
+    {
+     "parts": [
+      {
+       "text": "\u21e8 ",
+       "color": 5592405
+      },
+      {
+       "text": "\u26a1 ",
+       "color": 16777045
+      },
+      {
+       "text": "1,024 J/t",
+       "color": 11184810
+      }
+     ]
+    }
+   ]
   }
  },
  "groups": {
@@ -6200,6 +10348,1266 @@
     null
    ],
    "out": "DYNATECH_POTION_BUCKET"
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_COPPERMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "COPPER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_TINMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "TIN_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_SILVERMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SILVER_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SILVER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "SILVER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_ALUMINUMMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "ALUMINUM_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_LEADMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "LEAD_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_ZINCMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "ZINC_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_MAGNESIUMMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "MAGNESIUM_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "MAGNESIUM_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "MAGNESIUM_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_STEELMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_DURALUMINMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "DURALUMIN_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "DURALUMIN_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "DURALUMIN_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_BILLONMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "BILLON_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "BILLON_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "BILLON_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_BRASSMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "BRASS_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "BRASS_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "BRASS_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "ALUMINUM_BRASS_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_CORINTHIAN_BRONZEMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_SOLDERMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SOLDER_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SOLDER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "SOLDER_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_DAMASCUS_STEELMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_HARDENED_METALMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "HARDENED_METAL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_REINFORCED_ALLOYMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_FERROSILICONMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "FERROSILICON"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "FERROSILICON"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "FERROSILICON"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_GILDED_IRONMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "GILDED_IRON"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "GILDED_IRON"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "GILDED_IRON"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_NICKELMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "NICKEL_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "NICKEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "NICKEL_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_COBALTMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "COBALT_INGOT"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "COBALT_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "COBALT_INGOT"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_REDSTONE_ALLOYMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "REDSTONE_ALLOY"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_SYNTHETIC_DIAMONDMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "SYNTHETIC_DIAMOND"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_SYNTHETIC_EMERALDMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "SYNTHETIC_SAPPHIRE"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_CARBONADOMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "CARBONADO"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "sf": "CARBONADO"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "sf": "CARBONADO"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_IRONMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "iron_ingot"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "iron_ingot"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "iron_ingot"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_GOLDMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "gold_ingot"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "gold_ingot"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "gold_ingot"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_NETHERITEMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "netherite_ingot"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "netherite_ingot"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "netherite_ingot"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_DIAMONDMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "diamond"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "diamond"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "diamond"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_EMERALDMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "emerald"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "emerald"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "emerald"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_LAPIS_LAZULIMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "lapis_lazuli"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "lapis_lazuli"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "lapis_lazuli"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_QUARTZMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "quartz"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "quartz"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "quartz"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_REDSTONEMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "redstone"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "redstone"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "redstone"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "dynatech_machines",
+   "out": "DYNATECH_COALMINERALIZED_APIARY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "coal"
+    },
+    {
+     "sf": "LARGE_CAPACITOR"
+    },
+    {
+     "item": "coal"
+    },
+    {
+     "sf": "DYNATECH_MATERIAL_HIVE"
+    },
+    {
+     "item": "coal"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    },
+    {
+     "sf": "DYNATECH_VEX_GEM"
+    },
+    {
+     "sf": "DYNATECH_MACHINE_SCRAP"
+    }
+   ]
   }
  ],
  "researches": [
@@ -6341,6 +11749,42 @@
  ],
  "electric": {
   "machineConfig": {
+   "DYNATECH_COPPERMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_COPPERMINERALIZED_APIARY"},
+   "DYNATECH_TINMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_TINMINERALIZED_APIARY"},
+   "DYNATECH_SILVERMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_SILVERMINERALIZED_APIARY"},
+   "DYNATECH_ALUMINUMMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_ALUMINUMMINERALIZED_APIARY"},
+   "DYNATECH_LEADMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_LEADMINERALIZED_APIARY"},
+   "DYNATECH_ZINCMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_ZINCMINERALIZED_APIARY"},
+   "DYNATECH_MAGNESIUMMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_MAGNESIUMMINERALIZED_APIARY"},
+   "DYNATECH_STEELMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_STEELMINERALIZED_APIARY"},
+   "DYNATECH_DURALUMINMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_DURALUMINMINERALIZED_APIARY"},
+   "DYNATECH_BILLONMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_BILLONMINERALIZED_APIARY"},
+   "DYNATECH_BRASSMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_BRASSMINERALIZED_APIARY"},
+   "DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY"},
+   "DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY"},
+   "DYNATECH_CORINTHIAN_BRONZEMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_CORINTHIAN_BRONZEMINERALIZED_APIARY"},
+   "DYNATECH_SOLDERMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_SOLDERMINERALIZED_APIARY"},
+   "DYNATECH_DAMASCUS_STEELMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_DAMASCUS_STEELMINERALIZED_APIARY"},
+   "DYNATECH_HARDENED_METALMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_HARDENED_METALMINERALIZED_APIARY"},
+   "DYNATECH_REINFORCED_ALLOYMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_REINFORCED_ALLOYMINERALIZED_APIARY"},
+   "DYNATECH_FERROSILICONMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_FERROSILICONMINERALIZED_APIARY"},
+   "DYNATECH_GILDED_IRONMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_GILDED_IRONMINERALIZED_APIARY"},
+   "DYNATECH_NICKELMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_NICKELMINERALIZED_APIARY"},
+   "DYNATECH_COBALTMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_COBALTMINERALIZED_APIARY"},
+   "DYNATECH_REDSTONE_ALLOYMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_REDSTONE_ALLOYMINERALIZED_APIARY"},
+   "DYNATECH_SYNTHETIC_DIAMONDMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_SYNTHETIC_DIAMONDMINERALIZED_APIARY"},
+   "DYNATECH_SYNTHETIC_EMERALDMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_SYNTHETIC_EMERALDMINERALIZED_APIARY"},
+   "DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY"},
+   "DYNATECH_CARBONADOMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_CARBONADOMINERALIZED_APIARY"},
+   "DYNATECH_IRONMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_IRONMINERALIZED_APIARY"},
+   "DYNATECH_GOLDMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_GOLDMINERALIZED_APIARY"},
+   "DYNATECH_NETHERITEMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_NETHERITEMINERALIZED_APIARY"},
+   "DYNATECH_DIAMONDMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_DIAMONDMINERALIZED_APIARY"},
+   "DYNATECH_EMERALDMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_EMERALDMINERALIZED_APIARY"},
+   "DYNATECH_LAPIS_LAZULIMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_LAPIS_LAZULIMINERALIZED_APIARY"},
+   "DYNATECH_QUARTZMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_QUARTZMINERALIZED_APIARY"},
+   "DYNATECH_REDSTONEMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_REDSTONEMINERALIZED_APIARY"},
+   "DYNATECH_COALMINERALIZED_APIARY": {"capacity": 16384, "energy": 1024, "speed": 1, "class": "MineralizedApiary_DYNATECH_COALMINERALIZED_APIARY"},
    "DYNATECH_KITCHEN_AUTO_CRAFTER": {
     "capacity": 512,
     "energy": 16,
@@ -6581,6 +12025,114 @@
    ]
   },
   "machineRecipes": {
+   "MineralizedApiary_DYNATECH_COPPERMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "COPPER_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_TINMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "TIN_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_SILVERMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "SILVER_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_ALUMINUMMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "ALUMINUM_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_LEADMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "LEAD_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_ZINCMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "ZINC_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_MAGNESIUMMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "MAGNESIUM_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_STEELMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "STEEL_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_DURALUMINMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "DURALUMIN_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_BILLONMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "BILLON_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_BRASSMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "BRASS_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_ALUMINUM_BRASSMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "ALUMINUM_BRASS_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_ALUMINUM_BRONZEMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "ALUMINUM_BRONZE_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_CORINTHIAN_BRONZEMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "CORINTHIAN_BRONZE_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_SOLDERMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "SOLDER_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_DAMASCUS_STEELMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "DAMASCUS_STEEL_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_HARDENED_METALMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "HARDENED_METAL_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_REINFORCED_ALLOYMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "REINFORCED_ALLOY_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_FERROSILICONMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "FERROSILICON"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_GILDED_IRONMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "GILDED_IRON"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_NICKELMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "NICKEL_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_COBALTMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "COBALT_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_REDSTONE_ALLOYMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "REDSTONE_ALLOY"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_SYNTHETIC_DIAMONDMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "SYNTHETIC_DIAMOND"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_SYNTHETIC_EMERALDMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "SYNTHETIC_EMERALD"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_SYNTHETIC_SAPPHIREMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "SYNTHETIC_SAPPHIRE"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_CARBONADOMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"sf": "CARBONADO"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_IRONMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "IRON_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_GOLDMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "GOLD_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_NETHERITEMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "NETHERITE_INGOT"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_DIAMONDMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "DIAMOND"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_EMERALDMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "EMERALD"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_LAPIS_LAZULIMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "LAPIS_LAZULI"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_QUARTZMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "QUARTZ"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_REDSTONEMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "REDSTONE"}], "passive": true}
+   ],
+   "MineralizedApiary_DYNATECH_COALMINERALIZED_APIARY": [
+    {"seconds": 60, "in": [], "out": [{"item": "COAL"}], "passive": true}
+   ],
    "DYNATECH_GROWTH_CHAMBER": [
     {"seconds": 9,"in": [{"item": "COCOA_BEANS"}],"out": [{"item": "COCOA_BEANS","count": 3}]},
     {"seconds": 15,"in": [{"item": "MELON_SEEDS"}],"out": [{"item": "MELON","count": 1},{"item": "MELON_SEEDS","count": 1}]},

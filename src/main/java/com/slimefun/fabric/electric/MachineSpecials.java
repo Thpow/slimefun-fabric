@@ -162,8 +162,8 @@ public final class MachineSpecials {
             // duplicates the material (1 per craft). Base 1800s minus each bee's speed
             // multiplier x its count; two matching full 64-stacks of one bee type fix the
             // time instead: bee 1500s / robotic 900s / advanced robotic 300s (upstream
-            // MaterialHive.findNextRecipe). Per-material mineralized apiary variants
-            // are not ported (deviation, see pack description).
+            // MaterialHive.findNextRecipe). Per-material mineralized apiaries are
+            // plain electric machines in electric.json.
             // ClayTech RocketFuelInjector: rocket + mixed fuel in inputs, 8s per cycle,
             // each cycle adds +5 fuel to the rocket's visible fuel lore up to max
             // (upstream RocketFuelInjector.tick: consume 1 MIXED_ROCKET_FUEL, MachineRecipe 8s).

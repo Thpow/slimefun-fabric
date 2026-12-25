@@ -31489,5 +31489,1233 @@
    "color": 16755200
   },
   "texture": "de4073be40cb3deb310a0be959b4cac68e825372728fafb6c2973e4e7c33"
+ },
+ "ENDER_ANVIL_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Anvil",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Anvil",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "Each Talisman can prevent",
+    "color": 16777215
+   },
+   {
+    "text": "1 Tool from breaking, but will then",
+    "color": 16777215
+   },
+   {
+    "text": "be consumed",
+    "color": 16777215
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "WARNING:",
+    "color": 11141120,
+    "bold": true
+   },
+   {
+    "text": "This Talisman does not work on",
+    "color": 11141120
+   },
+   {
+    "text": "Tools which are too powerful",
+    "color": 11141120
+   },
+   {
+    "text": "due to their complexity",
+    "color": 11141120
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "Each Talisman can prevent",
+    "color": 16777215
+   },
+   {
+    "text": "1 Tool from breaking, but will then",
+    "color": 16777215
+   },
+   {
+    "text": "be consumed",
+    "color": 16777215
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "WARNING:",
+    "color": 11141120,
+    "bold": true
+   },
+   {
+    "text": "This Talisman does not work on",
+    "color": 11141120
+   },
+   {
+    "text": "Tools which are too powerful",
+    "color": 11141120
+   },
+   {
+    "text": "due to their complexity",
+    "color": 11141120
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_MINER_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Miner",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Miner",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all Ores you mine",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all Ores you mine",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_FARMER_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Farmer",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Farmer",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all crops you harvest",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all crops you harvest",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_HUNTER_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Hunter",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Hunter",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all Drops from Mobs you kill",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has",
+    "color": 16777215
+   },
+   {
+    "text": "a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "all Drops from Mobs you kill",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_LAVA_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Lava Walker",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Lava Walker",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you Fire Resistance",
+    "color": 16777215
+   },
+   {
+    "text": "as soon as you touch Lava",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you Fire Resistance",
+    "color": 16777215
+   },
+   {
+    "text": "as soon as you touch Lava",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_WATER_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Water Breather",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Water Breather",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you the ability",
+    "color": 16777215
+   },
+   {
+    "text": "to breath underwater as",
+    "color": 16777215
+   },
+   {
+    "text": "soon as you start drowning",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you the ability",
+    "color": 16777215
+   },
+   {
+    "text": "to breath underwater as",
+    "color": 16777215
+   },
+   {
+    "text": "soon as you start drowning",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_ANGEL_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Angel",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Angel",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has a",
+    "color": 16777215
+   },
+   {
+    "text": "75% chance to prevent you",
+    "color": 16777215
+   },
+   {
+    "text": "from taking Fall Damage",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it has a",
+    "color": 16777215
+   },
+   {
+    "text": "75% chance to prevent you",
+    "color": 16777215
+   },
+   {
+    "text": "from taking Fall Damage",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_FIRE_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Firefighter",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Firefighter",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you Fire Resistance",
+    "color": 16777215
+   },
+   {
+    "text": "as soon as you start burning",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it will",
+    "color": 16777215
+   },
+   {
+    "text": "give you Fire Resistance",
+    "color": 16777215
+   },
+   {
+    "text": "as soon as you start burning",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_MAGICIAN_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Magician",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Magician",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 80% Luck Bonus on Enchanting",
+    "color": 16777215
+   },
+   {
+    "text": "You will sometimes get an Extra Enchantment",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 80% Luck Bonus on Enchanting",
+    "color": 16777215
+   },
+   {
+    "text": "You will sometimes get an Extra Enchantment",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_TRAVELLER_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Traveller",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Traveller",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 60% Chance for a decent",
+    "color": 16777215
+   },
+   {
+    "text": "Speed Buff when you start sprinting",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 60% Chance for a decent",
+    "color": 16777215
+   },
+   {
+    "text": "Speed Buff when you start sprinting",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_WARRIOR_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Warrior",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Warrior",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you Strength III whenever you get hit",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you Strength III whenever you get hit",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_KNIGHT_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Knight",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Knight",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 30% Chance for 5 Seconds of Regeneration",
+    "color": 16777215
+   },
+   {
+    "text": "whenever You get hit",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 30% Chance for 5 Seconds of Regeneration",
+    "color": 16777215
+   },
+   {
+    "text": "whenever You get hit",
+    "color": 16777215
+   },
+   {
+    "text": "but will then be consumed",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_CAVEMAN_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Caveman",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Caveman",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 50% chance for a decent",
+    "color": 16777215
+   },
+   {
+    "text": "Haste buff when you mine any ore",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 50% chance for a decent",
+    "color": 16777215
+   },
+   {
+    "text": "Haste buff when you mine any ore",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_WISE_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Wise",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Wise",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "any experience you obtain",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your inventory it gives",
+    "color": 16777215
+   },
+   {
+    "text": "you a 20% chance of doubling",
+    "color": 16777215
+   },
+   {
+    "text": "any experience you obtain",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_WHIRLWIND_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Whirlwind",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Whirlwind",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "Having this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory will reflect",
+    "color": 16777215
+   },
+   {
+    "text": "60% of any projectiles fired at you.",
+    "color": 16777215
+   },
+   {
+    "text": "Only a thrown Trident can pierce",
+    "color": 16777045,
+    "italic": true
+   },
+   {
+    "text": "through this layer of protection",
+    "color": 16777045,
+    "italic": true
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "Having this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory will reflect",
+    "color": 16777215
+   },
+   {
+    "text": "60% of any projectiles fired at you.",
+    "color": 16777215
+   },
+   {
+    "text": "Only a thrown Trident can pierce",
+    "color": 16777045,
+    "italic": true
+   },
+   {
+    "text": "through this layer of protection",
+    "color": 16777045,
+    "italic": true
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
+ },
+ "ENDER_WIZARD_TALISMAN": {
+  "base": "EMERALD",
+  "name": {
+   "text": "Ender Talisman of the Wizard",
+   "color": 11141290
+  },
+  "name_en": {
+   "text": "Ender Talisman of the Wizard",
+   "color": 11141290
+  },
+  "lore": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it allows you to",
+    "color": 16777215
+   },
+   {
+    "text": "obtain Fortune Level 4/5 however",
+    "color": 16777215
+   },
+   {
+    "text": "it also has a chance to lower the",
+    "color": 16777215
+   },
+   {
+    "text": "Level of some Enchantments on your Item",
+    "color": 16777215
+   }
+  ],
+  "lore_en": [
+   {
+    "text": "Ender Infused",
+    "color": 11184810,
+    "italic": true
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": ""
+   },
+   {
+    "text": "While you have this Talisman",
+    "color": 16777215
+   },
+   {
+    "text": "in your Inventory it allows you to",
+    "color": 16777215
+   },
+   {
+    "text": "obtain Fortune Level 4/5 however",
+    "color": 16777215
+   },
+   {
+    "text": "it also has a chance to lower the",
+    "color": 16777215
+   },
+   {
+    "text": "Level of some Enchantments on your Item",
+    "color": 16777215
+   }
+  ],
+  "group": "talismans2",
+  "class": "Talisman"
  }
 }

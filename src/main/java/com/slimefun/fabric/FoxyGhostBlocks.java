@@ -7,6 +7,7 @@ import java.util.Locale;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,6 +15,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.EmptyBlockGetter;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.pattern.BlockInWorld;
@@ -38,7 +40,8 @@ public final class FoxyGhostBlocks {
             var key = BuiltInRegistries.BLOCK.getKey(block);
             var state = block.defaultBlockState();
             if (!"minecraft".equals(key.getNamespace()) || !(block.asItem() instanceof BlockItem item)
-                    || item.getBlock() != block || !state.canOcclude() || !state.isSolidRender()
+                    || item.getBlock() != block || !state.isSolid()
+                    || !state.isRedstoneConductor(EmptyBlockGetter.INSTANCE, BlockPos.ZERO)
                     || EXCLUDED.contains(block)) continue;
             String base = key.getPath().toUpperCase(Locale.ROOT);
             String id = PREFIX + base;
