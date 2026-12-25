@@ -543,3 +543,18 @@ crafter kind with upstream's type mapping (ENHANCED_AUTO_CRAFTER ->
 ENHANCED_CRAFTING_TABLE, ARMOR_AUTO_CRAFTER -> ARMOR_FORGE, vanilla crafter ->
 vanilla recipes). Ingredient count is ignored in matching on both sides
 (upstream predicates test item type/identity only). No deviation found.
+
+## AutoBrewer two-potion operations (deviation fixed)
+
+Upstream `AutoBrewer.findNextRecipe` never starts an operation when both input
+slots hold potions: whichever potion is treated as the ingredient always
+carries item meta and is rejected, so nothing brews and no energy is consumed.
+The fabric port's work check treated two potions as valid work (intending a
+redundant-potion push-through that does not exist upstream - the code path for
+it was unreachable dead code), so the machine consumed energy through a full
+30s cycle and then did nothing. Fixed: two potions / two ingredients never
+count as work, matching upstream exactly. The 30 second duration, named-item
+rejection, single-potion-plus-ingredient validation and vanilla brewing
+transformations were verified matching upstream. Regression test:
+`coreauditAutoBrewerRejectsTwoPotions` (includes the positive water bottle +
+nether wart -> awkward potion control).

@@ -307,17 +307,6 @@ final class MachineSpecials {
         if (aPotion == bPotion) {
             return; // need exactly one potion + one ingredient
         }
-        if (aPotion && bPotion) {
-            // SF4 tryPushingRedundantPotion: the second potion is passed through
-            ListTag inv = state.getListOrEmpty("in");
-            ItemStack moved = Electric.decodeStack(inv.getCompoundOrEmpty(1));
-            if (!moved.isEmpty()) {
-                inv.set(1, new CompoundTag());
-                state.put("in", inv);
-                give(state, moved);
-            }
-            return;
-        }
         ItemStack potion = aPotion ? a : b;
         ItemStack ingredient = aPotion ? b : a;
         if (SlimefunItems.idOf(ingredient) != null
@@ -596,9 +585,11 @@ final class MachineSpecials {
         ItemStack b = ins.get(1);
         boolean aPotion = a.is(Items.POTION) || a.is(Items.SPLASH_POTION) || a.is(Items.LINGERING_POTION);
         boolean bPotion = b.is(Items.POTION) || b.is(Items.SPLASH_POTION) || b.is(Items.LINGERING_POTION);
+        // SF4 AutoBrewer.findNextRecipe: two potions never start an operation
+        // (the "ingredient" potion always carries meta and is rejected), and
+        // two plain ingredients are not brewable either.
         if (aPotion == bPotion) {
-            // two potions: the redundant one is pushed through (still work)
-            return aPotion && bPotion;
+            return false;
         }
         ItemStack potion = aPotion ? a : b;
         ItemStack ingredient = aPotion ? b : a;

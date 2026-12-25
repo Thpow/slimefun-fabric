@@ -3991,4 +3991,66 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 300)
+    public void coreauditAutoBrewerRejectsTwoPotions(GameTestHelper helper) {
+        // SF4 AutoBrewer: two potions in the input never start an operation -
+        // the redundant potion is rejected as a meta-carrying ingredient, no
+        // energy is consumed and nothing is brewed or moved.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.UP)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "AUTO_BREWER");
+        var state = storage.machineState(machine);
+        var water = net.minecraft.world.item.alchemy.Potions.WATER;
+        java.util.function.Supplier<ItemStack> waterBottle = () -> {
+            ItemStack b = new ItemStack(Items.POTION);
+            b.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                    new net.minecraft.world.item.alchemy.PotionContents(water));
+            return b;
+        };
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(waterBottle.get()));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(waterBottle.get()));
+        state.put("in", in);
+
+        for (int i = 0; i < 80; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        String diag = " [progress=" + state.getIntOr("progress", -1)
+                + " in=" + state.getListOrEmpty("in")
+                + " out=" + state.getListOrEmpty("out") + "]";
+        helper.assertTrue(state.getIntOr("progress", 0) == 0
+                        && state.getListOrEmpty("out").isEmpty(),
+                "two potions never start a brewing operation" + diag);
+        helper.assertTrue(state.getListOrEmpty("in").stream()
+                        .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                        .filter(st -> !st.isEmpty()).count() == 2,
+                "both potions stay in the input" + diag);
+
+        // positive control: water bottle + nether wart brews an awkward potion
+        var in2 = new net.minecraft.nbt.ListTag();
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(waterBottle.get()));
+        in2.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.NETHER_WART)));
+        state.put("in", in2);
+        state.putInt("progress", 0);
+        for (int i = 0; i < 100; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = state.getListOrEmpty("out");
+        diag = " [progress=" + state.getIntOr("progress", -1) + " out=" + out + "]";
+        helper.assertTrue(!out.isEmpty(), "water bottle + nether wart brews" + diag);
+        ItemStack brewed = com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0));
+        var contents = brewed.get(net.minecraft.core.component.DataComponents.POTION_CONTENTS);
+        helper.assertTrue(contents != null && contents.potion().map(h -> h.equals(net.minecraft.world.item.alchemy.Potions.AWKWARD)).orElse(false),
+                "the result is an awkward potion, got " + brewed + diag);
+        helper.succeed();
+    }
+
 }
