@@ -1046,19 +1046,56 @@ final class MachineSpecials {
     /** Charging bench: adds its energy-per-tick to every rechargeable item inside. */
     private static boolean chargeItems(CompoundTag state, Electric.MachineCfg cfg) {
         ListTag inv = state.getListOrEmpty("in");
-        boolean working = false;
         for (int i = 0; i < inv.size(); i++) {
             ItemStack s = Electric.decodeStack(inv.getCompoundOrEmpty(i));
             // SF4 #4184: the bench only recharges ItemStacks of exactly 1 item.
-            if (s.getCount() != 1) {
+            if (s.isEmpty() || s.getCount() != 1) {
                 continue;
             }
-            if (com.slimefun.fabric.item.Gadgets.addCharge(s, cfg.energy())) {
-                write(inv, i, s, state, "in");
-                working = true;
+            // SF4 ChargingBench: a zero-energy probe distinguishes Rechargeable
+            // items (addItemCharge is a no-op at 0 but identifies the interface).
+            ItemStack probe = s.copy();
+            if (!com.slimefun.fabric.item.Gadgets.addCharge(probe, 0)) {
+                // SF4: non-rechargeable Slimefun items are pushed to the output
+                // slots when they fit; vanilla items are left alone, and the
+                // scan continues to the next input slot either way.
+                if (com.slimefun.fabric.SlimefunItems.idOf(s) != null && fitsOut(state, s)) {
+                    give(state, s.copyWithCount(1));
+                    write(inv, i, ItemStack.EMPTY, state, "in");
+                }
+                continue;
+            }
+            // SF4: energyConsumption / 2 is added per tick; energy is drawn only
+            // when charge was actually transferred, and the scan stops at the
+            // first rechargeable item whether or not it took charge.
+            float before = com.slimefun.fabric.item.Gadgets.charge(s);
+            ItemStack chargedCopy = s.copy();
+            com.slimefun.fabric.item.Gadgets.addCharge(chargedCopy, cfg.energy() / 2F);
+            if (com.slimefun.fabric.item.Gadgets.charge(chargedCopy) > before) {
+                write(inv, i, chargedCopy, state, "in");
+                return true;
+            }
+            // Full rechargeable: ejected to the output when it fits.
+            if (fitsOut(state, s)) {
+                give(state, s.copyWithCount(1));
+                write(inv, i, ItemStack.EMPTY, state, "in");
+            }
+            return false;
+        }
+        return false;
+    }
+
+    private static boolean fitsOut(CompoundTag state, ItemStack stack) {
+        ListTag out = state.getListOrEmpty("out");
+        for (int i = 0; i < 6; i++) {
+            ItemStack cur = i < out.size() ? Electric.decodeStack(out.getCompoundOrEmpty(i)) : ItemStack.EMPTY;
+            if (cur.isEmpty()
+                    || (ItemStack.isSameItemSameComponents(cur, stack)
+                            && cur.getCount() + stack.getCount() <= cur.getMaxStackSize())) {
+                return true;
             }
         }
-        return working;
+        return false;
     }
 
     /** crop_growth_accelerator_blocks: #crops + beetroots, carrots, potatoes,

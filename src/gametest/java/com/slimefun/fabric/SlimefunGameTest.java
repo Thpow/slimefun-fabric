@@ -3834,4 +3834,61 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 120)
+    public void coreauditChargingBenchUpstreamSemantics(GameTestHelper helper) {
+        // SF4 ChargingBench: rechargeable items take energyConsumption/2 per tick
+        // and are ejected to the output once full; non-rechargeable Slimefun
+        // items are ejected immediately; vanilla items are left in the input.
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        BlockPos center = helper.absolutePos(new BlockPos(4, 2, 4));
+        coreauditPlace(helper, center, "ENERGY_REGULATOR");
+        for (var dir : List.of(net.minecraft.core.Direction.WEST, net.minecraft.core.Direction.NORTH,
+                net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.UP)) {
+            String gen = coreauditPlace(helper, center.relative(dir), "COAL_GENERATOR");
+            storage.machineState(gen).putInt("fuelLeft", 1000);
+        }
+        String machine = coreauditPlace(helper, center.east(), "CHARGING_BENCH");
+        var state = storage.machineState(machine);
+        ItemStack jetpack = com.slimefun.fabric.SlimefunItems.stack("DURALUMIN_JETPACK");
+        ItemStack fertilizer = com.slimefun.fabric.SlimefunItems.stack("FERTILIZER");
+        helper.assertTrue(jetpack != null && !jetpack.isEmpty(), "duralumin jetpack exists");
+        helper.assertTrue(fertilizer != null && !fertilizer.isEmpty(), "fertilizer exists");
+        com.slimefun.fabric.electric.Electric.captureRegistries(server.registryAccess());
+        var in = new net.minecraft.nbt.ListTag();
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(jetpack));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(fertilizer));
+        in.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.DIRT)));
+        state.put("in", in);
+
+        for (int i = 0; i < 60; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var out = state.getListOrEmpty("out");
+        String diag = " [in=" + state.getListOrEmpty("in") + " out=" + out
+                + " charge=" + storage.charge(machine) + "]";
+        // the non-rechargeable fertilizer is pushed to the output
+        helper.assertTrue(out.stream()
+                        .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                        .anyMatch(st -> com.slimefun.fabric.SlimefunItems.idOf(st) != null
+                                && com.slimefun.fabric.SlimefunItems.idOf(st).equals("FERTILIZER")),
+                "non-rechargeable slimefun items are ejected to the output" + diag);
+        // the jetpack fills to exactly its 20 J capacity and is ejected when full
+        ItemStack outJet = out.stream()
+                .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                .filter(st -> "DURALUMIN_JETPACK".equals(com.slimefun.fabric.SlimefunItems.idOf(st)))
+                .findFirst().orElse(ItemStack.EMPTY);
+        helper.assertTrue(!outJet.isEmpty(),
+                "a full jetpack is ejected to the output slots" + diag);
+        helper.assertTrue(com.slimefun.fabric.item.Gadgets.charge(outJet) == 20.0f,
+                "the jetpack charge caps at its 20 J capacity, got "
+                        + com.slimefun.fabric.item.Gadgets.charge(outJet) + diag);
+        // the vanilla dirt is never ejected and never charged
+        helper.assertTrue(state.getListOrEmpty("in").stream()
+                        .map(t -> com.slimefun.fabric.electric.Electric.decodeStack((net.minecraft.nbt.CompoundTag) t))
+                        .anyMatch(st -> st.is(Items.DIRT)),
+                "vanilla items stay in the input" + diag);
+        helper.succeed();
+    }
+
 }

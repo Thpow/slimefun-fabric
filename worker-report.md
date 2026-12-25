@@ -445,3 +445,24 @@ verified matching upstream already. Regression test:
 outcome is iteration-order dependent in both implementations because MC 26.3
 backs `ItemEnchantments` with a non-ordered Object2IntOpenHashMap, so the test
 covers the deterministic happy path rather than the poison edge case).
+
+## ChargingBench (multiple deviations fixed)
+
+Upstream `ChargingBench` vs the fabric port:
+1. **Charge rate halved**: upstream adds `energyConsumption / 2F` per tick to the
+   item; fabric added the full consumption - items charged twice as fast.
+2. **One rechargeable item per tick**: upstream's scan stops at the first
+   rechargeable item in the input whether or not it took charge; fabric charged
+   every item in every slot each tick - up to 6x throughput.
+3. **Full items are ejected**: upstream pushes a fully-charged rechargeable to
+   the output slots when it fits, freeing the bench; fabric left items in the
+   input forever once full.
+4. **Non-rechargeable pass-through**: upstream pushes non-rechargeable Slimefun
+   items (but never vanilla items) to the output when they fit; fabric left
+   them blocking input slots forever.
+5. **Energy only drawn on transfer**: upstream removes network charge only when
+   charge was actually added to an item; fabric drew energy whenever any
+   rechargeable item was present, even full ones.
+Also verified matching upstream: the count-exactly-1 requirement (SF4 #4184),
+the no-charge no-work gate. Regression test:
+`coreauditChargingBenchUpstreamSemantics`.
