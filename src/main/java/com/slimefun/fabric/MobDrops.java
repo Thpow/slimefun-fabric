@@ -7,8 +7,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +25,8 @@ public final class MobDrops {
     public static void init() {
         for (JsonElement el : SlimefunData.recipes) {
             var r = el.getAsJsonObject();
-            if (!"MOB_DROP".equals(r.get("type").getAsString())) {
+            if (!"MOB_DROP".equals(r.get("type").getAsString())
+                    || ExtraHeadsMechanics.isHeadRecipe(r)) {
                 continue;
             }
             JsonElement center = r.getAsJsonArray("grid").get(4);

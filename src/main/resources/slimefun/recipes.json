@@ -1420,7 +1420,7 @@
    null,
    null
   ],
-  "chance": 0.1
+  "chance": 0.75
  },
  {
   "type": "ENHANCED_CRAFTING_TABLE",

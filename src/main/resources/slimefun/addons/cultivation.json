@@ -30207,27 +30207,6 @@
         null,
         null,
         {
-          "mob": "cow",
-          "count": 1
-        },
-        null,
-        null,
-        null,
-        null
-      ],
-      "chance": 0.05
-    },
-    {
-      "type": "MOB_DROP",
-      "group": "cultivation_plants",
-      "out": "CLT_PLANT_LIGHT",
-      "outCount": 1,
-      "grid": [
-        null,
-        null,
-        null,
-        null,
-        {
           "mob": "mooshroom",
           "count": 1
         },
@@ -30764,7 +30743,7 @@
         null,
         null
       ],
-      "chance": 0.05
+      "chance": 0.2
     },
     {
       "type": "MOB_DROP",
@@ -30785,7 +30764,7 @@
         null,
         null
       ],
-      "chance": 0.05
+      "chance": 0.2
     },
     {
       "type": "MOB_DROP",
@@ -30806,7 +30785,7 @@
         null,
         null
       ],
-      "chance": 0.05
+      "chance": 0.2
     },
     {
       "type": "MOB_DROP",
@@ -30827,7 +30806,7 @@
         null,
         null
       ],
-      "chance": 0.05
+      "chance": 0.2
     },
     {
       "type": "INTERACT",

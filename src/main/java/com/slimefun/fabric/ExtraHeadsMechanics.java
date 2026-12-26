@@ -1,9 +1,9 @@
 package com.slimefun.fabric;
 
+import com.google.gson.JsonObject;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -11,8 +11,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 
 /**
- * ExtraHeads addon mechanics: 5% chance to drop mob heads on player kills,
- * multiplied by 1.8 when killed with SWORD_OF_BEHEADING.
+ * ExtraHeads addon mechanics: 5% chance to drop mob heads,
+ * multiplied by 1.8 when the credited player holds SWORD_OF_BEHEADING.
  * 
  * Upstream: io.github.thebusybiscuit.extraheads.listeners.HeadListener
  * - Base chance: 5% (configurable, default in config.yml)
@@ -27,6 +27,10 @@ public final class ExtraHeadsMechanics implements ModInitializer {
     private static final double BASE_CHANCE = 5.0;
     private static final double BEHEADING_MULTIPLIER = 1.8;
 
+    static boolean isHeadRecipe(JsonObject recipe) {
+        return recipe.has("group") && "extra_heads".equals(recipe.get("group").getAsString());
+    }
+
     @Override
     public void onInitialize() {
         ServerLivingEntityEvents.AFTER_DEATH.register(ExtraHeadsMechanics::onKill);
@@ -36,11 +40,6 @@ public final class ExtraHeadsMechanics implements ModInitializer {
         if (!(entity.level() instanceof ServerLevel level)) {
             return;
         }
-        Player killer = entity.getKillCredit() instanceof Player p ? p : null;
-if (killer == null) {
-    return;
-}
-
         // Find matching MOB_DROP recipe for this entity type
         EntityType<?> type = entity.getType();
         String sfHeadId = findHeadForEntity(type);
@@ -55,11 +54,11 @@ if (killer == null) {
 
         // Calculate chance: base 5%, multiplied by 1.8 if using Sword of Beheading
         double chance = BASE_CHANCE;
-        if (killer instanceof ServerPlayer serverPlayer) {
-            ItemStack weapon = serverPlayer.getMainHandItem();
-            if ("SWORD_OF_BEHEADING".equals(SlimefunItems.idOf(weapon))) {
-                chance *= BEHEADING_MULTIPLIER;
-            }
+        Player killer = entity.getLastHurtByPlayer();
+        if (killer != null
+                && "SWORD_OF_BEHEADING".equals(SlimefunItems.idOf(killer.getMainHandItem()))
+                && !SlimefunItems.disabledFor(level.getServer(), "SWORD_OF_BEHEADING")) {
+            chance *= BEHEADING_MULTIPLIER;
         }
 
         // Roll and drop
@@ -73,7 +72,7 @@ if (killer == null) {
 
     /**
      * Find the Slimefun head item ID for the given entity type by scanning
-     * MOB_DROP recipes loaded by MobDrops.init(). Returns null if no match.
+     * MOB_DROP recipes in the guide. Returns null if no match.
      */
     private static String findHeadForEntity(EntityType<?> type) {
         var key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
@@ -86,7 +85,7 @@ String entityId = key.toString();
         for (var el : SlimefunData.recipes) {
             var r = el.getAsJsonObject();
             if (!"MOB_DROP".equals(r.get("type").getAsString())
-                    || !"extra_heads".equals(r.get("group").getAsString())) {
+                    || !isHeadRecipe(r)) {
                 continue;
             }
             var center = r.getAsJsonArray("grid").get(4);

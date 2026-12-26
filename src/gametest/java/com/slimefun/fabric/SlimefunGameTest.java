@@ -2969,6 +2969,53 @@ public final class SlimefunGameTest {
             helper.succeed();
         });
     }
+
+    @GameTest
+    public void ironGolemMeleeDropsBasicCircuitBoardsAtUpstreamRate(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var source = player.damageSources().playerAttack(player);
+        long boards = killIronGolemsAndCountBoards(helper, source, 64);
+        helper.assertTrue(boards >= 26 && boards <= 61,
+                "expected roughly 48 circuit boards from 64 melee kills, got " + boards);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ironGolemKilledByPlayerArrowDropsBasicCircuitBoard(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var arrow = new Arrow(helper.getLevel(), player, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
+        var source = player.damageSources().arrow(arrow, arrow.getOwner());
+        long boards = killIronGolemsAndCountBoards(helper, source, 16);
+        helper.assertTrue(boards > 0, "expected circuit boards from player-owned arrow kills");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void ironGolemWithoutPlayerKillCreditDoesNotDropBasicCircuitBoard(GameTestHelper helper) {
+        long boards = killIronGolemsAndCountBoards(helper, helper.getLevel().damageSources().generic(), 16);
+        helper.assertTrue(boards == 0, "kills without player credit dropped " + boards + " circuit boards");
+        helper.succeed();
+    }
+
+    private static long killIronGolemsAndCountBoards(GameTestHelper helper,
+            net.minecraft.world.damagesource.DamageSource source, int count) {
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (int i = 0; i < count; i++) {
+            var golem = helper.spawnWithNoFreeWill(EntityTypes.IRON_GOLEM, pos);
+            golem.hurtServer(level, source, 1000.0f);
+            helper.assertTrue(golem.isDeadOrDying(), "iron golem should die");
+        }
+        return countMobDropItems(helper, pos, "BASIC_CIRCUIT_BOARD");
+    }
+
+    private static long countMobDropItems(GameTestHelper helper, BlockPos pos, String itemId) {
+        return helper.getLevel().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new AABB(helper.absolutePos(pos)).inflate(2),
+                drop -> itemId.equals(SlimefunItems.idOf(drop.getItem())))
+                .stream().mapToLong(drop -> drop.getItem().getCount()).sum();
+    }
+
     /** SoulJars upstream kill flow: an empty jar is consumed only when no
      *  matching typed jar exists; the typed jar then progresses visibly. */
     @GameTest(maxTicks = 80)
@@ -5369,6 +5416,42 @@ public final class SlimefunGameTest {
                     "extraheads: expected statistical head drops (mean 27 in 300 kills), got " + heads);
             helper.succeed();
         });
+    }
+
+    @GameTest
+    public void extraHeadsDropWithoutPlayerKillCredit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = new BlockPos(2, 2, 2);
+        for (int i = 0; i < 256; i++) {
+            var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, pos);
+            husk.hurtServer(level, level.damageSources().fall(), 1000.0f);
+            helper.assertTrue(husk.isDeadOrDying(), "husk should die");
+        }
+        long heads = countMobDropItems(helper, pos, "HUSK_HEAD");
+        helper.assertTrue(heads > 0, "expected husk heads from deaths without player credit");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void extraHeadsNeverDropsTwoHeadsFromOneKill(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayer(GameType.SURVIVAL);
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.MAINHAND,
+                SlimefunItems.stack("SWORD_OF_BEHEADING"));
+        var source = player.damageSources().playerAttack(player);
+        BlockPos pos = new BlockPos(2, 2, 2);
+        var area = new AABB(helper.absolutePos(pos)).inflate(2);
+        for (int i = 0; i < 400; i++) {
+            var husk = helper.spawnWithNoFreeWill(EntityTypes.HUSK, pos);
+            husk.hurtServer(level, source, 1000.0f);
+            helper.assertTrue(husk.isDeadOrDying(), "husk should die");
+            var heads = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area,
+                    drop -> "HUSK_HEAD".equals(SlimefunItems.idOf(drop.getItem())));
+            helper.assertTrue(heads.stream().mapToInt(drop -> drop.getItem().getCount()).sum() <= 1,
+                    "one husk kill dropped multiple custom heads");
+            heads.forEach(drop -> drop.discard());
+        }
+        helper.succeed();
     }
 
     @GameTest
