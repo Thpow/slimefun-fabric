@@ -13,6 +13,7 @@ import com.slimefun.fabric.SupremeMobTechCards;
 import com.slimefun.fabric.TranscendenceMachines;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.item.ItemStackNbt;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -28,7 +29,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
-import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -1487,7 +1487,7 @@ public final class Electric {
         if (hit != null && hit[0] == tag) {
             return ((ItemStack) hit[1]).copy();
         }
-        ItemStack decoded = decodeStackUncached(tag);
+        ItemStack decoded = ItemStackNbt.decode(tag).orElse(ItemStack.EMPTY);
         if (!decoded.isEmpty()) {
             if (DECODE_CACHE.size() > 8192) {
                 DECODE_CACHE.clear();
@@ -1497,29 +1497,11 @@ public final class Electric {
         return decoded;
     }
 
-    private static ItemStack decodeStackUncached(CompoundTag tag) {
-        var provider = SlimefunItems.registryAccess;
-        if (provider != null) {
-            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, provider);
-            return ItemStack.OPTIONAL_CODEC.parse(ops, tag).result().orElse(ItemStack.EMPTY);
-        }
-        return ItemStack.OPTIONAL_CODEC.parse(NbtOps.INSTANCE, tag).result().orElse(ItemStack.EMPTY);
-    }
-
     public static CompoundTag encodeStack(ItemStack stack) {
         if (stack.isEmpty()) {
             return new CompoundTag();
         }
-        var provider = SlimefunItems.registryAccess;
-        if (provider != null) {
-            var ops = net.minecraft.resources.RegistryOps.create(net.minecraft.nbt.NbtOps.INSTANCE, provider);
-            return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(ops, stack)
-                    .result()
-                    .orElse(new CompoundTag());
-        }
-        return (CompoundTag) ItemStack.OPTIONAL_CODEC.encodeStart(NbtOps.INSTANCE, stack)
-                .result()
-                .orElse(new CompoundTag());
+        return ItemStackNbt.encode(stack).orElseGet(CompoundTag::new);
     }
 
     public static void writeSlot(ListTag list, int i, ItemStack stack) {
