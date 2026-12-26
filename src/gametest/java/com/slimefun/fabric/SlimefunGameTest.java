@@ -13,6 +13,8 @@ import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.guide.GuideGui;
 import com.slimefun.fabric.guide.GuideMenu;
 import com.slimefun.fabric.item.ArmorEffects;
+import com.slimefun.fabric.item.BackpackMenu;
+import com.slimefun.fabric.item.Backpacks;
 import com.slimefun.fabric.item.Radiation;
 import com.slimefun.fabric.item.Tools;
 import com.slimefun.fabric.electric.Electric;
@@ -128,6 +130,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
@@ -140,6 +143,7 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.component.CustomModelData;
@@ -1713,6 +1717,175 @@ public final class SlimefunGameTest {
                 contents[7] != null && contents[7].is(Items.DIAMOND) && contents[7].getCount() == 13,
                 "backpack slot 7 should hold 13 diamonds");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void backpackReopensWithExactEnchantedItems(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        var bag = SlimefunItems.stack("SMALL_BACKPACK");
+        ItemStack[] expected = {
+                SlimefunItems.stack("COBALT_PICKAXE"),
+                enchantedStorageItem(helper, Items.FLINT_AND_STEEL, 10),
+                enchantedStorageItem(helper, Items.TURTLE_HELMET, 3),
+                new ItemStack(Items.STRAW_BED),
+                ItemStack.EMPTY
+        };
+        var unbreaking = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.UNBREAKING);
+        helper.assertTrue("COBALT_PICKAXE".equals(SlimefunItems.idOf(expected[0]))
+                        && expected[0].getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY)
+                                .getLevel(unbreaking) == 10,
+                "the stock Cobalt Pickaxe must have Slimefun identity and Unbreaking X");
+        Backpacks.open(player, bag);
+        helper.assertTrue(player.containerMenu instanceof BackpackMenu, "backpack must open");
+        var inventory = ((BackpackMenu) player.containerMenu).getContainer();
+        for (int slot = 0; slot < expected.length; slot++) {
+            inventory.setItem(slot, expected[slot].copy());
+        }
+        player.closeContainer();
+        Backpacks.open(player, bag);
+        helper.assertTrue(player.containerMenu instanceof BackpackMenu, "backpack must reopen");
+        var reopened = ((BackpackMenu) player.containerMenu).getContainer();
+        for (int slot = 0; slot < expected.length; slot++) {
+            assertExactStoredItem(helper, expected[slot], reopened.getItem(slot), "backpack slot " + slot);
+        }
+        player.closeContainer();
+        SlimefunStorage.get(helper.getLevel().getServer()).deleteBackpack(Backpacks.boundId(bag));
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void blockInventoryReopensWithExactEnchantedItems(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var storage = SlimefunStorage.get(level.getServer());
+        String key = placePhysical(helper, storage, level.dimension().identifier().toString(), 1, 1, "IRON_CHEST");
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        var use = UseBlockCallback.EVENT.invoker();
+        var pickaxe = SlimefunItems.stack("COBALT_PICKAXE");
+        var flint = enchantedStorageItem(helper, Items.FLINT_AND_STEEL, 10);
+        use.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu instanceof ChestMenu, "Slimefun chest must open");
+        var inventory = ((ChestMenu) player.containerMenu).getContainer();
+        inventory.setItem(1, pickaxe.copy());
+        inventory.setItem(4, flint.copy());
+        player.closeContainer();
+        use.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.containerMenu instanceof ChestMenu, "Slimefun chest must reopen");
+        var reopened = ((ChestMenu) player.containerMenu).getContainer();
+        assertExactStoredItem(helper, pickaxe, reopened.getItem(1), "Slimefun chest pickaxe");
+        assertExactStoredItem(helper, flint, reopened.getItem(4), "Slimefun chest flint and steel");
+        assertExactStoredItem(helper, ItemStack.EMPTY, reopened.getItem(0), "empty Slimefun chest slot");
+        player.closeContainer();
+        storage.deleteBlockInventory(key);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void ancientPedestalReturnsExactEnchantedOffering(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        Researches.unlockAll(player);
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 1, 1));
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        placePhysical(helper, storage, dim, 1, 1, "ANCIENT_PEDESTAL");
+        var hit = new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false);
+        var use = UseBlockCallback.EVENT.invoker();
+        var pickaxe = SlimefunItems.stack("COBALT_PICKAXE");
+        player.setItemInHand(InteractionHand.MAIN_HAND, pickaxe.copy());
+        use.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getMainHandItem().isEmpty(), "deposit must consume the offering from the hand");
+        assertExactStoredItem(helper, pickaxe, storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()),
+                "stored pedestal offering");
+        use.interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(player.getInventory().contains(pickaxe), "the pedestal must return the exact offering");
+        helper.assertTrue(storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()).isEmpty(),
+                "the pedestal must be empty after retrieval");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void networkCellPreservesAndSeparatesEnchantedItems(GameTestHelper helper) {
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String root = networksPlace(helper, 1, 1, "NTW_CONTROLLER");
+        networksPlace(helper, 2, 1, "NTW_CELL");
+        var network = NetworksMechanics.discover(storage, root, 200);
+        var pickaxe = SlimefunItems.stack("COBALT_PICKAXE");
+        var flint = enchantedStorageItem(helper, Items.FLINT_AND_STEEL, 10);
+        var otherFlint = enchantedStorageItem(helper, Items.FLINT_AND_STEEL, 11);
+        helper.assertTrue(NetworksMechanics.contents(storage, network).isEmpty(), "new cell must be empty");
+        for (ItemStack stack : List.of(pickaxe, flint, flint, otherFlint)) {
+            helper.assertTrue(NetworksMechanics.insert(storage, network, stack).isEmpty(), "cell must accept " + stack);
+        }
+        var contents = NetworksMechanics.contents(storage, network);
+        helper.assertTrue(contents.size() == 3 && contents.stream().anyMatch(entry ->
+                        ItemStack.matches(entry.stack(), flint) && entry.amount() == 2)
+                        && contents.stream().anyMatch(entry ->
+                                ItemStack.matches(entry.stack(), otherFlint) && entry.amount() == 1),
+                "identical stacks must aggregate but different enchantment levels must remain separate");
+        for (ItemStack stack : List.of(pickaxe, flint, flint, otherFlint)) {
+            assertExactStoredItem(helper, stack, NetworksMechanics.extract(storage, network, stack, 1),
+                    "network cell extraction");
+        }
+        helper.assertTrue(NetworksMechanics.contents(storage, network).isEmpty(), "cell must be empty after extraction");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void backpackSkipsMissingAndMalformedStoredStacks(GameTestHelper helper) {
+        var bagId = java.util.UUID.randomUUID();
+        var missing = new CompoundTag();
+        missing.putInt("slot", 1);
+        var malformed = new CompoundTag();
+        malformed.putInt("slot", 2);
+        var invalidStack = new CompoundTag();
+        invalidStack.putString("id", "minecraft:not_a_real_item");
+        malformed.put("stack", invalidStack);
+        var valid = new CompoundTag();
+        valid.putInt("slot", 3);
+        var legacyStack = new CompoundTag();
+        legacyStack.putString("id", "minecraft:diamond");
+        legacyStack.putInt("count", 4);
+        valid.put("stack", legacyStack);
+        var entries = new ListTag();
+        entries.add(missing);
+        entries.add(malformed);
+        entries.add(valid);
+        var bag = new CompoundTag();
+        bag.put("items", entries);
+        var bags = new CompoundTag();
+        bags.put(bagId.toString(), bag);
+        var data = new CompoundTag();
+        data.put("backpacks", bags);
+        var saved = new CompoundTag();
+        saved.put("slimefun", data);
+        var ops = helper.getLevel().registryAccess().createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE);
+        var storage = SlimefunStorage.TYPE.codec().parse(ops, saved).getOrThrow();
+        var contents = new ItemStack[9];
+        storage.readBackpack(bagId, contents, contents.length);
+        helper.assertTrue(contents[1] == null && contents[2] == null, "invalid slots must be skipped");
+        assertExactStoredItem(helper, new ItemStack(Items.DIAMOND, 4), contents[3], "valid legacy slot");
+        helper.succeed();
+    }
+
+    private static ItemStack enchantedStorageItem(GameTestHelper helper, Item item, int level) {
+        var enchantments = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        enchantments.set(helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
+                .getOrThrow(Enchantments.UNBREAKING), level);
+        var stack = new ItemStack(item);
+        stack.set(DataComponents.ENCHANTMENTS, enchantments.toImmutable());
+        return stack;
+    }
+
+    private static void assertExactStoredItem(GameTestHelper helper, ItemStack expected, ItemStack actual, String label) {
+        helper.assertTrue(actual != null && ItemStack.matches(expected, actual)
+                        && java.util.Objects.equals(SlimefunItems.idOf(expected), SlimefunItems.idOf(actual)),
+                label + " must retain its item, count, Slimefun ID, and components");
     }
 
     /** Placed slimefun blocks keep their id in world storage. */

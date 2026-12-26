@@ -4,6 +4,7 @@ import com.google.gson.JsonParser;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.item.ItemStackNbt;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -29,6 +30,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -56,6 +58,7 @@ import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.ItemLore;
@@ -1207,7 +1210,7 @@ public final class NetworksMechanics implements ModInitializer {
     /** Aggregated contents: cells + greedy stores + monitor containers. */
     private static List<StoredItem> networkContents(SlimefunStorage storage,
             ServerLevel level, Scan scan) {
-        Map<String, StoredItem> contents = new HashMap<>();
+        Map<ItemKey, StoredItem> contents = new HashMap<>();
         for (String k : scan.withholding()) accumulate(contents, nodeSlot(storage, k, OUTPUT));
         for (String cellKey : scan.cells()) {
             for (ItemStack stack : readCell(storage, cellKey)) {
@@ -1350,17 +1353,14 @@ public final class NetworksMechanics implements ModInitializer {
         return extracted;
     }
 
-    private static void accumulate(Map<String, StoredItem> contents, ItemStack stack) {
+    private record ItemKey(Item item, DataComponentPatch components) {}
+
+    private static void accumulate(Map<ItemKey, StoredItem> contents, ItemStack stack) {
         if (stack.isEmpty()) {
             return;
         }
-        ItemStack key = stack.copyWithCount(1);
-        String fingerprint = ItemStack.OPTIONAL_CODEC
-                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, key)
-                .result()
-                .map(Tag::toString)
-                .orElse("");
-        contents.merge(fingerprint, new StoredItem(key, stack.getCount()), (left, right) -> {
+        var key = new ItemKey(stack.getItem(), stack.getComponentsPatch());
+        contents.merge(key, new StoredItem(stack.copyWithCount(1), stack.getCount()), (left, right) -> {
             long sum = (long) left.amount() + right.amount();
             return new StoredItem(left.stack(), (int) Math.min(Integer.MAX_VALUE, sum));
         });
@@ -2591,7 +2591,7 @@ public final class NetworksMechanics implements ModInitializer {
 
     /** Returns an aggregated snapshot of the cell contents, preserving exact item components. */
     public static List<StoredItem> contents(SlimefunStorage storage, NetworkSnapshot network) {
-        Map<String, StoredItem> contents = new HashMap<>();
+        Map<ItemKey, StoredItem> contents = new HashMap<>();
         for (String cellKey : network.cellKeys()) {
             for (ItemStack stack : readCell(storage, cellKey)) {
                 accumulate(contents, stack);
@@ -2610,11 +2610,10 @@ public final class NetworksMechanics implements ModInitializer {
                 if (index < 0 || index >= slots.length) {
                     return;
                 }
-                slot.getCompound("stack")
-                        .flatMap(encoded -> ItemStack.OPTIONAL_CODEC
-                                .parse(net.minecraft.nbt.NbtOps.INSTANCE, encoded)
-                                .result())
-                        .ifPresent(stack -> slots[index] = stack);
+                Tag encoded = slot.get("stack");
+                if (encoded != null) {
+                    ItemStackNbt.decode(encoded).ifPresent(stack -> slots[index] = stack);
+                }
             });
         }
         return slots;
@@ -2628,11 +2627,10 @@ public final class NetworksMechanics implements ModInitializer {
             }
             CompoundTag entry = new CompoundTag();
             entry.putInt("slot", i);
-            ItemStack.OPTIONAL_CODEC
-                    .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, slots[i])
-                    .result()
-                    .ifPresent(encoded -> entry.put("stack", encoded));
-            entries.add(entry);
+            ItemStackNbt.encode(slots[i]).ifPresent(encoded -> {
+                entry.put("stack", encoded);
+                entries.add(entry);
+            });
         }
         storage.machineState(CELL_STATE_PREFIX + cellKey).put("items", entries);
         storage.touchMachines();

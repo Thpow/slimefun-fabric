@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.slimefun.fabric.item.ItemStackNbt;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
@@ -206,10 +207,8 @@ public final class SlimefunStorage extends SavedData {
                 if (idx < 0 || idx >= size || idx >= out.length) {
                     return;
                 }
-                slot.getCompound("stack")
-                        .flatMap(st -> ItemStack.OPTIONAL_CODEC
-                                .parse(net.minecraft.nbt.NbtOps.INSTANCE, st)
-                                .result())
+                Optional.ofNullable(slot.get("stack"))
+                        .flatMap(ItemStackNbt::decode)
                         .ifPresent(s -> out[idx] = s);
             });
         }
@@ -224,11 +223,10 @@ public final class SlimefunStorage extends SavedData {
             }
             CompoundTag slot = new CompoundTag();
             slot.putInt("slot", i);
-            ItemStack.OPTIONAL_CODEC
-                    .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack)
-                    .result()
-                    .ifPresent(enc -> slot.put("stack", enc));
-            items.add(slot);
+            ItemStackNbt.encode(stack).ifPresent(encoded -> {
+                slot.put("stack", encoded);
+                items.add(slot);
+            });
         }
         CompoundTag bags = data.getCompoundOrEmpty("backpacks");
         CompoundTag bag = new CompoundTag();
@@ -255,10 +253,8 @@ public final class SlimefunStorage extends SavedData {
             t.asCompound().ifPresent(slot -> {
                 int idx = slot.getIntOr("slot", -1);
                 if (idx >= 0 && idx < out.length) {
-                    slot.getCompound("stack")
-                            .flatMap(st -> ItemStack.OPTIONAL_CODEC
-                                    .parse(net.minecraft.nbt.NbtOps.INSTANCE, st)
-                                    .result())
+                    Optional.ofNullable(slot.get("stack"))
+                            .flatMap(ItemStackNbt::decode)
                             .ifPresent(stack -> out[idx] = stack);
                 }
             });
@@ -274,11 +270,10 @@ public final class SlimefunStorage extends SavedData {
             }
             CompoundTag slot = new CompoundTag();
             slot.putInt("slot", i);
-            ItemStack.OPTIONAL_CODEC
-                    .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, stack)
-                    .result()
-                    .ifPresent(encoded -> slot.put("stack", encoded));
-            items.add(slot);
+            ItemStackNbt.encode(stack).ifPresent(encoded -> {
+                slot.put("stack", encoded);
+                items.add(slot);
+            });
         }
         CompoundTag inventories = data.getCompoundOrEmpty("block_inventories");
         CompoundTag inventory = new CompoundTag();
@@ -428,8 +423,8 @@ public final class SlimefunStorage extends SavedData {
     /** @return the item displayed on the pedestal, or null. */
     public ItemStack pedestalItem(String dim, int x, int y, int z) {
         CompoundTag p = data.getCompoundOrEmpty("pedestals").getCompoundOrEmpty(blockKey(dim, x, y, z));
-        return p.getCompound("item")
-                .flatMap(t -> ItemStack.OPTIONAL_CODEC.parse(net.minecraft.nbt.NbtOps.INSTANCE, t).result())
+        return Optional.ofNullable(p.get("item"))
+                .flatMap(ItemStackNbt::decode)
                 .orElse(ItemStack.EMPTY);
     }
 
@@ -441,10 +436,7 @@ public final class SlimefunStorage extends SavedData {
 
     public void setPedestal(String dim, int x, int y, int z, ItemStack item, String displayUuid) {
         CompoundTag ped = new CompoundTag();
-        ItemStack.OPTIONAL_CODEC
-                .encodeStart(net.minecraft.nbt.NbtOps.INSTANCE, item)
-                .result()
-                .ifPresent(t -> ped.put("item", t));
+        ItemStackNbt.encode(item).ifPresent(t -> ped.put("item", t));
         ped.putString("display", displayUuid);
         CompoundTag peds = data.getCompoundOrEmpty("pedestals");
         peds.put(blockKey(dim, x, y, z), ped);
