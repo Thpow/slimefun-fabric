@@ -10377,6 +10377,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void cultivationMalformedBucketRecipesDoNotPreventVanillaFill(GameTestHelper helper) {
+        var recipes = com.google.gson.JsonParser.parseString("""
+                [
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":null,"bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":"1","bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":2,"bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":null},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":"minecraft:water"},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":[]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":["minecraft:water","bad id"]}
+                ]
+                """).getAsJsonArray();
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var hand = InteractionHand.MAIN_HAND;
+        var source = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(source, Blocks.WATER.defaultBlockState());
+        aimWateringCanDown(player, source, 2);
+        player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+        try {
+            CultivationMechanics.loadBucketDrops(recipes);
+            helper.assertTrue(player.gameMode.useItem(player, level, player.getItemInHand(hand), hand).consumesAction()
+                            && player.getItemInHand(hand).is(Items.WATER_BUCKET) && primalBucketDrops(player).isEmpty(),
+                    "invalid bucketing recipes must be skipped without affecting vanilla pickup");
+        } finally {
+            CultivationMechanics.loadBucketDrops(SlimefunData.recipes);
+        }
+        helper.succeed();
+    }
+
     private static List<ItemEntity> primalBucketDrops(ServerPlayer player) {
         return player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(1),
                 entity -> {

@@ -35,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -43,6 +44,7 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -345,19 +347,38 @@ public final class CultivationMechanics implements ModInitializer {
 
     private static final Map<Block, List<BucketDrop>> BUCKET_DROPS = new HashMap<>();
 
-    private static void loadBucketDrops() {
+    static void loadBucketDrops(Iterable<JsonElement> recipes) {
         BUCKET_DROPS.clear();
-        for (JsonElement element : SlimefunData.recipes) {
+        recipes: for (JsonElement element : recipes) {
             var recipe = element.getAsJsonObject();
             if (!"BUCKETING".equals(recipe.get("type").getAsString())) {
                 continue;
             }
+            var probability = recipe.get("chance");
+            var sources = recipe.get("bucketSources");
+            if (probability == null || !probability.isJsonPrimitive()
+                    || !probability.getAsJsonPrimitive().isNumber()
+                    || sources == null || !sources.isJsonArray() || sources.getAsJsonArray().isEmpty()) {
+                continue;
+            }
+            double chance = probability.getAsDouble();
+            if (!(chance > 0 && chance <= 1)) {
+                continue;
+            }
+            Set<Block> blocks = new HashSet<>();
+            for (JsonElement source : sources.getAsJsonArray()) {
+                var id = source.isJsonPrimitive() && source.getAsJsonPrimitive().isString()
+                        ? Identifier.tryParse(source.getAsString()) : null;
+                var block = id == null ? null : BuiltInRegistries.BLOCK.getValue(id);
+                if (!(block instanceof BucketPickup) || !blocks.add(block)) {
+                    continue recipes;
+                }
+            }
             var drop = new BucketDrop(recipe.get("out").getAsString(),
                     recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1,
-                    recipe.get("chance").getAsDouble());
-            for (JsonElement source : recipe.getAsJsonArray("bucketSources")) {
-                BuiltInRegistries.BLOCK.get(Identifier.parse(source.getAsString())).ifPresent(block ->
-                        BUCKET_DROPS.computeIfAbsent(block.value(), k -> new ArrayList<>()).add(drop));
+                    chance);
+            for (Block block : blocks) {
+                BUCKET_DROPS.computeIfAbsent(block, k -> new ArrayList<>()).add(drop);
             }
         }
     }
@@ -377,7 +398,7 @@ public final class CultivationMechanics implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        loadBucketDrops();
+        loadBucketDrops(SlimefunData.recipes);
         CultivationBreedingDocuments.register();
         CultivationFood.register();
         CultivationSeedPack.register();
