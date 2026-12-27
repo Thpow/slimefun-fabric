@@ -168,6 +168,16 @@ public final class GalactifunSpace {
                     species(net.minecraft.world.entity.EntityTypes.EVOKER, "TITAN_KING", "Titan King", 300, 0.1, 0),
                     species(net.minecraft.world.entity.EntityTypes.PHANTOM, "SKYWHALE", "Skywhale", 100, 3, 2)));
 
+    private static final String ALIEN_SPECIES_TAG = "slimefun:galactifun_alien/";
+
+    static void markAlien(Entity entity, String species) {
+        entity.addTag(ALIEN_SPECIES_TAG + species);
+    }
+
+    private static boolean isSpecies(Entity entity, String species) {
+        return entity.entityTags().contains(ALIEN_SPECIES_TAG + species);
+    }
+
     /** Upstream AlienWorld#tickWorld mob spawning: cap = players x 8 (config default
      *  max-per-player), species shuffled, per position chance% roll, spawn at the
      *  highest block if air and the light rule passes. Deviation: spawn positions are
@@ -227,6 +237,7 @@ public final class GalactifunSpace {
                 var entity = alien.type().create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
                 if (entity instanceof net.minecraft.world.entity.Mob mob) {
                     mob.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+                    markAlien(mob, alien.id());
                     mob.setCustomName(net.minecraft.network.chat.Component.literal(alien.display()));
                     mob.setCustomNameVisible(true);
                     var attr = mob.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MAX_HEALTH);
@@ -935,8 +946,7 @@ public final class GalactifunSpace {
             if (world.isClientSide()) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            var name = entity.getCustomName();
-            if (name != null && "Skywhale".equals(name.getString())) {
+            if (isSpecies(entity, "SKYWHALE")) {
                 player.startRiding(entity);
                 return net.minecraft.world.InteractionResult.SUCCESS;
             }
@@ -991,8 +1001,7 @@ public final class GalactifunSpace {
             if (world.isClientSide() || !(entity instanceof net.minecraft.world.entity.monster.zombie.ZombieVillager zv)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            var name = zv.getCustomName();
-            if (name == null || (!"Martian".equals(name.getString()) && !"The Zerix".equals(name.getString()))) {
+            if (!isSpecies(zv, "MARTIAN")) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             var held = player.getItemInHand(hand);
@@ -1004,9 +1013,9 @@ public final class GalactifunSpace {
             String sf = SlimefunItems.idOf(held);
             if ("REINFORCED_PLATE".equals(sf)) {
                 result = SlimefunItems.stack("TUNGSTEN_INGOT");
-            } else if (held.is(net.minecraft.world.item.Items.IRON_SWORD)) {
+            } else if (sf == null && held.is(net.minecraft.world.item.Items.IRON_SWORD)) {
                 result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_SWORD);
-            } else if (held.is(net.minecraft.world.item.Items.IRON_ORE)) {
+            } else if (sf == null && held.is(net.minecraft.world.item.Items.IRON_ORE)) {
                 result = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.IRON_INGOT);
             }
             if (result == null || result.isEmpty() || held.getCount() < cost) {

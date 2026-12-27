@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.google.gson.JsonElement;
 import com.mojang.math.Transformation;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -19,12 +20,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -32,6 +35,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.BucketPickup;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
@@ -40,6 +44,7 @@ import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -338,8 +343,62 @@ public final class CultivationMechanics implements ModInitializer {
         breed("CLT_PLANT_VILLAGER", "CLT_PLANT_FIRE", "CLT_PLANT_WITCH")
     );
 
+    private record BucketDrop(String id, int count, double chance) {}
+
+    private static final Map<Block, List<BucketDrop>> BUCKET_DROPS = new HashMap<>();
+
+    static void loadBucketDrops(Iterable<JsonElement> recipes) {
+        BUCKET_DROPS.clear();
+        recipes: for (JsonElement element : recipes) {
+            var recipe = element.getAsJsonObject();
+            if (!"BUCKETING".equals(recipe.get("type").getAsString())) {
+                continue;
+            }
+            var probability = recipe.get("chance");
+            var sources = recipe.get("bucketSources");
+            if (probability == null || !probability.isJsonPrimitive()
+                    || !probability.getAsJsonPrimitive().isNumber()
+                    || sources == null || !sources.isJsonArray() || sources.getAsJsonArray().isEmpty()) {
+                continue;
+            }
+            double chance = probability.getAsDouble();
+            if (!(chance > 0 && chance <= 1)) {
+                continue;
+            }
+            Set<Block> blocks = new HashSet<>();
+            for (JsonElement source : sources.getAsJsonArray()) {
+                var id = source.isJsonPrimitive() && source.getAsJsonPrimitive().isString()
+                        ? Identifier.tryParse(source.getAsString()) : null;
+                var block = id == null ? null : BuiltInRegistries.BLOCK.getValue(id);
+                if (!(block instanceof BucketPickup) || !blocks.add(block)) {
+                    continue recipes;
+                }
+            }
+            var drop = new BucketDrop(recipe.get("out").getAsString(),
+                    recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1,
+                    chance);
+            for (Block block : blocks) {
+                BUCKET_DROPS.computeIfAbsent(block, k -> new ArrayList<>()).add(drop);
+            }
+        }
+    }
+
+    public static void onBucketFill(ServerPlayer player, Block source) {
+        if (player.isSpectator() || !Addons.isEnabled("cultivation")) {
+            return;
+        }
+        for (BucketDrop drop : BUCKET_DROPS.getOrDefault(source, List.of())) {
+            if (!SlimefunItems.disabledFor(player.level().getServer(), drop.id())
+                    && player.getRandom().nextDouble() <= drop.chance()) {
+                player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(),
+                        SlimefunItems.stack(drop.id(), drop.count())));
+            }
+        }
+    }
+
     @Override
     public void onInitialize() {
+        loadBucketDrops(SlimefunData.recipes);
         CultivationBreedingDocuments.register();
         CultivationFood.register();
         CultivationSeedPack.register();

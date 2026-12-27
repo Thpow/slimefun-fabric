@@ -10548,6 +10548,178 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 40)
+    public void cultivationFilledBucketsPlaceFluidsWithoutPrimalPlants(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.getInventory().setSelectedSlot(0);
+        player.getInventory().setItem(1, new ItemStack(Items.BUCKET));
+        var hand = InteractionHand.MAIN_HAND;
+        var support = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(support, Blocks.STONE.defaultBlockState());
+        var hit = new BlockHitResult(Vec3.atCenterOf(support.above()).add(0, -0.5, 0), Direction.UP, support, false);
+        aimWateringCanDown(player, support, 3);
+        for (var entry : Map.of(Items.WATER_BUCKET, Blocks.WATER, Items.LAVA_BUCKET, Blocks.LAVA).entrySet()) {
+            var bucket = new ItemStack(entry.getKey());
+            player.setItemInHand(hand, bucket);
+            helper.assertTrue(player.gameMode.useItemOn(player, level, bucket, hand, hit) == InteractionResult.PASS,
+                    "a plain filled bucket must pass the block interaction with a spare bucket in inventory");
+            helper.assertTrue(player.gameMode.useItem(player, level, bucket, hand).consumesAction()
+                            && level.getBlockState(support.above()).is(entry.getValue())
+                            && player.getItemInHand(hand).is(Items.BUCKET)
+                            && player.getInventory().getItem(1).is(Items.BUCKET),
+                    "the bucket must place " + entry.getValue() + " and leave the spare bucket alone");
+            helper.assertTrue(primalBucketDrops(player).isEmpty()
+                            && player.getInventory().countItem(Items.PLAYER_HEAD) == 0,
+                    "placing fluid must not grant a Primal Plant");
+            level.setBlockAndUpdate(support.above(), Blocks.AIR.defaultBlockState());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationBucketFillsPreserveVanillaAndRollPrimalBonus(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var hand = InteractionHand.MAIN_HAND;
+        var source = helper.absolutePos(new BlockPos(1, 1, 1));
+        aimWateringCanDown(player, source, 2);
+        var random = player.getRandom();
+        for (var entry : Map.of(Blocks.WATER, Items.WATER_BUCKET, Blocks.POWDER_SNOW, Items.POWDER_SNOW_BUCKET,
+                Blocks.LAVA, Items.LAVA_BUCKET).entrySet()) {
+            level.setBlockAndUpdate(source, entry.getKey().defaultBlockState());
+            seedWateringRoll(random, random::nextDouble, 0, 0.05);
+            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+            helper.assertTrue(player.gameMode.useItem(player, level, player.getItemInHand(hand), hand).consumesAction()
+                            && player.getItemInHand(hand).is(entry.getValue()) && level.getBlockState(source).isAir(),
+                    "successful pickup must return a filled bucket and remove " + entry.getKey());
+            var drops = primalBucketDrops(player);
+            String expected = entry.getKey() == Blocks.LAVA ? "CLT_PLANT_FIRE" : "CLT_PLANT_WATER";
+            helper.assertTrue(drops.size() == 1 && expected.equals(SlimefunItems.idOf(drops.getFirst().getItem()))
+                            && drops.getFirst().getItem().getCount() == 1
+                            && drops.getFirst().position().equals(player.position()),
+                    "winning pickup must drop one " + expected + " at the player");
+            drops.getFirst().discard();
+        }
+
+        for (var state : List.of(Blocks.WATER.defaultBlockState(), Blocks.STONE.defaultBlockState())) {
+            boolean water = state.is(Blocks.WATER);
+            level.setBlockAndUpdate(source, state);
+            seedWateringRoll(random, random::nextDouble, water ? 0.05 : 0, water ? 1 : 0.05);
+            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+            var result = player.gameMode.useItem(player, level, player.getItemInHand(hand), hand);
+            helper.assertTrue(result.consumesAction() == water
+                            && player.getItemInHand(hand).is(water ? Items.WATER_BUCKET : Items.BUCKET)
+                            && primalBucketDrops(player).isEmpty(),
+                    "a losing roll still fills the bucket; a failed pickup gives nothing");
+        }
+
+        level.setBlockAndUpdate(source, Blocks.WATER.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, source, "CLT_PLANT_WATER", player.getUUID());
+        try {
+            seedWateringRoll(random, random::nextDouble, 0, 0.05);
+            player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+            helper.assertTrue(player.gameMode.useItem(player, level, player.getItemInHand(hand), hand).consumesAction()
+                            && player.getItemInHand(hand).is(Items.WATER_BUCKET) && primalBucketDrops(player).isEmpty(),
+                    "a tracked source must allow the vanilla fill but not grant a bonus on a winning roll");
+        } finally {
+            SlimefunStorage.get(level.getServer()).removeBlock(level.dimension().identifier().toString(),
+                    source.getX(), source.getY(), source.getZ());
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void cultivationMalformedBucketRecipesDoNotPreventVanillaFill(GameTestHelper helper) {
+        var recipes = com.google.gson.JsonParser.parseString("""
+                [
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":null,"bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":"1","bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":2,"bucketSources":["minecraft:water"]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":null},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":"minecraft:water"},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":[]},
+                  {"type":"BUCKETING","out":"CLT_PLANT_WATER","chance":1,"bucketSources":["minecraft:water","bad id"]}
+                ]
+                """).getAsJsonArray();
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        var hand = InteractionHand.MAIN_HAND;
+        var source = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(source, Blocks.WATER.defaultBlockState());
+        aimWateringCanDown(player, source, 2);
+        player.setItemInHand(hand, new ItemStack(Items.BUCKET));
+        try {
+            CultivationMechanics.loadBucketDrops(recipes);
+            helper.assertTrue(player.gameMode.useItem(player, level, player.getItemInHand(hand), hand).consumesAction()
+                            && player.getItemInHand(hand).is(Items.WATER_BUCKET) && primalBucketDrops(player).isEmpty(),
+                    "invalid bucketing recipes must be skipped without affecting vanilla pickup");
+        } finally {
+            CultivationMechanics.loadBucketDrops(SlimefunData.recipes);
+        }
+        helper.succeed();
+    }
+
+    private static List<ItemEntity> primalBucketDrops(ServerPlayer player) {
+        return player.level().getEntitiesOfClass(ItemEntity.class, player.getBoundingBox().inflate(1),
+                entity -> {
+                    String id = SlimefunItems.idOf(entity.getItem());
+                    return "CLT_PLANT_WATER".equals(id) || "CLT_PLANT_FIRE".equals(id);
+                });
+    }
+
+    @GameTest(maxTicks = 40)
+    public void galactifunAlienInteractionsRequireSpeciesMarkers(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var level = helper.getLevel();
+        var hand = InteractionHand.MAIN_HAND;
+        var use = UseEntityCallback.EVENT.invoker();
+        var pos = new BlockPos(1, 1, 1);
+        var cow = helper.spawn(EntityTypes.COW, pos);
+        cow.setCustomName(Component.literal("Skywhale"));
+        helper.assertTrue(use.interact(player, level, hand, cow, new EntityHitResult(cow)) == InteractionResult.PASS
+                        && !player.isPassenger(),
+                "a vanilla cow named Skywhale must not mount the player");
+        var skywhale = helper.spawn(EntityTypes.PHANTOM, pos);
+        GalactifunSpace.markAlien(skywhale, "SKYWHALE");
+        helper.assertTrue(use.interact(player, level, hand, skywhale, new EntityHitResult(skywhale)).consumesAction()
+                        && player.getVehicle() == skywhale,
+                "a genuine Skywhale must mount the player without relying on its name");
+        player.stopRiding();
+
+        var martian = helper.spawn(EntityTypes.ZOMBIE_VILLAGER, pos);
+        var hit = new EntityHitResult(martian);
+        var ore = new ItemStack(Items.IRON_ORE, 2);
+        player.setItemInHand(hand, ore);
+        for (String name : List.of("Martian", "The Zerix")) {
+            martian.setCustomName(Component.literal(name));
+            helper.assertTrue(use.interact(player, level, hand, martian, hit) == InteractionResult.PASS
+                            && ore.getCount() == 2 && martian.getOffhandItem().isEmpty(),
+                    "a vanilla zombie villager named " + name + " must not take the ore");
+        }
+        GalactifunSpace.markAlien(martian, "MARTIAN");
+        martian.setCustomName(Component.literal("Renamed alien"));
+        var sfSword = SlimefunItems.stack("SWORD_OF_BEHEADING");
+        player.setItemInHand(hand, sfSword);
+        helper.assertTrue(use.interact(player, level, hand, martian, hit) == InteractionResult.PASS
+                        && sfSword.is(Items.IRON_SWORD) && sfSword.getCount() == 1 && martian.getOffhandItem().isEmpty(),
+                "a Martian must not trade a Slimefun sword just because it uses the iron sword carrier");
+        player.setGameMode(GameType.SURVIVAL);
+        player.setItemInHand(hand, ore);
+        helper.assertTrue(use.interact(player, level, hand, martian, hit).consumesAction()
+                        && ore.getCount() == 1 && martian.getOffhandItem().is(Items.IRON_ORE),
+                "a genuine Martian must accept vanilla iron ore without relying on its name");
+        helper.succeed();
+    }
+
     /** Cultivation: right-clicking a planted seed with crop sticks adds sticks. */
     @GameTest(maxTicks = 40)
     public void cultivationCropSticksAddsSticks(GameTestHelper helper) {
@@ -13281,6 +13453,21 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void sfcalcTreatsBucketingBonusesAsRawMaterials(GameTestHelper helper) {
+        for (String output : List.of("CLT_PLANT_WATER", "CLT_PLANT_FIRE")) {
+            var materials = SfcalcMechanics.calculate(output, 2);
+            helper.assertTrue(materials.equals(Map.of("sf:" + output, 2L)),
+                    "bucketing bonuses have no deterministic recipe inputs: " + materials);
+        }
+        var cobblestone = SfcalcMechanics.calculate("CLT_PLANT_COBBLESTONE", 2);
+        helper.assertTrue(cobblestone.equals(Map.of("sf:CLT_PLANT_WATER", 2L, "sf:CLT_PLANT_FIRE", 2L)),
+                "a breeding parent acquired by bucketing must also remain terminal: " + cobblestone);
+        helper.assertTrue(SfcalcMechanics.calculate("CLT_PLANT_WATER", 0).isEmpty(),
+                "zero bonus drops should require no materials");
+        helper.succeed();
+    }
+
+    @GameTest
     public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var commands = server.getCommands();
@@ -14780,7 +14967,7 @@ public final class SlimefunGameTest {
     }
 
     /** Upstream RemoteControllerListener suppresses vanilla nametag use while
-     *  the controller occupies the other hand. */
+     *  the controller occupies the main hand. */
     @GameTest(maxTicks = 60)
     public void foxyRemoteControllerCancelsNametagUse(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
@@ -14796,8 +14983,17 @@ public final class SlimefunGameTest {
         var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker().interact(
                 player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND,
                 target, new net.minecraft.world.phys.EntityHitResult(target));
-        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
-                "remote controller should cancel name tag entity interaction");
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.PASS,
+                "a controller in the offhand must not block a vanilla main-hand name tag");
+        var nameTag = player.getMainHandItem();
+        player.setItemInHand(InteractionHand.MAIN_HAND, player.getOffhandItem());
+        player.setItemInHand(InteractionHand.OFF_HAND, nameTag);
+        var use = UseEntityCallback.EVENT.invoker();
+        var hit = new EntityHitResult(target);
+        helper.assertTrue(use.interact(player, player.level(), InteractionHand.OFF_HAND, target, hit)
+                        == InteractionResult.FAIL, "a main-hand controller must block the offhand name tag");
+        helper.assertTrue(use.interact(player, player.level(), InteractionHand.MAIN_HAND, target, hit)
+                        == InteractionResult.FAIL, "the controller must not rename entities itself");
         helper.succeed();
     }
 

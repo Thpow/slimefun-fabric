@@ -240,7 +240,7 @@ public final class Mechanics {
         //  - a slot holding a placeable sf block -> use-craft on that placed
         //    block (next non-null slot = held item, others = consumed extras)
         //  - otherwise (2+ non-null slots, no placeable sf) -> inventory
-        //    combine: hold the first sf slot (or last slot), other non-null
+        //    combine: hold the first sf slot, other non-null
         //    slots are consumed extras; fires on any right-click.
         Map<Block, List<Ingredient>> outs = new HashMap<>();
         Map<Block, Double> chances = new HashMap<>();
@@ -318,7 +318,7 @@ public final class Mechanics {
                     }
                 }
                 if (held == null) {
-                    held = filled.get(filled.size() - 1);
+                    continue;
                 }
                 List<Ingredient> extras = new ArrayList<>();
                 boolean skipped = false;
