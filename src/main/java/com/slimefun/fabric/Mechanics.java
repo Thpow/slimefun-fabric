@@ -482,7 +482,9 @@ public final class Mechanics {
                 String key = dimKey(level) + ";" + candidate.getX() + ";"
                         + candidate.getY() + ";" + candidate.getZ();
                 SlimefunStorage st = SlimefunStorage.get(level.getServer());
-                st.machineState("plant:" + key).putLong("t", level.getGameTime());
+                CompoundTag timer = st.machineState("plant:" + key);
+                timer.remove("ripe");
+                timer.putLong("t", level.getGameTime());
                 st.touchMachines();
                 if (!player.getAbilities().instabuild) {
                     held.shrink(1);
@@ -527,7 +529,7 @@ public final class Mechanics {
             return InteractionResult.SUCCESS;
         }
         Plant plant = sfId != null ? PLANTS.get(sfId) : null;
-        if (plant == null) {
+        if (plant == null || ExoticGardenPlants.isCrop(sfId)) {
             return InteractionResult.PASS;
         }
         if (!plant.on().contains(level.getBlockState(pos.below()).getBlock())) {

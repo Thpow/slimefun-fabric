@@ -1,6 +1,7 @@
 package com.slimefun.fabric.mixin;
 
 import com.slimefun.fabric.CultivationMechanics;
+import com.slimefun.fabric.ExoticGardenPlants;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
@@ -95,8 +96,15 @@ public abstract class ExplosionMixin {
             String dim = level.dimension().identifier().toString();
             String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
             var def = SlimefunItems.get(id);
-            if (def != null) {
+            if (def != null && !ExoticGardenPlants.isUpperHalf(level, pos, id)) {
                 Block.popResource(level, pos, CultivationMechanics.blockDrop(id, st.machineStateOrNull(key)));
+            }
+            if (ExoticGardenPlants.isCrop(id)) {
+                BlockPos top = pos.above();
+                if (id.equals(SlimefunBlocks.idAt(level, top)) && ExoticGardenPlants.isUpperHalf(level, top, id)) {
+                    ExoticGardenPlants.removeTrackedPlantBlock(level, top);
+                }
+                st.clearMachineState("plant:" + key);
             }
             // pedestal display item + machine/cargo state contents
             var ped = st.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ());

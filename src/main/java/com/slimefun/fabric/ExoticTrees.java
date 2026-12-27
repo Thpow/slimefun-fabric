@@ -51,10 +51,7 @@ public final class ExoticTrees implements ModInitializer {
     private record Tree(String sapling, String fruit, String texture,
             List<String> soil, Schematic schematic) {}
 
-    /** Upstream PlantsListener worldgen plant kinds. */
-    private enum PlantKind { BUSH, FRUIT, DOUBLE_PLANT, ORE_PLANT }
-
-    private record WildPlant(String id, PlantKind kind, List<Block> soil) {}
+    private record WildPlant(String id, List<Block> soil) {}
 
     private record PendingPlantSpawn(int x, int z, String sfId, boolean tree) {}
 
@@ -174,7 +171,7 @@ public final class ExoticTrees implements ModInitializer {
                 soil.add(Blocks.GRASS_BLOCK);
                 soil.add(Blocks.DIRT);
             }
-            WILD_POOL.add(new WildPlant(id, kindOf(id), soil));
+            WILD_POOL.add(new WildPlant(id, soil));
         }
         initialized = true;
     }
@@ -501,17 +498,6 @@ public final class ExoticTrees implements ModInitializer {
 
     // ---------------- world generation ----------------
 
-    /** Upstream registerBerry/registerPlant type table (ExoticGarden.java). */
-    private static PlantKind kindOf(String id) {
-        return switch (id) {
-            case "GRAPE_BUSH", "BLUEBERRY_BUSH", "ELDERBERRY_BUSH", "RASPBERRY_BUSH",
-                    "BLACKBERRY_BUSH", "CRANBERRY_BUSH", "COWBERRY_BUSH" -> PlantKind.BUSH;
-            case "TEA_LEAF_BUSH", "CURRY_LEAF_BUSH", "CILANTRO_BUSH", "BLACK_PEPPER_BUSH",
-                    "CORN_BUSH", "PINEAPPLE_BUSH", "RED_BELL_PEPPER_BUSH" -> PlantKind.DOUBLE_PLANT;
-            default -> id.endsWith("_PLANT") ? PlantKind.ORE_PLANT : PlantKind.FRUIT;
-        };
-    }
-
     /** Upstream PlantsListener.onGenerate: per overworld chunk a 16% berry-bush
      *  roll, else a 22% fruit-tree roll. Rolls happen inside chunk generation but
      *  all scanning/placement is deferred to the server tick — placing blocks
@@ -536,7 +522,7 @@ public final class ExoticTrees implements ModInitializer {
             if (rng.nextInt(100) < 16) {
                 WildPlant pick = WILD_POOL.get(rng.nextInt(WILD_POOL.size()));
                 // upstream: picking an ore plant spawns nothing (dilution)
-                if (pick.kind() != PlantKind.ORE_PLANT) {
+                if (!pick.id().endsWith("_PLANT")) {
                     PENDING_SPAWNS.offer(new PendingPlantSpawn(x, z, pick.id(), false));
                 }
             } else if (rng.nextInt(100) < 22 && !TREES.isEmpty()) {
@@ -587,32 +573,11 @@ public final class ExoticTrees implements ModInitializer {
             if (!plant.soil().contains(level.getBlockState(pos.below()).getBlock())) {
                 continue;
             }
-            String dim = dimKey(level);
-            SlimefunStorage storage = SlimefunStorage.get(level.getServer());
-            if (plant.kind() == PlantKind.BUSH) {
-                level.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState()
-                        .setValue(LeavesBlock.PERSISTENT, true), 3);
-            } else {
-                // FRUIT and DOUBLE_PLANT: single textured head (upstream paper path)
-                ItemStack stack = SlimefunItems.stack(spawn.sfId());
-                if (stack.isEmpty() || !(net.minecraft.world.level.block.Block
-                        .byItem(stack.getItem()) instanceof net.minecraft.world.level.block.SkullBlock)) {
-                    // bush item itself is the sapling form; use the harvest fruit's
-                    // head texture by falling back to plain leaves when no head base exists
-                    level.setBlock(pos, Blocks.OAK_LEAVES.defaultBlockState()
-                            .setValue(LeavesBlock.PERSISTENT, true), 3);
-                } else {
-                    level.setBlock(pos, net.minecraft.world.level.block.Block
-                            .byItem(stack.getItem()).defaultBlockState(), 3);
-                    if (level.getBlockEntity(pos) != null) {
-                        level.getBlockEntity(pos).applyComponentsFromItemStack(stack);
-                        level.getBlockEntity(pos).setChanged();
-                    }
-                }
+            if (SlimefunBlocks.idAt(level, pos) == null
+                    && ExoticGardenPlants.mature(level, pos, plant.id())) {
+                SlimefunBlocks.recordPlacement(level, pos, plant.id(), null);
+                return;
             }
-            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), spawn.sfId());
-            markPlantRipe(level, storage, dim, pos);
-            return;
         }
     }
 
@@ -666,11 +631,4 @@ public final class ExoticTrees implements ModInitializer {
         return WILD_POOL.size();
     }
 
-    /** Wild plants are harvestable immediately: seed the grow timer at epoch. */
-    private static void markPlantRipe(ServerLevel level, SlimefunStorage storage,
-            String dim, BlockPos pos) {
-        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
-        storage.machineState("plant:" + key).putLong("t", 1L);
-        storage.touchMachines();
-    }
 }

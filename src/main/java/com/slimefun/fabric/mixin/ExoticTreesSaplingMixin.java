@@ -1,6 +1,9 @@
 package com.slimefun.fabric.mixin;
 
+import com.slimefun.fabric.CultivationTrees;
+import com.slimefun.fabric.ExoticGardenPlants;
 import com.slimefun.fabric.ExoticTrees;
+import com.slimefun.fabric.SlimefunBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -11,7 +14,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Replaces only final tree generation for tracked ExoticGarden saplings. */
+/** Routes tracked saplings to Slimefun growth instead of vanilla trees. */
 @Mixin(SaplingBlock.class)
 public abstract class ExoticTreesSaplingMixin {
 
@@ -19,7 +22,17 @@ public abstract class ExoticTreesSaplingMixin {
     private void slimefun$growExoticTree(ServerLevel level, BlockPos pos,
             BlockState state, RandomSource random, CallbackInfo ci) {
         if (ExoticTrees.growTracked(level, pos, state, random)
-                || com.slimefun.fabric.CultivationTrees.growTracked(level, pos, state, random)) {
+                || CultivationTrees.growTracked(level, pos, state, random)) {
+            ci.cancel();
+            return;
+        }
+        String id = SlimefunBlocks.idAt(level, pos);
+        if (id != null) {
+            if (state.getValue(SaplingBlock.STAGE) == 0
+                    && (ExoticTrees.isTreeSapling(id) || CultivationTrees.isTreeSapling(id))) {
+                return;
+            }
+            ExoticGardenPlants.mature(level, pos, id);
             ci.cancel();
         }
     }

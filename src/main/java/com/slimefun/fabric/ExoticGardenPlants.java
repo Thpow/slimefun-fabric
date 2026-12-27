@@ -1,90 +1,245 @@
 package com.slimefun.fabric;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.item.Item;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ResolvableProfile;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.entity.SkullBlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
-/** Source-backed ExoticGarden grass-drop behavior. */
 public final class ExoticGardenPlants implements ModInitializer {
+    private record Crop(String produce, int count, long growTicks, boolean doublePlant, Set<Block> soil) {
+        boolean hasSoil(ServerLevel level, BlockPos pos) {
+            return soil.contains(level.getBlockState(pos.below()).getBlock());
+        }
 
-    private static final double GRASS_DROP_CHANCE = 0.06;
+        BlockState matureBase(ResolvableProfile profile) {
+            return doublePlant || profile == null
+                    ? Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)
+                    : Blocks.PLAYER_HEAD.defaultBlockState();
+        }
+    }
+
+    private static final Map<String, Crop> CROPS = new HashMap<>();
 
     @Override
     public void onInitialize() {
-        PlayerBlockBreakEvents.AFTER.register((level, player, pos, state, blockEntity) -> {
-            if (!(level instanceof ServerLevel serverLevel)
-                    || player == null || player.isCreative()
-                    || !state.is(Blocks.SHORT_GRASS)) {
+        CROPS.clear();
+        for (var entry : SlimefunData.items.entrySet()) {
+            String id = entry.getKey();
+            if (!"exoticgarden".equals(Addons.addonOfItem(id))
+                    || !(id.endsWith("_BUSH") || id.endsWith("_PLANT"))) {
+                continue;
+            }
+            var plant = entry.getValue().getAsJsonObject().getAsJsonObject("plant");
+            if (plant != null && plant.has("harvest")) {
+                Set<Block> soil = new HashSet<>();
+                for (var name : plant.getAsJsonArray("on")) {
+                    Block block = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.getAsString()));
+                    if (block != null && block != Blocks.AIR) {
+                        soil.add(block);
+                    }
+                }
+                CROPS.put(id, new Crop(plant.get("harvest").getAsString(),
+                        plant.has("harvest_count") ? plant.get("harvest_count").getAsInt() : 1,
+                        (plant.has("grow_seconds") ? plant.get("grow_seconds").getAsInt() : 300) * 20L,
+                        switch (id) {
+                            case "TEA_LEAF_BUSH", "CURRY_LEAF_BUSH", "CILANTRO_BUSH",
+                                    "BLACK_PEPPER_BUSH", "CORN_BUSH", "PINEAPPLE_BUSH",
+                                    "RED_BELL_PEPPER_BUSH" -> true;
+                            default -> id.endsWith("_PLANT");
+                        }, Set.copyOf(soil)));
+            }
+        }
+        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+            if (!(level instanceof ServerLevel serverLevel) || hand != InteractionHand.MAIN_HAND
+                    || player.isShiftKeyDown() || player.getItemInHand(hand).is(Items.BONE_MEAL)) {
+                return InteractionResult.PASS;
+            }
+            return harvest(serverLevel, hit.getBlockPos())
+                    ? InteractionResult.SUCCESS : InteractionResult.PASS;
+        });
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
+            if (!(level instanceof ServerLevel serverLevel)) {
+                return true;
+            }
+            if (harvest(serverLevel, pos)) {
+                return false;
+            }
+            String id = SlimefunBlocks.idAt(level, pos);
+            if (isUpperHalf(serverLevel, pos, id)) {
+                removeTrackedPlantBlock(serverLevel, pos);
+                return false;
+            }
+            return true;
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 != 0) {
                 return;
             }
-
-            List<Item> pool = grassDropPool();
-            Item drop = chooseGrassDrop(serverLevel.getRandom(), pool);
-            if (drop != null) {
-                Block.popResource(serverLevel, pos, new ItemStack(drop));
+            var storage = SlimefunStorage.get(server);
+            for (var entry : CROPS.entrySet()) {
+                for (String key : storage.keysWithId(entry.getKey())) {
+                    String[] parts = key.split(";", 4);
+                    for (ServerLevel level : server.getAllLevels()) {
+                        if (!level.dimension().identifier().toString().equals(parts[0])) {
+                            continue;
+                        }
+                        BlockPos pos = new BlockPos(Integer.parseInt(parts[1]),
+                                Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+                        if (!level.isLoaded(pos)) {
+                            break;
+                        }
+                        BlockState state = level.getBlockState(pos);
+                        if (state.is(BlockTags.SAPLINGS) || (state.is(Blocks.OAK_LEAVES)
+                                && !plantState(level, pos).getBooleanOr("ripe", false))) {
+                            CompoundTag timer = plantState(level, pos);
+                            if (!timer.contains("t")) {
+                                timer.putLong("t", level.getGameTime());
+                                storage.touchMachines();
+                            }
+                            if (level.getGameTime() - timer.getLongOr("t", level.getGameTime())
+                                    >= entry.getValue().growTicks()) {
+                                mature(level, pos, entry.getKey());
+                            }
+                        }
+                        break;
+                    }
+                }
             }
         });
     }
 
-    /**
-     * ExoticGarden's default config enables every registered entry in its
-     * grass-drops map: vanilla seeds/saplings plus all addon bushes/saplings.
-     */
-    static List<Item> grassDropPool() {
-        List<Item> pool = new ArrayList<>();
-        pool.add(Items.WHEAT_SEEDS);
-        pool.add(Items.PUMPKIN_SEEDS);
-        pool.add(Items.MELON_SEEDS);
-        for (Item item : BuiltInRegistries.ITEM) {
-            Identifier id = BuiltInRegistries.ITEM.getKey(item);
-            String path = id.getPath();
-            if (path.endsWith("_sapling") || "mangrove_propagule".equals(path)) {
-                pool.add(item);
+    public static boolean isCrop(String id) {
+        return id != null && CROPS.containsKey(id);
+    }
+
+    public static boolean isUpperHalf(ServerLevel level, BlockPos pos, String id) {
+        Crop crop = id == null ? null : CROPS.get(id);
+        if (crop == null || !crop.doublePlant() || !level.getBlockState(pos).is(Blocks.PLAYER_HEAD)) {
+            return false;
+        }
+        CompoundTag state = SlimefunStorage.get(level.getServer()).machineStateOrNull(plantKey(level, pos));
+        return state != null && state.getBooleanOr("upper", false);
+    }
+
+    public static boolean mature(ServerLevel level, BlockPos pos, String id) {
+        Crop crop = CROPS.get(id);
+        if (crop == null) {
+            return false;
+        }
+        if (!crop.hasSoil(level, pos)) {
+            if (id.equals(SlimefunBlocks.idAt(level, pos))) {
+                removeTrackedPlantBlock(level, pos);
+                Block.popResource(level, pos, SlimefunItems.stack(id));
             }
-        }
-        pool.addAll(SlimefunData.items.entrySet().stream()
-                .filter(entry -> isGrassDropItem(entry.getKey(), entry.getValue()))
-                .map(entry -> SlimefunItems.get(entry.getKey()))
-                .filter(java.util.Objects::nonNull)
-                .map(SlimefunItems.SfItem::base)
-                .toList());
-        // Grass Seeds is registered as a non-block Slimefun item and is part
-        // of ExoticGarden's grass-drops map as well.
-        SlimefunItems.SfItem grassSeeds = SlimefunItems.get("GRASS_SEEDS");
-        if (grassSeeds != null) {
-            pool.add(grassSeeds.base());
-        }
-        return pool;
-    }
-
-    private static boolean isGrassDropItem(String id, com.google.gson.JsonElement definition) {
-        if (!definition.isJsonObject()) {
             return false;
         }
-        String pack = Addons.addonOfItem(id);
-        if (!"exoticgarden".equals(pack)) {
+        BlockPos top = pos.above();
+        if (crop.doublePlant() && (!level.getBlockState(top).isAir()
+                || SlimefunBlocks.idAt(level, top) != null)) {
             return false;
         }
-        String base = definition.getAsJsonObject().has("base")
-                ? definition.getAsJsonObject().get("base").getAsString() : "";
-        return "OAK_SAPLING".equals(base);
+        var produce = SlimefunItems.get(crop.produce());
+        ResolvableProfile profile = produce == null || produce.texture() == null
+                ? null : SlimefunItems.headProfile(produce.texture());
+        BlockState base = crop.matureBase(profile);
+        if (crop.doublePlant()) {
+            level.setBlockAndUpdate(pos, base);
+            placeHead(level, top, profile);
+            SlimefunBlocks.recordPlacement(level, top, id, null);
+            CompoundTag upper = plantState(level, top);
+            upper.putBoolean("upper", true);
+        } else if (base.is(Blocks.PLAYER_HEAD)) {
+            placeHead(level, pos, profile);
+        } else {
+            level.setBlockAndUpdate(pos, base);
+        }
+        plantState(level, pos).putBoolean("ripe", true);
+        SlimefunStorage.get(level.getServer()).touchMachines();
+        return true;
     }
 
-    /** Returns null on a failed 6% roll; otherwise uniformly chooses a pool entry. */
-    static Item chooseGrassDrop(net.minecraft.util.RandomSource random, List<Item> pool) {
-        if (pool.isEmpty() || random.nextDouble() >= GRASS_DROP_CHANCE) {
-            return null;
+    private static void placeHead(ServerLevel level, BlockPos pos, ResolvableProfile profile) {
+        BlockState head = Blocks.PLAYER_HEAD.defaultBlockState();
+        level.setBlockAndUpdate(pos, head);
+        if (profile != null && level.getBlockEntity(pos) instanceof SkullBlockEntity skull) {
+            ItemStack visual = new ItemStack(Items.PLAYER_HEAD);
+            visual.set(DataComponents.PROFILE, profile);
+            skull.applyComponentsFromItemStack(visual);
+            skull.setChanged();
+            level.sendBlockUpdated(pos, head, head, 3);
         }
-        return pool.get(random.nextInt(pool.size()));
+    }
+
+    private static boolean harvest(ServerLevel level, BlockPos clicked) {
+        String id = SlimefunBlocks.idAt(level, clicked);
+        Crop crop = id == null ? null : CROPS.get(id);
+        if (crop == null) {
+            return false;
+        }
+        BlockPos root = isUpperHalf(level, clicked, id) ? clicked.below() : clicked;
+        if (!id.equals(SlimefunBlocks.idAt(level, root))) {
+            return false;
+        }
+        CompoundTag state = plantState(level, root);
+        if (!state.getBooleanOr("ripe", false)
+                || !(level.getBlockState(root).is(Blocks.PLAYER_HEAD)
+                     || level.getBlockState(root).is(Blocks.OAK_LEAVES))) {
+            return false;
+        }
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos top = root.above();
+        if (crop.doublePlant() && id.equals(SlimefunBlocks.idAt(level, top))
+                && isUpperHalf(level, top, id)) {
+            removeTrackedPlantBlock(level, top);
+        }
+        if (crop.hasSoil(level, root)) {
+            level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+            state.remove("ripe");
+            state.putLong("t", level.getGameTime());
+            storage.touchMachines();
+        } else {
+            removeTrackedPlantBlock(level, root);
+        }
+        Block.popResource(level, clicked, SlimefunItems.stack(crop.produce(), crop.count()));
+        return true;
+    }
+
+    public static void removeTrackedPlantBlock(ServerLevel level, BlockPos pos) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.clearMachineState(plantKey(level, pos));
+        level.removeBlock(pos, false);
+    }
+
+    static String plantKey(ServerLevel level, BlockPos pos) {
+        return "plant:" + level.dimension().identifier() + ";"
+                + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+    }
+
+    private static CompoundTag plantState(ServerLevel level, BlockPos pos) {
+        return SlimefunStorage.get(level.getServer()).machineState(plantKey(level, pos));
     }
 }

@@ -78,6 +78,11 @@ public final class CultivationTrees {
         return "CLT_LEAVES_" + treeId.substring(4);
     }
 
+    public static boolean isTreeSapling(String id) {
+        init();
+        return TREE_DESIGN.containsKey(id);
+    }
+
     /** Hooked from the sapling mixin after the exotic check. True when handled. */
     public static boolean growTracked(ServerLevel level, BlockPos pos, BlockState state, RandomSource random) {
         init();

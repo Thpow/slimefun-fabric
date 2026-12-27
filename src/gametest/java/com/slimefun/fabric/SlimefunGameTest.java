@@ -3070,6 +3070,27 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void explosionDropsOneItemForDoublePlant(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos root = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos top = root.above();
+        String id = "COAL_PLANT";
+        level.setBlockAndUpdate(root.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        level.removeBlock(top, false);
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        helper.assertTrue(ExoticGardenPlants.mature(level, root, id), "the double plant should ripen");
+        level.explode(null, root.getX() + 0.5, root.getY() + 1.0, root.getZ() + 0.5,
+                4.0f, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        helper.assertTrue(level.getBlockState(root).isAir() && level.getBlockState(top).isAir()
+                && SlimefunBlocks.idAt(level, root) == null && SlimefunBlocks.idAt(level, top) == null,
+                "the blast must remove both blocks and their tracking");
+        helper.assertTrue(countExoticProduce(level, root, id) == 1,
+                "the blast must drop exactly one planting item for the whole crop");
+        helper.succeed();
+    }
+
     /** Pickaxe of Containment: vanilla spawners become typed Broken Spawners
      *  with visible Type lore and intact Slimefun identity. */
     @GameTest(maxTicks = 60)
@@ -10720,6 +10741,167 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void exoticStrawberryRipensAndRegrows(GameTestHelper helper) {
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos dirt = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos farmland = dirt.east(2);
+        level.setBlockAndUpdate(dirt, Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(farmland, Blocks.FARMLAND.defaultBlockState());
+        for (BlockPos soil : List.of(dirt, farmland)) {
+            BlockPos pos = soil.above();
+            level.removeBlock(pos, false);
+            player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("STRAWBERRY_BUSH"));
+            helper.assertTrue(useExoticCrop(player, soil).consumesAction(), "strawberry must plant on " + soil);
+            helper.assertTrue(level.getBlockState(pos).is(Blocks.OAK_SAPLING), "start as a sapling");
+        }
+        BlockPos fertilized = dirt.above();
+        BlockPos timed = farmland.above();
+        level.setBlockAndUpdate(fertilized, level.getBlockState(fertilized)
+                .setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1));
+        advanceSapling(level, fertilized);
+        assertExoticFruitHead(helper, fertilized, "STRAWBERRY");
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertTrue(useExoticCrop(player, fertilized).consumesAction(), "ripe strawberry must harvest");
+        helper.assertTrue(level.getBlockState(fertilized).is(Blocks.OAK_SAPLING)
+                && "STRAWBERRY_BUSH".equals(SlimefunBlocks.idAt(level, fertilized)), "harvest must reset the tracked bush");
+        useExoticCrop(player, fertilized);
+        helper.assertTrue(countExoticProduce(level, fertilized, "STRAWBERRY") == 1,
+                "harvest should drop exactly one strawberry, and immediate reharvest should not drop more");
+        storage.machineState(ExoticGardenPlants.plantKey(level, timed))
+                .putLong("t", level.getGameTime() - 600 * 20L);
+        helper.succeedWhen(() -> assertExoticFruitHead(helper, timed, "STRAWBERRY"));
+    }
+
+    @GameTest
+    public void exoticStrawberryDoesNotRegrowWithoutSoil(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos soil = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos root = soil.above();
+        String id = "STRAWBERRY_BUSH";
+        level.setBlockAndUpdate(soil, Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        advanceSapling(level, root);
+        assertExoticFruitHead(helper, root, "STRAWBERRY");
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        helper.assertTrue(player.gameMode.destroyBlock(soil), "the soil should break");
+        helper.assertTrue(useExoticCrop(player, root).consumesAction()
+                && countExoticProduce(level, root, "STRAWBERRY") == 1, "harvest should yield one final fruit");
+        var storage = SlimefunStorage.get(level.getServer());
+        helper.assertTrue(level.getBlockState(root).isAir() && SlimefunBlocks.idAt(level, root) == null
+                && storage.machineStateOrNull(ExoticGardenPlants.plantKey(level, root)) == null,
+                "harvest without soil must clear the plant and its timer instead of replanting");
+
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        advanceSapling(level, root);
+        helper.assertTrue(level.getBlockState(root).isAir() && SlimefunBlocks.idAt(level, root) == null
+                && countExoticProduce(level, root, id) == 1, "unsupported saplings must drop instead of ripening");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void trackedNonTreeSaplingsNeverBecomeVanillaTrees(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(1, 2, 1));
+        level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
+        for (String id : List.of("AV_GOOD_MAGIC_PLANT", "AV_EVIL_MAGIC_PLANT", "CRY_CHRISTMAS_TROPHY")) {
+            var sapling = id.equals("CRY_CHRISTMAS_TROPHY") ? Blocks.SPRUCE_SAPLING : Blocks.OAK_SAPLING;
+            level.setBlockAndUpdate(pos, sapling.defaultBlockState().setValue(
+                    net.minecraft.world.level.block.SaplingBlock.STAGE, 1));
+            SlimefunBlocks.recordPlacement(level, pos, id, null);
+            advanceSapling(level, pos);
+            helper.assertTrue(level.getBlockState(pos).is(sapling) && id.equals(SlimefunBlocks.idAt(level, pos)),
+                    id + " must remain a tracked sapling");
+        }
+        level.setBlockAndUpdate(pos, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, pos, "COAL_PLANT", null);
+        level.setBlockAndUpdate(pos.above(), Blocks.STONE.defaultBlockState());
+        advanceSapling(level, pos);
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.OAK_SAPLING)
+                && level.getBlockState(pos.above()).is(Blocks.STONE), "blocked plant must not overwrite a block or grow a tree");
+        level.removeBlock(pos.above(), false);
+        advanceSapling(level, pos);
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.OAK_LEAVES)
+                && "COAL_PLANT".equals(SlimefunBlocks.idAt(level, pos.above())),
+                "coal must ripen into leaves with a tracked top");
+        assertExoticFruitHead(helper, pos.above(), "COAL_ESSENCE");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        player.gameMode.destroyBlock(pos.above());
+        helper.assertTrue(level.getBlockState(pos).is(Blocks.OAK_SAPLING)
+                && level.getBlockState(pos.above()).isAir() && SlimefunBlocks.idAt(level, pos.above()) == null,
+                "breaking the upper head must reset the whole crop");
+        helper.assertTrue(countExoticProduce(level, pos.above(), "COAL_ESSENCE") == 1,
+                "breaking must yield one coal essence");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void vanillaMegaSpruceDoesNotConsumeTrackedSaplings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(1, 2, 1));
+        for (BlockPos clear : BlockPos.betweenClosed(origin.offset(-4, 0, -4), origin.offset(5, 32, 5))) {
+            if (!level.getBlockState(clear).isAir()) {
+                level.removeBlock(clear, false);
+            }
+        }
+        var sapling = Blocks.SPRUCE_SAPLING.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1);
+        for (BlockPos pos : List.of(origin, origin.east(), origin.south(), origin.south().east())) {
+            level.setBlockAndUpdate(pos.below(), Blocks.DIRT.defaultBlockState());
+            level.setBlockAndUpdate(pos, sapling);
+        }
+        BlockPos trophy = origin.south().east();
+        SlimefunBlocks.recordPlacement(level, trophy, "CRY_CHRISTMAS_TROPHY", null);
+        advanceSapling(level, origin);
+        helper.assertTrue(level.getBlockState(trophy).is(Blocks.SPRUCE_SAPLING)
+                && "CRY_CHRISTMAS_TROPHY".equals(SlimefunBlocks.idAt(level, trophy)),
+                "a vanilla spruce must not use a Slimefun trophy as a mega-tree sapling");
+        level.removeBlock(origin.east(), false);
+        level.removeBlock(origin.south(), false);
+        level.destroyBlock(trophy, false);
+        level.setBlockAndUpdate(origin, sapling);
+        advanceSapling(level, origin);
+        helper.assertTrue(level.getBlockState(origin).is(Blocks.SPRUCE_LOG),
+                "an isolated ordinary spruce must still grow as a single tree");
+        helper.succeed();
+    }
+
+    private static void advanceSapling(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
+        var state = level.getBlockState(pos);
+        ((net.minecraft.world.level.block.SaplingBlock) state.getBlock())
+                .advanceTree(level, pos, state, level.getRandom());
+    }
+
+    private static InteractionResult useExoticCrop(ServerPlayer player, BlockPos pos) {
+        return UseBlockCallback.EVENT.invoker().interact(player, player.level(), InteractionHand.MAIN_HAND,
+                new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+    }
+
+    private static void assertExoticFruitHead(GameTestHelper helper, BlockPos pos, String produce) {
+        helper.assertTrue(helper.getLevel().getBlockEntity(pos)
+                instanceof net.minecraft.world.level.block.entity.SkullBlockEntity skull
+                && SlimefunItems.headProfile(SlimefunItems.get(produce).texture()).equals(skull.getOwnerProfile()),
+                "expected the ripe " + produce + " skull texture");
+    }
+
+    private static int countExoticProduce(net.minecraft.server.level.ServerLevel level, BlockPos pos, String produce) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(1)).stream()
+                .filter(entity -> produce.equals(SlimefunItems.idOf(entity.getItem())))
+                .mapToInt(entity -> entity.getItem().getCount()).sum();
+    }
+
     /** Cultivation: right-clicking a planted seed with crop sticks adds sticks. */
     @GameTest(maxTicks = 40)
     public void cultivationCropSticksAddsSticks(GameTestHelper helper) {
@@ -17394,6 +17576,37 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void treeAcceleratorSkipsDecorativeSaplings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "TREE_GROWTH_ACCELERATOR";
+        BlockPos decorative = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos crop = decorative.east();
+        BlockPos center = crop.east();
+        String key = level.dimension().identifier() + ";" + center.getX() + ";" + center.getY()
+                + ";" + center.getZ();
+        level.setBlockAndUpdate(decorative.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(decorative, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, decorative, "AV_GOOD_MAGIC_PLANT", null);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("FERTILIZER")));
+        var state = storage.machineState(key);
+        state.put("in", input);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, id, cfg, state)
+                && !state.getListOrEmpty("in").isEmpty(), "a decorative sapling alone must not consume fertilizer");
+        level.setBlockAndUpdate(crop.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, crop, "STRAWBERRY_BUSH", null);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, id, cfg, state),
+                "the accelerator should reach the crop beyond the decorative sapling");
+        assertExoticFruitHead(helper, crop, "STRAWBERRY");
+        helper.assertTrue(level.getBlockState(decorative).is(Blocks.OAK_SAPLING),
+                "the decorative sapling should be unchanged");
+        helper.succeed();
+    }
+
     /** FluidPump upstream: containers are consumed only when a drainable source exists
      *  (water must be a source block directly below; lava vein-scans for a source). */
     @GameTest(maxTicks = 60)
@@ -19876,12 +20089,9 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 200)
     public void exoticWildBushWorldgenPlacement(GameTestHelper helper) {
         var level = helper.getLevel();
-        String dim = level.dimension().identifier().toString();
-        var storage = SlimefunStorage.get(level.getServer());
         BlockPos abs = helper.absolutePos(new BlockPos(2, 1, 2));
         // upstream scan cutoff is y>30 (surface spawns only): build the soil
         // column up high so the real scan path reaches it
-        BlockPos high = new BlockPos(abs.getX(), 40, abs.getZ());
         for (int y = 36; y <= 40; y++) {
             level.setBlockAndUpdate(new BlockPos(abs.getX(), y, abs.getZ()),
                     Blocks.GRASS_BLOCK.defaultBlockState());
@@ -19910,10 +20120,11 @@ public final class SlimefunGameTest {
         helper.assertTrue(level.getBlockState(finalPos).is(Blocks.OAK_LEAVES)
                 || level.getBlockState(finalPos).is(Blocks.PLAYER_HEAD),
                 "wild bush must be leaves or a head, got " + level.getBlockState(finalPos));
-        // ripe timer seeded at epoch: the plant interaction would harvest immediately
-        String key = dim + ";" + finalPos.getX() + ";" + finalPos.getY() + ";" + finalPos.getZ();
-        long t = storage.machineState("plant:" + key).getLongOr("t", -1);
-        helper.assertTrue(t == 1L, "wild bush must spawn ripe (t=1), got " + t);
+        assertExoticFruitHead(helper, finalPos, "BLUEBERRY");
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        helper.assertTrue(useExoticCrop(player, finalPos).consumesAction()
+                && countExoticProduce(level, finalPos, "BLUEBERRY") == 1,
+                "wild blueberry must yield exactly one fruit immediately");
         helper.succeed();
     }
 
