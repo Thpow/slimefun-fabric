@@ -78,11 +78,15 @@ that must never place), `SlimefunArmorPiece`, `HiddenItem` (not in guide).
 // exactly 9 entries, row-major; null = empty slot
 ```
 
-Valid types: ANCIENT_ALTAR, ARMOR_FORGE, BARTER_DROP, COMPRESSOR,
+Valid types: ANCIENT_ALTAR, ARMOR_FORGE, BARTER_DROP, BUCKETING, COMPRESSOR,
 ENHANCED_CRAFTING_TABLE, FREEZER, GEO_MINER, GOLD_PAN, GRIND_STONE,
 HEATED_PRESSURE_CHAMBER, INTERACT, JUICER, MAGIC_WORKBENCH, MOB_DROP,
 NUCLEAR_REACTOR, OIL_PUMP, ORE_CRUSHER, ORE_WASHER, PICKAXE_OF_CONTAINMENT,
 PRESSURE_CHAMBER, REFINERY, SMELTERY.
+
+Cultivation's `BUCKETING` recipes use `bucketSources` (an array of vanilla
+block IDs) and `chance` to award a bonus drop after a successful vanilla
+bucket fill. Their grid is informational only.
 
 Relics of Cthonia uses `RELIC_MINING` and `RELIC_MOB_DROP` as guide-only
 types. The addon's Nether drop listeners determine the actual sources and odds.

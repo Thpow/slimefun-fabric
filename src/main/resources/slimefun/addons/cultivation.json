@@ -1,7 +1,7 @@
 {
   "id": "cultivation",
   "name": "Cultivation",
-  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / rolls above 5% through 10% spread and mutate the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. Seeds retain Level, Speed and Strength when placed or recovered. Right-click with the Plant Analyser to reveal the stats and mark the seed so its recovered item shows them in lore. Shift-right-click still shows growth state. Level increases growth chance and harvest yield; same-species spread and matching-pair spread can mutate the profile. Bushes and trees harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche produces harvests from Cultivation seeds without consuming them, using their genetic profile and charging 100 J only on successful rolls. An unstacked Seed Pack collects matching ground seeds with a genetic profile and withdraws analyzed seeds. Its lore shows the bound species and total stored seed count. Cultivation foods are consumed immediately on right-click, with a shared ten-minute cooldown per player; Lemon Drop clears the cooldown and active status effects. Wandering traders sell a breeding document for 64 emeralds and a bush for 20 diamonds; farmers sell bushes for 20 diamonds, fletchers sell saplings for 64 gold ingots, and clerics add three processed byproduct offers for one emerald each. Cultivation offers are appended when the merchant's offers are accessed. Breeding documents name a random breeding child in lore and record your discovery on right-click; the upstream codex UI, horticultural progression and specialized harvesting/trimming tools are not implemented. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
+  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes. Successfully filling a vanilla bucket from water or powder snow has a 5% chance to drop Primal Plant: Water, and filling from lava has a 5% chance to drop Primal Plant: Fire, without changing the fill; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / rolls above 5% through 10% spread and mutate the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. Seeds retain Level, Speed and Strength when placed or recovered. Right-click with the Plant Analyser to reveal the stats and mark the seed so its recovered item shows them in lore. Shift-right-click still shows growth state. Level increases growth chance and harvest yield; same-species spread and matching-pair spread can mutate the profile. Bushes and trees harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche produces harvests from Cultivation seeds without consuming them, using their genetic profile and charging 100 J only on successful rolls. An unstacked Seed Pack collects matching ground seeds with a genetic profile and withdraws analyzed seeds. Its lore shows the bound species and total stored seed count. Cultivation foods are consumed immediately on right-click, with a shared ten-minute cooldown per player; Lemon Drop clears the cooldown and active status effects. Wandering traders sell a breeding document for 64 emeralds and a bush for 20 diamonds; farmers sell bushes for 20 diamonds, fletchers sell saplings for 64 gold ingots, and clerics add three processed byproduct offers for one emerald each. Cultivation offers are appended when the merchant's offers are accessed. Breeding documents name a random breeding child in lore and record your discovery on right-click; the upstream codex UI, horticultural progression and specialized harvesting/trimming tools are not implemented. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
   "items": {
     "CLT_GARDEN_CLOCHE": {
       "base": "GLASS",
@@ -30574,10 +30574,12 @@
       ]
     },
     {
-      "type": "INTERACT",
+      "type": "BUCKETING",
       "group": "cultivation_plants",
       "out": "CLT_PLANT_WATER",
       "outCount": 1,
+      "bucketSources": ["minecraft:water", "minecraft:powder_snow"],
+      "chance": 0.05,
       "grid": [
         null,
         null,
@@ -30590,17 +30592,22 @@
           "item": "WATER_BUCKET",
           "count": 1
         },
-        null,
+        {
+          "item": "POWDER_SNOW_BUCKET",
+          "count": 1
+        },
         null,
         null,
         null
       ]
     },
     {
-      "type": "INTERACT",
+      "type": "BUCKETING",
       "group": "cultivation_plants",
       "out": "CLT_PLANT_FIRE",
       "outCount": 1,
+      "bucketSources": ["minecraft:lava"],
+      "chance": 0.05,
       "grid": [
         null,
         null,

@@ -271,6 +271,9 @@ public final class DataLint {
             String group = r.has("group") ? r.get("group").getAsString() : "?";
             String label = type + "/" + group;
 
+            if ("BUCKETING".equals(type)) {
+                lintBucketRecipe(r, label);
+            }
             if (r.has("out") && r.get("out").isJsonPrimitive()) {
                 checkRef(label, "out", r.get("out").getAsString());
             } else if (r.has("out") && r.get("out").isJsonObject()) {
@@ -306,6 +309,33 @@ public final class DataLint {
             }
             if (r.has("in")) {
                 checkRef(label, "in", r.get("in").getAsString());
+            }
+        }
+    }
+
+    private static void lintBucketRecipe(JsonObject recipe, String label) {
+        var out = recipe.get("out");
+        if (out == null || !out.isJsonPrimitive() || !out.getAsJsonPrimitive().isString()
+                || !SlimefunData.items.has(out.getAsString())) {
+            error(label, "out", "BUCKETING requires a Slimefun item ID");
+        }
+        var chance = recipe.get("chance");
+        if (chance == null || !chance.isJsonPrimitive() || !chance.getAsJsonPrimitive().isNumber()
+                || !(chance.getAsDouble() > 0 && chance.getAsDouble() <= 1)) {
+            error(label, "chance", "BUCKETING requires a probability in (0, 1]");
+        }
+        var sources = recipe.get("bucketSources");
+        if (sources == null || !sources.isJsonArray() || sources.getAsJsonArray().isEmpty()) {
+            error(label, "bucketSources", "BUCKETING requires at least one source block");
+            return;
+        }
+        Set<Identifier> seen = new LinkedHashSet<>();
+        for (JsonElement source : sources.getAsJsonArray()) {
+            var id = source.isJsonPrimitive() && source.getAsJsonPrimitive().isString()
+                    ? Identifier.tryParse(source.getAsString()) : null;
+            if (id == null || !(BuiltInRegistries.BLOCK.getValue(id)
+                    instanceof net.minecraft.world.level.block.BucketPickup) || !seen.add(id)) {
+                error(label, "bucketSources", "expected a unique bucket-pickup block, got " + source);
             }
         }
     }

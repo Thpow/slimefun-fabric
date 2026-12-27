@@ -1,5 +1,6 @@
 package com.slimefun.fabric;
 
+import com.google.gson.JsonElement;
 import com.mojang.math.Transformation;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -19,12 +20,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -338,8 +341,43 @@ public final class CultivationMechanics implements ModInitializer {
         breed("CLT_PLANT_VILLAGER", "CLT_PLANT_FIRE", "CLT_PLANT_WITCH")
     );
 
+    private record BucketDrop(String id, int count, double chance) {}
+
+    private static final Map<Block, List<BucketDrop>> BUCKET_DROPS = new HashMap<>();
+
+    private static void loadBucketDrops() {
+        BUCKET_DROPS.clear();
+        for (JsonElement element : SlimefunData.recipes) {
+            var recipe = element.getAsJsonObject();
+            if (!"BUCKETING".equals(recipe.get("type").getAsString())) {
+                continue;
+            }
+            var drop = new BucketDrop(recipe.get("out").getAsString(),
+                    recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1,
+                    recipe.get("chance").getAsDouble());
+            for (JsonElement source : recipe.getAsJsonArray("bucketSources")) {
+                BuiltInRegistries.BLOCK.get(Identifier.parse(source.getAsString())).ifPresent(block ->
+                        BUCKET_DROPS.computeIfAbsent(block.value(), k -> new ArrayList<>()).add(drop));
+            }
+        }
+    }
+
+    public static void onBucketFill(ServerPlayer player, Block source) {
+        if (player.isSpectator() || !Addons.isEnabled("cultivation")) {
+            return;
+        }
+        for (BucketDrop drop : BUCKET_DROPS.getOrDefault(source, List.of())) {
+            if (!SlimefunItems.disabledFor(player.level().getServer(), drop.id())
+                    && player.getRandom().nextDouble() <= drop.chance()) {
+                player.level().addFreshEntity(new ItemEntity(player.level(), player.getX(), player.getY(), player.getZ(),
+                        SlimefunItems.stack(drop.id(), drop.count())));
+            }
+        }
+    }
+
     @Override
     public void onInitialize() {
+        loadBucketDrops();
         CultivationBreedingDocuments.register();
         CultivationFood.register();
         CultivationSeedPack.register();
