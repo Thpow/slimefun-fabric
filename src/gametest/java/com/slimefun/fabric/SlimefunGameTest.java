@@ -17524,6 +17524,37 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void treeAcceleratorSkipsDecorativeSaplings(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String id = "TREE_GROWTH_ACCELERATOR";
+        BlockPos decorative = helper.absolutePos(new BlockPos(1, 2, 1));
+        BlockPos crop = decorative.east();
+        BlockPos center = crop.east();
+        String key = level.dimension().identifier() + ";" + center.getX() + ";" + center.getY()
+                + ";" + center.getZ();
+        level.setBlockAndUpdate(decorative.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(decorative, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, decorative, "AV_GOOD_MAGIC_PLANT", null);
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("FERTILIZER")));
+        var state = storage.machineState(key);
+        state.put("in", input);
+        var cfg = com.slimefun.fabric.electric.Electric.machine(id);
+        helper.assertTrue(!com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, id, cfg, state)
+                && !state.getListOrEmpty("in").isEmpty(), "a decorative sapling alone must not consume fertilizer");
+        level.setBlockAndUpdate(crop.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(crop, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, crop, "STRAWBERRY_BUSH", null);
+        helper.assertTrue(com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, id, cfg, state),
+                "the accelerator should reach the crop beyond the decorative sapling");
+        assertExoticFruitHead(helper, crop, "STRAWBERRY");
+        helper.assertTrue(level.getBlockState(decorative).is(Blocks.OAK_SAPLING),
+                "the decorative sapling should be unchanged");
+        helper.succeed();
+    }
+
     /** FluidPump upstream: containers are consumed only when a drainable source exists
      *  (water must be a source block directly below; lava vein-scans for a source). */
     @GameTest(maxTicks = 60)

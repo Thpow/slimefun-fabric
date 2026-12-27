@@ -2,8 +2,12 @@ package com.slimefun.fabric.electric;
 
 import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.CultivationMechanics;
+import com.slimefun.fabric.CultivationTrees;
+import com.slimefun.fabric.ExoticGardenPlants;
+import com.slimefun.fabric.ExoticTrees;
 import com.slimefun.fabric.GalactifunMechanics;
 import com.slimefun.fabric.GalactifunSpace;
+import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SupremeMobTechCards;
@@ -662,6 +666,11 @@ public final class MachineSpecials {
                     || !s.is(net.minecraft.tags.BlockTags.SAPLINGS)
                     || !bmb.isValidBonemealTarget(level, p, s,
                             net.minecraft.world.level.block.BonemealSource.MOB)) {
+                continue;
+            }
+            String saplingId = SlimefunBlocks.idAt(level, p);
+            if (saplingId != null && !ExoticTrees.isTreeSapling(saplingId)
+                    && !CultivationTrees.isTreeSapling(saplingId) && !ExoticGardenPlants.isCrop(saplingId)) {
                 continue;
             }
             if (take(state, MachineSpecials::isFertilizer, 1).isEmpty()) {

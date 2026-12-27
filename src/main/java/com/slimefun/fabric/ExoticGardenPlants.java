@@ -102,7 +102,7 @@ public final class ExoticGardenPlants implements ModInitializer {
         });
     }
 
-    static boolean isCrop(String id) {
+    public static boolean isCrop(String id) {
         return id != null && CROPS.containsKey(id);
     }
 
