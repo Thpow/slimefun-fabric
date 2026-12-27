@@ -10,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Grindstones produce no result from slimefun items. */
 @Mixin(GrindstoneMenu.class)
 public abstract class GrindstoneGuardMixin {
 
@@ -21,8 +20,10 @@ public abstract class GrindstoneGuardMixin {
     private Container resultSlots;
 
     @Inject(method = "createResult", at = @At("HEAD"), cancellable = true)
-    private void slimefun$blockSlimefunInputs(CallbackInfo ci) {
-        if (VanillaCraftingGuard.anyBlocked(repairSlots)) {
+    private void slimefun$guardInputs(CallbackInfo ci) {
+        if (VanillaCraftingGuard.blockedInGrindstone(
+                repairSlots.getItem(GrindstoneMenu.INPUT_SLOT),
+                repairSlots.getItem(GrindstoneMenu.ADDITIONAL_SLOT))) {
             resultSlots.setItem(0, ItemStack.EMPTY);
             ci.cancel();
         }

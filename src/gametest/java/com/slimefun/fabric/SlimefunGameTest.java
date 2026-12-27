@@ -132,12 +132,16 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.ContainerLevelAccess;
+import net.minecraft.world.inventory.GrindstoneMenu;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.component.ItemLore;
@@ -2334,6 +2338,139 @@ public final class SlimefunGameTest {
         var enchants = stick.get(net.minecraft.core.component.DataComponents.ENCHANTMENTS);
         helper.assertTrue(enchants != null && !enchants.isEmpty(),
                 "Grandpa's Walking Stick should carry Knockback");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void grindstoneDisenchantsSlimefunToolWithoutChangingItsIdentity(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, Blocks.GRINDSTONE);
+        var menu = new GrindstoneMenu(1, player.getInventory(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)));
+        var enchants = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var fortune = enchants.getOrThrow(Enchantments.FORTUNE);
+        var efficiency = enchants.getOrThrow(Enchantments.EFFICIENCY);
+        var curse = enchants.getOrThrow(Enchantments.VANISHING_CURSE);
+        var pickaxe = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
+        pickaxe.setDamageValue(123);
+        pickaxe.enchant(fortune, 3);
+        pickaxe.enchant(efficiency, 4);
+        pickaxe.enchant(curse, 1);
+
+        for (int slot : new int[] {GrindstoneMenu.INPUT_SLOT, GrindstoneMenu.ADDITIONAL_SLOT}) {
+            menu.getSlot(slot).set(pickaxe.copy());
+            menu.clicked(GrindstoneMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
+            ItemStack result = menu.getCarried();
+            helper.assertTrue("PICKAXE_OF_VEIN_MINING".equals(SlimefunItems.idOf(result)),
+                    "the grindstone must return the same Slimefun tool from either slot");
+            for (var component : List.of(DataComponents.CUSTOM_DATA, DataComponents.CUSTOM_NAME, DataComponents.LORE)) {
+                helper.assertTrue(java.util.Objects.equals(pickaxe.get(component), result.get(component)),
+                        "grindstone changed component " + component);
+            }
+            helper.assertTrue(result.getDamageValue() == 123 && result.getMaxDamage() == pickaxe.getMaxDamage(),
+                    "single-input disenchanting must not repair or replace the tool");
+            var remaining = result.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+            helper.assertTrue(remaining.size() == 1 && remaining.getLevel(curse) == 1,
+                    "Fortune and Efficiency must be removed and Vanishing must remain");
+            helper.assertTrue(menu.getSlot(slot).getItem().isEmpty(), "taking the result must consume the input");
+            menu.setCarried(ItemStack.EMPTY);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void grindstoneBlocksSlimefunMergesAndProtectedInputs(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var menu = new GrindstoneMenu(1, player.getInventory());
+        var input = menu.getSlot(GrindstoneMenu.INPUT_SLOT);
+        var additional = menu.getSlot(GrindstoneMenu.ADDITIONAL_SLOT);
+        var result = menu.getSlot(GrindstoneMenu.RESULT_SLOT);
+        var enchants = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var efficiency = enchants.getOrThrow(Enchantments.EFFICIENCY);
+        var pickaxe = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
+        pickaxe.setDamageValue(123);
+        pickaxe.enchant(efficiency, 4);
+        var vanilla = new ItemStack(Items.DIAMOND_PICKAXE);
+        vanilla.enchant(efficiency, 4);
+
+        helper.assertTrue(result.getItem().isEmpty(), "empty inputs must produce no output");
+        input.set(pickaxe);
+        helper.assertTrue(!result.getItem().isEmpty(), "a single enchanted Slimefun tool must have a result");
+        additional.set(vanilla);
+        helper.assertTrue(result.getItem().isEmpty(), "a mixed repair must clear the previous result");
+        input.set(vanilla.copy());
+        helper.assertTrue(!result.getItem().isEmpty(), "a two-input vanilla repair must still work");
+        additional.set(pickaxe.copy());
+        helper.assertTrue(result.getItem().isEmpty(), "a Slimefun tool in the second slot also blocks the repair");
+        input.set(pickaxe.copy());
+        helper.assertTrue(result.getItem().isEmpty(), "two Slimefun tools cannot be merged");
+
+        additional.set(ItemStack.EMPTY);
+        var guide = SlimefunMod.guideBook();
+        guide.enchant(efficiency, 1);
+        input.set(guide);
+        helper.assertTrue(result.getItem().isEmpty(), "an enchanted guide book must not be disenchanted");
+        input.set(SlimefunItems.stack("STAFF_ELEMENTAL_FIRE"));
+        helper.assertTrue(result.getItem().isEmpty(), "the fire staff must retain its built-in enchantment");
+        input.set(SlimefunItems.stack("GRANDPAS_WALKING_STICK"));
+        helper.assertTrue(result.getItem().isEmpty(), "the walking stick must retain its built-in Knockback");
+        var unenchanted = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
+        input.set(unenchanted);
+        helper.assertTrue(result.getItem().isEmpty(), "no enchantments means no grindstone result");
+        var cursed = unenchanted.copy();
+        cursed.enchant(enchants.getOrThrow(Enchantments.VANISHING_CURSE), 1);
+        input.set(cursed);
+        helper.assertTrue(result.getItem().isEmpty(), "a curse alone cannot be removed from a Slimefun tool");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void smithingAllowsSlimefunBaseButBlocksTaggedRecipeMaterials(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        var pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, Blocks.SMITHING_TABLE);
+        var level = helper.getLevel();
+        var menu = new SmithingMenu(1, player.getInventory(),
+                ContainerLevelAccess.create(level, helper.absolutePos(pos)));
+        var template = new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE);
+        var base = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
+        var addition = new ItemStack(Items.NETHERITE_INGOT);
+        var blockedAddition = SlimefunItems.stack("AQUATIC_NETHERITE_INGOT");
+        var blockedTemplate = template.copy();
+        blockedTemplate.set(DataComponents.CUSTOM_DATA, SlimefunMod.guideBook().get(DataComponents.CUSTOM_DATA));
+        var result = menu.getSlot(SmithingMenu.RESULT_SLOT);
+
+        menu.getSlot(SmithingMenu.TEMPLATE_SLOT).set(template);
+        menu.getSlot(SmithingMenu.BASE_SLOT).set(base);
+        menu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(addition);
+        helper.assertTrue(result.getItem().is(Items.NETHERITE_PICKAXE)
+                        && "PICKAXE_OF_VEIN_MINING".equals(SlimefunItems.idOf(result.getItem())),
+                "vanilla smithing materials must upgrade the Slimefun base without stripping its identity");
+
+        menu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(blockedAddition);
+        helper.assertTrue(result.getItem().isEmpty(), "a Slimefun netherite ingot cannot fill the addition slot");
+        menu.getSlot(SmithingMenu.ADDITIONAL_SLOT).set(addition);
+        menu.getSlot(SmithingMenu.TEMPLATE_SLOT).set(blockedTemplate);
+        helper.assertTrue(result.getItem().isEmpty(), "a guide-tagged smithing template must be rejected");
+
+        for (var blocked : List.of(
+                new SmithingRecipeInput(template, base, blockedAddition),
+                new SmithingRecipeInput(blockedTemplate, base, addition))) {
+            helper.assertTrue(level.recipeAccess().getRecipeFor(RecipeType.SMITHING, blocked, level).isEmpty(),
+                    "direct recipe lookup must enforce the same smithing restrictions as the menu");
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void syntheticEmeraldCanCraftAnEmeraldBlock(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var input = CraftingInput.of(3, 3, java.util.Collections.nCopies(9,
+                SlimefunItems.stack("SYNTHETIC_EMERALD")));
+        var recipe = level.recipeAccess().getRecipeFor(RecipeType.CRAFTING, input, level);
+        helper.assertTrue(recipe.isPresent() && recipe.get().value().assemble(input).is(Items.EMERALD_BLOCK),
+                "synthetic emeralds must work in vanilla crafting");
         helper.succeed();
     }
 

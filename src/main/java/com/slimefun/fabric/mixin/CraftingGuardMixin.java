@@ -9,6 +9,7 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.item.crafting.RecipeManager;
 import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SmithingRecipeInput;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,6 +48,9 @@ public abstract class CraftingGuardMixin {
     }
 
     private static boolean slimefun$blocked(RecipeInput input) {
+        if (input instanceof SmithingRecipeInput smithing) {
+            return VanillaCraftingGuard.blockedInSmithing(smithing.template(), smithing.addition());
+        }
         if (input instanceof CraftingInput ci) {
             for (ItemStack stack : ci.items()) {
                 if (VanillaCraftingGuard.blockedInCrafting(stack)) {
