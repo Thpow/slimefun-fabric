@@ -3070,6 +3070,27 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void explosionDropsOneItemForDoublePlant(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos root = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos top = root.above();
+        String id = "COAL_PLANT";
+        level.setBlockAndUpdate(root.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        level.removeBlock(top, false);
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        helper.assertTrue(ExoticGardenPlants.mature(level, root, id), "the double plant should ripen");
+        level.explode(null, root.getX() + 0.5, root.getY() + 1.0, root.getZ() + 0.5,
+                4.0f, net.minecraft.world.level.Level.ExplosionInteraction.BLOCK);
+        helper.assertTrue(level.getBlockState(root).isAir() && level.getBlockState(top).isAir()
+                && SlimefunBlocks.idAt(level, root) == null && SlimefunBlocks.idAt(level, top) == null,
+                "the blast must remove both blocks and their tracking");
+        helper.assertTrue(countExoticProduce(level, root, id) == 1,
+                "the blast must drop exactly one planting item for the whole crop");
+        helper.succeed();
+    }
+
     /** Pickaxe of Containment: vanilla spawners become typed Broken Spawners
      *  with visible Type lore and intact Slimefun identity. */
     @GameTest(maxTicks = 60)

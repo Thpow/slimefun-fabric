@@ -63,8 +63,20 @@ public final class ExoticGardenPlants implements ModInitializer {
             return harvest(serverLevel, hit.getBlockPos())
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         });
-        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) ->
-                !(level instanceof ServerLevel serverLevel) || !harvest(serverLevel, pos));
+        PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
+            if (!(level instanceof ServerLevel serverLevel)) {
+                return true;
+            }
+            if (harvest(serverLevel, pos)) {
+                return false;
+            }
+            String id = SlimefunBlocks.idAt(level, pos);
+            if (isUpperHalf(serverLevel, pos, id)) {
+                removeTrackedPlantBlock(serverLevel, pos);
+                return false;
+            }
+            return true;
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             if (server.getTickCount() % 20 != 0) {
                 return;
@@ -104,6 +116,15 @@ public final class ExoticGardenPlants implements ModInitializer {
 
     public static boolean isCrop(String id) {
         return id != null && CROPS.containsKey(id);
+    }
+
+    public static boolean isUpperHalf(ServerLevel level, BlockPos pos, String id) {
+        Crop crop = id == null ? null : CROPS.get(id);
+        if (crop == null || !crop.doublePlant() || !level.getBlockState(pos).is(Blocks.PLAYER_HEAD)) {
+            return false;
+        }
+        CompoundTag state = SlimefunStorage.get(level.getServer()).machineStateOrNull(plantKey(level, pos));
+        return state != null && state.getBooleanOr("upper", false);
     }
 
     public static boolean mature(ServerLevel level, BlockPos pos, String id) {
@@ -154,8 +175,7 @@ public final class ExoticGardenPlants implements ModInitializer {
         if (crop == null) {
             return false;
         }
-        BlockPos root = crop.doublePlant() && level.getBlockState(clicked).is(Blocks.PLAYER_HEAD)
-                ? clicked.below() : clicked;
+        BlockPos root = isUpperHalf(level, clicked, id) ? clicked.below() : clicked;
         if (!id.equals(SlimefunBlocks.idAt(level, root))) {
             return false;
         }
@@ -168,13 +188,8 @@ public final class ExoticGardenPlants implements ModInitializer {
         var storage = SlimefunStorage.get(level.getServer());
         BlockPos top = root.above();
         if (crop.doublePlant() && id.equals(SlimefunBlocks.idAt(level, top))
-                && plantState(level, top).getBooleanOr("upper", false)) {
-            String dim = level.dimension().identifier().toString();
-            storage.removeBlock(dim, top.getX(), top.getY(), top.getZ());
-            storage.clearMachineState(plantKey(level, top));
-            if (level.getBlockState(top).is(Blocks.PLAYER_HEAD)) {
-                level.removeBlock(top, false);
-            }
+                && isUpperHalf(level, top, id)) {
+            removeTrackedPlantBlock(level, top);
         }
         level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
         state.remove("ripe");
@@ -182,6 +197,15 @@ public final class ExoticGardenPlants implements ModInitializer {
         storage.touchMachines();
         Block.popResource(level, clicked, SlimefunItems.stack(crop.produce(), crop.count()));
         return true;
+    }
+
+    public static void removeTrackedPlantBlock(ServerLevel level, BlockPos pos) {
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
+        storage.clearMachineState(plantKey(level, pos));
+        level.removeBlock(pos, false);
     }
 
     static String plantKey(ServerLevel level, BlockPos pos) {
