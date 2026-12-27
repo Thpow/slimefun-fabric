@@ -2413,6 +2413,8 @@ public final class SlimefunGameTest {
         helper.assertTrue(result.getItem().isEmpty(), "an enchanted guide book must not be disenchanted");
         input.set(SlimefunItems.stack("STAFF_ELEMENTAL_FIRE"));
         helper.assertTrue(result.getItem().isEmpty(), "the fire staff must retain its built-in enchantment");
+        input.set(SlimefunItems.stack("GRANDPAS_WALKING_STICK"));
+        helper.assertTrue(result.getItem().isEmpty(), "the walking stick must retain its built-in Knockback");
         var unenchanted = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
         input.set(unenchanted);
         helper.assertTrue(result.getItem().isEmpty(), "no enchantments means no grindstone result");

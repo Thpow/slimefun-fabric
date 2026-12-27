@@ -43,7 +43,7 @@ public final class VanillaCraftingGuard {
             return false;
         }
         var item = SlimefunItems.get(id);
-        if (item == null || "EnchantedItem".equals(item.itemClass())
+        if (item == null || "EnchantedItem".equals(item.itemClass()) || !item.enchantments().isEmpty()
                 || input.is(Items.BOOK) || input.is(Items.ENCHANTED_BOOK)) {
             return true;
         }
