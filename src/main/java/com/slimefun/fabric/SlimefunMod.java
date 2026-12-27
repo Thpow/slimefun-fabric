@@ -80,7 +80,10 @@ public final class SlimefunMod implements ModInitializer {
         net.fabricmc.fabric.api.message.v1.ServerMessageEvents.ALLOW_CHAT_MESSAGE.register(
                 (message, sender, params) -> ChatInput.handleMessage(sender, message.signedBody().content()));
         net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents.DISCONNECT.register(
-                (handler, server) -> ChatInput.drop(handler.getPlayer()));
+                (handler, server) -> {
+                    ChatInput.drop(handler.getPlayer());
+                    SignInput.clear(handler.getPlayer());
+                });
         SlimefunData.init();
         Addons.loadEmbedded();
         SlimefunData.loadAddons();

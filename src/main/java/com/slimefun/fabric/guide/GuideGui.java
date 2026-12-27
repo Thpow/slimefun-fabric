@@ -3,6 +3,7 @@ package com.slimefun.fabric.guide;
 import com.google.gson.JsonObject;
 import com.slimefun.fabric.Addons;
 import com.slimefun.fabric.Researches;
+import com.slimefun.fabric.SignInput;
 import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SlimefunItems;
@@ -169,8 +170,7 @@ public final class GuideGui {
         c.getItems().set(49, navItem(Items.COMPASS, "Search the guide"));
         actions.put(49, () -> {
             player.closeContainer();
-            player.sendSystemMessage(Component.literal("Enter an item name or id in chat to search."));
-            com.slimefun.fabric.ChatInput.await(player,
+            SignInput.open(player, "Search Slimefun",
                     q -> openSearch(player, q, 0, cheat));
         });
 
