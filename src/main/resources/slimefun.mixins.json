@@ -50,6 +50,7 @@
     "PlayerWillDestroyCaptureMixin",
     "SlimefunExplosionDropMixin",
     "SoundPacketMixin",
+    "SignInputMixin",
     "TalismanBlockDropsMixin",
     "TalismanItemBreakMixin",
     "TalismanXpMixin",

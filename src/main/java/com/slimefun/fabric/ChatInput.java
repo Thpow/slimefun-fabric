@@ -28,7 +28,13 @@ public final class ChatInput {
             return true; // no pending input — let the message broadcast
         }
         String text = message.trim();
-        player.level().getServer().execute(() -> cb.accept(text));
+        player.level().getServer().execute(() -> {
+            try {
+                cb.accept(text);
+            } catch (Exception e) {
+                SlimefunMod.LOGGER.error("Failed to handle private chat input for {}", player.getUUID(), e);
+            }
+        });
         return false; // swallow the chat message
     }
 

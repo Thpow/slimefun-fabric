@@ -48,6 +48,7 @@ import java.util.Random;
 import java.util.Set;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.gametest.v1.GameTest;
+import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.minecraft.commands.CommandSource;
 import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
@@ -122,6 +123,9 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
+import net.minecraft.network.protocol.game.ServerboundSignUpdatePacket;
+import net.minecraft.network.chat.ChatType;
+import net.minecraft.network.chat.PlayerChatMessage;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -157,6 +161,7 @@ import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.SignTextSlot;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.BlockState;
@@ -187,6 +192,91 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class SlimefunGameTest {
+
+    @GameTest
+    public void guideSearchUsesPrivateSignInput(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            Researches.unlockAll(player);
+            BlockPos feet = player.blockPosition();
+            BlockPos pos = feet.below(3);
+            var original = player.level().getBlockState(pos);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player, 49);
+            helper.assertTrue(player.containerMenu == player.inventoryMenu, "search closes the chest menu");
+            helper.assertTrue(allowChat(player, "ordinary chat"), "search must not register ChatInput");
+            helper.assertFalse(SignInput.handleUpdate(player, guideSignUpdate(pos.above(), "gold")),
+                    "an unrelated sign update must not be consumed");
+            helper.assertTrue(player.containerMenu == player.inventoryMenu, "an unrelated sign must not open results");
+
+            player.connection.handleSignUpdate(guideSignUpdate(pos, "  gold  "));
+            var results = guideScreen(helper, player);
+            helper.assertTrue(findGuideSlot(results, stack -> {
+                String id = SlimefunItems.idOf(stack);
+                return id != null && id.contains("GOLD");
+            }) >= 0, "the sign's first line opens matching gold results");
+            helper.assertFalse(SignInput.handleUpdate(player, guideSignUpdate(pos, "gold")),
+                    "search sign submission is consumed only once");
+            helper.assertValueEqual(player.level().getBlockState(pos), original, "search does not place a real sign");
+        } finally {
+            SignInput.clear(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guideSearchIgnoresBlankSignInput(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            BlockPos pos = player.blockPosition().below(3);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player, 49);
+            helper.assertTrue(SignInput.handleUpdate(player, guideSignUpdate(pos, "   ")),
+                    "the fake sign consumes blank input");
+            helper.assertTrue(player.containerMenu == player.inventoryMenu, "blank input does not open results");
+            helper.assertFalse(SignInput.handleUpdate(player, guideSignUpdate(pos, "gold")),
+                    "blank input clears the pending sign");
+        } finally {
+            SignInput.clear(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void pendingChatInputSuppressesBroadcastEvenIfCallbackThrows(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            var inputs = new java.util.ArrayList<String>();
+            ChatInput.await(player, inputs::add);
+            helper.assertFalse(allowChat(player, "  private input  "), "pending input vetoes chat broadcast");
+            helper.assertValueEqual(inputs, List.of("private input"), "callback gets trimmed input");
+            helper.assertTrue(allowChat(player, "ordinary chat"), "the prompt is one-shot");
+
+            ChatInput.await(player, text -> {
+                inputs.add(text);
+                throw new IllegalStateException("Expected GameTest chat callback failure");
+            });
+            helper.assertFalse(allowChat(player, "callback failure"), "a failing callback still vetoes broadcast");
+            helper.assertValueEqual(inputs, List.of("private input", "callback failure"), "failing callback ran");
+            helper.assertTrue(allowChat(player, "ordinary chat"), "callback failure still clears the prompt");
+        } finally {
+            ChatInput.drop(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    private static ServerboundSignUpdatePacket guideSignUpdate(BlockPos pos, String line) {
+        return new ServerboundSignUpdatePacket(pos, List.of(line, "^^^^^^^^^^^^^^^", "Search Slimefun", ""),
+                SignTextSlot.FRONT);
+    }
+
+    private static boolean allowChat(ServerPlayer player, String text) {
+        return ServerMessageEvents.ALLOW_CHAT_MESSAGE.invoker().allowChatMessage(
+                PlayerChatMessage.unsigned(player.getUUID(), text), player, ChatType.bind(ChatType.CHAT, player));
+    }
 
     @GameTest
     public void guideShowsMultiblockLayersAndTrigger(GameTestHelper helper) {
