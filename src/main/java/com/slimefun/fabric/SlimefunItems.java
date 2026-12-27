@@ -351,7 +351,7 @@ public final class SlimefunItems {
      * HeadTexture hashes are the filename of textures.minecraft.net/texture/&lt;hash&gt;;
      * a skull needs that wrapped as a base64 textures property on a profile.
      */
-    private static net.minecraft.world.item.component.ResolvableProfile headProfile(String hash) {
+    static net.minecraft.world.item.component.ResolvableProfile headProfile(String hash) {
         String url = "https://textures.minecraft.net/texture/" + hash;
         String json = "{\"textures\":{\"SKIN\":{\"url\":\"" + url + "\"}}}";
         String value = Base64.getEncoder().encodeToString(json.getBytes(StandardCharsets.UTF_8));
