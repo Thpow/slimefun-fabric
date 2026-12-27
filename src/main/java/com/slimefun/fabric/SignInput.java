@@ -42,8 +42,8 @@ public final class SignInput {
         var state = Blocks.OAK_SIGN.defaultBlockState();
         var sign = new SignBlockEntity(pos, state);
         sign.setLevel(level);
-        List<Component> lines = List.of(Component.empty(), Component.literal("^^^^^^^^^^^^^^^"),
-                Component.literal(prompt), Component.empty());
+        List<Component> lines = List.of(Component.empty(), Component.empty(),
+                Component.literal("^^^^^^^^^^^^^^^"), Component.literal(prompt));
         SignText text = new SignText(lines, lines, DyeColor.BLACK, false);
         var data = ClientboundBlockEntityDataPacket.create(sign, (blockEntity, registries) -> {
             var output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, registries);
@@ -69,8 +69,10 @@ public final class SignInput {
         }
 
         restore(player, pending);
-        String query = packet.lines().getFirst().trim();
-        if (player.level() == pending.level() && !query.isBlank()) {
+        String first = packet.lines().get(0).strip();
+        String second = packet.lines().get(1).strip();
+        String query = first.isEmpty() ? second : second.isEmpty() ? first : first + " " + second;
+        if (player.level() == pending.level() && !query.isEmpty()) {
             pending.callback().accept(query);
         }
         return true;

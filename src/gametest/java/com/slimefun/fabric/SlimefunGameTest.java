@@ -226,6 +226,31 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void guideSearchJoinsTwoSignLines(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            Researches.unlockAll(player);
+            BlockPos pos = player.blockPosition().below(3);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player, 49);
+            player.connection.handleSignUpdate(guideSignUpdate(pos, " Enhanced Crafting ", " Table "));
+            var results = guideScreen(helper, player);
+            helper.assertTrue(findGuideSlot(results,
+                    stack -> "ENHANCED_CRAFTING_TABLE".equals(SlimefunItems.idOf(stack))) >= 0,
+                    "both editable sign lines form the full item name");
+            clickGuideSlot(helper, player, 45);
+            clickGuideSlot(helper, player, 49);
+            player.connection.handleSignUpdate(guideSignUpdate(pos, "Enhanced Crafting", "no_such_suffix_739"));
+            helper.assertTrue(guideScreen(helper, player).getItem(10).isEmpty(),
+                    "a nonmatching second line must not fall back to searching only the first");
+        } finally {
+            SignInput.clear(player);
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void guideSearchIgnoresBlankSignInput(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {
@@ -269,7 +294,11 @@ public final class SlimefunGameTest {
     }
 
     private static ServerboundSignUpdatePacket guideSignUpdate(BlockPos pos, String line) {
-        return new ServerboundSignUpdatePacket(pos, List.of(line, "^^^^^^^^^^^^^^^", "Search Slimefun", ""),
+        return guideSignUpdate(pos, line, "");
+    }
+
+    private static ServerboundSignUpdatePacket guideSignUpdate(BlockPos pos, String first, String second) {
+        return new ServerboundSignUpdatePacket(pos, List.of(first, second, "^^^^^^^^^^^^^^^", "Search Slimefun"),
                 SignTextSlot.FRONT);
     }
 
