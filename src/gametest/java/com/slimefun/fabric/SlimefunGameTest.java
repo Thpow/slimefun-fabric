@@ -13197,6 +13197,21 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void sfcalcTreatsBucketingBonusesAsRawMaterials(GameTestHelper helper) {
+        for (String output : List.of("CLT_PLANT_WATER", "CLT_PLANT_FIRE")) {
+            var materials = SfcalcMechanics.calculate(output, 2);
+            helper.assertTrue(materials.equals(Map.of("sf:" + output, 2L)),
+                    "bucketing bonuses have no deterministic recipe inputs: " + materials);
+        }
+        var cobblestone = SfcalcMechanics.calculate("CLT_PLANT_COBBLESTONE", 2);
+        helper.assertTrue(cobblestone.equals(Map.of("sf:CLT_PLANT_WATER", 2L, "sf:CLT_PLANT_FIRE", 2L)),
+                "a breeding parent acquired by bucketing must also remain terminal: " + cobblestone);
+        helper.assertTrue(SfcalcMechanics.calculate("CLT_PLANT_WATER", 0).isEmpty(),
+                "zero bonus drops should require no materials");
+        helper.succeed();
+    }
+
+    @GameTest
     public void sfcalcCommandsUseUpstreamChatAndCompletion(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var commands = server.getCommands();
