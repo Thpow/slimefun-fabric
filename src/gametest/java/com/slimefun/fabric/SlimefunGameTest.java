@@ -10778,6 +10778,37 @@ public final class SlimefunGameTest {
         helper.succeedWhen(() -> assertExoticFruitHead(helper, timed, "STRAWBERRY"));
     }
 
+    @GameTest
+    public void exoticStrawberryDoesNotRegrowWithoutSoil(GameTestHelper helper) {
+        var level = helper.getLevel();
+        BlockPos soil = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos root = soil.above();
+        String id = "STRAWBERRY_BUSH";
+        level.setBlockAndUpdate(soil, Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        advanceSapling(level, root);
+        assertExoticFruitHead(helper, root, "STRAWBERRY");
+
+        ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        helper.assertTrue(player.gameMode.destroyBlock(soil), "the soil should break");
+        helper.assertTrue(useExoticCrop(player, root).consumesAction()
+                && countExoticProduce(level, root, "STRAWBERRY") == 1, "harvest should yield one final fruit");
+        var storage = SlimefunStorage.get(level.getServer());
+        helper.assertTrue(level.getBlockState(root).isAir() && SlimefunBlocks.idAt(level, root) == null
+                && storage.machineStateOrNull(ExoticGardenPlants.plantKey(level, root)) == null,
+                "harvest without soil must clear the plant and its timer instead of replanting");
+
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, root, id, null);
+        advanceSapling(level, root);
+        helper.assertTrue(level.getBlockState(root).isAir() && SlimefunBlocks.idAt(level, root) == null
+                && countExoticProduce(level, root, id) == 1, "unsupported saplings must drop instead of ripening");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 40)
     public void trackedNonTreeSaplingsNeverBecomeVanillaTrees(GameTestHelper helper) {
         var level = helper.getLevel();

@@ -1,14 +1,18 @@
 package com.slimefun.fabric;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.InteractionHand;
@@ -23,7 +27,11 @@ import net.minecraft.world.level.block.entity.SkullBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class ExoticGardenPlants implements ModInitializer {
-    private record Crop(String produce, int count, long growTicks, boolean doublePlant) {
+    private record Crop(String produce, int count, long growTicks, boolean doublePlant, Set<Block> soil) {
+        boolean hasSoil(ServerLevel level, BlockPos pos) {
+            return soil.contains(level.getBlockState(pos.below()).getBlock());
+        }
+
         BlockState matureBase(ResolvableProfile profile) {
             return doublePlant || profile == null
                     ? Blocks.OAK_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT, true)
@@ -44,6 +52,13 @@ public final class ExoticGardenPlants implements ModInitializer {
             }
             var plant = entry.getValue().getAsJsonObject().getAsJsonObject("plant");
             if (plant != null && plant.has("harvest")) {
+                Set<Block> soil = new HashSet<>();
+                for (var name : plant.getAsJsonArray("on")) {
+                    Block block = BuiltInRegistries.BLOCK.getValue(Identifier.withDefaultNamespace(name.getAsString()));
+                    if (block != null && block != Blocks.AIR) {
+                        soil.add(block);
+                    }
+                }
                 CROPS.put(id, new Crop(plant.get("harvest").getAsString(),
                         plant.has("harvest_count") ? plant.get("harvest_count").getAsInt() : 1,
                         (plant.has("grow_seconds") ? plant.get("grow_seconds").getAsInt() : 300) * 20L,
@@ -52,7 +67,7 @@ public final class ExoticGardenPlants implements ModInitializer {
                                     "BLACK_PEPPER_BUSH", "CORN_BUSH", "PINEAPPLE_BUSH",
                                     "RED_BELL_PEPPER_BUSH" -> true;
                             default -> id.endsWith("_PLANT");
-                        }));
+                        }, Set.copyOf(soil)));
             }
         }
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -132,6 +147,13 @@ public final class ExoticGardenPlants implements ModInitializer {
         if (crop == null) {
             return false;
         }
+        if (!crop.hasSoil(level, pos)) {
+            if (id.equals(SlimefunBlocks.idAt(level, pos))) {
+                removeTrackedPlantBlock(level, pos);
+                Block.popResource(level, pos, SlimefunItems.stack(id));
+            }
+            return false;
+        }
         BlockPos top = pos.above();
         if (crop.doublePlant() && (!level.getBlockState(top).isAir()
                 || SlimefunBlocks.idAt(level, top) != null)) {
@@ -191,10 +213,14 @@ public final class ExoticGardenPlants implements ModInitializer {
                 && isUpperHalf(level, top, id)) {
             removeTrackedPlantBlock(level, top);
         }
-        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
-        state.remove("ripe");
-        state.putLong("t", level.getGameTime());
-        storage.touchMachines();
+        if (crop.hasSoil(level, root)) {
+            level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+            state.remove("ripe");
+            state.putLong("t", level.getGameTime());
+            storage.touchMachines();
+        } else {
+            removeTrackedPlantBlock(level, root);
+        }
         Block.popResource(level, clicked, SlimefunItems.stack(crop.produce(), crop.count()));
         return true;
     }
