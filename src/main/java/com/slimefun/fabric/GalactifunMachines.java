@@ -24,7 +24,7 @@ public final class GalactifunMachines {
 
     public static boolean tick(SlimefunStorage storage, String key, String id) {
         if (GalactifunAssembly.TABLE.equals(id)) {
-            int capacity = Electric.machine(id).capacity();
+            long capacity = Electric.machine(id).capacity();
             if (storage.charge(key) >= capacity) return false;
             storage.setCharge(key, capacity);
             return true;

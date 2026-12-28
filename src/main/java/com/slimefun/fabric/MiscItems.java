@@ -134,7 +134,7 @@ public final class MiscItems {
         String dim = level.dimension().identifier().toString();
         String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
         String sfId = st.blockId(dim, pos.getX(), pos.getY(), pos.getZ());
-        int charge = st.charge(key);
+        long charge = st.charge(key);
         player.sendSystemMessage(Component.literal(sfId.isEmpty()
                 ? "No Slimetech block here"
                 : sfId + " | stored: " + charge + " J"));

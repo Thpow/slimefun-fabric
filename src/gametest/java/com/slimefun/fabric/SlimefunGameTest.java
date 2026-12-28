@@ -2576,7 +2576,7 @@ public final class SlimefunGameTest {
                 "input must roundtrip 4 coal, got " + decoded);
 
         // fuel must ignite on first tick: production returned, fuelLeft positive
-        int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long produced = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key, "COAL_GENERATOR");
         int fuelLeft = storage.machineState(key).getIntOr("fuelLeft", 0);
         int remaining = 0;
@@ -2598,7 +2598,7 @@ public final class SlimefunGameTest {
         state2.put("in", in2);
         storage.touchMachines();
         storage.setCharge(key2, 64); // capacity — no room for 8 more
-        int produced2 = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long produced2 = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key2, "COAL_GENERATOR");
         int remaining2 = 0;
         for (var t : storage.machineState(key2).getListOrEmpty("in")) {
@@ -5081,10 +5081,10 @@ public final class SlimefunGameTest {
         for (int i = 0; i < 40; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
         }
-        int machineCharge = st.charge(machine);
-        int capCharge = st.charge(cap);
+        long machineCharge = st.charge(machine);
+        long capCharge = st.charge(cap);
         helper.assertTrue(machineCharge > 0, "machine should charge from the network, got " + machineCharge);
-        int machineCap = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        long machineCap = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
         helper.assertTrue(machineCharge <= machineCap,
                 "machine charge must never exceed capacity: " + machineCharge + " > " + machineCap);
         helper.assertTrue(capCharge <= 128, "capacitor must never exceed 128, got " + capCharge);
@@ -5191,7 +5191,7 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.electric.Electric.tick(server); // starts the smelt
         com.slimefun.fabric.electric.Electric.tick(server); // first powered step
         var cfg = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE");
-        int expected = Math.min(128, cfg.capacity()) - cfg.energy();
+        long expected = Math.min(128, cfg.capacity()) - cfg.energy();
         int progress = st.machineState(machine).getIntOr("progress", -1);
         helper.assertTrue(st.charge(machine) == expected && progress == 1,
                 "shared machine draws one work step per tick: charge " + st.charge(machine)
@@ -5394,8 +5394,8 @@ public final class SlimefunGameTest {
         String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
         var state = storage.machineState(key);
         var inventory = new MachineContainer(storage, key);
-        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
-        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        long charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        long energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
         storage.setCharge(key, charge);
         for (int i = 0; i < 10; i++) {
             Electric.tick(server);
@@ -5488,7 +5488,7 @@ public final class SlimefunGameTest {
         BlockPos pos = Electric.blockPos(key);
         var state = storage.machineState(key);
         var inventory = new MachineContainer(storage, key);
-        int charge = Electric.machine("OIL_PUMP").capacity();
+        long charge = Electric.machine("OIL_PUMP").capacity();
         storage.setCharge(key, charge);
         storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
         inventory.setItem(0, new ItemStack(Items.BUCKET));
@@ -5720,7 +5720,7 @@ public final class SlimefunGameTest {
         // sever the connector: machine must stop gaining charge
         String[] parts = link.split(";");
         st.removeBlock(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
-        int before = st.charge(machine);
+        long before = st.charge(machine);
         for (int i = 0; i < 30; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
         }
@@ -7801,11 +7801,11 @@ public final class SlimefunGameTest {
         for (int i = 0; i < 20; i++) {
             com.slimefun.fabric.electric.Electric.tick(level.getServer());
         }
-        int c1 = storage.charge(m1Key);
-        int c2 = storage.charge(m2Key);
-        int capLeft = storage.charge(capKey);
-        int cap1 = com.slimefun.fabric.electric.Electric.machine("VAPORIZER").capacity();
-        int cap2 = com.slimefun.fabric.electric.Electric.machine("GOLD_TRANSMUTER").capacity();
+        long c1 = storage.charge(m1Key);
+        long c2 = storage.charge(m2Key);
+        long capLeft = storage.charge(capKey);
+        long cap1 = com.slimefun.fabric.electric.Electric.machine("VAPORIZER").capacity();
+        long cap2 = com.slimefun.fabric.electric.Electric.machine("GOLD_TRANSMUTER").capacity();
         helper.assertTrue(c1 <= cap1, "vaporizer overcharged: " + c1 + "/" + cap1);
         helper.assertTrue(c2 <= cap2, "transmuter overcharged: " + c2 + "/" + cap2);
         helper.assertTrue(c2 > 0, "downstream machine never received energy: m1=" + c1 + " m2=" + c2);
@@ -10106,7 +10106,7 @@ public final class SlimefunGameTest {
         storage.machineState(gen).putInt("fuelLeft", 1);
         com.slimefun.fabric.electric.Electric.tick(server);
         helper.assertTrue(storage.charge(machine) == 8, "idle machine buffers generation without a capacitor");
-        int capacity = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        long capacity = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
         storage.setCharge(machine, capacity - 2);
         String cap = coreauditPlace(helper, center.north(), "SMALL_CAPACITOR");
         storage.setCharge(cap, 127);
@@ -14598,28 +14598,28 @@ public final class SlimefunGameTest {
             container.setItem(0, SlimefunItems.stack(fuel));
             int burn = "QUIRPCONDENSATE".equals(fuel) ? 16 : 2;
             for (int i = 0; i < burn; i++) {
-                int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+                long produced = com.slimefun.fabric.electric.Electric.tickGenerator(
                         st, level, gen, "QUIRP_SCATTERER");
                 helper.assertTrue(produced == 678, fuel + " tick " + i + " must give 678, got " + produced);
             }
             helper.assertTrue(container.getItem(0).isEmpty(), fuel + " must be consumed");
-            int after = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+            long after = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
             helper.assertTrue(after == 0, fuel + " must burn out after " + burn + " ticks, got " + after);
         }
 
         st.clearMachineState(gen);
         container.setItem(0, new ItemStack(Items.COAL, 4));
-        int coal = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long coal = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(coal == 0 && container.getItem(0).getCount() == 4, "coal is not a fuel");
 
         st.clearMachineState(gen);
         container.setItem(0, SlimefunItems.stack("QUIRPCONDENSATE"));
         st.setCharge(gen, 65536 - 677);
-        int full = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long full = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(full == 0 && !container.getItem(0).isEmpty(),
                 "a buffer without room for 678 J must not consume fuel");
         st.setCharge(gen, 65536 - 678);
-        int room = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long room = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(room == 678 && container.getItem(0).isEmpty(), "65536 J buffer must accept 678 J");
 
         st.setCharge(gen, 0);
@@ -14629,7 +14629,7 @@ public final class SlimefunGameTest {
         container.setItem(0, SlimefunItems.stack("QUIRP_UP"));
         com.slimefun.fabric.electric.Electric.tick(level.getServer());
         com.slimefun.fabric.electric.Electric.tick(level.getServer());
-        int banked = st.charge(cap) + st.charge(gen);
+        long banked = st.charge(cap) + st.charge(gen);
         helper.assertTrue(banked == 1356, "one quirp must deliver 1356 J to the network, got " + banked);
         helper.succeed();
     }
@@ -14732,7 +14732,7 @@ public final class SlimefunGameTest {
         var fuel = new com.slimefun.fabric.electric.MachineContainer(storage, gen);
         fuel.setItem(0, new ItemStack(Items.COAL));
         com.slimefun.fabric.electric.Electric.tick(server);
-        int generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
+        long generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
         helper.assertTrue(generated > 0 && storage.charge(oscillator) + storage.charge(overloader) == generated,
                 "idle consumers outside the End must bank even partial generator output");
         helper.assertTrue(storage.charge(cap) == 0, "partial generation should go to consumers before the capacitor");
@@ -16436,7 +16436,7 @@ public final class SlimefunGameTest {
         Electric.tick(level.getServer());
         helper.assertTrue(!state.getStringOr("supreme_collect_type", "").isEmpty(),
                 "insufficient power must preserve the pending second capsule attempt");
-        int power = Electric.machine(id).energy();
+        long power = Electric.machine(id).energy();
         storage.setCharge(key, power * 2);
         Electric.tick(level.getServer());
         helper.assertTrue(storage.charge(key) == power && state.getStringOr("supreme_collect_type", "").isEmpty(),
@@ -16493,13 +16493,13 @@ public final class SlimefunGameTest {
         menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_COAL"));
         menu.getSlot(16).set(SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
         var state = storage.machineState(key);
-        int basePower = Electric.machine(id).energy();
+        long basePower = Electric.machine(id).energy();
         storage.setCharge(key, basePower);
         Electric.tick(level.getServer());
         Electric.tick(level.getServer());
         helper.assertTrue(state.getIntOr("progress", 0) == 0 && storage.charge(key) == basePower,
                 "base charge must not run an accelerated process");
-        int modifiedPower = basePower + basePower / 5;
+        long modifiedPower = basePower + basePower / 5;
         storage.setCharge(key, modifiedPower);
         Electric.tick(level.getServer());
         helper.assertTrue(state.getIntOr("progress", 0) == 3 && storage.charge(key) == 0,
@@ -16551,7 +16551,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty()
                         && state.getIntOr("supreme_robotic_progress", -1) == 120,
                 "robotic setup consumes inputs but must wait for power");
-        int energy = Electric.machine(id).energy();
+        long energy = Electric.machine(id).energy();
         storage.setCharge(key, energy);
         Electric.tick(level.getServer());
         helper.assertTrue(storage.charge(key) == 0
@@ -17224,11 +17224,11 @@ public final class SlimefunGameTest {
         // day/night depends on the overworld clock which gametests cannot set in
         // 26.3 — assert the panel produces exactly one of its two configured rates
         // (never zero, never garbage) and that the hybrid tier scales above advanced.
-        int rate = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long rate = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, level, key, "ADVANCED_SOLAR_PANEL");
         helper.assertTrue(rate == 80 || rate == 10,
                 "advanced solar should produce its day(80) or night(10) rate, got " + rate);
-        int hybrid = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long hybrid = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, level, key, "HYBRID_SOLAR_PANEL");
         helper.assertTrue(hybrid == 640 || hybrid == 80,
                 "hybrid solar should produce its day(640) or night(80) rate, got " + hybrid);
@@ -20710,7 +20710,7 @@ public final class SlimefunGameTest {
         String posKey = dim + ";" + mill.getX() + ";" + mill.getY() + ";" + mill.getZ();
 
         // first tick: durability initializes to upstream default 2500 and decrements
-        int first = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        long first = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         int dura = storage.machineState(posKey).getIntOr("durability", -1);
         helper.assertTrue(dura >= 2490 && dura < 2500, "durability should initialize at 2500 and decrement, got " + dura);
         // upstream y-scaling: higher mills generate more; at gametest height energy is small but positive
@@ -20721,7 +20721,7 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue(storage.machineState(posKey).getIntOr("durability", -1) == 0,
                 "durability should floor at 0");
-        int dead = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        long dead = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue(dead == 0, "exhausted mill must generate 0, got " + dead);
         String degraded = com.slimefun.fabric.electric.Electric.degradedDropFor(storage, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue("DYNATECH_DEGRADED_WIND_MILL".equals(degraded),
@@ -22493,7 +22493,7 @@ public final class SlimefunGameTest {
         state.put(list, items);
     }
 
-    private static int backpackEnergy(SlimefunStorage st, String[] net) {
+    private static long backpackEnergy(SlimefunStorage st, String[] net) {
         return st.charge(net[0]) + st.charge(net[1]);
     }
 
@@ -23035,6 +23035,61 @@ public final class SlimefunGameTest {
         } finally {
             helper.getLevel().getServer().getPlayerList().remove(player);
         }
+        helper.succeed();
+    }
+
+
+    /** Horizons 64-bit energy: charge written by pre-64-bit saves as an int-typed
+     *  NBT entry must still load (save compatibility), and the next write upgrades
+     *  it to the long form. */
+    @GameTest(maxTicks = 40)
+    public void legacyIntChargeStillLoads(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String cap = placePhysical(helper, storage, dim, 1, 1, "SMALL_CAPACITOR");
+        storage.clearCharge(cap);
+        storage.putLegacyIntCharge(cap, 123456);
+        helper.assertValueEqual(storage.charge(cap), 123456L,
+                "int-saved charge must read back through the long API");
+        helper.assertValueEqual(storage.charge("missing-key"), 0L, "absent charge reads zero");
+        helper.succeed();
+    }
+
+    /** Horizons 64-bit energy: a capacitor holds more than Integer.MAX_VALUE and the
+     *  network tick redistributes it without the old int clamp draining the surplus. */
+    @GameTest(maxTicks = 40)
+    public void capacitorHoldsAndTransfersBeyondIntMax(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String capA = placePhysical(helper, storage, dim, 1, 1, "INFINITY_CAPACITOR");
+        String capB = placePhysical(helper, storage, dim, 2, 1, "INFINITY_CAPACITOR");
+        placePhysical(helper, storage, dim, 3, 1, "ENERGY_REGULATOR");
+
+        long beyond = Integer.MAX_VALUE + 1_000_000_000L; // ~3.1 billion J
+        storage.setCharge(capA, beyond);
+        storage.setCharge(capB, 0);
+        helper.assertValueEqual(storage.charge(capA), beyond,
+                "capacitor storage must hold more than Integer.MAX_VALUE");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        long total = storage.charge(capA) + storage.charge(capB);
+        helper.assertValueEqual(total, beyond,
+                "net redistribution must conserve charge past the old int clamp");
+        helper.assertTrue(storage.charge(capB) > 0, "the second capacitor should receive charge");
+        helper.succeed();
+    }
+
+    /** Horizons energy formatting: compact k/M/G/T units for lore and GUI readouts. */
+    @GameTest(maxTicks = 40)
+    public void energyFormattingUsesUnitSuffixes(GameTestHelper helper) {
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(0), "0", "zero");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(999), "999", "below 1k plain");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(1530), "1.5k", "thousands");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(2_000_000), "2M", "millions");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(2_500_000_000L), "2.5G", "billions");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(4_000_000_000_000L), "4T", "trillions");
         helper.succeed();
     }
 

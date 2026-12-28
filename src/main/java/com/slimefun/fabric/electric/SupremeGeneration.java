@@ -34,7 +34,7 @@ enum SupremeGeneration {
         ACTIVE_CHECKS.clear();
     }
 
-    int output(ServerLevel level, BlockPos pos, String id, Electric.GenCfg cfg) {
+    long output(ServerLevel level, BlockPos pos, String id, Electric.GenCfg cfg) {
         if (this == MOB) {
             return hasAnimal(level, pos, cfg.mobRange()) ? cfg.production() : 0;
         }
