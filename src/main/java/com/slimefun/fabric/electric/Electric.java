@@ -480,7 +480,8 @@ public final class Electric {
                 || "MassFabricator".equals(cls)
                 || "Recycler".equals(cls)
                 || "ClayCobblestoneGenerator".equals(cls)
-                || "ElectricDustFabricator".equals(cls);
+                || "ElectricDustFabricator".equals(cls)
+                || "AssemblyTable".equals(cls);
     }
 
     /** Pure-string check for core timed machines (safe during mod init before item components bind). */

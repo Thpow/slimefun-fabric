@@ -85,6 +85,8 @@ public final class MachineSpecials {
         ListTag outBeforeOp = state.getListOrEmpty("out").copy();
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
+            case "AssemblyTable" -> com.slimefun.fabric.InfinityExpansionMechanics.tick(
+                    level, id, state, level.getServer().getTickCount());
             case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
             case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
             case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());

@@ -8145,6 +8145,29 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void galactifunAssemblyThumbnailsAreNotAutocrafted(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String id = "GF_ASSEMBLY_TABLE";
+        String key = placePhysical(helper, storage, dim, 1, 1, id);
+        var state = storage.machineState(key);
+        var sheet = SlimefunItems.stack("GF_ULTRA_DUTY_SHEET");
+        var ender = SlimefunItems.stack("GF_ENDER_BLOCK");
+        state.put("in", fluffyList(sheet, sheet, sheet, sheet, ender, sheet, sheet, sheet, sheet));
+
+        Electric.tickMachine(storage, level, key, id, Electric.machine(id));
+
+        helper.assertTrue(fluffySlot(state, "out", 0).isEmpty(),
+                "the abbreviated guide grid must not autocraft a stargate ring");
+        helper.assertTrue(fluffySlot(state, "in", 4).getCount() == 1,
+                "the center thumbnail ingredient must be untouched");
+        helper.assertTrue(state.getIntOr("joules", 0) > 0,
+                "a powered assembly table still charges its manual 6x6 workbench");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void galactifunAssemblyRocket(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
