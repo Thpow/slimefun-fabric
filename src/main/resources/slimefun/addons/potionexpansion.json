@@ -678,10 +678,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "COAL_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -707,10 +707,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "IRON_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -736,10 +736,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "DIAMOND_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -765,10 +765,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "GOLD_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -794,10 +794,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "LAPIS_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -823,10 +823,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "REDSTONE_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -852,10 +852,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "EMERALD_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -881,10 +881,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "QUARTZ_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -910,10 +910,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "ANCIENT_DEBRIS_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {
@@ -939,10 +939,10 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ALCHEMIC_STATION",
    "group": "potionexpansion",
    "out": "COPPER_SIGHT",
-   "outCount": 1,
+   "outCount": 3,
    "grid": [
     null,
     {

@@ -9952,11 +9952,11 @@
   "CRY_ANNIVERSARY_TROPHY": {
    "base": "COOKIE",
    "name": {
-    "text": "Founders’ Day • Year Ten",
+    "text": "Founders\u2019 Day \u2022 Year Ten",
     "color": 14405289
    },
    "name_en": {
-    "text": "Founders’ Day • Year Ten",
+    "text": "Founders\u2019 Day \u2022 Year Ten",
     "color": 14405289
    },
    "lore_en": [
@@ -9971,7 +9971,7 @@
      "text": ""
     },
     {
-     "text": "Requires the Founders’ Day celebration",
+     "text": "Requires the Founders\u2019 Day celebration",
      "color": 15002930
     },
     {
@@ -14894,13 +14894,16 @@
    "outCount": 1,
    "grid": [
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
      "item": "DIRT"

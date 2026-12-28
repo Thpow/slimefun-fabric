@@ -377,9 +377,16 @@ public final class SlimefunGameTest {
 
         clickGuideSlot(helper, player, 13);
         screen = guideScreen(helper, player);
-        helper.assertTrue(screen.getItem(10).is(Items.BARRIER) && screen.getItem(4).isEmpty(),
-                "gameplay-only items have a barrier, not a recipe or title chip");
-        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ANVIL_TALISMAN", "gameplay-only item preview");
+        // upstream: tier-1 talismans are themselves Magic Workbench recipes, so the
+        // center ingredient opens its own recipe detail rather than a barrier page
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(10)), "MAGIC_WORKBENCH",
+                "tier-1 talisman detail shows its workbench station");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ANVIL_TALISMAN",
+                "tier-1 talisman detail preview");
+        helper.assertValueEqual(screen.getItem(16).getCount(), 4,
+                "consumable tier-1 talismans craft in batches of 4");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(13)), "COMMON_TALISMAN",
+                "tier-1 recipe centers on the common talisman");
         clickGuideSlot(helper, player, 0);
         clickGuideSlot(helper, player, 10);
         helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "MAGIC_WORKBENCH",
@@ -22984,4 +22991,110 @@ public final class SlimefunGameTest {
             menu.getSlot(slot).setByPlayer(new ItemStack(item, 64));
         }
     }
+
+    /**
+     * Horizons policy J2: the 9x64-cobblestone core grid in a Magic Workbench is a
+     * guide-only relic of the fabricator recipe — Machines.interact must yield nothing
+     * and consume nothing.
+     */
+    @GameTest(maxTicks = 40)
+    public void supremeCoreMagicWorkbenchGuideOnlyCraftsNothing(GameTestHelper helper) {
+        // horizontal row: bookshelf - crafting table - dispenser
+        helper.setBlock(new BlockPos(0, 1, 1), Blocks.BOOKSHELF);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.DISPENSER);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(2, 1, 1), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) {
+            dispenser.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+
+        Machines.MachineDef mw = Machines.get("MagicWorkbench");
+        helper.assertTrue(mw != null, "MagicWorkbench machine should be registered");
+        BlockPos absTable = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), mw.center(absTable), mw),
+                "bookshelf-table-dispenser row should be a Magic Workbench");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(mw, player, helper.getLevel(), absTable);
+
+        helper.assertTrue(dispenserHolds(dispenser, "SUPREME_CORE_STONE") == 0,
+                "guide-only workbench recipe must craft nothing");
+        helper.assertTrue(dispenserItems(dispenser) == 9 * 64,
+                "guide-only workbench recipe must consume nothing, items: " + dispenserItems(dispenser));
+        helper.succeed();
+    }
+
+    /**
+     * Horizons policy J2 counterpart: the same 9x64-cobblestone grid in the real
+     * Core Fabricator multiblock still produces SUPREME_CORE_STONE.
+     */
+    @GameTest(maxTicks = 40)
+    public void supremeCoreFabricatorStillCrafts(GameTestHelper helper) {
+        // columns east/west of the trapdoor column: gold block, iron bars, shroomlight
+        for (int x : new int[] {0, 2}) {
+            helper.setBlock(new BlockPos(x, 1, 1), Blocks.GOLD_BLOCK);
+            helper.setBlock(new BlockPos(x, 2, 1), Blocks.IRON_BARS);
+            helper.setBlock(new BlockPos(x, 3, 1), Blocks.SHROOMLIGHT);
+        }
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.IRON_TRAPDOOR);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.STAINED_GLASS.orange());
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 1, 1), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) {
+            dispenser.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+
+        Machines.MachineDef fab = Machines.get("MultiBlockCoreFabricator");
+        helper.assertTrue(fab != null, "MultiBlockCoreFabricator machine should be registered");
+        BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), fab.center(absTrapdoor), fab),
+                "the columns should be a Core Fabricator");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(fab, player, helper.getLevel(), absTrapdoor);
+
+        helper.assertTrue(dispenserHolds(dispenser, "SUPREME_CORE_STONE") > 0,
+                "the fabricator path should still produce the core");
+        helper.succeed();
+    }
+
+    /**
+     * Tier-1 talismans are upstream Magic Workbench recipes (missing entirely in the
+     * original port): magic lumps in the corners, anvils flanking a common talisman
+     * craft four consumable anvil talismans.
+     */
+    @GameTest(maxTicks = 40)
+    public void tier1TalismanCraftsInMagicWorkbench(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(0, 1, 1), Blocks.BOOKSHELF);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.DISPENSER);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(2, 1, 1), DispenserBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(2, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(3, new ItemStack(Items.ANVIL));
+        dispenser.setItem(4, SlimefunItems.stack("COMMON_TALISMAN"));
+        dispenser.setItem(5, new ItemStack(Items.ANVIL));
+        dispenser.setItem(6, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(8, SlimefunItems.stack("MAGIC_LUMP_3"));
+
+        Machines.MachineDef mw = Machines.get("MagicWorkbench");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(mw, player, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)));
+
+        helper.assertValueEqual(dispenserHolds(dispenser, "ANVIL_TALISMAN"), 4,
+                "consumable tier-1 talismans craft in batches of 4");
+        helper.succeed();
+    }
 }
+
