@@ -39,6 +39,7 @@ TANK_BASE = 0xE440
 HEAT_BASE = 0xE460
 EMBLEM_BASE = 0xE500   # + chapter index (atlas order), 15 chapters
 SPLASH_BASE = 0xE510   # + chapter index
+DIGIT_BASE = 0xE480    # countdown digits 0-9 + colon (genesis ceremony)
 
 
 def window_height(rows):
@@ -105,6 +106,10 @@ def build_font(kinds, icons, pips=None, families=None, chapters=None):
                    HEAT_BASE + state, "heat %d" % state)
         for lidx, lamp in enumerate(LAMP_ORDER):
             bitmap("slimefun:gui/lamp_%s.png" % lamp, 8, 8, LAMP_BASE + lidx, "lamp " + lamp)
+    for didx in range(11):
+        name = "colon" if didx == 10 else str(didx)
+        bitmap("slimefun:gui/digit/%s.png" % name, 8, 8,
+               DIGIT_BASE + didx, "countdown digit " + name)
     if chapters:
         for cidx, cid in enumerate(chapters):
             bitmap("slimefun:gui/chapter/emblem_%s.png" % cid, 8, 10,
@@ -132,6 +137,7 @@ def write_manifest(out):
         "progressBase": PROGRESS_BASE, "energyBase": ENERGY_BASE,
         "tankBase": TANK_BASE, "heatBase": HEAT_BASE,
         "emblemBase": EMBLEM_BASE, "splashBase": SPLASH_BASE,
+        "digitBase": DIGIT_BASE,
     }
     with open(out + "/glyphs.json", "w") as f:
         json.dump(manifest, f, indent=1)
@@ -164,6 +170,7 @@ public final class Glyphs {
     public static final int HEAT_BASE = 0xE460;
     public static final int EMBLEM_BASE = 0xE500;
     public static final int SPLASH_BASE = 0xE510;
+    public static final int DIGIT_BASE = 0xE480;
 
     /** Chapter ids in atlas order — emblem/splash glyph indices follow this. */
     public static final String[] CHAPTERS = {"workshop", "foundry", "power", "industry",
@@ -185,6 +192,14 @@ public final class Glyphs {
             }
         }
         return 0;
+    }
+
+    /** Countdown digit/colon glyph for one ASCII char, or NUL when unmappable. */
+    public static char countdownDigit(char c) {
+        if (c >= '0' && c <= '9') {
+            return (char) (DIGIT_BASE + (c - '0'));
+        }
+        return c == ':' ? (char) (DIGIT_BASE + 10) : '\0';
     }
 
     private static int rowsIndex(int rows) {

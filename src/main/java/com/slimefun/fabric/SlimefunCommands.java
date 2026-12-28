@@ -145,7 +145,10 @@ public final class SlimefunCommands {
                     menu.rebuild(p);
                     return menu;
                 },
-                Component.literal("Hall of Horizons")));
+                // layered SNH frame title: tier-7 genesis frame, verdant strip —
+                // the hall is the World Engine's prestige record
+                com.slimefun.fabric.ComputerGui.windowTitle(
+                        "Hall of Horizons", "guide", 6, 7, "verdant")));
         return 1;
     }
 

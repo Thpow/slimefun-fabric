@@ -987,14 +987,21 @@ public final class Megastructures implements ModInitializer {
             if (s.voidAnchor()) {
                 frontier += ", void mass " + state.getIntOr("hz_void_mass", 0);
             }
-            String ceremony = "";
             int remaining = state.getIntOr("hz_ceremony_remaining", 0);
-            if (WORLD_ENGINE.equals(s.key()) && remaining > 0) {
-                ceremony = ", Genesis " + formatDuration(remaining)
-                        + (state.getBooleanOr("hz_ceremony_powered", false) ? "" : ", unpowered");
+            boolean ceremonyActive = WORLD_ENGINE.equals(s.key()) && remaining > 0;
+            Component panel = statusPanel(s, parallels, scan.casings, frontier, attuned);
+            if (ceremonyActive) {
+                // the countdown is a glyph-font component, so it cannot ride
+                // the plain-string frontier readout — append it after the panel
+                panel = panel.copy()
+                        .append(Component.literal(" · Genesis ").setStyle(
+                                net.minecraft.network.chat.Style.EMPTY.withColor(0x9AA5B2)))
+                        .append(genesisCountdownDigits(remaining))
+                        .append(Component.literal(
+                                state.getBooleanOr("hz_ceremony_powered", false) ? "" : " · unpowered")
+                                .setStyle(net.minecraft.network.chat.Style.EMPTY.withColor(0x9AA5B2)));
             }
-            Holograms.panel(level, pos, key, statusPanel(s, parallels, scan.casings,
-                    frontier + ceremony, attuned));
+            Holograms.panel(level, pos, key, panel);
             if (attuned && frontierReady) {
                 processRecipes(level, pos, s, state, st, parallels);
             }
@@ -1253,8 +1260,9 @@ public final class Megastructures implements ModInitializer {
             int total = Math.max(1, state.getIntOr("hz_ceremony_total", GENESIS_CEREMONY_TICKS));
             float progress = 1f - Math.max(0, remaining) / (float) total;
             bar.setProgress(Math.max(0f, Math.min(1f, progress)));
-            bar.setName(Component.literal("World Engine — Genesis in " + formatDuration(remaining)
-                    + (!formed ? " (structure incomplete)"
+            bar.setName(Component.literal("World Engine — Genesis in ")
+                    .append(genesisCountdownDigits(remaining))
+                    .append(Component.literal(!formed ? " (structure incomplete)"
                             : !state.getBooleanOr("hz_ceremony_powered", false) ? " (unpowered)" : "")));
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                 bar.addPlayer(sp);
@@ -1345,6 +1353,22 @@ public final class Megastructures implements ModInitializer {
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
             sp.sendSystemMessage(message);
         }
+    }
+
+    /** Genesis countdown digits in the gui bitmap font (art direction: the
+     *  ceremony countdown reads as designed type, not ASCII). ASCII digits and
+     *  colons map onto the U+E480 glyph set; anything else passes through. */
+    public static Component genesisCountdownDigits(int ticks) {
+        var guiFont = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        String time = formatDuration(ticks);
+        StringBuilder glyphs = new StringBuilder();
+        for (char c : time.toCharArray()) {
+            char glyph = com.slimefun.fabric.Glyphs.countdownDigit(c);
+            glyphs.append(glyph != '\0' ? glyph : c);
+        }
+        return Component.literal(glyphs.toString()).setStyle(guiFont.withColor(0xFFFFFF));
     }
 
     private static String formatDuration(int ticks) {
