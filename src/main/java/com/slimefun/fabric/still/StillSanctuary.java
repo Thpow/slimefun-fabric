@@ -34,6 +34,31 @@ public final class StillSanctuary {
         }
     }
 
+    /** True when {@code pos} lies inside the player's current consecrated seat's
+     *  horizontal sanctuary radius. This is the ownership boundary shared by
+     *  garden passives and wonder placement. */
+    public static boolean insideOwnSanctuary(ServerPlayer player, BlockPos pos,
+            SlimefunStorage storage) {
+        var view = storage.still(player.getUUID());
+        String seatKey = view.getStringOr("seat", "");
+        if (seatKey.isEmpty()) {
+            return false;
+        }
+        String dim = player.level().dimension().identifier().toString();
+        BlockPos seat = parseKey(seatKey, dim);
+        var seatState = storage.machineStateOrNull(seatKey);
+        if (seat == null || seatState == null || !seatState.getBooleanOr("consecrated", false)) {
+            return false;
+        }
+        int tier = seatState.getIntOr("tier", 0);
+        StillData.load();
+        var def = StillData.sanctuaries.get(tier);
+        int radius = def != null ? def.radius() : 48;
+        double dx = pos.getX() - seat.getX();
+        double dz = pos.getZ() - seat.getZ();
+        return dx * dx + dz * dz <= (radius + 0.5) * (radius + 0.5);
+    }
+
     public static String keyOf(String dim, BlockPos pos) {
         return dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
     }

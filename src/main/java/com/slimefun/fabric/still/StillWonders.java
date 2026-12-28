@@ -54,7 +54,7 @@ public final class StillWonders {
             player.sendSystemMessage(Component.literal("§8The garden has no open wonder slot — complete another Kalpa."), true);
             return false;
         }
-        if (!insideOwnSanctuary(player, context.getClickedPos(), storage)) {
+        if (!StillSanctuary.insideOwnSanctuary(player, context.getClickedPos(), storage)) {
             player.sendSystemMessage(Component.literal("§8A wonder must stand inside your consecrated sanctuary."), true);
             return false;
         }
@@ -88,28 +88,6 @@ public final class StillWonders {
             }
         }
         return used;
-    }
-
-    /** The placer's current consecrated seat defines the sanctuary bounds. */
-    private static boolean insideOwnSanctuary(ServerPlayer player, BlockPos pos,
-            SlimefunStorage storage) {
-        var view = storage.still(player.getUUID());
-        String seatKey = view.getStringOr("seat", "");
-        if (seatKey.isEmpty()) {
-            return false;
-        }
-        String dim = player.level().dimension().identifier().toString();
-        BlockPos seat = StillSanctuary.parseKey(seatKey, dim);
-        var seatState = storage.machineStateOrNull(seatKey);
-        if (seat == null || seatState == null || !seatState.getBooleanOr("consecrated", false)) {
-            return false;
-        }
-        int tier = seatState.getIntOr("tier", 0);
-        var def = StillData.sanctuaries.get(tier);
-        int radius = def != null ? def.radius() : 48;
-        double dx = pos.getX() - seat.getX();
-        double dz = pos.getZ() - seat.getZ();
-        return dx * dx + dz * dz <= (radius + 0.5) * (radius + 0.5);
     }
 
     /** Placement bookkeeping; the slot itself is derived from the tracked block. */

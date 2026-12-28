@@ -231,7 +231,9 @@ public final class ExoticGardenPlants implements ModInitializer {
                 && "STILL_SHEARS".equals(SlimefunItems.idOf(player.getMainHandItem()))) {
             produce = "STILL_HANDPICKED_LEAF";
         }
-        Block.popResource(level, clicked, SlimefunItems.stack(produce, crop.count()));
+        int bonus = player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                ? com.slimefun.fabric.still.StillSiddhi.handHarvestBonus(serverPlayer, root) : 0;
+        Block.popResource(level, clicked, SlimefunItems.stack(produce, crop.count() + bonus));
         return true;
     }
 
