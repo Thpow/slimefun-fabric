@@ -127,8 +127,8 @@ public final class PacingReport {
             double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
                     ? progression / previous : null;
-            rows.add(new Row(milestone, progression, rawUnits, ratio, cost.depth(),
-                    aggregate.machineSeconds(), aggregate.energy(), raw));
+            rows.add(new Row(milestone, progression, rawUnits, ratio,
+                    recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
             previous = progression;
         }
 
@@ -403,6 +403,38 @@ public final class PacingReport {
             out.add(highest);
         }
         return Set.copyOf(out);
+    }
+
+    /** Longest dependency chain in the selected cheapest recipe graph. Cyclic
+     *  back-edges are cut: they cannot belong to a finite first-acquisition plan. */
+    private static int recipeDepth(String ref, Graph graph) {
+        return recipeDepth(ref, graph, new HashMap<>(), new HashSet<>());
+    }
+
+    private static int recipeDepth(String ref, Graph graph, Map<String, Integer> memo,
+            Set<String> visiting) {
+        if (ref.startsWith("mc:") || graph.leafKinds().containsKey(ref)) {
+            return 0;
+        }
+        Integer cached = memo.get(ref);
+        if (cached != null) {
+            return cached;
+        }
+        Edge edge = graph.choices().get(ref);
+        if (edge == null || !visiting.add(ref)) {
+            return 0;
+        }
+        int deepest = 0;
+        for (Counted input : edge.inputs()) {
+            deepest = Math.max(deepest, recipeDepth(input.ref(), graph, memo, visiting));
+        }
+        for (Counted catalyst : edge.catalysts()) {
+            deepest = Math.max(deepest, recipeDepth(catalyst.ref(), graph, memo, visiting));
+        }
+        visiting.remove(ref);
+        int depth = deepest + 1;
+        memo.put(ref, depth);
+        return depth;
     }
 
     private static Aggregate aggregate(String ref, Graph graph, Map<String, Aggregate> memo,
@@ -1020,7 +1052,8 @@ public final class PacingReport {
         out.append("in gated crafts but consumed by Ancient Altar rituals. Machine seconds use ");
         out.append("`seconds / speed`; energy uses configured draw per half-second Slimefun tick. ");
         out.append("Megastructure and manual-station processing time is not modeled when the data ");
-        out.append("has no timing source.\n\n");
+        out.append("has no timing source. Depth is the longest selected recipe dependency chain; ");
+        out.append("cyclic back-edges are not counted.\n\n");
         out.append("Step bounds: minimum ").append(format(config.minStepRatio()))
                 .append("x, maximum ").append(format(config.maxStepRatio())).append("x.\n\n");
         out.append("| Milestone | Progression cost | Raw units | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
