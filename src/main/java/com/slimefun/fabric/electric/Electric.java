@@ -773,9 +773,17 @@ public final class Electric {
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
         for (String cap : new ArrayList<>(net.capacitors())) {
-            CapCfg capCfg = CAPACITORS.get(electric.get(cap));
+            String capId = electric.get(cap);
+            CapCfg capCfg = CAPACITORS.get(capId);
             if (capCfg != null && capCfg.tier() <= net.tier()) {
-                supply += storage.charge(cap);
+                if ("HZ_CREATIVE_CAPACITOR".equals(capId)) {
+                    // prestige creative power: replenished every tick. Using a floor
+                    // rather than adding per capacitor keeps multi-owner edge cases
+                    // far away from long overflow; one network never needs 10^15 J/t.
+                    supply = Math.max(supply, 1_000_000_000_000_000L);
+                } else {
+                    supply += storage.charge(cap);
+                }
             }
         }
 
@@ -809,8 +817,26 @@ public final class Electric {
         }
         long remaining = supply;
 
-        // EnergyNet fills local buffers even when machines are idle or stalled.
+        // A World Engine in Genesis is an 8 G J/t network load, not a free
+        // timer. The draw happens after generation but before ordinary machine
+        // charging; Megastructures pauses the countdown when this flag is false.
         long demand = 0;
+        for (String pos : providers) {
+            if (!"HZ_WORLD_ENGINE".equals(electric.get(pos))) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(pos);
+            if (ceremonyState == null || ceremonyState.getIntOr("hz_ceremony_remaining", 0) <= 0) {
+                continue;
+            }
+            demand += 8_000_000_000L;
+            long draw = Math.min(8_000_000_000L, remaining);
+            remaining -= draw;
+            ceremonyState.putBoolean("hz_ceremony_powered", draw == 8_000_000_000L);
+            ceremonyState.putLong("hz_ceremony_energy",
+                    ceremonyState.getLongOr("hz_ceremony_energy", 0L) + draw);
+            storage.touchMachines();
+        }
         for (String pos : new ArrayList<>(net.consumers())) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
@@ -1169,6 +1195,13 @@ public final class Electric {
                 && !state.getBooleanOr("hz_formed", false)) {
             return 0; // the controller only generates while the megastructure shell is formed
         }
+        if ("HZWorldEngine".equals(g.kind())
+                && state.getIntOr("hz_ceremony_remaining", 0) > 0) {
+            return 0; // during Genesis the 8 G J/t output is diverted into the ceremony
+        }
+        if ("HZCelestialLoom".equals(g.kind()) && !state.getBooleanOr("hz_frontier_ready", false)) {
+            return 0; // outer-End placement alone is inert without crystal resonance
+        }
         if ("InfinityReactor".equals(g.kind())) {
             return infinityReactor(state, g);
         }
@@ -1220,6 +1253,18 @@ public final class Electric {
         long genCharge = storage.charge(pos);
         if (g.capacity() - genCharge < g.production()) {
             return 0;
+        }
+        if ("HZOmegaSpire".equals(g.kind())) {
+            int mass = state.getIntOr("hz_void_mass", 0);
+            if (mass <= 0) {
+                return 0;
+            }
+            int burn = state.getIntOr("hz_void_burn", 0) + 1;
+            if (burn >= 20) {
+                burn = 0;
+                state.putInt("hz_void_mass", mass - 1);
+            }
+            state.putInt("hz_void_burn", burn);
         }
         state.putInt("fuelLeft", fuelLeft - 1);
         return g.production();

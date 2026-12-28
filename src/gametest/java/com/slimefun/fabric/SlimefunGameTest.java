@@ -25099,6 +25099,12 @@ public final class SlimefunGameTest {
         // chunk/ticket borders rather than on the mechanic being tested.
         player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
                 controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
+        // Output drops are real entities: keep a player close enough that the
+        // controller chunk is entity-ticking. Without this, visibility of the
+        // drop depends on where the parallel test batch happens to align with
+        // chunk/ticket borders, which was the megastructure output flake.
+        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
         ItemStack input = SlimefunItems.stack(inputId);
@@ -25733,6 +25739,8 @@ public final class SlimefunGameTest {
                 controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
+        st.putBlockOwner(dim, controller.getX(), controller.getY(), controller.getZ(),
+                player.getUUID().toString());
         ItemStack input = SlimefunItems.stack("HZ_COSMIC_WEAVE");
         input.setCount(2);
         player.setItemInHand(InteractionHand.MAIN_HAND, input);
@@ -25790,10 +25798,32 @@ public final class SlimefunGameTest {
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        // Match the other megastructure tests: entity insertion/visibility is
-        // asynchronous in the harness, so account for the drop after the entity
-        // manager and player chunk tickets settle. Revalidating here also
-        // discriminates structure loss from output-entity loss if this flakes again.
+        String key = Electric.posKey(dim, controller);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller),
+                72_000, "the accepted offering should start the one-hour Genesis countdown");
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 0,
+                "Genesis Seeds must wait for the countdown instead of crafting instantly");
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
+        st.machineState(key).put("in", fuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                0L, "Genesis ignition should divert the World Engine's 8G J/t output");
+        com.slimefun.fabric.horizons.Megastructures.tickGenesisCeremoniesForTest(level.getServer());
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller),
+                72_000, "the countdown must pause while the network is not supplying 8G J/t");
+        int hallBefore = st.hallOfHorizons().size();
+        st.machineState(key).putBoolean("hz_ceremony_powered", true);
+        st.machineState(key).putInt("hz_ceremony_remaining", 1);
+        com.slimefun.fabric.horizons.Megastructures.tickGenesisCeremoniesForTest(level.getServer());
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller),
+                0, "the final countdown tick should complete the ceremony");
+        helper.assertValueEqual(st.hallOfHorizons().size(), hallBefore + 1,
+                "completion should permanently inscribe the owner in the Hall of Horizons");
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                8_000_000_000L, "the formed engine should resume generating after the ceremony");
         helper.runAfterDelay(2, () -> {
             boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
                     .validateAndUpdate(level, controller);
@@ -25804,18 +25834,15 @@ public final class SlimefunGameTest {
                             + "@" + e.blockPosition().toShortString())
                     .reduce("", (a, b) -> a + " " + b);
             helper.assertTrue(stillFormed,
-                    "World Engine must still be formed immediately before output accounting");
+                    "World Engine must still be formed immediately before reward accounting");
             helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                    "formed attuned World Engine should output one Genesis Seed"
-                            + " (entities=" + entityDebug + ")");
+                    "completion should drop one Genesis Seed (entities=" + entityDebug + ")");
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_CREATIVE_CAPACITOR"), 1,
+                    "completion should award the one-time Creative Capacitor");
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_ATLAS_CROWN"), 1,
+                    "completion should award the one-time Atlas Crown");
             helper.succeed();
         });
-        String key = Electric.posKey(dim, controller);
-        var fuel = new net.minecraft.nbt.ListTag();
-        fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
-        st.machineState(key).put("in", fuel);
-        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
-                8_000_000_000L, "formed World Engine should generate 8G J/t");
     }
 
     /** Shared End-dimension real-path megastructure check for tiers 8-9. */
@@ -25832,6 +25859,13 @@ public final class SlimefunGameTest {
         buildHorizonsStructure(helper, st, dim, controller, structureKey, false, end);
         helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller),
                 "complete " + structureKey + " should form in the End");
+        boolean celestial = "HZ_CELESTIAL_LOOM".equals(structureKey);
+        boolean omega = "HZ_OMEGA_SPIRE".equals(structureKey);
+        if (celestial) {
+            String initialKey = Electric.posKey(dim, controller);
+            helper.assertFalse(st.machineState(initialKey).getBooleanOr("hz_frontier_ready", true),
+                    "Celestial Loom should form physically but stay inert without crystal resonance");
+        }
 
         var player = survivalPlayerInLevel(helper);
         player.teleportTo(end, controller.getX() + 0.5, controller.getY() + 1.0,
@@ -25851,6 +25885,26 @@ public final class SlimefunGameTest {
                 InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getMainHandItem().isEmpty(),
                 "attuned " + structureKey + " should accept its input batch");
+        if (celestial) {
+            com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+            String blockedKey = Electric.posKey(dim, controller);
+            helper.assertValueEqual(st.machineState(blockedKey).getCompoundOrEmpty("hz_buffer")
+                    .getIntOr(inputId, 0), 2,
+                    "without four End crystals the loom must hold its input instead of weaving");
+            for (int i = 0; i < 4; i++) {
+                var crystal = new net.minecraft.world.entity.boss.enderdragon.EndCrystal(end,
+                        controller.getX() + 1.5 + i, controller.getY() + 1.0,
+                        controller.getZ() + 0.5 + (i % 2));
+                end.addFreshEntity(crystal);
+            }
+        }
+        if (omega) {
+            // Entity insertion into another dimension is queued for a tick in the
+            // harness; physical collection is covered asynchronously in
+            // omegaSpireCollectsVoidMass. Here the mass is seeded so the recipe and
+            // generator paths stay synchronous.
+            st.machineState(Electric.posKey(dim, controller)).putInt("hz_void_mass", 8);
+        }
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
         String key = Electric.posKey(dim, controller);
         CompoundTag debugState = st.machineState(key);
@@ -25888,10 +25942,35 @@ public final class SlimefunGameTest {
                         + " (formed=" + st.machineState(key).getBooleanOr("hz_formed", false)
                         + ", fuelLeft=" + st.machineState(key).getIntOr("fuelLeft", 0)
                         + ", charge=" + st.charge(key) + ", capacity=" + Electric.generator(controllerId).capacity()
+                        + ", voidMass=" + st.machineState(key).getIntOr("hz_void_mass", 0)
+                        + ", in=" + st.machineState(key).getListOrEmpty("in")
                         + ", fuelMatches=" + (!Electric.fuelsFor(controllerId).isEmpty()
                         && Electric.fuelsFor(controllerId).get(0).item() != null
                         && Electric.fuelsFor(controllerId).get(0).item().matchesIgnoreCount(
                                 SlimefunItems.stack(outputId))) + ")");
+        if (omega) {
+            int massBeforeBurn = st.machineState(key).getIntOr("hz_void_mass", 0);
+            for (int i = 0; i < 19; i++) {
+                st.setCharge(key, 0L);
+                helper.assertValueEqual(Electric.tickGenerator(st, end, key, controllerId),
+                        expectedPower, "Omega generation should stay active while fueled");
+            }
+            helper.assertValueEqual(st.machineState(key).getIntOr("hz_void_mass", 0),
+                    massBeforeBurn - 1, "twenty active Omega generation ticks should burn one void mass");
+            player.teleportTo(end, controller.getX() + 2.5, controller.getY() + 0.5,
+                    controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
+            player.setDeltaMovement(0.0, -0.5, 0.0);
+            player.fallDistance = 2.0f;
+            com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+            helper.assertTrue(player.getY() > controller.getY() + 6.0,
+                    "the Omega Spire should catch a player falling into the void, y=" + player.getY()
+                            + ", delta=" + player.getDeltaMovement()
+                            + ", inEnd=" + (player.level() == end));
+            com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+            helper.assertTrue(player.getY() > controller.getY() + 5.0,
+                    "a rescued player on the spire crown must not be trapped in a teleport loop, y="
+                            + player.getY());
+        }
     }
 
     /** Tier 8 frontier: the Celestial Loom only forms in the End. The same physical
@@ -25907,6 +25986,14 @@ public final class SlimefunGameTest {
         buildHorizonsStructure(helper, st, dim, overworldController, "HZ_CELESTIAL_LOOM", false);
         helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, overworldController),
                 "Celestial Loom must not form outside the End");
+
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        BlockPos innerController = new BlockPos(500, 100, 500);
+        placeHorizonsBlockInLevel(end, st, "minecraft:the_end", innerController, "HZ_LOOM_CONTROLLER");
+        buildHorizonsStructure(helper, st, "minecraft:the_end", innerController,
+                "HZ_CELESTIAL_LOOM", false, end);
+        helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, innerController),
+                "Celestial Loom must not form inside the central End island radius");
 
         endMegastructureRunsAndGenerates(helper, "HZ_CELESTIAL_LOOM", "HZ_LOOM_CONTROLLER",
                 "HZ_STARSTEEL_INGOT", "HZ_EON_CRYSTAL", "HZ_CASING_T7",
@@ -25932,6 +26019,176 @@ public final class SlimefunGameTest {
         endMegastructureRunsAndGenerates(helper, "HZ_OMEGA_SPIRE", "HZ_OMEGA_CONTROLLER",
                 "HZ_ETERNIUM_INGOT", "HZ_REALITY_SHARD", "HZ_CASING_T8",
                 new BlockPos(2300, 0, 2300), 128_000_000_000L);
+    }
+
+    /** Genesis is a real network load: an active World Engine draws exactly
+     *  8G J from available capacitor charge before ordinary machine filling. */
+    @GameTest(maxTicks = 40)
+    public void genesisCeremonyDrawsEightGJFromEnergyNetwork(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T9");
+        String engine = placeInColumn(helper, 0, 7, "HZ_WORLD_ENGINE");
+        st.setCharge(cap, 20_000_000_000L);
+        st.machineState(engine).putBoolean("hz_formed", true);
+        st.machineState(engine).putInt("hz_ceremony_remaining", 100);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(cap), 12_000_000_000L,
+                "one ceremony tick should draw 8G J from the network");
+        helper.assertTrue(st.machineState(engine).getBooleanOr("hz_ceremony_powered", false),
+                "a fully supplied ceremony tick should be marked powered");
+        helper.assertValueEqual(st.machineState(engine).getLongOr("hz_ceremony_energy", 0L),
+                8_000_000_000L, "ceremony energy accounting should record the draw");
+        removeFromColumn(helper, reg, cap, engine);
+        helper.succeed();
+    }
+
+    /** `/st hall` opens the real vanilla chest ledger, not just a storage blob. */
+    @GameTest(maxTicks = 40)
+    public void hallCommandOpensPermanentLedger(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        helper.getLevel().getServer().getCommands().performPrefixedCommand(
+                player.createCommandSourceStack(), "st hall");
+        helper.assertTrue(player.containerMenu instanceof net.minecraft.world.inventory.ChestMenu,
+                "/st hall should open a chest-menu ledger");
+        helper.assertValueEqual(((net.minecraft.world.inventory.ChestMenu) player.containerMenu)
+                .getContainer().getContainerSize(), 54, "the Hall ledger should be a 9x6 page");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    /** Genesis prestige: the Creative Capacitor powers a network without being
+     *  precharged. It is reward-only, but electrically it is a real capacitor. */
+    @GameTest(maxTicks = 40)
+    public void genesisCreativeCapacitorSuppliesNetworkWithoutStoredCharge(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CREATIVE_CAPACITOR");
+        String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine) > 0,
+                "unprecharged Creative Capacitor should supply the network");
+        removeFromColumn(helper, reg, cap, machine);
+        helper.succeed();
+    }
+
+    /** Genesis planets are physical terrain plus a fixed per-profile GEO table.
+     *  The harness cannot load the dimensionalhome datapack dimension, so the
+     *  same generation/storage path is exercised in a remote overworld chunk. */
+    @GameTest(maxTicks = 80)
+    public void genesisPlanetGenerationUsesChosenGeoProfile(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        BlockPos center = new BlockPos(5000, 100, 5000);
+        level.getChunkAt(center);
+        int spawnY = com.slimefun.fabric.horizons.GenesisPrestige.generatePlanet(
+                level, center, 6, "metallic");
+        helper.assertTrue(spawnY > center.getY(), "planet generation should return a surface spawn height");
+        helper.assertFalse(level.getBlockState(center).isAir(),
+                "planet generation should place physical terrain at the core");
+        st.setGenesisPlanet(java.util.UUID.randomUUID(), level.dimension().identifier().toString(),
+                "metallic", center.getX(), center.getY(), center.getZ(), 6);
+        int cobalt = com.slimefun.fabric.gps.GeoResources.supply(level, center, "cobalt_ore_chunk");
+        var cobaltResource = com.slimefun.fabric.gps.GeoResources.all().get("cobalt_ore_chunk");
+        helper.assertTrue(cobalt >= 32 && cobalt < 32 + Math.max(1, cobaltResource.deviation()),
+                "metallic planets should use their chosen cobalt-rich GEO table, got " + cobalt);
+        helper.assertValueEqual(com.slimefun.fabric.gps.GeoResources.supply(
+                level, center, "iron_ore_chunk"), 0,
+                "resources absent from the chosen profile must not fall back to the biome table");
+        helper.succeed();
+    }
+
+    /** The real creation body consumes one seed, writes the owner/profile record,
+     *  generates terrain, and adds the return waypoint. The menu and dimension
+     *  lookup are thin wrappers around this path. */
+    @GameTest(maxTicks = 80)
+    public void genesisSeedProfileChoiceCreatesOwnedPlanet(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        st.clearGenesisPlanet(player.getUUID());
+        ItemStack seed = SlimefunItems.stack("HZ_GENESIS_SEED");
+        seed.setCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, seed);
+        int waypointsBefore = st.waypoints(player.getUUID()).size();
+        com.slimefun.fabric.horizons.GenesisPrestige.chooseProfileInLevel(
+                player, InteractionHand.MAIN_HAND, "frozen", level, 4);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 1,
+                "creation should consume exactly one Genesis Seed");
+        var planet = st.genesisPlanet(player.getUUID());
+        helper.assertTrue(planet != null, "creation should persist the owner's planet");
+        helper.assertValueEqual(planet.getStringOr("profile", ""), "frozen",
+                "the chosen profile should be permanent");
+        helper.assertValueEqual(st.waypoints(player.getUUID()).size(), waypointsBefore + 1,
+                "creation should add the Genesis Planet return waypoint");
+        BlockPos center = new BlockPos(planet.getIntOr("x", 0), planet.getIntOr("y", 0),
+                planet.getIntOr("z", 0));
+        helper.assertFalse(level.getBlockState(center).isAir(),
+                "creation should generate physical planet terrain");
+        helper.succeed();
+    }
+
+    /** Atlas Crown is cosmetic but must still be a real wearable reward: the
+     *  particle-trail predicate only fires when it occupies the head slot. */
+    @GameTest(maxTicks = 30)
+    public void atlasCrownTrailRequiresWearingCrown(GameTestHelper helper) {
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.atlasCrownTrail(player, true),
+                "no crown means no trail");
+        player.setItemSlot(net.minecraft.world.entity.EquipmentSlot.HEAD,
+                SlimefunItems.stack("HZ_ATLAS_CROWN"));
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.atlasCrownTrail(player, true),
+                "wearing the Atlas Crown should emit its cosmetic trail");
+        helper.succeed();
+    }
+
+    /** Physical Omega frontier collection: a real item entity falling through
+     *  the void mouth becomes visible void mass through the spire update path. */
+    @GameTest(maxTicks = 80)
+    public void omegaSpireCollectsVoidMass(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "the test requires the End dimension");
+        SlimefunStorage st = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = end.dimension().identifier().toString();
+        BlockPos controller = new BlockPos(10000, 0, 10000);
+        end.getChunkAt(controller);
+        placeHorizonsBlockInLevel(end, st, dim, controller, "HZ_OMEGA_CONTROLLER");
+        buildHorizonsStructure(helper, st, dim, controller, "HZ_OMEGA_SPIRE", false, end);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller),
+                "Omega Spire collection test needs a formed spire");
+        int chunkX = controller.getX() >> 4;
+        int chunkZ = controller.getZ() >> 4;
+        end.setChunkForced(chunkX, chunkZ, true);
+        // Forced-chunk ticket promotion is asynchronous. Spawn only after the
+        // section is entity-ticking, mirroring a real server with a player nearby.
+        helper.runAfterDelay(2, () -> {
+            var sacrifice = new ItemEntity(end, controller.getX() + 0.5, controller.getY() + 1.5,
+                    controller.getZ() + 0.5, new ItemStack(Items.COBBLESTONE, 8));
+            boolean added = end.addFreshEntity(sacrifice);
+            boolean ticking = end.isPositionEntityTicking(controller);
+            helper.runAfterDelay(2, () -> {
+                String key = Electric.posKey(dim, controller);
+                boolean preAlive = sacrifice.isAlive();
+                int preNearby = end.getEntitiesOfClass(ItemEntity.class,
+                        new AABB(controller).inflate(40, 70, 40)).size();
+                com.slimefun.fabric.horizons.Megastructures.updateVoidAnchor(end, controller,
+                        st.machineState(key), st);
+                end.setChunkForced(chunkX, chunkZ, false);
+                helper.assertValueEqual(st.machineState(key).getIntOr("hz_void_mass", 0), 8,
+                        "matter falling through the void mouth should become visible void mass"
+                                + " (added=" + added + ", ticking=" + ticking
+                                + ", preAlive=" + preAlive + ", preNearby=" + preNearby
+                                + ", pos=" + sacrifice.position()
+                                + ", removed=" + sacrifice.getRemovalReason() + ")");
+                helper.succeed();
+            });
+        });
     }
 
     /** Tier 9 regulators are real EnergyNet components and remain backward

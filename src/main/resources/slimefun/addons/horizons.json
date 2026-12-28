@@ -1853,7 +1853,65 @@
      "color": 11184810
     },
     {
-     "text": "Output of the World Engine; proof that a new world can be seeded.",
+     "text": "Use it in the dimensional home void to choose and seed a personal planet.",
+     "color": 43690
+    },
+    {
+     "text": "Its GEO table is fixed by the profile you choose.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_CREATIVE_CAPACITOR": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Creative Capacitor",
+    "color": 11141375
+   },
+   "name_en": {
+    "text": "Creative Capacitor",
+    "color": 11141375
+   },
+   "lore_en": [
+    {
+     "text": "Genesis prestige reward.",
+     "color": 11184810
+    },
+    {
+     "text": "Supplies functionally endless energy to one tier-9 network.",
+     "color": 43690
+    },
+    {
+     "text": "One is awarded per architect; it cannot be crafted.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_power"
+  },
+  "HZ_ATLAS_CROWN": {
+   "base": "GOLDEN_HELMET",
+   "name": {
+    "text": "Atlas Crown",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Atlas Crown",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Genesis prestige reward.",
+     "color": 11184810
+    },
+    {
+     "text": "Cosmetic crown of the architect who carried the world.",
+     "color": 43690
+    },
+    {
+     "text": "Wearing it leaves a faint starlit trail.",
      "color": 43690
     }
    ],
@@ -2060,15 +2118,15 @@
    },
    "lore_en": [
     {
-     "text": "Forms the Celestial Loom in The End.",
+     "text": "Forms the Celestial Loom in the outer End, at least 1000 blocks from origin.",
      "color": 11184810
     },
     {
-     "text": "Right-click with empty hand for a build preview.",
+     "text": "Requires four nearby End crystals to sustain starlight resonance.",
      "color": 43690
     },
     {
-     "text": "Feed it starsteel; formed looms generate 32G J/t from eon crystals.",
+     "text": "Feed it starsteel; resonant looms weave Eon crystals and power tier-8 networks.",
      "color": 43690
     }
    ],
@@ -2206,11 +2264,11 @@
      "color": 11184810
     },
     {
-     "text": "Right-click with empty hand for a build preview.",
+     "text": "Matter thrown into the void becomes resonance mass; players are caught before annihilation.",
      "color": 43690
     },
     {
-     "text": "Feed it eternium; formed spires generate 128G J/t from reality shards.",
+     "text": "Reality weaving consumes 4 void mass per batch alongside eternium.",
      "color": 43690
     }
    ],
@@ -5342,6 +5400,10 @@
    },
    "HZ_CAPACITOR_T9": {
     "capacity": 524288000000000,
+    "tier": 9
+   },
+   "HZ_CREATIVE_CAPACITOR": {
+    "capacity": 1000000000000000,
     "tier": 9
    }
   },

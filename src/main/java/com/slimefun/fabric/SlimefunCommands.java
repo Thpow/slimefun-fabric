@@ -8,6 +8,7 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 /** The field guide and server commands share one tree under /slimetech, /st and /sf. */
@@ -18,6 +19,7 @@ public final class SlimefunCommands {
             var root = dispatcher.register(Commands.literal("slimetech")
                         .executes(c -> fieldGuide(c.getSource()))
                         .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
+                        .then(Commands.literal("hall").executes(c -> hall(c.getSource())))
                         .then(Commands.literal("path").executes(c -> {
                             if (!(c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return 0;
                             com.slimefun.fabric.still.StillMenu.open(p);
@@ -128,6 +130,113 @@ public final class SlimefunCommands {
     private static boolean operator(CommandSourceStack source) {
         return source.permissions().hasPermission(
                 net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    /** Permanent Genesis prestige ledger. Entries are stored server-wide in
+     *  SlimefunStorage and shown newest-last in a paginated vanilla chest page. */
+    private static int hall(CommandSourceStack source) {
+        ServerPlayer player = serverPlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (syncId, inv, p) -> {
+                    HallMenu menu = new HallMenu(syncId, inv, 0);
+                    menu.rebuild(p);
+                    return menu;
+                },
+                Component.literal("Hall of Horizons")));
+        return 1;
+    }
+
+    /** Test hook: the real command handler behind {@code /st hall}. */
+    public static int openHallForTest(CommandSourceStack source) {
+        return hall(source);
+    }
+
+    private static final class HallMenu extends net.minecraft.world.inventory.ChestMenu {
+        private int page;
+
+        private HallMenu(int syncId, net.minecraft.world.entity.player.Inventory inventory, int page) {
+            super(net.minecraft.world.inventory.MenuType.GENERIC_9x6, syncId, inventory,
+                    buildView(page), 6);
+            this.page = page;
+        }
+
+        private static net.minecraft.world.SimpleContainer buildView(int page) {
+            net.minecraft.world.SimpleContainer view = new net.minecraft.world.SimpleContainer(54);
+            var filler = new ItemStack(net.minecraft.world.item.Items.STAINED_GLASS_PANE.black());
+            for (int i = 45; i < 54; i++) {
+                view.setItem(i, filler.copy());
+            }
+            return view;
+        }
+
+        private void rebuild(Player player) {
+            net.minecraft.world.Container view = getContainer();
+            for (int i = 0; i < 45; i++) {
+                view.setItem(i, ItemStack.EMPTY);
+            }
+            var filler = new ItemStack(net.minecraft.world.item.Items.STAINED_GLASS_PANE.black());
+            for (int i = 45; i < 54; i++) {
+                view.setItem(i, filler.copy());
+            }
+            var hall = SlimefunStorage.get(player.level().getServer()).hallOfHorizons();
+            int start = page * 45;
+            for (int slot = 0; slot < 45 && start + slot < hall.size(); slot++) {
+                var entry = hall.getCompoundOrEmpty(start + slot);
+                ItemStack head = new ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+                head.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal(entry.getStringOr("name", "Unknown Architect")));
+                java.util.List<Component> lore = new java.util.ArrayList<>();
+                lore.add(Component.literal("Completed the World Engine Genesis ceremony"));
+                long at = entry.getLongOr("at", 0L);
+                if (at > 0) {
+                    lore.add(Component.literal(java.time.Instant.ofEpochMilli(at).toString()));
+                }
+                head.set(net.minecraft.core.component.DataComponents.LORE,
+                        new net.minecraft.world.item.component.ItemLore(lore));
+                view.setItem(slot, head);
+            }
+            if (hall.isEmpty()) {
+                ItemStack empty = new ItemStack(net.minecraft.world.item.Items.HEART_OF_THE_SEA);
+                empty.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("No architects have completed Genesis yet"));
+                view.setItem(22, empty);
+            }
+            if (page > 0) {
+                ItemStack prev = new ItemStack(net.minecraft.world.item.Items.ARROW);
+                prev.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("Previous page"));
+                view.setItem(48, prev);
+            }
+            if ((page + 1) * 45 < hall.size()) {
+                ItemStack next = new ItemStack(net.minecraft.world.item.Items.ARROW);
+                next.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("Next page"));
+                view.setItem(50, next);
+            }
+        }
+
+        @Override
+        public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                Player player) {
+            if (slot == 48 && page > 0) {
+                page--;
+                rebuild(player);
+            } else if (slot == 50) {
+                var hall = SlimefunStorage.get(player.level().getServer()).hallOfHorizons();
+                if ((page + 1) * 45 < hall.size()) {
+                    page++;
+                    rebuild(player);
+                }
+            }
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int slot) {
+            return ItemStack.EMPTY;
+        }
     }
 
     private static int fieldGuide(CommandSourceStack source) {

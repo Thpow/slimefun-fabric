@@ -27,11 +27,13 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.BossEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.Entity;
@@ -75,13 +77,17 @@ public final class Megastructures implements ModInitializer {
     private static final int MAX_GHOST_BLOCKS = 128;
     private static final String SKIN_TAG = "slimefun:hz_skin";
     private static final String RESOURCE = "/slimefun/horizons/structures.json";
+    private static final String WORLD_ENGINE = "HZ_WORLD_ENGINE";
+    private static final int GENESIS_CEREMONY_TICKS = 72_000;
+    private static final Map<String, ServerBossEvent> CEREMONY_BARS = new HashMap<>();
+    private static boolean genesisSkyDarkened = false;
 
     // ---------------- data ----------------
 
     private record Cell(String sfId, Block block, boolean controller, boolean air,
                         boolean any, boolean optional) {}
 
-    private record Recipe(String input, int cost, String out) {
+    private record Recipe(String input, int cost, String out, int voidMass) {
         boolean sfInput() { return input.indexOf(':') < 0; }
         boolean sfOutput() { return out.indexOf(':') < 0; }
     }
@@ -92,7 +98,9 @@ public final class Megastructures implements ModInitializer {
                              List<String[]> layers, Map<Character, Cell> legend,
                              List<Recipe> recipes, List<String> attunement,
                              boolean consumeAttunement,
-                             String dimension, int maxY,
+                             String dimension, int maxY, int minRadius,
+                             net.minecraft.world.entity.EntityType<?> resonanceEntity,
+                             int resonanceCount, int resonanceRange, boolean voidAnchor,
                              Block skinBlock, float skinScale,
                              double skinHeight) {
         int height() { return layers.size(); }
@@ -136,7 +144,8 @@ public final class Megastructures implements ModInitializer {
                     for (JsonElement r : d.getAsJsonArray("recipes")) {
                         JsonObject ro = r.getAsJsonObject();
                         recipes.add(new Recipe(ro.get("in").getAsString(),
-                                ro.get("cost").getAsInt(), ro.get("out").getAsString()));
+                                ro.get("cost").getAsInt(), ro.get("out").getAsString(),
+                                ro.has("voidMass") ? ro.get("voidMass").getAsInt() : 0));
                     }
                 }
                 Block skinBlock = Blocks.MAGMA_BLOCK;
@@ -172,6 +181,12 @@ public final class Megastructures implements ModInitializer {
                         d.has("consumeAttunement") && d.get("consumeAttunement").getAsBoolean(),
                         d.has("dimension") ? d.get("dimension").getAsString() : null,
                         d.has("maxY") ? d.get("maxY").getAsInt() : Integer.MAX_VALUE,
+                        d.has("minRadius") ? d.get("minRadius").getAsInt() : 0,
+                        d.has("resonanceEntity") ? com.slimefun.fabric.EntityLookup.byId(
+                                d.get("resonanceEntity").getAsString()) : null,
+                        d.has("resonanceCount") ? d.get("resonanceCount").getAsInt() : 0,
+                        d.has("resonanceRange") ? d.get("resonanceRange").getAsInt() : 32,
+                        d.has("voidAnchor") && d.get("voidAnchor").getAsBoolean(),
                         skinBlock, skinScale, skinHeight);
                 STRUCTURES.put(s.key(), s);
                 BY_CONTROLLER.put(s.controller(), s);
@@ -187,6 +202,7 @@ public final class Megastructures implements ModInitializer {
             load();
         }
         List<String> errors = new ArrayList<>();
+        errors.addAll(GenesisPrestige.validateData());
         for (Structure s : STRUCTURES.values()) {
             if (SlimefunItems.get(s.controller()) == null) {
                 errors.add(s.key() + ": controller '" + s.controller() + "' is not a slimefun item");
@@ -199,6 +215,15 @@ public final class Megastructures implements ModInitializer {
             }
             if (s.parallelPerCasing() < 1) {
                 errors.add(s.key() + ": parallelPerCasing must be positive");
+            }
+            if (s.minRadius() < 0) {
+                errors.add(s.key() + ": minRadius must be non-negative");
+            }
+            if (s.resonanceCount() > 0 && s.resonanceEntity() == null) {
+                errors.add(s.key() + ": resonanceEntity is missing or unknown");
+            }
+            if (s.resonanceCount() < 0 || s.resonanceRange() < 1) {
+                errors.add(s.key() + ": resonance count/range invalid");
             }
             if (s.dimension() != null) {
                 try {
@@ -265,6 +290,9 @@ public final class Megastructures implements ModInitializer {
                 if (r.cost() < 1) {
                     errors.add(s.key() + ": recipe cost must be positive for " + r.input());
                 }
+                if (r.voidMass() < 0) {
+                    errors.add(s.key() + ": recipe voidMass must be non-negative for " + r.input());
+                }
                 if (r.sfInput()) {
                     if (SlimefunItems.get(r.input()) == null) {
                         errors.add(s.key() + ": unknown recipe input '" + r.input() + "'");
@@ -305,6 +333,7 @@ public final class Megastructures implements ModInitializer {
         var phase = Identifier.fromNamespaceAndPath("slimefun", "horizons_megastructures");
         UseBlockCallback.EVENT.addPhaseOrdering(phase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
         UseBlockCallback.EVENT.register(phase, Megastructures::onUse);
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register(GenesisPrestige::useSeed);
         // skin entities are cleaned positionally the moment a controller breaks,
         // before storage wipes the uuid-keyed machineState — no lingering entities
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register(
@@ -548,6 +577,9 @@ public final class Megastructures implements ModInitializer {
         if (state == null) {
             return;
         }
+        if (WORLD_ENGINE.equals(s.key())) {
+            cancelGenesisCeremony(level, pos, state);
+        }
         // dismantling a formed controller bypasses validateAndUpdate, so the
         // unformation collapse must fire here before the state is wiped
         if (state.getBooleanOr("hz_formed", false)) {
@@ -780,7 +812,73 @@ public final class Megastructures implements ModInitializer {
         if (s.dimension() != null && !s.dimension().equals(level.dimension().identifier().toString())) {
             return false;
         }
-        return pos.getY() <= s.maxY();
+        if (pos.getY() > s.maxY()) {
+            return false;
+        }
+        long x = pos.getX();
+        long z = pos.getZ();
+        return x * x + z * z >= (long) s.minRadius() * s.minRadius();
+    }
+
+    /** Celestial frontier: the loom only weaves inside an end-crystal resonance
+     *  field. Counting entities (not requiring them as casing) lets the field
+     *  remain a volatile frontier object rather than static structure tax. */
+    public static int resonanceCount(ServerLevel level, BlockPos pos, Structure s) {
+        if (s.resonanceEntity() == null || s.resonanceCount() <= 0) {
+            return 0;
+        }
+        double r = s.resonanceRange();
+        AABB box = new AABB(pos.getX() - r, pos.getY() - r, pos.getZ() - r,
+                pos.getX() + r, pos.getY() + r, pos.getZ() + r);
+        int count = 0;
+        for (Entity entity : level.getEntitiesOfClass(Entity.class, box,
+                e -> e.getType() == s.resonanceEntity() && e.isAlive())) {
+            count++;
+        }
+        return count;
+    }
+
+    /** Omega frontier: collect matter falling through the void mouth below the
+     *  spire and rescue players before they leave the entity-able world height.
+     *  Catching at the lip is deliberate: entities first spawning below the End's
+     *  minimum Y are outside the vanilla entity section store, so a lower scan
+     *  would be both later and less reliable. Both behaviors are physical and
+     *  server-side, not GUI buttons. */
+    public static void updateVoidAnchor(ServerLevel level, BlockPos pos,
+            CompoundTag state, SlimefunStorage st) {
+        double range = 8;
+        AABB box = new AABB(pos.getX() - range, pos.getY() - 64, pos.getZ() - range,
+                pos.getX() + range, pos.getY() + 16, pos.getZ() + range);
+        int mass = state.getIntOr("hz_void_mass", 0);
+        boolean changed = false;
+        for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box,
+                e -> e.isAlive() && e.getY() < pos.getY() + 16)) {
+            mass = (int) Math.min(Integer.MAX_VALUE,
+                    (long) mass + Math.max(1, item.getItem().getCount()));
+            item.discard();
+            changed = true;
+        }
+        for (ServerPlayer player : level.players()) {
+            // Players are not part of the entity-section query used for items;
+            // ServerLevel.players() is the real lookup for this rescue path.
+            if (!player.isAlive() || !box.contains(player.position())
+                    || player.getY() >= pos.getY() + 8 || player.isCreative() || player.isSpectator()
+                    || (player.getDeltaMovement().y >= -0.1 && player.fallDistance < 0.5f)) {
+                continue;
+            }
+            player.teleportTo(level, pos.getX() + 0.5, pos.getY() + 7.0, pos.getZ() + 0.5,
+                    java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+            player.setDeltaMovement(Vec3.ZERO);
+            player.fallDistance = 0;
+            player.sendSystemMessage(Component.literal(
+                    "The Omega Spire catches you before the void can unmake you."));
+        }
+        if (changed) {
+            state.putInt("hz_void_mass", mass);
+            st.touchMachines();
+            level.playSound(null, pos, SoundEvents.SCULK_SHRIEKER_SHRIEK,
+                    SoundSource.BLOCKS, 0.35f, 0.5f);
+        }
     }
 
     /**
@@ -819,6 +917,12 @@ public final class Megastructures implements ModInitializer {
             // per-tier casing shimmer (art direction 4.5): formed structures
             // breathe their tier glow across the casing shell, budgeted per chunk
             AmbientFx.offerStructureShimmer(level, pos, scan.casingPositions, tierGlow(s.tier()));
+            if (s.voidAnchor()) {
+                updateVoidAnchor(level, pos, state, st);
+            }
+            int resonance = resonanceCount(level, pos, s);
+            boolean frontierReady = s.resonanceCount() <= 0 || resonance >= s.resonanceCount();
+            state.putBoolean("hz_frontier_ready", frontierReady);
             boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
             String frontier = "";
             if ("HZ_UPLINK".equals(s.key())) {
@@ -834,9 +938,21 @@ public final class Megastructures implements ModInitializer {
                 }
                 frontier = ", " + sails + "/1000 orbital sails";
             }
+            if (s.resonanceCount() > 0) {
+                frontier += ", resonance " + resonance + "/" + s.resonanceCount();
+            }
+            if (s.voidAnchor()) {
+                frontier += ", void mass " + state.getIntOr("hz_void_mass", 0);
+            }
+            String ceremony = "";
+            int remaining = state.getIntOr("hz_ceremony_remaining", 0);
+            if (WORLD_ENGINE.equals(s.key()) && remaining > 0) {
+                ceremony = ", Genesis " + formatDuration(remaining)
+                        + (state.getBooleanOr("hz_ceremony_powered", false) ? "" : ", unpowered");
+            }
             Holograms.panel(level, pos, key, statusPanel(s, parallels, scan.casings,
-                    frontier, attuned));
-            if (attuned) {
+                    frontier + ceremony, attuned));
+            if (attuned && frontierReady) {
                 processRecipes(level, pos, s, state, st, parallels);
             }
         } else {
@@ -924,6 +1040,10 @@ public final class Megastructures implements ModInitializer {
 
     private static void processRecipes(ServerLevel level, BlockPos pos, Structure s,
             CompoundTag state, SlimefunStorage st, int parallels) {
+        if (WORLD_ENGINE.equals(s.key())) {
+            processWorldEngineRecipes(level, pos, s, state, st);
+            return;
+        }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         if (buffer.isEmpty()) {
             return;
@@ -932,10 +1052,17 @@ public final class Megastructures implements ModInitializer {
         for (Recipe r : s.recipes()) {
             int stored = buffer.getIntOr(r.input(), 0);
             int batches = Math.min(parallels, stored / r.cost());
+            if (r.voidMass() > 0) {
+                batches = Math.min(batches, state.getIntOr("hz_void_mass", 0) / r.voidMass());
+            }
             if (batches <= 0) {
                 continue;
             }
             buffer.putInt(r.input(), stored - batches * r.cost());
+            if (r.voidMass() > 0) {
+                state.putInt("hz_void_mass",
+                        state.getIntOr("hz_void_mass", 0) - batches * r.voidMass());
+            }
             changed = true;
             ItemStack out = outputStack(r, batches);
             if (!out.isEmpty()) {
@@ -950,6 +1077,245 @@ public final class Megastructures implements ModInitializer {
         if (changed) {
             state.put("hz_buffer", buffer);
             st.touchMachines();
+        }
+    }
+
+    /** The World Engine does not craft instantly: its buffered offering starts
+     *  the Genesis ceremony. While formed, the network must supply the 8 G J/t
+     *  ceremony draw or the countdown pauses (see Electric.tickNet). */
+    private static void processWorldEngineRecipes(ServerLevel level, BlockPos pos, Structure s,
+            CompoundTag state, SlimefunStorage st) {
+        if (state.getIntOr("hz_ceremony_remaining", 0) > 0) {
+            return;
+        }
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        for (Recipe r : s.recipes()) {
+            int stored = buffer.getIntOr(r.input(), 0);
+            if (stored < r.cost()) {
+                continue;
+            }
+            buffer.putInt(r.input(), stored - r.cost());
+            state.put("hz_buffer", buffer);
+            startGenesisCeremony(level, pos, state, st);
+            return;
+        }
+    }
+
+    private static void startGenesisCeremony(ServerLevel level, BlockPos pos,
+            CompoundTag state, SlimefunStorage st) {
+        String machineKey = key(level, pos);
+        String dim = level.dimension().identifier().toString();
+        String owner = st.blockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
+        String ownerName = ownerName(level.getServer(), owner);
+        state.putInt("hz_ceremony_remaining", GENESIS_CEREMONY_TICKS);
+        state.putInt("hz_ceremony_total", GENESIS_CEREMONY_TICKS);
+        state.putString("hz_ceremony_owner", owner);
+        state.putString("hz_ceremony_name", ownerName);
+        st.touchMachines();
+        ServerBossEvent bar = ceremonyBar(machineKey);
+        bar.setProgress(0f);
+        for (ServerPlayer sp : level.getServer().getPlayerList().getPlayers()) {
+            bar.addPlayer(sp);
+        }
+        broadcast(level.getServer(), Component.literal(
+                "The World Engine begins Genesis ignition: one hour remains."));
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "world_engine_start");
+        updateGenesisSky(level.getServer(), true);
+    }
+
+    private static String ownerName(net.minecraft.server.MinecraftServer server, String owner) {
+        if (!owner.isEmpty()) {
+            try {
+                ServerPlayer sp = server.getPlayerList().getPlayer(java.util.UUID.fromString(owner));
+                if (sp != null) {
+                    return sp.getGameProfile().name();
+                }
+            } catch (IllegalArgumentException ignored) {
+                // malformed legacy owner data falls through to the generic entry
+            }
+        }
+        return "Unknown Architect";
+    }
+
+    private static ServerBossEvent ceremonyBar(String machineKey) {
+        return CEREMONY_BARS.computeIfAbsent(machineKey, k -> {
+            ServerBossEvent bar = new ServerBossEvent(java.util.UUID.randomUUID(),
+                    Component.literal("World Engine — Genesis Ignition"),
+                    BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
+            bar.setDarkenScreen(true);
+            bar.setCreateWorldFog(true);
+            return bar;
+        });
+    }
+
+    /** Real per-server-tick countdown, independent of controller validation
+     *  round-robin frequency. Tests pass {@code force} because the harness's
+     *  tick count does not advance between direct calls. */
+    private static void tickGenesisCeremonies(net.minecraft.server.MinecraftServer server,
+            boolean force) {
+        SlimefunStorage st = SlimefunStorage.get(server);
+        long now = server.getTickCount();
+        boolean sky = false;
+        for (String machineKey : st.keysWithId(WORLD_ENGINE)) {
+            CompoundTag state = st.machineStateOrNull(machineKey);
+            if (state == null) {
+                continue;
+            }
+            int remaining = state.getIntOr("hz_ceremony_remaining", 0);
+            if (remaining <= 0) {
+                continue;
+            }
+            int[] parts = parseKey(machineKey);
+            ServerLevel level = parts == null ? null
+                    : levelFor(server, machineKey.substring(0, machineKey.indexOf(';')));
+            if (level == null) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(parts[0], parts[1], parts[2]);
+            boolean formed = state.getBooleanOr("hz_formed", false);
+            if (formed && state.getBooleanOr("hz_ceremony_powered", false)
+                    && (force || state.getLongOr("hz_ceremony_tick", -1L) != now)) {
+                state.putLong("hz_ceremony_tick", now);
+                remaining--;
+                state.putInt("hz_ceremony_remaining", remaining);
+                st.touchMachines();
+                if (remaining <= 0) {
+                    completeGenesisCeremony(level, pos, state, st);
+                    continue;
+                }
+            }
+            ServerBossEvent bar = ceremonyBar(machineKey);
+            int total = Math.max(1, state.getIntOr("hz_ceremony_total", GENESIS_CEREMONY_TICKS));
+            float progress = 1f - Math.max(0, remaining) / (float) total;
+            bar.setProgress(Math.max(0f, Math.min(1f, progress)));
+            bar.setName(Component.literal("World Engine — Genesis in " + formatDuration(remaining)
+                    + (!formed ? " (structure incomplete)"
+                            : !state.getBooleanOr("hz_ceremony_powered", false) ? " (unpowered)" : "")));
+            for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+                bar.addPlayer(sp);
+            }
+            sky |= formed;
+        }
+        if (server.getTickCount() % 20 == 0 || force) {
+            updateGenesisSky(server, sky);
+        }
+    }
+
+    /** Test hook for the real countdown path. */
+    public static void tickGenesisCeremoniesForTest(net.minecraft.server.MinecraftServer server) {
+        tickGenesisCeremonies(server, true);
+    }
+
+    /** Test hook: active ceremony state for assertions without inspecting NBT. */
+    public static int genesisCeremonyRemaining(ServerLevel level, BlockPos pos) {
+        CompoundTag state = SlimefunStorage.get(level.getServer()).machineStateOrNull(key(level, pos));
+        return state == null ? 0 : state.getIntOr("hz_ceremony_remaining", 0);
+    }
+
+    private static void completeGenesisCeremony(ServerLevel level, BlockPos pos,
+            CompoundTag state, SlimefunStorage st) {
+        String machineKey = key(level, pos);
+        state.remove("hz_ceremony_remaining");
+        state.remove("hz_ceremony_total");
+        state.remove("hz_ceremony_tick");
+        String owner = state.getStringOr("hz_ceremony_owner", "");
+        String ownerName = state.getStringOr("hz_ceremony_name", "Unknown Architect");
+        state.remove("hz_ceremony_owner");
+        state.remove("hz_ceremony_name");
+        st.touchMachines();
+        ServerBossEvent bar = CEREMONY_BARS.remove(machineKey);
+        if (bar != null) {
+            bar.removeAllPlayers();
+        }
+        dropPrestige(level, pos, "HZ_GENESIS_SEED");
+        if (!owner.isEmpty()) {
+            try {
+                java.util.UUID uuid = java.util.UUID.fromString(owner);
+                if (!st.prestigeRewarded(uuid, "creative_capacitor")) {
+                    dropPrestige(level, pos, "HZ_CREATIVE_CAPACITOR");
+                    st.setPrestigeRewarded(uuid, "creative_capacitor");
+                }
+                if (!st.prestigeRewarded(uuid, "atlas_crown")) {
+                    dropPrestige(level, pos, "HZ_ATLAS_CROWN");
+                    st.setPrestigeRewarded(uuid, "atlas_crown");
+                }
+                st.addHallOfHorizons(uuid, ownerName, System.currentTimeMillis());
+            } catch (IllegalArgumentException ignored) {
+                // malformed legacy owner data still receives the seed, but no player prestige
+            }
+        }
+        broadcast(level.getServer(), Component.literal(
+                "Genesis complete. " + ownerName + " is inscribed in the Hall of Horizons."));
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "world_engine_complete");
+        level.playSound(null, pos, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,
+                SoundSource.BLOCKS, 1.0f, 1.0f);
+    }
+
+    private static void dropPrestige(ServerLevel level, BlockPos pos, String sfId) {
+        ItemStack stack = SlimefunItems.stack(sfId);
+        if (stack == null || stack.isEmpty()) {
+            return;
+        }
+        ItemEntity drop = new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                stack);
+        drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.08, 0.22,
+                (level.getRandom().nextDouble() - 0.5) * 0.08);
+        level.addFreshEntity(drop);
+    }
+
+    private static void cancelGenesisCeremony(ServerLevel level, BlockPos pos, CompoundTag state) {
+        if (state.getIntOr("hz_ceremony_remaining", 0) <= 0) {
+            return;
+        }
+        String machineKey = key(level, pos);
+        ServerBossEvent bar = CEREMONY_BARS.remove(machineKey);
+        if (bar != null) {
+            bar.removeAllPlayers();
+        }
+        broadcast(level.getServer(), Component.literal(
+                "Genesis ignition collapsed with the World Engine controller."));
+    }
+
+    private static void broadcast(net.minecraft.server.MinecraftServer server, Component message) {
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            sp.sendSystemMessage(message);
+        }
+    }
+
+    private static String formatDuration(int ticks) {
+        int seconds = Math.max(0, ticks / 20);
+        return String.format(java.util.Locale.ROOT, "%d:%02d:%02d",
+                seconds / 3600, (seconds / 60) % 60, seconds % 60);
+    }
+
+    private static void updateGenesisSky(net.minecraft.server.MinecraftServer server,
+            boolean dark) {
+        boolean changed = dark != genesisSkyDarkened;
+        if (!dark && !changed) {
+            return;
+        }
+        // Darkening is re-sent at the caller's low cadence so players joining
+        // mid-ceremony receive the frozen clock too; restoration only needs the
+        // transition packet because the real clock keeps advancing afterwards.
+        genesisSkyDarkened = dark;
+        for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+            if (sp.connection == null) {
+                continue;
+            }
+            if (!dark) {
+                sp.connection.send(server.overworld().clockManager().createFullSyncPacket());
+                continue;
+            }
+            try {
+                var clock = server.registryAccess()
+                        .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                        .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTimePacket(
+                        server.overworld().getGameTime(),
+                        Map.of(clock, new net.minecraft.world.clock.ClockNetworkState(18_000L, 0f, 0f))));
+            } catch (RuntimeException ignored) {
+                // boss-bar darkening still applies when a custom clock registry is absent
+            }
         }
     }
 
@@ -1035,6 +1401,35 @@ public final class Megastructures implements ModInitializer {
         return n;
     }
 
+    /** Atlas Crown prestige cosmetic: visible particles, never hidden state or
+     *  gameplay power. Runs at a fixed low cadence independent of structures. */
+    public static void tickPrestigeCosmetics(net.minecraft.server.MinecraftServer server) {
+        if (server.getTickCount() % 10 != 0) {
+            return;
+        }
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            atlasCrownTrail(player, server.getTickCount() % 40 == 0);
+        }
+    }
+
+    /** Emits one crown trail step; public so GameTests exercise the same logic
+     *  without depending on the server's absolute tick modulo. */
+    public static boolean atlasCrownTrail(ServerPlayer player, boolean sparkle) {
+        ItemStack helmet = player.getItemBySlot(net.minecraft.world.entity.EquipmentSlot.HEAD);
+        if (!"HZ_ATLAS_CROWN".equals(SlimefunItems.idOf(helmet))) {
+            return false;
+        }
+        player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                player.getX(), player.getY() + 1.9, player.getZ(), 1,
+                0.18, 0.04, 0.18, 0.0);
+        if (sparkle) {
+            player.level().sendParticles(net.minecraft.core.particles.ParticleTypes.ENCHANT,
+                    player.getX(), player.getY() + 1.4, player.getZ(), 3,
+                    0.25, 0.35, 0.25, 0.02);
+        }
+        return true;
+    }
+
     // ---------------- tick loop ----------------
 
     private static final Deque<String> PENDING = new ArrayDeque<>();
@@ -1042,6 +1437,8 @@ public final class Megastructures implements ModInitializer {
     private static void tick(net.minecraft.server.MinecraftServer server) {
         serverTick++;
         expireGhosts(server);
+        tickGenesisCeremonies(server, false);
+        tickPrestigeCosmetics(server);
         if (STRUCTURES.isEmpty()) {
             return;
         }

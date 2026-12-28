@@ -473,6 +473,10 @@
       "name": "Celestial Loom",
       "attunement": ["HZ_CASING_T7", "HZ_SEAL_INFINITY"],
       "dimension": "minecraft:the_end",
+      "minRadius": 1000,
+      "resonanceEntity": "minecraft:end_crystal",
+      "resonanceCount": 4,
+      "resonanceRange": 32,
       "anchor": {"layer": 2, "row": 3, "col": 3},
       "layers": [
             ["C~~~~~C", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "C~~~~~C"],
@@ -501,6 +505,7 @@
       "attunement": ["HZ_CASING_T8", "HZ_SEAL_INFINITY"],
       "dimension": "minecraft:the_end",
       "maxY": 0,
+      "voidAnchor": true,
       "anchor": {"layer": 0, "row": 2, "col": 2},
       "layers": [
             ["ccccc", "c~~~c", "c~X~c", "c~~~c", "ccccc"],
@@ -519,7 +524,7 @@
             "~": {"any": true}
       },
       "skin": {"block": "minecraft:sculk", "scale": 0.9, "height": 2.1},
-      "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD"}]
+      "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD", "voidMass": 4}]
 }
 
 }
