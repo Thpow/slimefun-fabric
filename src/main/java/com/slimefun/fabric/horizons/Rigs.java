@@ -217,14 +217,22 @@ public final class Rigs implements ModInitializer {
         // reattach: any stored uuid that still resolves means the rig is alive
         String existing = state.getStringOr(PARTS_KEY, "");
         if (!existing.isEmpty()) {
+            List<String> storedUuids = new ArrayList<>();
             boolean alive = false;
             for (String uuid : existing.split(",")) {
-                if (!uuid.isEmpty() && level.getEntity(UUID.fromString(uuid)) != null) {
+                if (uuid.isEmpty()) {
+                    continue;
+                }
+                storedUuids.add(uuid);
+                if (level.getEntity(UUID.fromString(uuid)) != null) {
                     alive = true;
-                    break;
                 }
             }
             if (alive) {
+                // entities survived (restart, chunk reload): the in-memory
+                // keyframe controllers did not, so rebuild them for the
+                // surviving parts instead of dropping the rig on the floor
+                rebuildController(level, pos, key, rig, storedUuids);
                 return;
             }
         }
@@ -251,6 +259,39 @@ public final class Rigs implements ModInitializer {
         }
         state.putString(PARTS_KEY, String.join(",", uuids));
         storage.touchMachines();
+        if (!spins.isEmpty()) {
+            CONTROLLERS.put(key, new Controller(level.dimension().identifier().toString(),
+                    pos.immutable(), spins, 0));
+        }
+    }
+
+    /**
+     * Rebuilds the spin/scale controller for a rig whose entities survived a
+     * restart, pairing stored UUIDs with the rig's animated parts in spawn
+     * order. Pairing drift from partially spawned rigs is cosmetic only.
+     */
+    private static void rebuildController(ServerLevel level, BlockPos pos, String key,
+            JsonObject rig, List<String> storedUuids) {
+        List<SpinPart> spins = new ArrayList<>();
+        int index = 0;
+        for (JsonElement el : rig.getAsJsonArray("parts")) {
+            if (index >= storedUuids.size()) {
+                break;
+            }
+            JsonObject part = el.getAsJsonObject();
+            String uuid = storedUuids.get(index++);
+            if (!part.has("spin") && !part.has("scaleFrom")) {
+                continue;
+            }
+            var entity = level.getEntity(UUID.fromString(uuid));
+            if (!(entity instanceof Display.ItemDisplay display)) {
+                continue;
+            }
+            SpinPart spin = spinPart(part, display);
+            if (spin != null) {
+                spins.add(spin);
+            }
+        }
         if (!spins.isEmpty()) {
             CONTROLLERS.put(key, new Controller(level.dimension().identifier().toString(),
                     pos.immutable(), spins, 0));

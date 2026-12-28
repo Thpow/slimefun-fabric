@@ -23769,7 +23769,7 @@ public final class SlimefunGameTest {
         }
         helper.succeed();
     }
-}
+
     /** Horizons gateway override: the Enhanced Crafting Table refuses the
      *  post-override ELECTRIC_MOTOR grid without HZ_SEAL_FORGE, crafts it with
      *  the seal, and does not consume the seal. */
@@ -24389,5 +24389,6 @@ public final class SlimefunGameTest {
                 && sealAfter.getCount() == 1, "the catalyst seal must not be consumed");
         helper.succeed();
     }
+
 
 }
