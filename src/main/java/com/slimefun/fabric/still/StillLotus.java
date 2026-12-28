@@ -129,13 +129,17 @@ final class StillLotus {
         }
         int rank = StillSiddhi.effectiveRank(player, storage);
         Tracker tracker = TRACKERS.get(id);
-        if (rank < 9 || !StillVisuals.on(storage, id, StillVisuals.Visual.LOTUS)) {
+        if (rank < 9) {
             if (tracker != null) {
                 endLotus(tracker);
                 TRACKERS.remove(id);
             }
             return;
         }
+        // Hidden presentation still tracks the moving/still rhythm underneath:
+        // the switch is cosmetic, and re-showing it must not make the keeper
+        // walk a throwaway baseline step before Bloom can flower again.
+        boolean shown = StillVisuals.on(storage, id, StillVisuals.Visual.LOTUS);
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
@@ -172,12 +176,16 @@ final class StillLotus {
             // walking away dismisses the bloom under the feet — the next
             // stop opens a fresh one, so duplicates can never accumulate
             endLotus(tracker);
-            emitPetal(level, player, tracker);
+            if (shown) {
+                emitPetal(level, player, tracker);
+            }
         } else {
             // the moving-to-still transition is the stop that opens the lotus;
             // a keeper who was never seen moving gets none
-            if (tracker.wasMoving) {
+            if (tracker.wasMoving && shown) {
                 spawnLotus(player, level, tracker);
+            } else if (!shown) {
+                endLotus(tracker);
             }
             tracker.wasMoving = false;
         }
