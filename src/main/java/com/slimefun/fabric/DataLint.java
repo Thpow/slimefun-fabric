@@ -69,6 +69,9 @@ public final class DataLint {
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
         }
+        for (String issue : LegacyCompat.validate()) {
+            error("legacy_main_presentation", "horizons", issue);
+        }
         lintSingularities();
         lintReachability();
         for (String issue : PacingReport.validateConfig()) {
