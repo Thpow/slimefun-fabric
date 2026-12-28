@@ -15764,6 +15764,7 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave2);
         var before = player.position();
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
+        helper.getLevel().getChunkAt(player.blockPosition());
         double moved = player.position().distanceTo(before);
         helper.assertTrue(moved > 3.0, "TELEPORT should displace the player horizontally, moved " + moved);
 
