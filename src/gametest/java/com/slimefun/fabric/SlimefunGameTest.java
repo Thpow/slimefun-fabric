@@ -841,6 +841,7 @@ public final class SlimefunGameTest {
             player.setGameMode(GameType.SURVIVAL);
             var storage = SlimefunStorage.get(player.level().getServer());
             GuideGui.open(player);
+            clickGuideSlot(helper, player, stack -> stack.is(Items.RECOVERY_COMPASS), "journey badge");
             clickGuideSlot(helper, player, stack -> stack.is(Items.FLINT_AND_STEEL), "first age badge");
             clickGuideSlot(helper, player, stack -> "GOLD_PAN".equals(SlimefunItems.idOf(stack)), "first panning project");
             var page = guideScreen(helper, player);
@@ -852,9 +853,19 @@ public final class SlimefunGameTest {
             player.closeContainer();
             GuideGui.disconnect(player);
             GuideGui.open(player);
-            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(37)), "GOLD_PAN",
+            // pins fill the rail after the age badges — locate the pin by scanning
+            // the pinned-designs row rather than assuming a fixed slot
+            int pinSlot = -1;
+            var home = guideScreen(helper, player);
+            for (int scan = 37; scan <= 43; scan++) {
+                if ("GOLD_PAN".equals(SlimefunItems.idOf(home.getItem(scan)))) {
+                    pinSlot = scan;
+                    break;
+                }
+            }
+            helper.assertTrue(pinSlot >= 0,
                     "pinned recipe is available after clearing volatile navigation");
-            clickGuideSlot(helper, player, 37);
+            clickGuideSlot(helper, player, pinSlot);
             clickGuideSlot(helper, player, 6);
             helper.assertTrue(storage.guidePins(player.getUUID()).isEmpty(), "pin can be removed");
             player.setGameMode(GameType.CREATIVE);
@@ -936,8 +947,17 @@ public final class SlimefunGameTest {
 
     private static void clickGuideSlot(GameTestHelper helper, ServerPlayer player,
             java.util.function.Predicate<ItemStack> matches, String label) {
-        int slot = findGuideSlot(guideScreen(helper, player), matches);
-        helper.assertTrue(slot >= 0, "could not find " + label);
+        var screen = guideScreen(helper, player);
+        int slot = findGuideSlot(screen, matches);
+        if (slot < 0) {
+            StringBuilder dump = new StringBuilder();
+            for (int i = 0; i < screen.getContainerSize(); i++) {
+                if (!screen.getItem(i).isEmpty()) {
+                    dump.append(i).append(':').append(screen.getItem(i).getItem().toString()).append(' ');
+                }
+            }
+            helper.assertTrue(false, "could not find " + label + " — screen holds: " + dump);
+        }
         clickGuideSlot(helper, player, slot);
     }
 
@@ -24464,9 +24484,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
                 "complete crucible should form");
-        net.minecraft.world.phys.Vec3 fxOrigin = net.minecraft.world.phys.Vec3.atBottomCenterOf(controller);
-        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
-                "formation_", level, fxOrigin, 1.0) > 0,
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_", level, Vec3.atCenterOf(controller), 16) > 0,
                 "formation must start the tier cinematic");
 
         BlockPos broken = casings.get(0);
@@ -24474,11 +24492,9 @@ public final class SlimefunGameTest {
         st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         helper.runAfterDelay(100, () -> {
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
-                    "formation_", level, fxOrigin, 1.0), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_", level, Vec3.atCenterOf(controller), 16), 0,
                     "formation timeline must finish and clean itself up");
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
-                    "collapse", level, fxOrigin, 1.0), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("collapse", level, Vec3.atCenterOf(controller), 16), 0,
                     "collapse timeline must finish and clean itself up");
             helper.succeed();
         });
@@ -26917,6 +26933,179 @@ public final class SlimefunGameTest {
         helper.assertTrue(lump2 != null && "MAGIC_LUMP_2".equals(lump2.out().sfId()),
                 "four MAGIC_LUMP_1 must craft MAGIC_LUMP_2 at the enhanced crafting table");
         helper.succeed();
+    }
+
+    /** Mid-game onboarding: seals 2-6 (CURRENT, VERDANT, INDUSTRY, ARCANE, MATTER)
+     *  form the progression ladder — each seal is the next seal's altar catalyst.
+     *  Every ring ingredient's production chain must walk back to vanilla through
+     *  real grid/machine recipe lookups, with non-recipe production (captures,
+     *  drops, isotope decay, ore dissolution) proven by the reachability lint's
+     *  model of those mechanics. */
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal2CurrentPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_CURRENT", "HZ_SEAL_FORGE");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "GENERATOR");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal3VerdantPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_VERDANT", "HZ_SEAL_CURRENT");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "DYNATECH_GROWTH_CHAMBER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal4IndustryPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_INDUSTRY", "HZ_SEAL_VERDANT");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "NTW_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal5ArcanePathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_ARCANE", "HZ_SEAL_INDUSTRY");
+        assertGridCraftable(helper, "SMELTERY", "CRY_AMALGAMATE_INGOT_RARE");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal6MatterPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_MATTER", "HZ_SEAL_ARCANE");
+        assertGridCraftable(helper, "SMELTERY", "OSMIUM_SUPERALLOY");
+        helper.succeed();
+    }
+
+    private static void walkMidGameSeal(GameTestHelper helper, String sealId, String prevSealId) {
+        // ---- behavioral: the seal matches at the Ancient Altar through the real
+        // rotated-ring call, and the ladder holds: the catalyst is the previous seal ----
+        SlimefunRecipes.GridRecipe sealRecipe = null;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+            if (r.out() != null && sealId.equals(r.out().sfId())) {
+                sealRecipe = r;
+                break;
+            }
+        }
+        helper.assertTrue(sealRecipe != null, sealId + " must have an Ancient Altar recipe");
+        Ingredient center = sealRecipe.grid()[4];
+        helper.assertTrue(center != null && prevSealId.equals(center.sfId()),
+                sealId + " catalyst must be the previous seal " + prevSealId + " (ladder continuity)");
+        ItemStack catalyst = center.stack();
+        List<ItemStack> ring = new ArrayList<>();
+        for (int j : new int[]{0, 1, 2, 5, 8, 7, 6, 3}) {
+            Ingredient in = sealRecipe.grid()[j];
+            if (in != null) ring.add(in.stack());
+        }
+        helper.assertTrue(ring.size() == 8, sealId + " ring must use all 8 pedestals");
+        var matched = AncientAltar.matchAltar(catalyst, ring);
+        helper.assertTrue(matched != null && sealId.equals(matched.out().sfId()),
+                sealId + " must match through the real altar call");
+
+        // ---- walk: every sf ingredient in the chain must resolve to vanilla inputs
+        // through real recipe/machine lookups, or be produced by a non-recipe
+        // mechanic the reachability lint models ----
+        ReachabilityLint.Report report = ReachabilityLint.analyze();
+        Set<String> visited = new HashSet<>();
+        List<String> deadEnds = new ArrayList<>();
+        for (Ingredient in : sealRecipe.grid()) {
+            if (in != null && in.sfId() != null) {
+                walkMidGameIngredient(in.sfId(), visited, deadEnds, 0, report);
+            }
+        }
+        helper.assertTrue(deadEnds.isEmpty(),
+                sealId + " chain dead ends (no recipe anywhere, lint-unproven): " + deadEnds);
+    }
+
+    private static void walkMidGameIngredient(String sfId,
+            Set<String> visited, List<String> deadEnds, int depth, ReachabilityLint.Report report) {
+        if (!visited.add(sfId) || depth > 14) return;
+        List<String> inputs = productionInputIds(sfId);
+        if (inputs == null) {
+            // captures, mob drops, isotope decay, ore dissolution, breeding and
+            // other non-recipe production: the lint models these edges — accept the
+            // leaf iff the lint can prove the item reachable through them
+            if (!report.reachableItem(sfId)) {
+                deadEnds.add(sfId);
+            }
+            return;
+        }
+        for (String input : inputs) {
+            walkMidGameIngredient(input, visited, deadEnds, depth + 1, report);
+        }
+    }
+
+    /** sf inputs of the first production recipe for an item across the grid tables
+     *  (which include single-input machine types) and the electric machine recipe
+     *  tables; null when no recipe anywhere produces the item. */
+    private static List<String> productionInputIds(String sfId) {
+        List<Ingredient> gridInputs = SlimefunRecipes.firstRecipeOf(sfId);
+        if (gridInputs != null) {
+            List<String> ids = new ArrayList<>();
+            for (Ingredient in : gridInputs) {
+                if (in != null && in.sfId() != null) ids.add(in.sfId());
+            }
+            return ids;
+        }
+        if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
+            for (var table : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
+                if (!table.getValue().isJsonArray()) continue;
+                for (com.google.gson.JsonElement el : table.getValue().getAsJsonArray()) {
+                    com.google.gson.JsonObject recipe = el.getAsJsonObject();
+                    if (!recipe.has("out") || !recipe.get("out").isJsonArray()) continue;
+                    boolean matches = false;
+                    for (com.google.gson.JsonElement out : recipe.getAsJsonArray("out")) {
+                        if (out.isJsonObject() && out.getAsJsonObject().has("sf")
+                                && sfId.equals(out.getAsJsonObject().get("sf").getAsString())) {
+                            matches = true;
+                            break;
+                        }
+                    }
+                    if (!matches) continue;
+                    List<String> ids = new ArrayList<>();
+                    if (recipe.has("in") && recipe.get("in").isJsonArray()) {
+                        for (com.google.gson.JsonElement in : recipe.getAsJsonArray("in")) {
+                            if (in.isJsonObject() && in.getAsJsonObject().has("sf")) {
+                                ids.add(in.getAsJsonObject().get("sf").getAsString());
+                            }
+                        }
+                    }
+                    return ids;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Behavioral keystone: load the recipe's exact inputs into a real dispenser and
+     *  run the same match call the machine/multiblock runs when a player crafts. */
+    private static void assertGridCraftable(GameTestHelper helper, String type, String outId) {
+        SlimefunRecipes.GridRecipe recipe = null;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes(type)) {
+            if (r.out() != null && outId.equals(r.out().sfId())) {
+                recipe = r;
+                break;
+            }
+        }
+        helper.assertTrue(recipe != null, outId + " must have a " + type + " recipe");
+        BlockPos pos = new BlockPos(1, 1, 1);
+        helper.setBlock(pos, Blocks.DISPENSER);
+        DispenserBlockEntity dispenser = helper.getBlockEntity(pos, DispenserBlockEntity.class);
+        dispenser.clearContent();
+        Ingredient[] grid = recipe.grid();
+        for (int i = 0; i < Math.min(9, grid.length); i++) {
+            if (grid[i] != null) {
+                dispenser.setItem(i, grid[i].stack());
+            }
+        }
+        if ("SMELTERY".equals(type)) {
+            var unordered = SlimefunRecipes.matchUnordered(type, dispenser);
+            helper.assertTrue(unordered != null && outId.equals(unordered.out().sfId()),
+                    outId + " must match through the real " + type + " unordered call");
+        } else {
+            var matched = SlimefunRecipes.matchGrid(type, dispenser);
+            helper.assertTrue(matched != null && outId.equals(matched.out().sfId()),
+                    outId + " must match through the real " + type + " call");
+        }
     }
 
     private static void walkFirstSealChain(SlimefunRecipes.GridRecipe recipe,

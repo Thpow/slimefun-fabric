@@ -60,6 +60,7 @@ public final class GuideGui {
     private record Main() implements GuideEntry {}
     private record Chapter(String id) implements GuideEntry {}
     private record Journey(GuideIndex.Age age) implements GuideEntry {}
+    private record JourneyIndex() implements GuideEntry {}
     private enum Listing { SHELF, SEARCH, USES, SOURCES }
     private record Results(Listing listing, String key, int page) implements GuideEntry {
         Results at(int newPage) {
@@ -136,6 +137,7 @@ public final class GuideGui {
             case Main home -> openMain(player, cheat);
             case Chapter chapter -> openChapter(player, cheat, GuideIndex.chapter(chapter.id()));
             case Journey journey -> openJourney(player, cheat, journey.age());
+            case JourneyIndex index -> openJourneyIndex(player, cheat);
             case Results results -> openResults(player, cheat, results);
             case Recipe recipe -> openRecipe(player, recipe, cheat);
         }
@@ -171,18 +173,24 @@ public final class GuideGui {
             actions.put(slot, () -> visit(player, cheat, new Chapter(chapter.id())));
         }
 
-        // 15 chapters spill one slot into row three; the age rail shifts right
-        // by the overflow so chapter and age badges never collide.
-        int step = 28 + Math.max(0, index - 14);
+        // the journey gets a dedicated page so the home rail stays fixed no
+        // matter how many ages the pack grows: one badge summarizing progress,
+        // then the pinned designs row, which is promised as seven slots.
+        int totalTopics = 0;
+        int doneTopics = 0;
         for (var age : GuideIndex.AGES) {
             var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
                     .filter(java.util.Objects::nonNull).distinct().toList();
-            long done = topics.stream().filter(topic -> learned.contains(topic.key())).count();
-            var badge = card(age.icon(), age.name(), done + " / " + topics.size() + " studies", age.hint());
-            if (done == topics.size()) badge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-            c.setItem(step, badge);
-            actions.put(step++, () -> visit(player, cheat, new Journey(age)));
+            totalTopics += topics.size();
+            doneTopics += (int) topics.stream().filter(topic -> learned.contains(topic.key())).count();
         }
+        int journeySlot = 28 + Math.max(0, index - 14);
+        var journeyBadge = card(Items.RECOVERY_COMPASS, "The Journey",
+                doneTopics + " / " + totalTopics + " studies across " + GuideIndex.AGES.size() + " ages",
+                "Follow the milestones from first fire to infinity.");
+        if (doneTopics == totalTopics) journeyBadge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        c.setItem(journeySlot, journeyBadge);
+        actions.put(journeySlot, () -> visit(player, cheat, new JourneyIndex()));
 
         int next = 37;
         for (String id : storage.guidePins(player.getUUID())) {
@@ -228,6 +236,28 @@ public final class GuideGui {
     private static Component chapterTitle(GuideIndex.Chapter chapter) {
         String discipline = com.slimefun.fabric.horizons.Visuals.chapterDiscipline(chapter.id());
         return ComputerGui.windowTitle(chapter.title(), "guide", 6, 2, discipline, chapter.id());
+    }
+
+    /** All ages of the journey with per-age progress — the home screen links here
+     *  so the rail never constrains how many ages the pack can grow. */
+    private static void openJourneyIndex(ServerPlayer player, boolean cheat) {
+        var c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        var learned = SlimefunStorage.get(player.level().getServer()).unlocked(player.getUUID());
+        int index = 0;
+        for (var age : GuideIndex.AGES) {
+            var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
+                    .filter(java.util.Objects::nonNull).distinct().toList();
+            long done = topics.stream().filter(topic -> learned.contains(topic.key())).count();
+            var badge = card(age.icon(), age.name(), done + " / " + topics.size() + " studies", age.hint());
+            if (done == topics.size()) badge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            int slot = INNER_SLOTS[index++];
+            c.setItem(slot, badge);
+            actions.put(slot, () -> visit(player, cheat, new Journey(age)));
+        }
+        addBackAndHome(player, c, actions, cheat);
+        addSearch(player, cheat, c, actions);
+        open(player, c, actions, title("The Journey"));
     }
 
     private static void openJourney(ServerPlayer player, boolean cheat, GuideIndex.Age age) {
