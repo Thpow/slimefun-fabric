@@ -345,7 +345,14 @@ public final class GuideGui {
             for (int i = 0; i < GRID_SLOTS.length; i++) {
                 Ingredient ing = recipe.grid()[i];
                 if (ing != null) {
-                    addDetailStack(player, cheat, itemId, c, actions, GRID_SLOTS[i], ing.stack());
+                    ItemStack input = ing.stack();
+                    if (ing.count() > input.getMaxStackSize()) {
+                        input.setCount(input.getMaxStackSize());
+                        appendDetailLore(input, List.of(guideLore(
+                                "Required input: " + ing.count() + "× ", ChatFormatting.GRAY)
+                                .append(ing.display())));
+                    }
+                    addDetailStack(player, cheat, itemId, c, actions, GRID_SLOTS[i], input);
                 }
             }
             String type = recipe.type();

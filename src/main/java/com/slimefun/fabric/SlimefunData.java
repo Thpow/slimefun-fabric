@@ -24,6 +24,7 @@ public final class SlimefunData {
     public static JsonObject backpacks;
     public static JsonObject electric;
     public static JsonObject talismans;
+    public static JsonObject singularities;
 
     /** Upstream Rechargeable capacity lookup: {@code charge_capacity} item field. */
     public static float chargeCapacity(String itemId) {
@@ -47,6 +48,7 @@ public final class SlimefunData {
         backpacks = loadObject("backpacks.json");
         electric = loadObject("electric.json");
         talismans = loadObject("talismans.json");
+        singularities = new JsonObject();
 
         // The index partitions the source data for maintenance. Every part is
         // required, since a recipe in any one can depend on items from another.
@@ -191,6 +193,7 @@ public final class SlimefunData {
         mergeObject(machines, addon, "machines");
         mergeObject(backpacks, addon, "backpacks");
         mergeObject(talismans, addon, "talismans");
+        mergeObject(singularities, addon, "singularities");
         // "electric" is itself a table of sections (machineConfig, generators,
         // capacitors, machineRecipes, fuels, classes, gadgets) — merge each
         // sub-section by key so addon machines become real powered devices.

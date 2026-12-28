@@ -1,7 +1,77 @@
 {
  "id": "infinityexpansion",
  "name": "Infinity Engineering",
- "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear is soulbound and unbreakable (matrix has no durability), with armor effects and protections, explosive/frost bow hits, and claimable matrix flight. The Vein Miner Rune stores its upgrade in visible lore and mines up to 64 adjacent blocks in addition to the original break. Matrix ownership is visible in lore. Mob data cards are upstream-exact: they craft only in the powered Mob Data Infuser (a CraftingBlock \u2014 3x3 input grid, craft button, needs a full 20000 J buffer and drains it to zero on craft) at the full upstream stack counts, never in the Magic Workbench; the infuser menu returns items on close instead of persisting them in the block. Legacy approximate core recipes remain for singularities; GEO quarry uses core mining. Mob simulation, storage and strainers remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted. Horizons: energy storage is 64-bit end to end, so the 2-billion-joule INFINITY_CAPACITOR no longer saturates the int range (legacy int-saved charge still loads); charge readouts render with k/M/G/T units (e.g. 2G) instead of raw numbers. Horizons deviation (owner-approved progression spine): new crafts of VOID_HARVESTER (+HZ_SEAL_ORBIT), SINGULARITY_CONSTRUCTOR (+HZ_SEAL_ORBIT), INFINITY_FORGE (+HZ_SEAL_VOID) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
+ "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear is soulbound and unbreakable (matrix has no durability), with armor effects and protections, explosive/frost bow hits, and claimable matrix flight. The Vein Miner Rune stores its upgrade in visible lore and mines up to 64 adjacent blocks in addition to the original break. Matrix ownership is visible in lore. Mob data cards are upstream-exact: they craft only in the powered Mob Data Infuser (a CraftingBlock \u2014 3x3 input grid, craft button, needs a full 20000 J buffer and drains it to zero on craft) at the full upstream stack counts, never in the Magic Workbench; the infuser menu returns items on close instead of persisting them in the block. Legacy approximate core recipes remain; GEO quarry uses core mining. Mob simulation, storage and strainers remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted. Singularity material costs are data-driven; guide cards show the true per-singularity input counts. Horizons: energy storage is 64-bit end to end, so the 2-billion-joule INFINITY_CAPACITOR no longer saturates the int range (legacy int-saved charge still loads); charge readouts render with k/M/G/T units (e.g. 2G) instead of raw numbers. Horizons deviation (owner-approved progression spine): new crafts of VOID_HARVESTER (+HZ_SEAL_ORBIT), SINGULARITY_CONSTRUCTOR (+HZ_SEAL_ORBIT), INFINITY_FORGE (+HZ_SEAL_VOID) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
+ "singularities": {
+  "COPPER": {
+   "in": "COPPER_INGOT",
+   "cost": 3000
+  },
+  "ZINC": {
+   "in": "ZINC_INGOT",
+   "cost": 3000
+  },
+  "TIN": {
+   "in": "TIN_INGOT",
+   "cost": 3000
+  },
+  "ALUMINUM": {
+   "in": "ALUMINUM_INGOT",
+   "cost": 3000
+  },
+  "SILVER": {
+   "in": "SILVER_INGOT",
+   "cost": 3000
+  },
+  "MAGNESIUM": {
+   "in": "MAGNESIUM_INGOT",
+   "cost": 3000
+  },
+  "LEAD": {
+   "in": "LEAD_INGOT",
+   "cost": 3000
+  },
+  "INFINITY": {
+   "in": "INFINITE_INGOT",
+   "cost": 100
+  },
+  "GOLD": {
+   "in": "minecraft:gold_ingot",
+   "cost": 2000
+  },
+  "IRON": {
+   "in": "minecraft:iron_ingot",
+   "cost": 2000
+  },
+  "DIAMOND": {
+   "in": "minecraft:diamond",
+   "cost": 500
+  },
+  "EMERALD": {
+   "in": "minecraft:emerald",
+   "cost": 500
+  },
+  "NETHERITE": {
+   "in": "minecraft:netherite_ingot",
+   "cost": 200
+  },
+  "COAL": {
+   "in": "minecraft:coal",
+   "cost": 1500
+  },
+  "REDSTONE": {
+   "in": "minecraft:redstone",
+   "cost": 1500
+  },
+  "LAPIS": {
+   "in": "minecraft:lapis_lazuli",
+   "cost": 1500
+  },
+  "QUARTZ": {
+   "in": "minecraft:quartz",
+   "cost": 1500
+  }
+ },
  "items": {
   "ADVANCED_GEO_MINER": {
    "base": "PLAYER_HEAD",
@@ -6775,7 +6845,7 @@
    "grid": [
     {
      "item": "COAL",
-     "count": 64
+     "count": 1500
     },
     null,
     null,
@@ -6794,7 +6864,7 @@
    "grid": [
     {
      "item": "IRON_INGOT",
-     "count": 64
+     "count": 2000
     },
     null,
     null,
@@ -6813,7 +6883,7 @@
    "grid": [
     {
      "item": "GOLD_INGOT",
-     "count": 64
+     "count": 2000
     },
     null,
     null,
@@ -6832,7 +6902,7 @@
    "grid": [
     {
      "item": "DIAMOND",
-     "count": 64
+     "count": 500
     },
     null,
     null,
@@ -6851,7 +6921,7 @@
    "grid": [
     {
      "item": "EMERALD",
-     "count": 64
+     "count": 500
     },
     null,
     null,
@@ -6870,7 +6940,7 @@
    "grid": [
     {
      "item": "LAPIS_LAZULI",
-     "count": 64
+     "count": 1500
     },
     null,
     null,
@@ -6889,7 +6959,7 @@
    "grid": [
     {
      "item": "REDSTONE",
-     "count": 64
+     "count": 1500
     },
     null,
     null,
@@ -6908,7 +6978,7 @@
    "grid": [
     {
      "item": "QUARTZ",
-     "count": 64
+     "count": 1500
     },
     null,
     null,
@@ -6927,7 +6997,7 @@
    "grid": [
     {
      "item": "NETHERITE_INGOT",
-     "count": 64
+     "count": 200
     },
     null,
     null,
@@ -6945,8 +7015,8 @@
    "group": "ie_advanced",
    "grid": [
     {
-     "item": "COPPER_INGOT",
-     "count": 64
+     "sf": "COPPER_INGOT",
+     "count": 3000
     },
     null,
     null,
@@ -6965,7 +7035,7 @@
    "grid": [
     {
      "sf": "TIN_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
@@ -6984,7 +7054,7 @@
    "grid": [
     {
      "sf": "SILVER_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
@@ -7003,7 +7073,7 @@
    "grid": [
     {
      "sf": "ALUMINUM_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
@@ -7022,7 +7092,7 @@
    "grid": [
     {
      "sf": "LEAD_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
@@ -7041,7 +7111,7 @@
    "grid": [
     {
      "sf": "ZINC_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
@@ -7060,7 +7130,7 @@
    "grid": [
     {
      "sf": "MAGNESIUM_INGOT",
-     "count": 64
+     "count": 3000
     },
     null,
     null,
