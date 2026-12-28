@@ -159,7 +159,11 @@
    "group": "still_offerings"
   },
   "STILL_CEREMONIAL_TEA": {
-   "base": "POTION",
+   "base": "HONEY_BOTTLE",
+   "effects": [
+    {"effect": "regeneration", "duration": 600, "level": 1},
+    {"effect": "speed", "duration": 1200, "level": 1}
+   ],
    "name": {
     "text": "Ceremonial Tea",
     "color": 43690

@@ -37,6 +37,7 @@ public final class StillData {
     public static int maxVows = 5;
     public static double sanghaPerPlayer = 0.1;
     public static double sanghaCap = 0.3;
+    public static final java.util.Set<String> vowIds = new java.util.HashSet<>();
 
     // garden data
     public static final Map<String, String> families = new LinkedHashMap<>();
@@ -77,6 +78,11 @@ public final class StillData {
             JsonObject p = el.getAsJsonObject();
             practices.put(p.get("id").getAsString(), new PracticeDef(p.get("id").getAsString(),
                     p.get("unlockRank").getAsInt(), p.get("lengthTicks").getAsInt(), p.get("base").getAsInt()));
+        }
+        if (root.has("vows")) {
+            for (JsonElement el : root.getAsJsonArray("vows")) {
+                vowIds.add(el.getAsJsonObject().get("id").getAsString());
+            }
         }
         for (JsonElement el : root.getAsJsonArray("ranks")) {
             JsonObject r = el.getAsJsonObject();

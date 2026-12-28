@@ -78,14 +78,8 @@ public final class StillMenu {
             c.setItem(25, named(Items.NETHER_STAR, "§fNext: " + next.name(),
                     "§7Cost: §f" + next.cost() + " Insight",
                     "§7Offering: " + offering,
-                    "§aClick to ascend when ready"));
-            actions.put(25, () -> {
-                String error = StillPath.tryAscend(player);
-                if (error != null) {
-                    player.sendSystemMessage(Component.literal("§7" + error));
-                }
-                player.closeContainer();
-            });
+                    "§7Place the offering in the alms bowl,",
+                    "§7then complete one sitting."));
         }
 
         open9x6(player, c, actions, ComputerGui.windowTitle("The Still Path", "magic"));
@@ -137,6 +131,63 @@ public final class StillMenu {
         c.setItem(49, named(Items.AMETHYST_CLUSTER, "§fHarmony §7" + harmony + " / 1000",
                 ComputerGui.bar(harmony / 1000.0, 8)));
         open9x6(player, c, actions, ComputerGui.windowTitle("Garden survey", "magic"));
+    }
+
+    /** The vow menu opened from a sanctuary bell: seven vows, click to take. */
+    public static void openVows(ServerPlayer player) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        var view = storage.still(player.getUUID());
+        var vowsTag = view.getCompoundOrEmpty("vows");
+        var c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        for (int i = 0; i < 54; i++) {
+            c.setItem(i, ComputerGui.screen());
+        }
+        for (int i = 0; i < 9; i++) {
+            c.setItem(i, ComputerGui.bezel());
+            c.setItem(45 + i, ComputerGui.bezel());
+        }
+        c.setItem(4, ComputerGui.titleChip("Vows"));
+        String[] vowIds = {"quiet_hands", "non_harm", "open_hand", "bare", "tending", "one_bowl", "no_flight"};
+        String[] vowNames = {"Quiet hands", "Non-harm", "Open hand", "Bare", "Tending", "One bowl", "No flight"};
+        String[] vowText = {
+            "§7No running machine within the garden.",
+            "§7Kill nothing.",
+            "§7Practise with nine or fewer full slots.",
+            "§7Practise with no armour.",
+            "§7Tend the garden every day you log in.",
+            "§7Eat only food cooked by hand. §8(slice 5)",
+            "§7No elytra, jetpack or granted flight."};
+        net.minecraft.world.item.Item[] icons = {Items.HOPPER, Items.IRON_SWORD, Items.CHEST,
+                Items.LEATHER_CHESTPLATE, Items.WHEAT_SEEDS, Items.BOWL, Items.ELYTRA};
+        long now = System.currentTimeMillis();
+        for (int i = 0; i < vowIds.length; i++) {
+            String vowId = vowIds[i];
+            var vow = vowsTag.getCompoundOrEmpty(vowId);
+            long since = vow.getLongOr("since", 0);
+            long broken = vow.getLongOr("broken", 0);
+            String status;
+            if (since > 0) {
+                long days = (now - since) / (24L * 3600 * 1000);
+                status = days >= 3 ? "§aKept — counting toward the multiplier"
+                        : "§eKept for " + days + " day(s) — counts after three";
+            } else if (broken > 0 && now - broken < StillVows.RETAKE_MILLIS) {
+                status = "§cBroken — cannot be retaken yet";
+            } else {
+                status = "§7Not taken. Click to take the vow.";
+            }
+            int slot = 19 + i;
+            c.setItem(slot, named(icons[i], "§f" + vowNames[i], vowText[i], status));
+            if (since <= 0 && !(broken > 0 && now - broken < StillVows.RETAKE_MILLIS)) {
+                actions.put(slot, () -> {
+                    String error = StillVows.take(player, vowId);
+                    player.sendSystemMessage(Component.literal(error != null ? "§7" + error
+                            : "§8The vow of " + vowId + " is taken."), true);
+                    player.closeContainer();
+                });
+            }
+        }
+        open9x6(player, c, actions, ComputerGui.windowTitle("Vows", "magic"));
     }
 
     private static ItemStack named(net.minecraft.world.item.Item item, String name, String... lore) {
