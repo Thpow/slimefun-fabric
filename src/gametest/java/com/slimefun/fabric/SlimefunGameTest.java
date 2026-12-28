@@ -3619,6 +3619,18 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons progression pacing: the seal/casing acquisition curve must stay
+     * hard but fair — monotonic, without flat steps or cliff jumps. The audit also
+     * emits build/reports/pacing.md as a build artifact. */
+    @GameTest(maxTicks = 20)
+    public void horizonsPacingCurveIsMonotonicAndBounded(GameTestHelper helper) {
+        var report = com.slimefun.fabric.PacingReport.analyze();
+        com.slimefun.fabric.PacingReport.writeMarkdown(report);
+        helper.assertTrue(report.violations().isEmpty(),
+                "Horizons pacing curve violations: " + report.violations());
+        helper.succeed();
+    }
+
     /** Horizons J6: singularity costs and input identity come from addon data,
      *  the constructor completes at the data cost, and guide cards show that
      *  true count rather than the legacy x64 display approximation. */
@@ -24726,14 +24738,14 @@ public final class SlimefunGameTest {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
         Researches.unlockAll(player);
 
-        dispenser.setItem(0, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(0, SlimefunItems.stack("HZ_HELIONITE_INGOT", 4));
         dispenser.setItem(1, SlimefunItems.stack("HZ_CASING_T1"));
-        dispenser.setItem(2, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(2, SlimefunItems.stack("HZ_HELIONITE_INGOT", 4));
         dispenser.setItem(3, SlimefunItems.stack("HZ_CASING_T1"));
         dispenser.setItem(5, SlimefunItems.stack("HZ_CASING_T1"));
-        dispenser.setItem(6, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(6, SlimefunItems.stack("HZ_HELIONITE_INGOT", 4));
         dispenser.setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
-        dispenser.setItem(8, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(8, SlimefunItems.stack("HZ_HELIONITE_INGOT", 4));
         Machines.interact(ect, player, helper.getLevel(), absTable);
         helper.assertFalse(dispenserHolds(dispenser, "HZ_CASING_T2") > 0,
                 "tier-2 casing must not craft without HZ_SEAL_INFINITY");
