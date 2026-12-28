@@ -138,11 +138,18 @@ public final class StillCloudStep {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
+        Session session = sessions.get(id);
+        if (session == null && !eligible(player, storage)) {
+            // Most players can never cloud-step. Do not pay eighteen collision
+            // lookups per player per tick just to maintain a baseline that only
+            // rank-7 keepers can use; the first eligible tick establishes it.
+            tickSneakCancel(player);
+            return;
+        }
         boolean supported = hasRealSupport(player, level, null);
         if (supported) {
             lastSupportY.put(id, player.getY());
         }
-        Session session = sessions.get(id);
         if (session == null) {
             boolean was = wasSupported.getOrDefault(id, false);
             // the plane can never exceed the height the keeper stepped off at:
