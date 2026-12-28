@@ -134,6 +134,38 @@ def main():
             if len(match) != 1 or match[0].get("model", {}).get("model") != expected_target:
                 mismatches.append(f"{mid}: item dispatch must point at {expected_target}")
 
+        # bonsai species icons: all twelve STILL_BONSAI_* items share the
+        # FLOWER_POT base — each must carry custom model data, a flower_pot
+        # item dispatch entry at that value pointing at the species icon,
+        # and the generated icon model + texture must be in the pack
+        stillpath = DATA / "addons/stillpath.json"
+        if stillpath.exists():
+            bonsai_items = json.loads(stillpath.read_text(encoding="utf-8")).get("items", {})
+            bonsai_ids = sorted(k for k in bonsai_items if k.startswith("STILL_BONSAI_"))
+            fp_path = "assets/minecraft/items/flower_pot.json"
+            fp_dispatch = None
+            if bonsai_ids:
+                if fp_path not in files:
+                    mismatches.append("flower_pot item dispatch missing from pack — bonsai icons unreachable")
+                else:
+                    fp_dispatch = json.loads(pack.read(fp_path))["model"]
+            for bid in bonsai_ids:
+                cmd = model_data.get(bid)
+                if cmd is None:
+                    mismatches.append(f"{bid}: no custom model data entry")
+                    continue
+                expected = f"slimefun:item/bonsai/{bid.lower()}"
+                if fp_dispatch is not None:
+                    match = [entry for entry in fp_dispatch.get("entries", [])
+                             if entry.get("threshold") == cmd]
+                    if len(match) != 1 or match[0].get("model", {}).get("model") != expected:
+                        mismatches.append(f"{bid}: flower_pot dispatch must point at {expected}")
+                if f"assets/slimefun/models/item/bonsai/{bid.lower()}.json" not in files:
+                    mismatches.append(f"{bid}: icon model missing from pack")
+                if f"assets/slimefun/textures/item/bonsai/{bid.lower()}.png" not in files:
+                    mismatches.append(f"{bid}: icon texture missing from pack")
+            print(f"Embedded pack bonsai icons: {len(bonsai_ids)} species checked")
+
     print(f"Embedded pack carriers: {len(carriers) - len(mismatches)}/{len(carriers)} matched")
     if mismatches:
         raise SystemExit("\n".join(mismatches[:5]))

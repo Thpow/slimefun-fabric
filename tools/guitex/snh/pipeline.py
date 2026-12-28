@@ -9,7 +9,7 @@ structural hulls join the carrier set.
 import json
 import os
 
-from . import budget, carriers, font as fontmod, gui, sprites, still, visual
+from . import bonsai, budget, carriers, font as fontmod, gui, sprites, still, visual
 from .casing_legacy import machine_casing
 
 GUITEX = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -155,6 +155,7 @@ def main():
             json.dump(resolved, f, indent=1)
 
     still.write_still_art(OUT)
+    print("bonsai icons: %d species icons" % bonsai.write_bonsai_icons(OUT, REPO))
 
     with open(OUT + "/carrier_map.json", "w") as f:
         json.dump(carrier_map, f, indent=1)

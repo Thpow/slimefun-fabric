@@ -148,6 +148,29 @@ def item_dispatches(pack, carrier_map, model_data):
                        "slimefun:item/mat/%s" % mat_id.lower())
         print("material dispatches:", len(materials))
 
+    # Still Path bonsai species icons: all twelve share the FLOWER_POT base,
+    # so each custom-model-data dispatch entry is re-pointed at the generated
+    # species icon (pot + trunk silhouette, species canopy/fruit accents)
+    bonsai_path = ROOT / "src/main/resources/slimefun/addons/stillpath.json"
+    if bonsai_path.exists():
+        bonsai_items = json.loads(bonsai_path.read_text()).get("items", {})
+        nbonsai = 0
+        missing = []
+        for bonsai_id in sorted(k for k in bonsai_items if k.startswith("STILL_BONSAI_")):
+            if bonsai_id not in model_data:
+                missing.append(bonsai_id)
+                print("WARNING: bonsai", bonsai_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(bonsai_items[bonsai_id].get("base", "FLOWER_POT").lower()),
+                       model_data[bonsai_id], "slimefun:item/bonsai/%s" % bonsai_id.lower())
+            nbonsai += 1
+        print("bonsai dispatches:", nbonsai)
+        if missing:
+            raise SystemExit("bonsai species without custom model data: "
+                             + ",".join(missing)
+                             + " - run python3 tools/guitex/allocate_icon_cmd.py "
+                             + " ".join(sorted(missing)))
+
     # Genesis prestige icons (art direction 2.5 continuation): bespoke art for
     # the three rarest trophies, re-pointed at the SAME custom-model-data
     # values after the generic material-form pass so they override it.

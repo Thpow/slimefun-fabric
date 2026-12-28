@@ -75,6 +75,16 @@ public final class StillLint {
 
         // bonsai: exactly the design's twelve species, real cultivation-tree
         // inputs, placeable flower-pot outputs and species rigs
+        com.google.gson.JsonObject modelData = null;
+        try (var mdIn = StillLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+            if (mdIn != null) {
+                modelData = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(mdIn, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+        } catch (java.io.IOException | RuntimeException ex) {
+            issues.add("could not read model_data.json for bonsai icon check: " + ex.getMessage());
+        }
         if (StillData.bonsaiPrunings < 1) {
             issues.add("bonsai: prunings must be positive");
         }
@@ -88,6 +98,12 @@ public final class StillLint {
             checkPlaceable(e.getValue(), "bonsai species", issues);
             if (com.slimefun.fabric.horizons.Rigs.rigFor(e.getValue()) == null) {
                 issues.add("bonsai species " + e.getValue() + " has no rig entry");
+            }
+            // all twelve share the FLOWER_POT base: without a custom-model-data
+            // entry the species are indistinguishable in inventory and the guide
+            if (modelData == null || !modelData.has(e.getValue())) {
+                issues.add("bonsai species " + e.getValue()
+                        + " has no custom model data entry — its species icon cannot reach the client");
             }
         }
 
