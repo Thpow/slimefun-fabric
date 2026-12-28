@@ -25751,9 +25751,12 @@ public final class SlimefunGameTest {
         }
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
-        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        String engineKey = Electric.posKey(dim, controller);
+        String before = st.machineState(engineKey).toString();
+        boolean stillFormed = com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                "formed attuned World Engine should output one Genesis Seed");
+                "formed attuned World Engine should output one Genesis Seed (formed=" + stillFormed
+                        + ", before=" + before + ", after=" + st.machineState(engineKey) + ")");
         String key = Electric.posKey(dim, controller);
         var fuel = new net.minecraft.nbt.ListTag();
         fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));

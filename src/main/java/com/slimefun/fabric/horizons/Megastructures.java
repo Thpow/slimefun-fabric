@@ -930,17 +930,23 @@ public final class Megastructures implements ModInitializer {
             if (batches <= 0) {
                 continue;
             }
+            ItemStack out = outputStack(r, batches);
+            if (out.isEmpty()) {
+                com.slimefun.fabric.SlimefunMod.LOGGER.warn("[horizons] {} recipe output {} does not resolve; input kept buffered",
+                        s.key(), r.out());
+                continue;
+            }
+            Vec3 at = Vec3.atCenterOf(pos.above());
+            ItemEntity drop = new ItemEntity(level, at.x, at.y + 0.4, at.z, out);
+            drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
+                    0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
+            if (!level.addFreshEntity(drop)) {
+                // never consume a batch whose product could not enter the world
+                continue;
+            }
             buffer.putInt(r.input(), stored - batches * r.cost());
             changed = true;
-            ItemStack out = outputStack(r, batches);
-            if (!out.isEmpty()) {
-                Vec3 at = Vec3.atCenterOf(pos.above());
-                ItemEntity drop = new ItemEntity(level, at.x, at.y + 0.4, at.z, out);
-                drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
-                        0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
-                level.addFreshEntity(drop);
-                level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.5f, 0.8f);
-            }
+            level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.5f, 0.8f);
         }
         if (changed) {
             state.put("hz_buffer", buffer);
