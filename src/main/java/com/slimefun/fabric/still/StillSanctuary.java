@@ -339,7 +339,8 @@ public final class StillSanctuary {
         // tier 6 (design 6.2): the Sky Hermitage must be off-world — a Galactifun
         // dimension — or above Y 256 in the End
         if (def.tier() == 6) {
-            boolean offWorld = dim.startsWith("galactifun") || dim.contains("galactifun");
+            var planet = com.slimefun.fabric.GalactifunSpace.planetForDim(dim);
+            boolean offWorld = planet != null && !"earth".equals(planet.id());
             boolean highEnd = dim.endsWith("the_end") && corePos.getY() > 256;
             if (!offWorld && !highEnd) {
                 return "§7The sky is not close enough here. The hermitage asks for another world, or the End above Y 256.";

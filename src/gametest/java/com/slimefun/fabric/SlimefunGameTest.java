@@ -210,7 +210,8 @@ public final class SlimefunGameTest {
         int i = 0;
         for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER",
                 "HZ_UPLINK_CONTROLLER", "HZ_SYNCHROTRON_CONTROLLER", "HZ_PENROSE_CONTROLLER",
-                "HZ_WORLD_ENGINE", "HZ_LOOM_CONTROLLER", "HZ_OMEGA_CONTROLLER"}) {
+                "HZ_WORLD_ENGINE", "HZ_LOOM_CONTROLLER", "HZ_OMEGA_CONTROLLER",
+                "CARGO_NODE_INPUT", "CARGO_NODE_OUTPUT", "CARGO_MOTOR", "NTW_CONTROLLER", "NTW_BRIDGE"}) {
             String key = placePhysical(helper, st, dim, 1 + (i % 3) * 2, 3 + (i / 3) * 2, id);
             i++;
             com.slimefun.fabric.horizons.Rigs.onPlaced(
@@ -221,6 +222,32 @@ public final class SlimefunGameTest {
             helper.assertTrue(state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("").contains("shell"),
                     id + " rig record names a shell rig, got "
                             + state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("<none>"));
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityArmorCarriesSlimefunEquipmentAsset(GameTestHelper helper) {
+        for (String id : new String[]{"INFINITY_CROWN", "INFINITY_CHESTPLATE",
+                "INFINITY_LEGGINGS", "INFINITY_BOOTS"}) {
+            ItemStack armor = SlimefunItems.stack(id);
+            var equippable = armor.get(DataComponents.EQUIPPABLE);
+            helper.assertTrue(equippable != null, id + " must be equippable");
+            var asset = equippable.assetId().orElse(null);
+            helper.assertTrue(asset != null, id + " must name an equipment asset");
+            helper.assertValueEqual(asset.identifier().toString(), "slimefun:infinity",
+                    id + " equipment asset id");
+            // slot/sound/flags inherited from the vanilla netherite base
+            helper.assertTrue(equippable.swappable() && equippable.dispensable(),
+                    id + " keeps vanilla equip behaviour");
+        }
+        // non-listed gear keeps its base equippable untouched
+        ItemStack plain = SlimefunItems.stack("INFINITY_SHIELD");
+        var shieldAsset = plain.get(DataComponents.EQUIPPABLE);
+        if (shieldAsset != null) {
+            shieldAsset.assetId().ifPresent(key -> helper.assertTrue(
+                    !"slimefun".equals(key.identifier().getNamespace()),
+                    "INFINITY_SHIELD must keep the vanilla shield asset"));
         }
         helper.succeed();
     }
@@ -24374,6 +24401,64 @@ public final class SlimefunGameTest {
             sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
         }
         helper.assertTrue(sawEmission, "offered controllers must emit shimmer");
+        helper.succeed();
+    }
+
+    /** Animated widgets (art direction 4.7): the discipline overloads carry
+     *  the animated widget item_model while the legacy overloads stay exactly
+     *  what they were — a bare clock with no model override. */
+    @GameTest
+    public void widgetItemsCarryDisciplineModels(GameTestHelper helper) {
+        var grid = com.slimefun.fabric.ComputerGui.progress(0.5, "grid");
+        helper.assertValueEqual(
+                grid.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/progress_grid"),
+                "discipline progress item carries the animated widget model");
+        helper.assertTrue(grid.is(net.minecraft.world.item.Items.CLOCK),
+                "widget item stays a clock so pack-less clients see the old display");
+        var legacy = com.slimefun.fabric.ComputerGui.progress(0.5);
+        helper.assertValueEqual(legacy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "legacy progress overload keeps the vanilla clock model");
+        var legacyEnergy = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200);
+        helper.assertTrue(!legacyEnergy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "legacy energy overload carries no widget override");
+        var filled = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200, "forge");
+        helper.assertValueEqual(
+                filled.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/energy_forge"),
+                "filled energy cell carries the discipline energy widget");
+        var emptyCell = com.slimefun.fabric.ComputerGui.energyCell(false, 50, 100, 200, "forge");
+        helper.assertTrue(!emptyCell.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "empty energy cells stay plain");
+        var unknown = com.slimefun.fabric.ComputerGui.progress(0.5, "not-a-discipline");
+        helper.assertValueEqual(unknown.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "unknown disciplines fall back to the plain clock");
+        helper.succeed();
+    }
+
+    /** Seal art data: all sixteen seals resolve a palette colour, and the rite
+     *  palette keys match the item ids exactly (the icon generator and the
+     *  rite both resolve from these keys). */
+    @GameTest
+    public void sealsResolvePaletteAndModelData(GameTestHelper helper) {
+        var fx = com.slimefun.fabric.horizons.FxTimeline.data();
+        var palette = fx.getAsJsonObject("palette");
+        String[] seals = {"ARCANE", "CRYO", "CURRENT", "FORGE", "GENESIS", "HELION", "INDUSTRY",
+                "INFINITY", "ISLAND", "MATTER", "ORBIT", "PENROSE", "THORNSTEEL", "VERDANT", "VOID", "ZOT"};
+        for (String seal : seals) {
+            String key = "seal_" + seal.toLowerCase(java.util.Locale.ROOT);
+            helper.assertTrue(palette.has(key), "palette key " + key + " must exist");
+            String hex = palette.get(key).getAsString();
+            try {
+                Integer.parseInt(hex.replace("#", ""), 16);
+            } catch (NumberFormatException e) {
+                helper.fail("palette key " + key + " is not a hex colour: " + hex);
+            }
+        }
         helper.succeed();
     }
 

@@ -1,0 +1,280 @@
+package com.slimefun.fabric.still;
+
+import com.slimefun.fabric.SlimefunStorage;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundGameEventPacket;
+import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.block.Blocks;
+
+/**
+ * The per-player packet layer of the high siddhis (design 9.1): everything here
+ * is cosmetic or personal — no items, no energy, no machine throughput, and
+ * nothing that other players' clients must agree on.
+ *
+ * Rank 5 — personal light: a moving light block exists only in packets sent to
+ *   the keeper; the world itself never changes.
+ * Rank 8 — Mirror: while calm, the first hostile projectile every thirty
+ *   seconds is turned back on its shooter.
+ * Rank 10 — Sky-seat personal sky: while seated in mid-air the player is sent
+ *   a personal dawn and clear sky; the world's real time is untouched.
+ * Rank 12 — Unbind: a double-sneak slips the player into a ten-second
+ *   spectator-like light form on a ten-minute cooldown.
+ * Ranks 10/13 — the halo and the golden motes, visible particles bounded to a
+ *   few dozen per second per player.
+ */
+public final class StillPresence {
+
+    private StillPresence() {}
+
+    private static final Map<UUID, BlockPos> lightPositions = new HashMap<>();
+    private static final Map<UUID, Long> mirrorCooldown = new HashMap<>();
+    private static final Map<UUID, Long> unbindCooldown = new HashMap<>();
+    private static final Map<UUID, Integer> unbindUntil = new HashMap<>();
+    private static final Map<UUID, long[]> sneakPresses = new HashMap<>();
+    private static final Map<UUID, Boolean> wasSneaking = new HashMap<>();
+    private static final Map<UUID, Boolean> skySeated = new HashMap<>();
+    private static int haloTick = 0;
+
+    /** One-second pass for a player, driven from StillSiddhi.tickPassives. */
+    public static void tick(ServerPlayer player, SlimefunStorage storage, int rank) {
+        if (rank >= 5) {
+            tickLight(player);
+        }
+        tickSkySeat(player, rank);
+        tickUnbind(player, rank);
+        if (rank >= 10) {
+            tickHalo(player, rank);
+        }
+    }
+
+    /** Player-quit cleanup so dead entries never accumulate. */
+    public static void drop(UUID player) {
+        lightPositions.remove(player);
+        mirrorCooldown.remove(player);
+        unbindCooldown.remove(player);
+        unbindUntil.remove(player);
+        sneakPresses.remove(player);
+        wasSneaking.remove(player);
+        skySeated.remove(player);
+    }
+
+    // ---------- rank 5: personal light ----------
+
+    private static void tickLight(ServerPlayer player) {
+        if (Boolean.getBoolean("slimefun.gametest") || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        UUID id = player.getUUID();
+        BlockPos now = player.blockPosition().above();
+        BlockPos last = lightPositions.get(id);
+        if (now.equals(last)) {
+            return;
+        }
+        // restore the real block where the light was, then paint the new one —
+        // only ever over air, so nothing real is ever hidden for long
+        if (last != null) {
+            player.connection.send(new ClientboundBlockUpdatePacket(
+                    level, last));
+        }
+        if (level.getBlockState(now).isAir()) {
+            player.connection.send(new ClientboundBlockUpdatePacket(
+                    now, Blocks.LIGHT.defaultBlockState()));
+        }
+        lightPositions.put(id, now.immutable());
+    }
+
+    // ---------- rank 8: mirror reflect ----------
+
+    /**
+     * Projectile damage hook (ALLOW_DAMAGE): reflect the hit back at the
+     * shooter. Returns true when the damage was reflected — the event must be
+     * cancelled. Interpretation documented in the pack description: the mirror
+     * is always polished while the keeper is calm rather than armed for a
+     * two-second window.
+     */
+    public static boolean tryMirrorReflect(ServerPlayer player,
+            net.minecraft.world.damagesource.DamageSource source) {
+        var direct = source.getDirectEntity();
+        if (!(direct instanceof net.minecraft.world.entity.projectile.Projectile projectile)) {
+            return false;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        int rank = StillPath.rank(SlimefunStorage.get(level.getServer()), player.getUUID());
+        if (rank < 8 || StillSiddhi.calm(player.getUUID()) <= 50) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - mirrorCooldown.getOrDefault(player.getUUID(), 0L) < 30_000) {
+            return false;
+        }
+        mirrorCooldown.put(player.getUUID(), now);
+        var v = projectile.getDeltaMovement();
+        projectile.setDeltaMovement(-v.x * 1.2, -v.y * 1.2 + 0.05, -v.z * 1.2);
+        projectile.setOwner(player);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§7The mirror catches it."), true);
+        if (!Boolean.getBoolean("slimefun.gametest")) {
+            level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(
+                            ParticleTypes.FLASH, 0xFFFFFF),
+                    player.getX(), player.getY() + 1.2, player.getZ(), 1, 0, 0, 0, 0);
+        }
+        return true;
+    }
+
+    // ---------- rank 10: sky-seat personal sky ----------
+
+    private static void tickSkySeat(ServerPlayer player, int rank) {
+        UUID id = player.getUUID();
+        boolean seated = rank >= 10 && player.isShiftKeyDown() && !player.onGround()
+                && !player.getAbilities().flying;
+        boolean was = skySeated.getOrDefault(id, false);
+        if (seated == was) {
+            if (seated && player.tickCount % 100 == 0 && player.level() instanceof ServerLevel level) {
+                sendDawn(player, level);
+            }
+            return;
+        }
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (seated) {
+            sendDawn(player, level);
+        } else {
+            // restore the real sky: the overworld clock's actual state
+            var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
+            var holder = level.getServer().registryAccess()
+                    .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                    .getOrThrow(clockKey);
+            var inst = level.getServer().overworld().clockManager().getInstance(holder);
+            if (inst != null) {
+                player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
+                        java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
+                                inst.totalTicks(), inst.partialTick(), inst.rate()))));
+            }
+        }
+        skySeated.put(id, seated);
+    }
+
+    private static void sendDawn(ServerPlayer player, ServerLevel level) {
+        // dawn at 23000 ticks advancing at the normal rate, plus a clear sky.
+        // Both packets are per-player — the world itself never changes.
+        var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
+        var holder = level.getServer().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                .getOrThrow(clockKey);
+        player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
+                java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
+                        23000, 0.0f, 1.0f))));
+        player.connection.send(new ClientboundGameEventPacket(
+                ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 0.0f));
+        player.connection.send(new ClientboundGameEventPacket(
+                ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, 0.0f));
+    }
+
+    // ---------- rank 12: unbind ----------
+
+    private static void tickUnbind(ServerPlayer player, int rank) {
+        UUID id = player.getUUID();
+        // end an active unbind: back to survival exactly where the form drifted
+        Integer until = unbindUntil.get(id);
+        if (until != null && player.tickCount >= until) {
+            unbindUntil.remove(id);
+            if (player.gameMode() != GameType.SURVIVAL) {
+                player.setGameMode(GameType.SURVIVAL);
+            }
+            if (!Boolean.getBoolean("slimefun.gametest") && player.level() instanceof ServerLevel level) {
+                level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(
+                                ParticleTypes.FLASH, 0xFFFFFF),
+                        player.getX(), player.getY() + 1.0, player.getZ(), 1, 0, 0, 0, 0);
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                        net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.BELL_BLOCK),
+                        net.minecraft.sounds.SoundSource.PLAYERS,
+                        player.getX(), player.getY(), player.getZ(),
+                        1.0f, 0.5f, player.getRandom().nextLong()));
+            }
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§8The light returns to the body."), true);
+            return;
+        }
+    }
+
+    /**
+     * Per-tick sneak-edge poll (wired from StillPath's END_SERVER_TICK): a
+     * human double-tap spans only a few ticks, so this cannot live in the
+     * once-per-second presence tick without missing almost every attempt.
+     */
+    public static void pollSneakEdges(net.minecraft.server.MinecraftServer server) {
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            UUID id = player.getUUID();
+            int rank = StillPath.rank(storage, id);
+            boolean sneaking = player.isShiftKeyDown();
+            boolean was = wasSneaking.getOrDefault(id, false);
+            if (sneaking && !was && rank >= 12 && !unbindUntil.containsKey(id)) {
+                long now = System.currentTimeMillis();
+                long[] presses = sneakPresses.computeIfAbsent(id, k -> new long[2]);
+                presses[0] = presses[1];
+                presses[1] = now;
+                if (presses[0] != 0 && presses[1] - presses[0] < 1000
+                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000) {
+                    unbindCooldown.put(id, now);
+                    unbindUntil.put(id, player.tickCount + 200);
+                    player.setGameMode(GameType.SPECTATOR);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "§8The body is set down. Ten breaths of light."), true);
+                }
+            }
+            wasSneaking.put(id, sneaking);
+        }
+    }
+
+    // ---------- ranks 10/13: halos and motes ----------
+
+    private static void tickHalo(ServerPlayer player, int rank) {
+        if (Boolean.getBoolean("slimefun.gametest") || !(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        if (StillSiddhi.calm(player.getUUID()) <= 50) {
+            return;
+        }
+        haloTick++;
+        double cx = player.getX();
+        double cy = player.getY() + 2.1;
+        double cz = player.getZ();
+        // a slow-rotating halo: 6 motes on a ring, advancing a few degrees per second
+        double angle0 = (haloTick % 360) * Math.PI / 180.0;
+        for (int i = 0; i < 6; i++) {
+            double a = angle0 + i * Math.PI / 3;
+            level.sendParticles(ParticleTypes.END_ROD,
+                    cx + Math.cos(a) * 0.5, cy, cz + Math.sin(a) * 0.5,
+                    1, 0, 0, 0, 0);
+        }
+        if (rank >= 13) {
+            // quiet sun: cherry and gold motes drifting in a wide sphere
+            var rng = player.getRandom();
+            for (int i = 0; i < 8; i++) {
+                level.sendParticles(rng.nextBoolean() ? ParticleTypes.CHERRY_LEAVES
+                                : ParticleTypes.END_ROD,
+                        cx + (rng.nextDouble() - 0.5) * 16,
+                        cy + rng.nextDouble() * 3 - 1,
+                        cz + (rng.nextDouble() - 0.5) * 16,
+                        1, 0, 0.01, 0, 0);
+            }
+        }
+    }
+
+    /** test-visible mirror cooldown setter */
+    public static void clearMirrorCooldown(UUID player) {
+        mirrorCooldown.remove(player);
+    }
+}

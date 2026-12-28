@@ -67,25 +67,58 @@ public final class ComputerGui {
 
     /** Progress display item: clock with block-bar + percent. */
     public static ItemStack progress(double fraction) {
+        return progress(fraction, null);
+    }
+
+    /** Discipline variant (art direction 4.7): the same clock bar, but the item
+     *  carries the animated per-discipline progress widget model. The clock
+     *  base means pack-less clients still see a clock, exactly as before. */
+    public static ItemStack progress(double fraction, String discipline) {
         ItemStack clock = new ItemStack(Items.CLOCK);
         int pct = (int) Math.round(fraction * 100);
         clock.set(DataComponents.CUSTOM_NAME,
                 Component.literal(bar(fraction, 8) + " §f" + pct + "%"));
+        widgetModel(clock, "progress", discipline);
         return clock;
     }
 
     public static ItemStack idleProgress() {
+        return idleProgress(null);
+    }
+
+    public static ItemStack idleProgress(String discipline) {
         ItemStack clock = new ItemStack(Items.CLOCK);
         clock.set(DataComponents.CUSTOM_NAME, Component.literal("§8████████ §7standby"));
+        widgetModel(clock, "progress", discipline);
         return clock;
+    }
+
+    /** Applies the animated widget item_model when the discipline is known. */
+    private static void widgetModel(ItemStack stack, String kind, String discipline) {
+        if (discipline == null || discipline.isEmpty()) {
+            return;
+        }
+        if (com.slimefun.fabric.horizons.Palette.disciplines().containsKey(discipline)) {
+            stack.set(DataComponents.ITEM_MODEL,
+                    net.minecraft.resources.Identifier.parse(
+                            "slimefun:widget/%s_%s".formatted(kind, discipline)));
+        }
     }
 
     /** Energy gauge pane for the bottom strip: green filled or dark empty. */
     public static ItemStack energyCell(boolean filled, int pct, long charge, long capacity) {
+        return energyCell(filled, pct, charge, capacity, null);
+    }
+
+    /** Discipline variant: filled cells carry the animated energy widget model. */
+    public static ItemStack energyCell(boolean filled, int pct, long charge, long capacity, String discipline) {
         ItemStack pane = new ItemStack(filled
                 ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray());
         pane.set(DataComponents.CUSTOM_NAME, Component.literal(
                 "§e⚡ " + pct + "% §7(" + EnergyFormat.format(charge) + " / " + EnergyFormat.format(capacity) + " J)"));
+        if (filled) {
+            widgetModel(pane, "energy", discipline);
+        }
         return pane;
     }
 

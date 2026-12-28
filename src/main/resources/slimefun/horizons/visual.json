@@ -1,35 +1,76 @@
 {
   "_doc": "Slimetech New Horizons visual resolution table. Tier names/count follow the progression-spine document: 10 ages to Infinity plus 7 tiers beyond, compressed onto the 12-step art ladder. The compression keeps the art-direction anchors (Deep space=T4, Infinity=T5): early ages share visual tiers because players pass through them quickly, while the post-Infinity ladder expands across T6-T11 where differentiation matters most. Resolution order per machine: overrides -> shelfTier (via recipe group) -> chapter (tier+discipline) -> default T2 neutral.",
   "chapterDiscipline": {
-    "workshop": "forge", "foundry": "forge", "power": "grid",
-    "industry": "works", "logistics": "route", "garden": "verdant",
-    "kitchen": "verdant", "life": "verdant", "arcana": "arcana",
-    "memory": "arcana", "arsenal": "arms", "science": "matter",
-    "orbit": "aether", "horizon": "dawn"
+    "workshop": "forge",
+    "foundry": "forge",
+    "power": "grid",
+    "industry": "works",
+    "logistics": "route",
+    "garden": "verdant",
+    "kitchen": "verdant",
+    "life": "verdant",
+    "arcana": "arcana",
+    "memory": "arcana",
+    "arsenal": "arms",
+    "science": "matter",
+    "orbit": "aether",
+    "horizon": "dawn"
   },
   "chapterTier": {
-    "workshop": 0, "foundry": 1, "power": 2,
-    "garden": 2, "kitchen": 2, "life": 2,
-    "industry": 3, "logistics": 3, "arcana": 3, "memory": 3,
-    "science": 4, "arsenal": 4, "orbit": 4, "horizon": 5
+    "workshop": 0,
+    "foundry": 1,
+    "power": 2,
+    "garden": 2,
+    "kitchen": 2,
+    "life": 2,
+    "industry": 3,
+    "logistics": 3,
+    "arcana": 3,
+    "memory": 3,
+    "science": 4,
+    "arsenal": 4,
+    "orbit": 4,
+    "horizon": 5
   },
   "ageTier": {
-    "First Fire": 0, "Alloys & Runes": 1, "Current": 2, "Living World": 2,
-    "Factory Floor": 3, "Ritual Arts": 3, "Matter Science": 4, "Deep Space": 4,
-    "End Physics": 5, "Infinity": 5
+    "First Fire": 0,
+    "Alloys & Runes": 1,
+    "Current": 2,
+    "Living World": 2,
+    "Factory Floor": 3,
+    "Ritual Arts": 3,
+    "Matter Science": 4,
+    "Deep Space": 4,
+    "End Physics": 5,
+    "Infinity": 5
   },
   "ladderTier": {
-    "Thornium": 6, "Helion": 7, "Cryo-superconductor": 7, "Transuranic": 8,
-    "Quantum": 9, "Event Horizon": 10, "Genesis": 11
+    "Thornium": 6,
+    "Helion": 7,
+    "Cryo-superconductor": 7,
+    "Transuranic": 8,
+    "Quantum": 9,
+    "Event Horizon": 10,
+    "Genesis": 11
   },
   "shelfTier": {
-    "ie_materials": 5, "ie_basic": 5, "ie_advanced": 5, "ie_infinity": 5,
+    "ie_materials": 5,
+    "ie_basic": 5,
+    "ie_advanced": 5,
+    "ie_infinity": 5,
     "te_transcendence": 6
   },
   "disciplineFamily": {
-    "forge": "thermal", "grid": "power", "works": "industry", "route": "logistics",
-    "verdant": "cultivation", "arcana": "arcane", "matter": "science",
-    "arms": "industry", "aether": "space", "dawn": "horizon"
+    "forge": "thermal",
+    "grid": "power",
+    "works": "industry",
+    "route": "logistics",
+    "verdant": "cultivation",
+    "arcana": "arcane",
+    "matter": "science",
+    "arms": "industry",
+    "aether": "space",
+    "dawn": "horizon"
   },
   "_disciplineFamilyDoc": "casings.py families: power/thermal/industry/storage/arcane/cultivation/space/science/logistics/horizon. 'arms' shares the industry silhouette (no dedicated ballistics family exists yet). Capacitors and energy storage always use the 'storage' family regardless of discipline.",
   "familyOverrides": {
@@ -39,15 +80,45 @@
   "defaultFamily": "industry",
   "snhCasings": {
     "_doc": "SNH_CASING_T0..T11 structural hull blocks, one per art tier, family 'horizon' for the signature look. Reserved model_data range 2400000-2400011.",
-    "ids": ["SNH_CASING_T0", "SNH_CASING_T1", "SNH_CASING_T2", "SNH_CASING_T3",
-            "SNH_CASING_T4", "SNH_CASING_T5", "SNH_CASING_T6", "SNH_CASING_T7",
-            "SNH_CASING_T8", "SNH_CASING_T9", "SNH_CASING_T10", "SNH_CASING_T11"],
+    "ids": [
+      "SNH_CASING_T0",
+      "SNH_CASING_T1",
+      "SNH_CASING_T2",
+      "SNH_CASING_T3",
+      "SNH_CASING_T4",
+      "SNH_CASING_T5",
+      "SNH_CASING_T6",
+      "SNH_CASING_T7",
+      "SNH_CASING_T8",
+      "SNH_CASING_T9",
+      "SNH_CASING_T10",
+      "SNH_CASING_T11"
+    ],
     "family": "horizon"
   },
   "overrides": {
-    "INFINITY_FORGE":   { "tier": 5, "discipline": "dawn" },
-    "INFINITY_REACTOR": { "tier": 5, "discipline": "grid" },
-    "ANCIENT_ALTAR":    { "tier": 1, "discipline": "arcana" },
-    "QUIRP_OSCILLATOR": { "tier": 6, "discipline": "matter" }
+    "INFINITY_FORGE": {
+      "tier": 5,
+      "discipline": "dawn"
+    },
+    "INFINITY_REACTOR": {
+      "tier": 5,
+      "discipline": "grid"
+    },
+    "ANCIENT_ALTAR": {
+      "tier": 1,
+      "discipline": "arcana"
+    },
+    "QUIRP_OSCILLATOR": {
+      "tier": 6,
+      "discipline": "matter"
+    }
+  },
+  "equipmentAsset": {
+    "_comment": "worn-armor equipment asset per gear piece (art direction 2.4). slimefun:infinity ships in the pack as assets/slimefun/equipment/infinity.json; items not listed keep their base item's equippable.",
+    "INFINITY_CROWN": "slimefun:infinity",
+    "INFINITY_CHESTPLATE": "slimefun:infinity",
+    "INFINITY_LEGGINGS": "slimefun:infinity",
+    "INFINITY_BOOTS": "slimefun:infinity"
   }
 }

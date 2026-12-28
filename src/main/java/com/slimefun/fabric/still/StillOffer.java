@@ -118,6 +118,14 @@ public final class StillOffer implements StillPath.Practice {
         }
         tick++;
         if (step == Step.BOWS && bows < 3) {
+            if (tick == cueAt && bowPhase == 0 && !Boolean.getBoolean("slimefun.gametest")) {
+                // the bow cue is a bell tone at the burner (design 4.3)
+                player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                        net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.BELL_BLOCK),
+                        net.minecraft.sounds.SoundSource.PLAYERS,
+                        burner.getX() + 0.5, burner.getY() + 0.5, burner.getZ() + 0.5,
+                        1.0f, 0.5f + bows * 0.2f, player.getRandom().nextLong()));
+            }
             if (tick >= cueAt && bowPhase == 0) {
                 // the tone has sounded; the dip window runs
                 if (player.getXRot() >= BOW_PITCH) {

@@ -1377,6 +1377,10 @@ public final class GalactifunSpace {
         // oxygen: one per second across the suit; doubling damage without.
         // upstream OxygenSealer: charged sealer within 1000 blocks supplies oxygen directly
         if (planet.oxygenRequired()) {
+            if (com.slimefun.fabric.still.StillSiddhi.oxygenFree(player)) {
+                SUFFOCATION.remove(player.getUUID());
+                return;
+            }
             if (oxygenSealed(player)) {
                 SUFFOCATION.remove(player.getUUID());
                 return;

@@ -165,6 +165,18 @@ def write_rigs(out):
         "omega_shell": (palette.TIERS[11]["body"], palette.TIERS[11]["frame"],
                         "#F2F6FF", palette.TIERS[11]["glow"]),
     })
+    # logistics refresh: cargo + network nodes read as one universe —
+    # route-blue for item logistics, aether-silver for networks. Both share
+    # the connector-frame silhouette so a logistics line reads as piping.
+    shells.update({
+        # cargo connector: modest tech-tier frame, route-blue seams
+        "cargo_connector_shell": (palette.TIERS[3]["body"], palette.TIERS[3]["frame"],
+                                  route, palette.TIERS[3]["glow"]),
+        # network connector: deep-space frame, aether-silver seams
+        "network_connector_shell": (palette.TIERS[4]["body"], palette.TIERS[4]["frame"],
+                                    palette.DISCIPLINES["aether"]["accent"],
+                                    palette.TIERS[4]["glow"]),
+    })
     for name, (body, frame, accent, glow) in shells.items():
         rig_texture(body, frame, accent, glow).save(
             out + "/assets/slimefun/textures/block/rig/%s.png" % name)
@@ -187,4 +199,9 @@ def write_rigs(out):
     write_model(out, "loom_ring", ring_model(zone="accent"), "loom_shell")
     write_model(out, "omega_ring", ring_model(), "omega_shell")
     count += 6
+    write_model(out, "cargo_connector_ring", ring_model(radius=6.0, zone="accent"),
+                "cargo_connector_shell")
+    write_model(out, "network_connector_ring", ring_model(zone="accent"),
+                "network_connector_shell")
+    count += 2
     return count
