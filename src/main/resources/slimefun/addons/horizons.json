@@ -4700,13 +4700,13 @@
    "out": "HZ_REGULATOR_T7",
    "grid": [
     {
-     "sf": "HZ_GENESIS_SEED"
+     "sf": "HZ_COSMIC_WEAVE"
     },
     {
      "sf": "HZ_CASING_T7"
     },
     {
-     "sf": "HZ_GENESIS_SEED"
+     "sf": "HZ_COSMIC_WEAVE"
     },
     {
      "sf": "HZ_CASING_T7"
@@ -4718,13 +4718,13 @@
      "sf": "HZ_CASING_T7"
     },
     {
-     "sf": "HZ_GENESIS_SEED"
+     "sf": "HZ_COSMIC_WEAVE"
     },
     {
      "sf": "HZ_SEAL_INFINITY"
     },
     {
-     "sf": "HZ_GENESIS_SEED"
+     "sf": "HZ_COSMIC_WEAVE"
     }
    ]
   },
