@@ -2497,6 +2497,8 @@ public final class SlimefunGameTest {
         reg.accept(assemblyPos, "GF_ASSEMBLY_TABLE");
         coreauditCargoState(helper, inputA).putString("filter_type", "blacklist");
         coreauditCargoState(helper, inputB).putString("filter_type", "blacklist");
+        coreauditCargoState(helper, inputB).putInt("channel", 1);
+        coreauditCargoState(helper, outputB).putInt("channel", 1);
 
         var source = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
         source.setItem(0, new ItemStack(Items.DIAMOND, 3));
@@ -8322,6 +8324,7 @@ public final class SlimefunGameTest {
         menu.clicked(16, 0, click, player);
         helper.assertTrue("GF_ROCKET_ENGINE_2".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
                 && storage.charge(key) == 0, "engine assembly must consume the Horizons alloy pattern");
+        menu.getSlot(43).set(ItemStack.EMPTY);
         for (int i = 0; i < 36; i++) {
             char c = rows[i / 6].charAt(i % 6);
             if (c == '.') continue;
