@@ -26424,27 +26424,26 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getMainHandItem().isEmpty(),
                 "attuned " + structureKey + " should accept its input batch");
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        // Item entities can be queued for a tick when validation runs from the
-        // GameTest phase; assert the real drop after the entity manager flushes.
-        helper.runAfterDelay(2, () -> {
-            try {
-                boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
-                        .validateAndUpdate(level, controller);
-                String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
-                        new AABB(controller).inflate(6, 6, 6))
-                        .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
-                                + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
-                                + "@" + e.blockPosition().toShortString())
-                        .reduce("", (a, b) -> a + " " + b);
-                helper.assertTrue(stillFormed,
-                        structureKey + " must still be formed immediately before output accounting");
-                helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
-                        "formed attuned " + structureKey + " should run one real recipe"
-                                + " (entities=" + entityDebug + ")");
-                helper.succeed();
-            } finally {
-                level.setChunkForced(forcedChunk.x(), forcedChunk.z(), false);
-            }
+        // Item entities can be queued while parallel GameTest chunk work catches
+        // up. Poll until the real drop becomes visible rather than assuming a
+        // fixed two-tick flush; the test timeout remains the failure bound.
+        helper.succeedWhen(() -> {
+            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                    .validateAndUpdate(level, controller);
+            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            var state = st.machineState(dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ());
+            helper.assertTrue(stillFormed,
+                    structureKey + " must still be formed immediately before output accounting");
+            helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
+                    "formed attuned " + structureKey + " should run one real recipe"
+                            + " (entities=" + entityDebug + ", buffer="
+                            + state.getCompoundOrEmpty("hz_buffer") + ")");
+            level.setChunkForced(forcedChunk.x(), forcedChunk.z(), false);
         });
     }
 
