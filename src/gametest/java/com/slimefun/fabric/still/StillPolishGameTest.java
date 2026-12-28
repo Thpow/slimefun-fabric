@@ -151,8 +151,9 @@ public final class StillPolishGameTest {
                     + player.gameMode());
             return;
         }
-        // ten seconds pass
-        player.tickCount += 210;
+        // ten seconds pass — the deadline is wall-clock in persistent state
+        storage.stillUpdate(player.getUUID(), still ->
+                still.putLong("unbindUntil", System.currentTimeMillis() - 1));
         StillPresence.tick(player, storage, 12);
         if (player.gameMode() != GameType.SURVIVAL) {
             helper.fail("the light form should return to the body after ten breaths: "
