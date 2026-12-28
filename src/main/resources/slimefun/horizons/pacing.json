@@ -1,5 +1,5 @@
 {
-  "comment": "Progression pacing curve for the Horizons ladder seals and post-Infinity structure casings. Post-Infinity capstone seals are World Engine offering keys rather than ladder gates, so they are costed as inputs but are not separate curve milestones. Costs are flattened acquisition costs over real recipes; ratios compare consecutive milestones. Seals are reusable catalysts, so their acquisition cost is counted once rather than as a consumed input.",
+  "comment": "Progression pacing curve for the Horizons ladder seals and post-Infinity structure casings. Post-Infinity capstone seals are World Engine offering keys rather than ladder gates; they are measured in the report observed section but excluded from step-ratio enforcement. Costs are flattened acquisition costs over real recipes; ratios compare consecutive milestones. Seals are reusable catalysts in gated crafts, so their acquisition cost is counted once rather than as a consumed input.",
   "minStepRatio": 1.5,
   "maxStepRatio": 30.0,
   "milestones": [
@@ -22,5 +22,14 @@
     "HZ_CASING_T7",
     "HZ_CASING_T8",
     "HZ_CASING_T9"
+  ],
+  "observed": [
+    "HZ_SEAL_THORNSTEEL",
+    "HZ_SEAL_HELION",
+    "HZ_SEAL_CRYO",
+    "HZ_SEAL_ISLAND",
+    "HZ_SEAL_ZOT",
+    "HZ_SEAL_PENROSE",
+    "HZ_SEAL_GENESIS"
   ]
 }

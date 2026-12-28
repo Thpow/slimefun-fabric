@@ -71,14 +71,15 @@ public final class PacingReport {
         }
     }
 
-    private record Config(double minStepRatio, double maxStepRatio, List<String> milestones) {}
+    private record Config(double minStepRatio, double maxStepRatio, List<String> milestones,
+            List<String> observed) {}
 
     /** One report row. {@code progressionCost} includes reusable seal acquisition;
      *  {@code rawUnits} also includes those seals' flattened raw inputs. */
     public record Row(String id, double progressionCost, double rawUnits, Double stepRatio,
             int depth, double machineSeconds, double energy, Map<String, Double> rawInputs) {}
 
-    public record Report(List<Row> rows, List<String> violations, String markdown) {}
+    public record Report(List<Row> rows, List<Row> observedRows, List<String> violations, String markdown) {}
 
     private record Extraction(List<Edge> edges, Map<String, String> leafKinds) {
         Map<String, List<Edge>> producers() {
@@ -132,6 +133,19 @@ public final class PacingReport {
             previous = progression;
         }
 
+        List<Row> observedRows = new ArrayList<>();
+        for (String milestone : config.observed()) {
+            String ref = canonicalLooseRef(milestone);
+            Cost cost = graph.cost(ref);
+            double progression = acquisitionScalar(cost, sealEstimates);
+            Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
+            Map<String, Double> raw = new LinkedHashMap<>();
+            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
+            observedRows.add(new Row(milestone, progression, rawUnits, null,
+                    recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
+        }
+
         List<String> violations = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
@@ -157,8 +171,9 @@ public final class PacingReport {
                         + format(config.maxStepRatio()) + "x] after " + prior.id());
             }
         }
-        Report report = new Report(rows, List.copyOf(violations), null);
-        return new Report(rows, List.copyOf(violations), markdown(report, config, graph));
+        Report report = new Report(rows, List.copyOf(observedRows), List.copyOf(violations), null);
+        return new Report(rows, List.copyOf(observedRows), List.copyOf(violations),
+                markdown(report, config, graph));
     }
 
     /** Writes the markdown report below the Gradle build directory and returns its path. */
@@ -206,12 +221,36 @@ public final class PacingReport {
             }
             milestones.add(id);
         }
+        List<String> observed = new ArrayList<>();
+        if (root.has("observed")) {
+            if (!root.get("observed").isJsonArray()) {
+                errors.add("observed must be an array");
+            } else {
+                for (JsonElement el : root.getAsJsonArray("observed")) {
+                    if (!el.isJsonPrimitive()) {
+                        errors.add("observed entries must be item id strings");
+                        continue;
+                    }
+                    String id = el.getAsString();
+                    if (!SlimefunData.items.has(id)) {
+                        errors.add("unknown observed item '" + id + "'");
+                    }
+                    if (milestones.contains(id) || observed.contains(id)) {
+                        errors.add("duplicate observed item '" + id + "'");
+                    }
+                    observed.add(id);
+                }
+            }
+        }
         requireCoverage(errors, milestones, "INFINITE_INGOT");
         for (String id : SlimefunData.items.keySet()) {
             if (((id.startsWith("HZ_SEAL_") && Ingredient.sealTier(id) >= 0)
                     || id.matches("HZ_CASING_T\\d+"))
                     && !milestones.contains(id)) {
                 errors.add("milestones omits progression item '" + id + "'");
+            }
+            if (id.startsWith("HZ_SEAL_") && Ingredient.sealTier(id) < 0 && !observed.contains(id)) {
+                errors.add("observed omits off-ladder seal '" + id + "'");
             }
         }
         return errors;
@@ -246,8 +285,14 @@ public final class PacingReport {
         for (JsonElement el : root.getAsJsonArray("milestones")) {
             milestones.add(el.getAsString());
         }
+        List<String> observed = new ArrayList<>();
+        if (root.has("observed") && root.get("observed").isJsonArray()) {
+            for (JsonElement el : root.getAsJsonArray("observed")) {
+                observed.add(el.getAsString());
+            }
+        }
         return new Config(root.get("minStepRatio").getAsDouble(),
-                root.get("maxStepRatio").getAsDouble(), List.copyOf(milestones));
+                root.get("maxStepRatio").getAsDouble(), List.copyOf(milestones), List.copyOf(observed));
     }
 
     private static JsonObject configJson(List<String> errors) {
@@ -1082,6 +1127,21 @@ public final class PacingReport {
         for (Row row : report.rows()) {
             out.append("- `").append(row.id()).append("`: ")
                     .append(directInputCosts(row.id(), graph, directMemo)).append('\n');
+        }
+        if (!report.observedRows().isEmpty()) {
+            out.append("\n## Off-ladder capstone seal costs\n\n");
+            out.append("These post-Infinity seals are one-time World Engine attunement offerings rather than ");
+            out.append("ladder gates, so they are measured here but excluded from the ladder step-ratio curve.\n\n");
+            out.append("| Seal | Cost | Raw units | Depth | Machine s | Energy J |\n");
+            out.append("|---|---:|---:|---:|---:|---:|\n");
+            for (Row row : report.observedRows()) {
+                out.append("| `").append(row.id()).append("` | ")
+                        .append(format(row.progressionCost())).append(" | ")
+                        .append(format(row.rawUnits())).append(" | ")
+                        .append(row.depth()).append(" | ")
+                        .append(format(row.machineSeconds())).append(" | ")
+                        .append(format(row.energy())).append(" |\n");
+            }
         }
         out.append("\n## Resolution diagnostics\n\n");
         for (Row row : report.rows()) {
