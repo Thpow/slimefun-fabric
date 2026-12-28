@@ -6,13 +6,16 @@ import com.slimefun.fabric.SlimefunStorage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
@@ -51,13 +54,21 @@ public final class StillLedger {
 
     private static boolean registered;
 
+    /** Chunk-load sweeps are deferred because the load callback fires before
+     *  the chunk is queryable through the level; reading the shelf block there
+     *  can reenter the chunk pipeline and deadlock startup. */
+    private record PendingSweep(String dimension, net.minecraft.world.level.chunk.ChunkAccess chunk) {}
+    private static final ConcurrentLinkedQueue<PendingSweep> PENDING_SWEEPS = new ConcurrentLinkedQueue<>();
+
     /** Idempotent: safe for the integrator and for GameTests wiring themselves. */
     public static synchronized void registerOnce() {
         if (registered) {
             return;
         }
         registered = true;
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> sweepChunk(level, chunk));
+        ServerTickEvents.END_SERVER_TICK.register(StillLedger::drainPendingSweeps);
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> PENDING_SWEEPS.offer(
+                new PendingSweep(level.dimension().identifier().toString(), chunk)));
         // early-phase break hook: the default-phase machine-state wipe in
         // SlimefunBlocks would orphan the projection otherwise
         PlayerBlockBreakEvents.AFTER.addPhaseOrdering(
@@ -240,10 +251,32 @@ public final class StillLedger {
 
     // ---------------- chunk sweep ----------------
 
+    /** Drain deferred sweeps after their chunks are visible through the level. */
+    private static void drainPendingSweeps(MinecraftServer server) {
+        int budget = 8;
+        while (budget-- > 0) {
+            PendingSweep pending = PENDING_SWEEPS.poll();
+            if (pending == null) {
+                return;
+            }
+            ServerLevel level = null;
+            for (ServerLevel candidate : server.getAllLevels()) {
+                if (candidate.dimension().identifier().toString().equals(pending.dimension())) {
+                    level = candidate;
+                    break;
+                }
+            }
+            if (level == null) {
+                continue;
+            }
+            sweepChunk(level, pending.chunk());
+        }
+    }
+
     /**
-     * Chunk-load sweep: discard orphan ledger entities whose shelf is gone or
-     * whose uuid is no longer recorded, and refresh shelves in the chunk whose
-     * projection did not survive an unload cycle.
+     * Deferred chunk sweep: discard orphan ledger entities whose shelf is gone
+     * or whose uuid is no longer recorded, and refresh shelves in the chunk
+     * whose projection did not survive an unload cycle.
      */
     private static void sweepChunk(ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
         int chunkX = chunk.getPos().x();
