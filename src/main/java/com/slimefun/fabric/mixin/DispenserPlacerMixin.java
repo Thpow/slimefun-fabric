@@ -94,7 +94,7 @@ public abstract class DispenserPlacerMixin {
                         level.setBlock(target, level.getBlockState(target)
                                 .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
                                         net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
-                                                noteCarrier.instrument().toUpperCase()))
+                                                noteCarrier.instrument().toUpperCase(java.util.Locale.ROOT)))
                                 .setValue(BlockStateProperties.NOTE, noteCarrier.note())
                                 .setValue(BlockStateProperties.POWERED, false), 2);
                     } catch (IllegalArgumentException ignored) {
