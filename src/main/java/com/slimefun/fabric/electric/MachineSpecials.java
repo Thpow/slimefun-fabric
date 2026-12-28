@@ -1260,10 +1260,10 @@ public final class MachineSpecials {
 
     /**
      * AutoEnchanter/AutoDisenchanter (SF4 AbstractEnchantmentMachine):
-     * enchanter consumes an enchanted book + item, applies up to 10 applicable
-     * enchants (level ≤ 10, no downgrades) and returns the stripped book;
-     * disenchanter consumes an item + plain book and moves all enchants onto
-     * the book. Recipe time is 75/90 ticks per enchantment divided by speed.
+     * enchanter consumes an enchanted book + item, applies compatible upgrades
+     * and returns a plain book; disenchanter moves all enchants and prior work
+     * from an item onto a plain book. Recipe time is 75/90 ticks per enchantment
+     * divided by speed.
      */
     private static int prepareEnchant(CompoundTag state, boolean onto, int speed) {
         int count = applicableEnchants(state, onto);
@@ -1299,16 +1299,16 @@ public final class MachineSpecials {
         if (onto) {
             ItemStack book = a.is(Items.ENCHANTED_BOOK) ? a : b;
             ItemStack target = a.is(Items.ENCHANTED_BOOK) ? b : a;
-            if (target.isEmpty() || !book.is(Items.ENCHANTED_BOOK)) {
+            if (target.isEmpty() || target.is(Items.ENCHANTED_BOOK) || !book.is(Items.ENCHANTED_BOOK)) {
                 return 0;
             }
             ItemEnchantments stored = book.get(DataComponents.STORED_ENCHANTMENTS);
-            if (stored == null || stored.isEmpty() || stored.size() > 10) {
+            if (stored == null) {
                 return 0;
             }
             int count = 0;
             for (var h : stored.keySet()) {
-                if (stored.getLevel(h) > 10 || !h.value().canEnchant(target)) {
+                if (!h.value().canEnchant(target)) {
                     continue;
                 }
                 int current = target.getOrDefault(DataComponents.ENCHANTMENTS,
@@ -1321,27 +1321,20 @@ public final class MachineSpecials {
         }
         ItemStack book = a.is(Items.BOOK) ? a : b;
         ItemStack item = a.is(Items.BOOK) ? b : a;
-        if (item.isEmpty() || !book.is(Items.BOOK) || !disenchantable(item)) {
+        if (!book.is(Items.BOOK) || !disenchantable(item)) {
             return 0;
         }
-        ItemEnchantments ench = item.get(DataComponents.ENCHANTMENTS);
-        if (ench == null || ench.isEmpty() || ench.size() > 10) {
-            return 0;
-        }
-        for (var h : ench.keySet()) {
-            if (ench.getLevel(h) > 10) {
-                return 0;
-            }
-        }
-        return ench.size();
+        return item.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY).size();
     }
 
     /** SF4 isDisenchantable: not a book, slimefun items must allow disenchanting. */
     static boolean disenchantable(ItemStack item) {
-        return !item.is(Items.BOOK)
-                && !item.is(Items.ENCHANTED_BOOK)
-                && !"STAFF_ELEMENTAL_FIRE".equals(
-                        com.slimefun.fabric.SlimefunItems.idOf(item));
+        if (item.isEmpty() || item.is(Items.BOOK) || item.is(Items.ENCHANTED_BOOK)) {
+            return false;
+        }
+        String id = SlimefunItems.idOf(item);
+        var definition = id == null ? null : SlimefunItems.get(id);
+        return definition == null || !"EnchantedItem".equals(definition.itemClass());
     }
 
     private static void enchantMerge(CompoundTag state, boolean onto) {
@@ -1356,8 +1349,7 @@ public final class MachineSpecials {
             var mutable = new ItemEnchantments.Mutable(
                     target.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY));
             for (var h : stored.keySet()) {
-                if (stored.getLevel(h) <= 10 && h.value().canEnchant(target)
-                        && mutable.getLevel(h) < stored.getLevel(h)) {
+                if (h.value().canEnchant(target) && mutable.getLevel(h) < stored.getLevel(h)) {
                     mutable.set(h, stored.getLevel(h));
                 }
             }
@@ -1378,6 +1370,11 @@ public final class MachineSpecials {
             ItemStack stripped = item.copy();
             stripped.setCount(1);
             stripped.set(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+            int priorWork = item.getOrDefault(DataComponents.REPAIR_COST, 0);
+            if (priorWork > 0) {
+                book.set(DataComponents.REPAIR_COST, priorWork);
+                stripped.remove(DataComponents.REPAIR_COST);
+            }
             consumeOne(inv, itemIdx);
             consumeOne(inv, itemIdx == 0 ? 1 : 0);
             state.put("in", inv);

@@ -134,6 +134,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.ContainerLevelAccess;
@@ -2458,6 +2459,137 @@ public final class SlimefunGameTest {
         helper.assertTrue(enchants != null && !enchants.isEmpty(),
                 "Grandpa's Walking Stick should carry Knockback");
         helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksWorkInVanillaAnvil(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.giveExperienceLevels(30);
+        var pos = new BlockPos(1, 2, 1);
+        helper.setBlock(pos, Blocks.ANVIL);
+        var menu = new AnvilMenu(1, player.getInventory(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos)));
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var efficiency = registry.getOrThrow(Enchantments.EFFICIENCY);
+        var unbreaking = registry.getOrThrow(Enchantments.UNBREAKING);
+        var left = menu.getSlot(AnvilMenu.INPUT_SLOT);
+        var right = menu.getSlot(AnvilMenu.ADDITIONAL_SLOT);
+        var result = menu.getSlot(AnvilMenu.RESULT_SLOT);
+
+        left.set(enchantmentBook(efficiency, 3));
+        right.set(enchantmentBook(unbreaking, 2));
+        menu.clicked(AnvilMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
+        ItemStack combined = menu.getCarried();
+        helper.assertTrue(combined.is(Items.ENCHANTED_BOOK)
+                && combined.getOrDefault(DataComponents.REPAIR_COST, 0) > 0,
+                "the first anvil operation must produce a book with previous work");
+        menu.setCarried(ItemStack.EMPTY);
+
+        left.set(new ItemStack(Items.DIAMOND_PICKAXE));
+        right.set(combined.copy());
+        menu.clicked(AnvilMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
+        ItemStack tool = menu.getCarried();
+        var applied = tool.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertTrue(tool.is(Items.DIAMOND_PICKAXE) && applied.getLevel(efficiency) == 3
+                && applied.getLevel(unbreaking) == 2, "a previously combined book must apply both enchantments");
+        helper.assertTrue(left.getItem().isEmpty() && right.getItem().isEmpty(), "taking output must consume both inputs");
+        menu.setCarried(ItemStack.EMPTY);
+
+        left.set(SlimefunItems.stack("PICKAXE_OF_VEIN_MINING"));
+        right.set(combined.copy());
+        helper.assertTrue(result.getItem().isEmpty(), "upstream blocks applying any book to a Slimefun item in an anvil");
+        left.set(new ItemStack(Items.DIAMOND_PICKAXE));
+        helper.assertFalse(result.getItem().isEmpty(), "replacing the protected input must restore the recipe");
+        right.set(SlimefunItems.stack("ENDER_FLAME"));
+        left.set(new ItemStack(Items.DIAMOND_SWORD));
+        helper.assertTrue(result.getItem().isEmpty(), "a Slimefun item with stored enchantments is not a vanilla book");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksAutoEnchanterCountsOnlyApplicableEnchantments(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var efficiency = registry.getOrThrow(Enchantments.EFFICIENCY);
+        var unbreaking = registry.getOrThrow(Enchantments.UNBREAKING);
+        var stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        stored.set(efficiency, 4);
+        stored.set(unbreaking, 2);
+        for (var key : List.of(Enchantments.POWER, Enchantments.PUNCH, Enchantments.FLAME,
+                Enchantments.INFINITY, Enchantments.SHARPNESS, Enchantments.KNOCKBACK, Enchantments.LOOTING,
+                Enchantments.FIRE_ASPECT, Enchantments.SWEEPING_EDGE)) {
+            stored.set(registry.getOrThrow(key), 1);
+        }
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        book.set(DataComponents.REPAIR_COST, 7);
+        var pickaxe = SlimefunItems.stack("PICKAXE_OF_VEIN_MINING");
+        pickaxe.enchant(unbreaking, 3);
+        String id = "AUTO_ENCHANTER_2";
+        String key = "combined-books:" + helper.absolutePos(BlockPos.ZERO);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(key);
+        state.put("in", fluffyList(pickaxe, book));
+        fluffyTick(helper, key, id);
+        int ticks = state.getIntOr("progress_max", 0);
+        helper.assertTrue(ticks > 0, "the Auto-Enchanter must accept a book with more than ten stored enchantments");
+        for (int i = 0; i <= ticks; i++) {
+            fluffyTick(helper, key, id);
+        }
+        var output = fluffySlot(state, "out", 0);
+        var applied = output.getOrDefault(DataComponents.ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertTrue("PICKAXE_OF_VEIN_MINING".equals(SlimefunItems.idOf(output))
+                && applied.getLevel(efficiency) == 4 && applied.getLevel(unbreaking) == 3,
+                "the Auto-Enchanter must apply compatible upgrades without downgrading existing enchantments");
+        helper.assertTrue(fluffySlot(state, "out", 1).is(Items.BOOK), "the Auto-Enchanter must return a plain book");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksAutoDisenchanterTransfersEnchantmentsAndPriorWork(GameTestHelper helper) {
+        var registry = helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+        var sharpness = registry.getOrThrow(Enchantments.SHARPNESS);
+        var unbreaking = registry.getOrThrow(Enchantments.UNBREAKING);
+        String id = "AUTO_DISENCHANTER_2";
+        String key = "combined-books:" + helper.absolutePos(BlockPos.ZERO);
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var state = storage.machineState(key);
+
+        state.put("in", fluffyList(SlimefunItems.stack("STAFF_ELEMENTAL_FIRE"), new ItemStack(Items.BOOK)));
+        fluffyTick(helper, key, id);
+        helper.assertTrue(!state.contains("special_operation") && fluffySlot(state, "in", 1).is(Items.BOOK),
+                "the Auto-Disenchanter must leave protected Slimefun items alone");
+
+        var sword = new ItemStack(Items.DIAMOND_SWORD);
+        sword.enchant(sharpness, 11);
+        sword.enchant(unbreaking, 3);
+        sword.set(DataComponents.REPAIR_COST, 7);
+        state.put("in", fluffyList(sword, new ItemStack(Items.BOOK)));
+        fluffyTick(helper, key, id);
+        int ticks = state.getIntOr("progress_max", 0);
+        helper.assertTrue(ticks > 0, "the Auto-Disenchanter must accept enchantment levels above ten by default");
+        for (int i = 0; i <= ticks; i++) {
+            fluffyTick(helper, key, id);
+        }
+        ItemStack book = fluffySlot(state, "out", 1);
+        var stored = book.getOrDefault(DataComponents.STORED_ENCHANTMENTS, ItemEnchantments.EMPTY);
+        helper.assertTrue(book.is(Items.ENCHANTED_BOOK) && stored.getLevel(sharpness) == 11
+                && stored.getLevel(unbreaking) == 3, "default Auto-Disenchanter settings must move both enchantments");
+        var stripped = fluffySlot(state, "out", 0);
+        helper.assertTrue(stripped.is(Items.DIAMOND_SWORD) && !stripped.isEnchanted()
+                && stripped.getOrDefault(DataComponents.REPAIR_COST, 0) == 0
+                && book.getOrDefault(DataComponents.REPAIR_COST, 0) == 7,
+                "the Auto-Disenchanter must transfer prior work onto the enchanted book");
+        helper.succeed();
+    }
+
+    private static ItemStack enchantmentBook(
+            net.minecraft.core.Holder<net.minecraft.world.item.enchantment.Enchantment> enchantment, int level) {
+        var book = new ItemStack(Items.ENCHANTED_BOOK);
+        var stored = new ItemEnchantments.Mutable(ItemEnchantments.EMPTY);
+        stored.set(enchantment, level);
+        book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
+        return book;
     }
 
     @GameTest(maxTicks = 20)
