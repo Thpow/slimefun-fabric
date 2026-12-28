@@ -486,8 +486,12 @@ public final class FluffyElectric {
             st.touchMachines();
         }
         ItemStack[] grid = slots(state, "in", 9);
-        for (ItemStack item : grid) {
-            if (item.isEmpty() || !once && item.getCount() == 1 && item.getMaxStackSize() != 1) {
+        for (int i = 0; i < grid.length; i++) {
+            ItemStack item = grid[i];
+            // ring seals are never consumed, so a lone one is enough — the
+            // keep-one-template rule only applies to ingredients the rite eats.
+            boolean ringSeal = i != 4 && com.slimefun.fabric.crafting.Ingredient.isSeal(SlimefunItems.idOf(item));
+            if (item.isEmpty() || !once && !ringSeal && item.getCount() == 1 && item.getMaxStackSize() != 1) {
                 return false;
             }
         }

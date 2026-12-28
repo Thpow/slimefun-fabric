@@ -23889,8 +23889,6 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-}
-
     /** Seal ladder: a gateway craft naming HZ_SEAL_FORGE accepts the higher-tier
      *  HZ_SEAL_CURRENT, and the higher seal is still not consumed. */
     @GameTest(maxTicks = 40)
