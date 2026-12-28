@@ -788,22 +788,29 @@ public final class Electric {
         }
     }
 
+    private static long saturatedAdd(long left, long right) {
+        return left >= Long.MAX_VALUE - right ? Long.MAX_VALUE : left + right;
+    }
+
     private static void tickNet(MinecraftServer server, SlimefunStorage storage,
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
+        boolean creativePower = false;
         for (String cap : new ArrayList<>(net.capacitors())) {
             String capId = electric.get(cap);
             CapCfg capCfg = CAPACITORS.get(capId);
             if (capCfg != null && capCfg.tier() <= net.tier()) {
                 if ("HZ_CREATIVE_CAPACITOR".equals(capId)) {
-                    // prestige creative power: replenished every tick. Using a floor
-                    // rather than adding per capacitor keeps multi-owner edge cases
-                    // far away from long overflow; one network never needs 10^18 J/t.
-                    supply = Math.max(supply, 1_000_000_000_000_000_000L);
+                    // prestige creative power is generated every tick; it is not
+                    // finite charge stored in (or drained from) the reward block.
+                    creativePower = true;
                 } else {
                     supply += storage.charge(cap);
                 }
             }
+        }
+        if (creativePower) {
+            supply = saturatedAdd(supply, 1_000_000_000_000_000_000L);
         }
 
         // Generation. All four loops iterate copies: reconciliation mutates the
@@ -957,6 +964,9 @@ public final class Electric {
             }
             CapCfg capCfg = CAPACITORS.get(electric.get(cap));
             if (capCfg == null || capCfg.tier() > net.tier()) {
+                continue;
+            }
+            if ("HZ_CREATIVE_CAPACITOR".equals(electric.get(cap))) {
                 continue;
             }
             long storedCharge = Math.min(capCfg.capacity(), remaining);

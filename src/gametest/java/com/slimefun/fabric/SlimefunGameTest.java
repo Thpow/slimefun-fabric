@@ -26456,6 +26456,24 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Creative power is additive generation, not a supply floor that makes
+     *  already-counted backup storage vanish during capacitor refill. */
+    @GameTest(maxTicks = 40)
+    public void creativeCapacitorDoesNotDrainBackupStorage(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
+        String creative = placeInColumn(helper, 0, 7, "HZ_CREATIVE_CAPACITOR");
+        String backup = placeInColumn(helper, 7, 0, "HZ_CAPACITOR_T9");
+        long backupCharge = 524_288_000_000_000L;
+        st.setCharge(backup, backupCharge);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(backup), backupCharge,
+                "an idle charged backup capacitor should keep its stored energy");
+        removeFromColumn(helper, reg, creative, backup);
+        helper.succeed();
+    }
+
     /** Genesis planets are physical terrain plus a fixed per-profile GEO table.
      *  The harness cannot load the dimensionalhome datapack dimension, so the
      *  same generation/storage path is exercised in a remote overworld chunk. */
