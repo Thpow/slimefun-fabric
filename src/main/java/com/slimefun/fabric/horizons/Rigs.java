@@ -16,6 +16,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
@@ -23,10 +24,13 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Display;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -81,6 +85,12 @@ public final class Rigs implements ModInitializer {
     private record Controller(String dim, BlockPos pos, List<SpinPart> parts, int cooldown) {}
     private static final Map<String, Controller> CONTROLLERS = new HashMap<>();
 
+    /** Chunk-load sweeps are deferred because the load callback fires before
+     *  the chunk is queryable through the level; reading even a block in the
+     *  same chunk there can reenter the chunk pipeline and deadlock startup. */
+    private record PendingSweep(ResourceKey<Level> dimension, int chunkX, int chunkZ, int attempts) {}
+    private static final ConcurrentLinkedQueue<PendingSweep> PENDING_SWEEPS = new ConcurrentLinkedQueue<>();
+
     private static boolean registered;
 
     /** Idempotent: safe for the integrator and for GameTests wiring themselves. */
@@ -90,8 +100,12 @@ public final class Rigs implements ModInitializer {
         }
         registered = true;
         indexAssignments();
-        ServerTickEvents.END_SERVER_TICK.register(server -> tickControllers(server));
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> sweepChunk(level, chunk));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            drainPendingSweeps(server);
+            tickControllers(server);
+        });
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> PENDING_SWEEPS.offer(
+                new PendingSweep(level.dimension(), chunk.getPos().x(), chunk.getPos().z(), 0)));
         // early-phase break hook: electric/machine AFTER handlers clear machine
         // state in the default phase, so rig cleanup must run before them
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.addPhaseOrdering(
@@ -477,6 +491,30 @@ public final class Rigs implements ModInitializer {
     }
 
     // ---------------- chunk sweep ----------------
+
+    /** Drain deferred sweeps after the chunk is visible through the level. */
+    private static void drainPendingSweeps(MinecraftServer server) {
+        int budget = 8;
+        while (budget-- > 0) {
+            PendingSweep pending = PENDING_SWEEPS.poll();
+            if (pending == null) {
+                return;
+            }
+            ServerLevel level = server.getLevel(pending.dimension());
+            if (level == null) {
+                continue;
+            }
+            var chunk = level.getChunkSource().getChunkNow(pending.chunkX(), pending.chunkZ());
+            if (chunk == null) {
+                if (pending.attempts() < 20) {
+                    PENDING_SWEEPS.offer(new PendingSweep(pending.dimension(), pending.chunkX(),
+                            pending.chunkZ(), pending.attempts() + 1));
+                }
+                continue;
+            }
+            sweepChunk(level, chunk);
+        }
+    }
 
     /**
      * Chunk-load sweep: discard orphan rig entities whose owner block is gone,
