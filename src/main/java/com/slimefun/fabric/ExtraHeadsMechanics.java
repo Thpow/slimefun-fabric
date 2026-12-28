@@ -9,6 +9,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.core.registries.BuiltInRegistries;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * ExtraHeads addon mechanics: 5% chance to drop mob heads on player kills,
@@ -26,6 +28,8 @@ public final class ExtraHeadsMechanics implements ModInitializer {
 
     private static final double BASE_CHANCE = 5.0;
     private static final double BEHEADING_MULTIPLIER = 1.8;
+    private static final String NO_HEAD = "";
+    private static final Map<EntityType<?>, String> HEAD_CACHE = new ConcurrentHashMap<>();
 
     @Override
     public void onInitialize() {
@@ -76,9 +80,17 @@ if (killer == null) {
      * MOB_DROP recipes loaded by MobDrops.init(). Returns null if no match.
      */
     private static String findHeadForEntity(EntityType<?> type) {
+        // the statistical beheading tests kill thousands of mobs; scanning the
+        // whole recipe catalog for every death dominated the server thread.
+        // Head recipes are static after data load, so cache the lookup by type.
+        String cached = HEAD_CACHE.computeIfAbsent(type, ExtraHeadsMechanics::scanHeadForEntity);
+        return cached == NO_HEAD ? null : cached;
+    }
+
+    private static String scanHeadForEntity(EntityType<?> type) {
         var key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
 if (key == null) {
-    return null;
+    return NO_HEAD;
 }
 String entityId = key.toString();
         
@@ -113,13 +125,13 @@ String entityId = key.toString();
             // Check if the output starts with one of the ExtraHeads prefixes
             var outObj = r.get("out");
 if (outObj == null || !outObj.isJsonPrimitive()) {
-    return null;
+    return NO_HEAD;
 }
 String out = outObj.getAsString();
             if (out.endsWith("_HEAD") && !out.equals("PLAYER_HEAD")) {
                 return out;
             }
         }
-        return null;
+        return NO_HEAD;
     }
 }
