@@ -6,7 +6,7 @@ import com.slimefun.fabric.SlimefunStorage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
@@ -58,7 +58,7 @@ public final class StillLedger {
      *  the chunk is queryable through the level; reading the shelf block there
      *  can reenter the chunk pipeline and deadlock startup. */
     private record PendingSweep(String dimension, net.minecraft.world.level.chunk.ChunkAccess chunk) {}
-    private static final ConcurrentLinkedQueue<PendingSweep> PENDING_SWEEPS = new ConcurrentLinkedQueue<>();
+    private static final ConcurrentLinkedDeque<PendingSweep> PENDING_SWEEPS = new ConcurrentLinkedDeque<>();
 
     /** Idempotent: safe for the integrator and for GameTests wiring themselves. */
     public static synchronized void registerOnce() {
@@ -67,8 +67,16 @@ public final class StillLedger {
         }
         registered = true;
         ServerTickEvents.END_SERVER_TICK.register(StillLedger::drainPendingSweeps);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> PENDING_SWEEPS.offer(
-                new PendingSweep(level.dimension().identifier().toString(), chunk)));
+        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> {
+            PendingSweep pending = new PendingSweep(level.dimension().identifier().toString(), chunk);
+            // Chunks known to contain a shelf jump the long startup backlog;
+            // orphan-only chunks still drain eventually behind them.
+            if (containsLedgerShelf(level, chunk)) {
+                PENDING_SWEEPS.offerFirst(pending);
+            } else {
+                PENDING_SWEEPS.offer(pending);
+            }
+        });
         // early-phase break hook: the default-phase machine-state wipe in
         // SlimefunBlocks would orphan the projection otherwise
         PlayerBlockBreakEvents.AFTER.addPhaseOrdering(
@@ -250,6 +258,33 @@ public final class StillLedger {
     }
 
     // ---------------- chunk sweep ----------------
+
+
+    /** True when tracked shelf state places a sutra shelf inside this chunk.
+     *  This reads only machine-state keys, never world or chunk blocks, so it
+     *  is safe inside the chunk-load callback. */
+    private static boolean containsLedgerShelf(ServerLevel level,
+            net.minecraft.world.level.chunk.ChunkAccess chunk) {
+        String dim = level.dimension().identifier().toString();
+        int chunkX = chunk.getPos().x();
+        int chunkZ = chunk.getPos().z();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        for (String shelfKey : storage.keysWithId("STILL_SUTRA_SHELF")) {
+            String[] parts = shelfKey.split(";");
+            if (parts.length != 4 || !parts[0].equals(dim)) {
+                continue;
+            }
+            try {
+                if ((Integer.parseInt(parts[1]) >> 4) == chunkX
+                        && (Integer.parseInt(parts[3]) >> 4) == chunkZ) {
+                    return true;
+                }
+            } catch (NumberFormatException ignored) {
+                // malformed machine keys are DataLint/data problems, not sweep blockers
+            }
+        }
+        return false;
+    }
 
     /** Drain deferred sweeps after their chunks are visible through the level. */
     private static void drainPendingSweeps(MinecraftServer server) {
