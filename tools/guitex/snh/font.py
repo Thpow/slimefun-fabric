@@ -37,13 +37,15 @@ PROGRESS_BASE = 0xE400
 ENERGY_BASE = 0xE420
 TANK_BASE = 0xE440
 HEAT_BASE = 0xE460
+EMBLEM_BASE = 0xE500   # + chapter index (atlas order), 15 chapters
+SPLASH_BASE = 0xE510   # + chapter index
 
 
 def window_height(rows):
     return 222 - (6 - rows) * 18
 
 
-def build_font(kinds, icons, pips=None, families=None):
+def build_font(kinds, icons, pips=None, families=None, chapters=None):
     font = {"providers": []}
     claimed = {}
 
@@ -103,6 +105,14 @@ def build_font(kinds, icons, pips=None, families=None):
                    HEAT_BASE + state, "heat %d" % state)
         for lidx, lamp in enumerate(LAMP_ORDER):
             bitmap("slimefun:gui/lamp_%s.png" % lamp, 8, 8, LAMP_BASE + lidx, "lamp " + lamp)
+    if chapters:
+        for cidx, cid in enumerate(chapters):
+            bitmap("slimefun:gui/chapter/emblem_%s.png" % cid, 8, 10,
+                   EMBLEM_BASE + cidx, "chapter emblem " + cid)
+            # splash layers compose over the frame exactly like layout strips:
+            # full-window bitmaps, same ascent/height as the frame glyphs
+            bitmap("slimefun:gui/chapter/splash_%s.png" % cid, 13, window_height(6),
+                   SPLASH_BASE + cidx, "chapter splash " + cid)
     return font
 
 
@@ -121,6 +131,7 @@ def write_manifest(out):
         "pipBase": PIP_BASE, "lampBase": LAMP_BASE, "iconBase": ICON_BASE,
         "progressBase": PROGRESS_BASE, "energyBase": ENERGY_BASE,
         "tankBase": TANK_BASE, "heatBase": HEAT_BASE,
+        "emblemBase": EMBLEM_BASE, "splashBase": SPLASH_BASE,
     }
     with open(out + "/glyphs.json", "w") as f:
         json.dump(manifest, f, indent=1)
@@ -151,6 +162,30 @@ public final class Glyphs {
     public static final int ENERGY_BASE = 0xE420;
     public static final int TANK_BASE = 0xE440;
     public static final int HEAT_BASE = 0xE460;
+    public static final int EMBLEM_BASE = 0xE500;
+    public static final int SPLASH_BASE = 0xE510;
+
+    /** Chapter ids in atlas order — emblem/splash glyph indices follow this. */
+    public static final String[] CHAPTERS = {"workshop", "foundry", "power", "industry",
+            "logistics", "garden", "kitchen", "life", "arcana", "memory", "arsenal",
+            "science", "orbit", "horizon", "stillness"};
+
+    public static char chapterEmblem(String chapterId) {
+        return (char) (EMBLEM_BASE + chapterIndex(chapterId));
+    }
+
+    public static char chapterSplash(String chapterId) {
+        return (char) (SPLASH_BASE + chapterIndex(chapterId));
+    }
+
+    private static int chapterIndex(String chapterId) {
+        for (int i = 0; i < CHAPTERS.length; i++) {
+            if (CHAPTERS[i].equals(chapterId)) {
+                return i;
+            }
+        }
+        return 0;
+    }
 
     private static int rowsIndex(int rows) {
         for (int i = 0; i < ROWS_VARIANTS.length; i++) {

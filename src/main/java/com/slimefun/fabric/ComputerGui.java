@@ -187,6 +187,46 @@ public final class ComputerGui {
                         net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
     }
 
+    /** Chapter window title (art direction 2.7 continuation): the layered
+     *  title plus the chapter's splash banner layer and its emblem glyph in
+     *  the text flow before the name. Unknown chapters degrade to the plain
+     *  layered title. */
+    public static Component windowTitle(String name, String family, int rows, int tier,
+            String discipline, String chapterId) {
+        if (chapterId == null) {
+            return windowTitle(name, family, rows, tier, discipline);
+        }
+        boolean known = false;
+        for (String c : Glyphs.CHAPTERS) {
+            if (c.equals(chapterId)) {
+                known = true;
+                break;
+            }
+        }
+        if (!known) {
+            return windowTitle(name, family, rows, tier, discipline);
+        }
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        String back177 = "\uf807\uf805\uf804\uf800";   // -128-32-16-1 = -177
+        StringBuilder seq = new StringBuilder();
+        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back177);
+        seq.append(Glyphs.layout(family, rows)).append(back177);
+        char strip = Glyphs.strip(discipline);
+        if (strip != '\0') {
+            seq.append(strip).append(back177);
+        }
+        seq.append(Glyphs.chapterSplash(chapterId)).append(back177);
+        seq.append("\uf808\uf808\uf808\uf808\uf808\uf808\uf808\uf808");
+        return Component.empty()
+                .append(Component.literal(seq.toString()).setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(String.valueOf(Glyphs.chapterEmblem(chapterId)) + " ")
+                        .setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
     /** Convenience: resolve tier+discipline from the horizons visual table. */
     public static Component windowTitle(String name, String family, int rows, String machineId) {
         var look = com.slimefun.fabric.horizons.Visuals.of(machineId);

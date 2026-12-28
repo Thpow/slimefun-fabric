@@ -1091,6 +1091,15 @@
     "_doc": "Per-discipline ambient signatures for powered machines (art direction 4.5). idle fires while powered but not running, working while running. count/spread/speed per emission; cadence is counted in offer rounds (the electric runtime offers every 10 ticks, so 2 ~= once a second per machine); the per-chunk budget lives in AmbientFx.",
     "interval": 2,
     "chunkBudget": 24,
+    "shimmer": {
+      "_doc": "formed megastructure casing shimmer: tier-glow sparkles rotating round-robin through the casing shell; shares the machine cadence counter and the per-chunk budget",
+      "interval": 3,
+      "count": 2,
+      "positionsPerRound": 3,
+      "spread": 0.3,
+      "speed": 0.005,
+      "y": 0.6
+    },
     "forge": {
       "idle": {
         "particle": "dust",

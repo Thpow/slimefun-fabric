@@ -227,7 +227,7 @@ public final class GuideGui {
      *  the chapter is unmapped. */
     private static Component chapterTitle(GuideIndex.Chapter chapter) {
         String discipline = com.slimefun.fabric.horizons.Visuals.chapterDiscipline(chapter.id());
-        return ComputerGui.windowTitle(chapter.title(), "guide", 6, 2, discipline);
+        return ComputerGui.windowTitle(chapter.title(), "guide", 6, 2, discipline, chapter.id());
     }
 
     private static void openJourney(ServerPlayer player, boolean cheat, GuideIndex.Age age) {
