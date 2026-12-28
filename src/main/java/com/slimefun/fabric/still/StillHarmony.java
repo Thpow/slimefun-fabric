@@ -101,11 +101,11 @@ public final class StillHarmony {
         StillMenu.openSurvey(player, state);
     }
 
-    private static final class Survey {
+    static final class Survey {
         int palette;
         int living;
         int emptiness;
-        int quiet;
+        public int quiet;
         int sampleHash;
     }
 
