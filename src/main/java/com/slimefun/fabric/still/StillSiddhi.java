@@ -897,10 +897,40 @@ public final class StillSiddhi {
         return false;
     }
 
+    private static int quietSunCacheTick = Integer.MIN_VALUE;
+    private static long quietSunCacheRevision = -1;
+    private static final java.util.Map<String, Boolean> quietSunLevelCache = new java.util.HashMap<>();
+
+    /** Whether any active Quiet Sun exists in this level, cached for one server
+     *  tick. Presence/lantern/lotus polls ask this once per online player per
+     *  tick; without the cache each of those players scans every other player. */
+    private static boolean quietSunActiveInLevel(ServerPlayer player, SlimefunStorage storage) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return false;
+        }
+        var server = level.getServer();
+        int tick = server.getTickCount();
+        long revision = storage.stillRevision();
+        if (tick != quietSunCacheTick || revision != quietSunCacheRevision) {
+            quietSunCacheTick = tick;
+            quietSunCacheRevision = revision;
+            quietSunLevelCache.clear();
+        }
+        String dim = level.dimension().identifier().toString();
+        return quietSunLevelCache.computeIfAbsent(dim, key -> {
+            for (ServerPlayer source : level.players()) {
+                if (quietSunActive(source, storage)) {
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
     /** Effective rank for rank 1-9 passives only: Quiet Sun lends those, never abilities. */
     public static int effectiveRank(ServerPlayer player, SlimefunStorage storage) {
         int actual = StillPath.rank(storage, player.getUUID());
-        if (actual >= 9) {
+        if (actual >= 9 || !quietSunActiveInLevel(player, storage)) {
             return actual;
         }
         return quietSunAffected(player, storage) ? 9 : actual;

@@ -781,6 +781,6 @@ public final class StillPath implements ModInitializer {
     }
 
     public static int rank(SlimefunStorage storage, UUID player) {
-        return storage.still(player).getIntOr("rank", 0);
+        return storage.hasStillState(player) ? storage.still(player).getIntOr("rank", 0) : 0;
     }
 }
