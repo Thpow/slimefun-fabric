@@ -45,18 +45,12 @@ def armor_layer(leggings=False):
     silver = _hex(SILVER)
     # paint into the non-transparent regions of the vanilla layout; broad
     # strokes: fill each region plate, edge it dark, seam it glow
-    regions = [
-        # helmet: front/back/sides x 0-31, y 0-7 + brim y 8-11 sparse
-        (0, 0, 31, 7),
-        # chestplate body: x 16-39 y 16-31 region cluster in classic layout
-        (16, 16, 39, 31),
-        # arms: x 40-63 y 16-31
-        (40, 16, 63, 31),
-        # legs/boots: x 0-15 y 16-31
-        (0, 16, 15, 31),
-    ]
-    if leggings:
-        regions = [(0, 0, 31, 15), (16, 16, 47, 31)]
+    # paint the whole canvas: vanilla UV maps scatter each piece across the
+    # texture (helmet band y8-15, leggings legs x0-15 y16-31, waist beside
+    # them) and texels outside every region are never sampled, so full
+    # coverage is the safe simple answer — a region map that misses a strip
+    # renders that mesh invisible.
+    regions = [(0, 0, 63, 31)]
     for x0, y0, x1, y1 in regions:
         d.rectangle((x0, y0, x1, y1), fill=body)
         # plate edge shading
