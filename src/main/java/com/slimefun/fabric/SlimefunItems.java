@@ -288,25 +288,7 @@ public final class SlimefunItems {
         // pack-shipped equipment asset, keeping slot/sound/flags of the base.
         String equipAsset = com.slimefun.fabric.horizons.Visuals.equipmentAsset(id);
         if (equipAsset != null) {
-            net.minecraft.world.item.equipment.Equippable baseEquippable =
-                    stack.get(DataComponents.EQUIPPABLE);
-            if (baseEquippable != null) {
-                net.minecraft.resources.Identifier assetId =
-                        net.minecraft.resources.Identifier.parse(equipAsset);
-                net.minecraft.world.item.equipment.Equippable rebuilt =
-                        net.minecraft.world.item.equipment.Equippable.builder(baseEquippable.slot())
-                        .setEquipSound(baseEquippable.equipSound())
-                        .setAsset(net.minecraft.resources.ResourceKey.create(
-                                net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, assetId))
-                        .setDispensable(baseEquippable.dispensable())
-                        .setSwappable(baseEquippable.swappable())
-                        .setDamageOnHurt(baseEquippable.damageOnHurt())
-                        .setEquipOnInteract(baseEquippable.equipOnInteract())
-                        .setCanBeSheared(baseEquippable.canBeSheared())
-                        .setShearingSound(baseEquippable.shearingSound())
-                        .build();
-                stack.set(DataComponents.EQUIPPABLE, rebuilt);
-            }
+            com.slimefun.fabric.horizons.Visuals.applyEquipmentAsset(stack, equipAsset);
         }
         if (def.unbreakable()) {
             stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);

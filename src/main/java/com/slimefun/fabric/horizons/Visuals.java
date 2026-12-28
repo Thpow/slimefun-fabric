@@ -12,6 +12,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Slimetech New Horizons visual resolution: tier + discipline + casing family
@@ -83,6 +85,62 @@ public final class Visuals {
     public static Look of(String id) {
         init();
         return RESOLVED.get(id);
+    }
+
+    /** Applies the deterministic tier tooltip and equipment asset expected for a
+     *  slimefun stack. Used both when creating fresh stacks and when normalizing
+     *  inventories imported from pre-SNH worlds; returns true when anything changed. */
+    public static boolean normalizeCosmetics(ItemStack stack) {
+        String id = SlimefunItems.idOf(stack);
+        if (id == null) {
+            return false;
+        }
+        boolean changed = false;
+        Look look = of(id);
+        if (look != null) {
+            net.minecraft.resources.Identifier style =
+                    net.minecraft.resources.Identifier.parse("slimefun:t" + look.tier());
+            if (!style.equals(stack.get(DataComponents.TOOLTIP_STYLE))) {
+                stack.set(DataComponents.TOOLTIP_STYLE, style);
+                changed = true;
+            }
+        }
+        String equipAsset = equipmentAsset(id);
+        if (equipAsset != null) {
+            changed |= applyEquipmentAsset(stack, equipAsset);
+        }
+        return changed;
+    }
+
+    /** Re-points an equippable item at a pack-shipped equipment asset while
+     *  preserving every other vanilla equippable property. */
+    public static boolean applyEquipmentAsset(ItemStack stack, String equipAsset) {
+        net.minecraft.world.item.equipment.Equippable baseEquippable =
+                stack.get(DataComponents.EQUIPPABLE);
+        if (baseEquippable == null) {
+            return false;
+        }
+        net.minecraft.resources.Identifier assetId =
+                net.minecraft.resources.Identifier.parse(equipAsset);
+        net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset> desired =
+                net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, assetId);
+        if (baseEquippable.assetId().isPresent() && baseEquippable.assetId().get().equals(desired)) {
+            return false;
+        }
+        net.minecraft.world.item.equipment.Equippable rebuilt =
+                net.minecraft.world.item.equipment.Equippable.builder(baseEquippable.slot())
+                .setEquipSound(baseEquippable.equipSound())
+                .setAsset(desired)
+                .setDispensable(baseEquippable.dispensable())
+                .setSwappable(baseEquippable.swappable())
+                .setDamageOnHurt(baseEquippable.damageOnHurt())
+                .setEquipOnInteract(baseEquippable.equipOnInteract())
+                .setCanBeSheared(baseEquippable.canBeSheared())
+                .setShearingSound(baseEquippable.shearingSound())
+                .build();
+        stack.set(DataComponents.EQUIPPABLE, rebuilt);
+        return true;
     }
 
     public static int size() {

@@ -1913,6 +1913,13 @@ public final class Electric {
         }
         ItemStack decoded = ItemStackNbt.decode(tag).orElse(ItemStack.EMPTY);
         if (!decoded.isEmpty()) {
+            if (com.slimefun.fabric.LegacyCompat.normalizeStack(decoded)) {
+                CompoundTag migrated = encodeStack(decoded);
+                for (String key : java.util.List.copyOf(tag.keySet())) {
+                    tag.remove(key);
+                }
+                migrated.forEach((key, value) -> tag.put(key, value));
+            }
             if (DECODE_CACHE.size() > 8192) {
                 DECODE_CACHE.clear();
             }

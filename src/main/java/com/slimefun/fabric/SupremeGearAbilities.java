@@ -122,10 +122,18 @@ public final class SupremeGearAbilities implements ModInitializer {
         }
     }
 
-    /** Normalize every Supreme gear stack a player carries. */
+    /** Normalize intrinsic gear flags and exact-match legacy presentation for
+     *  every stack a player carries. */
     public static void normalizeInventory(ServerPlayer player) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            normalizeGear(player.getInventory().getItem(i));
+            ItemStack stack = player.getInventory().getItem(i);
+            normalizeGear(stack);
+            LegacyCompat.normalizeStack(stack);
+        }
+        if (player.containerMenu != player.inventoryMenu) {
+            for (net.minecraft.world.inventory.Slot slot : player.containerMenu.slots) {
+                LegacyCompat.normalizeStack(slot.getItem());
+            }
         }
     }
 

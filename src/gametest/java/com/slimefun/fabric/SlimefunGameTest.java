@@ -5885,6 +5885,105 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Upgrade compatibility: exact pre-SNH canonical displays are migrated at
+     *  the inventory boundary so old and newly crafted copies stack, while
+     *  player/state-modified displays are not overwritten. */
+    @GameTest(maxTicks = 20)
+    public void legacyMainInventoryStacksNormalizeForStacking(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            ItemStack freshFurnace = SlimefunItems.stack("ELECTRIC_FURNACE");
+            ItemStack legacyFurnace = freshFurnace.copy();
+            legacyFurnace.remove(DataComponents.TOOLTIP_STYLE);
+            helper.assertTrue(!ItemStack.isSameItemSameComponents(legacyFurnace, freshFurnace),
+                    "the simulated pre-SNH furnace must initially differ from a fresh copy");
+            player.getInventory().setItem(4, legacyFurnace);
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(4), freshFurnace),
+                    "inventory normalization must restore the tier tooltip component");
+
+            ItemStack persistedLegacyFurnace = freshFurnace.copy();
+            persistedLegacyFurnace.remove(DataComponents.TOOLTIP_STYLE);
+            CompoundTag persistedTag = com.slimefun.fabric.electric.Electric.encodeStack(persistedLegacyFurnace);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            com.slimefun.fabric.electric.Electric.decodeStack(persistedTag), freshFurnace),
+                    "machine-state decoding must migrate persisted pre-SNH stacks");
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            com.slimefun.fabric.electric.Electric.decodeStack(persistedTag), freshFurnace)
+                            && persistedTag.equals(com.slimefun.fabric.electric.Electric.encodeStack(freshFurnace)),
+                    "machine-state migration must be written back to the persisted tag");
+
+            ItemStack freshArmor = SlimefunItems.stack("INFINITY_CHESTPLATE");
+            ItemStack legacyArmor = freshArmor.copy();
+            legacyArmor.set(DataComponents.EQUIPPABLE,
+                    new ItemStack(Items.NETHERITE_CHESTPLATE).get(DataComponents.EQUIPPABLE));
+            helper.assertTrue(!ItemStack.isSameItemSameComponents(legacyArmor, freshArmor),
+                    "the simulated pre-SNH armor must initially keep the vanilla equipment asset");
+            player.getInventory().setItem(5, legacyArmor);
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(5), freshArmor),
+                    "inventory normalization must restore the SNH equipment asset");
+
+            ItemStack freshSupreme = SlimefunItems.stack("SUPREME_BOOTS_SUPREME");
+            ItemStack legacySupreme = freshSupreme.copy();
+            com.google.gson.JsonObject oldNameJson = new com.google.gson.JsonObject();
+            oldNameJson.addProperty("text", "Supreme Boots");
+            oldNameJson.addProperty("color", 11141120);
+            legacySupreme.set(DataComponents.CUSTOM_NAME, SlimefunItems.styled(oldNameJson));
+            player.getInventory().setItem(6, legacySupreme);
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(6), freshSupreme),
+                    "exact legacy Supreme branding must migrate to current canonical branding");
+
+            ItemStack renamedSupreme = freshSupreme.copy();
+            renamedSupreme.set(DataComponents.CUSTOM_NAME, Component.literal("Thomas' Boots"));
+            player.getInventory().setItem(7, renamedSupreme.copy());
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(7), renamedSupreme),
+                    "a player rename must not be overwritten by compatibility migration");
+
+            com.google.gson.JsonObject table;
+            try (var reader = new InputStreamReader(
+                    LegacyCompat.class.getResourceAsStream(
+                            "/slimefun/horizons/legacy_main_presentation.json"), StandardCharsets.UTF_8)) {
+                table = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+            com.google.gson.JsonObject legacyTinkerData =
+                    table.getAsJsonObject("items").getAsJsonObject("TINKERS_WORKBENCH");
+            List<Component> legacyTinkerLore = new ArrayList<>();
+            for (com.google.gson.JsonElement line : legacyTinkerData.getAsJsonArray("lore")) {
+                legacyTinkerLore.add(SlimefunItems.styled(line.getAsJsonObject()));
+            }
+            ItemStack freshTinker = SlimefunItems.stack("TINKERS_WORKBENCH");
+            ItemStack legacyTinker = freshTinker.copy();
+            legacyTinker.set(DataComponents.LORE, new ItemLore(legacyTinkerLore));
+            player.getInventory().setItem(8, legacyTinker);
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(8), freshTinker),
+                    "exact legacy static lore must migrate to current canonical lore");
+
+            List<Component> statefulLore = new ArrayList<>(legacyTinkerLore);
+            statefulLore.add(Component.literal("Player progress: level 7"));
+            ItemStack statefulTinker = freshTinker.copy();
+            statefulTinker.set(DataComponents.LORE, new ItemLore(statefulLore));
+            player.getInventory().setItem(9, statefulTinker.copy());
+            SupremeGearAbilities.normalizeInventory(player);
+            helper.assertTrue(ItemStack.isSameItemSameComponents(
+                            player.getInventory().getItem(9), statefulTinker),
+                    "state-bearing lore must not be overwritten by compatibility migration");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     /** J7: chapter pages lay shelves into the 21-card grid and title in the
      *  chapter's discipline. */
     @GameTest(maxTicks = 40)
