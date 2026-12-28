@@ -26436,6 +26436,26 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** The Creative Capacitor is a power endpoint for one network, not a
+     *  tier-zero junction that lets a lower-tier grid claim and reject a
+     *  higher-tier regulator on the other side. */
+    @GameTest(maxTicks = 40)
+    public void creativeCapacitorDoesNotBridgeSeparateRegulatorGrids(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String lowReg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String creative = placeInColumn(helper, 0, 7, "HZ_CREATIVE_CAPACITOR");
+        String highReg = placeInColumn(helper, 0, 14, "HZ_REGULATOR_T11");
+        String highCap = placeInColumn(helper, 7, 14, "HZ_CAPACITOR_T11");
+        String highMachine = placeInColumn(helper, 7, 13, "ELECTRIC_FURNACE");
+        st.setCharge(highCap, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(highMachine) > 0,
+                "the higher-tier regulator beyond a Creative Capacitor should keep its own network");
+        removeFromColumn(helper, lowReg, creative, highReg, highCap, highMachine);
+        helper.succeed();
+    }
+
     /** Genesis planets are physical terrain plus a fixed per-profile GEO table.
      *  The harness cannot load the dimensionalhome datapack dimension, so the
      *  same generation/storage path is exercised in a remote overworld chunk. */

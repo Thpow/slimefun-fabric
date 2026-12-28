@@ -750,7 +750,12 @@ public final class Electric {
                             continue; // incompatible capacitors stay available to a higher-tier grid
                         }
                         net.capacitors().add(pos);
-                        queue.add(pos);
+                        // The Genesis capacitor powers the one network that reaches it;
+                        // it is not a universal junction that merges every grid whose
+                        // regulators happen to scan the same prestige reward.
+                        if (!"HZ_CREATIVE_CAPACITOR".equals(id)) {
+                            queue.add(pos);
+                        }
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
