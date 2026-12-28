@@ -14559,7 +14559,7 @@ public final class SlimefunGameTest {
         var grid = helper.getBlockEntity(bottom, DispenserBlockEntity.class);
         String[] cores = {"STONE", "GRANITE", "DIORITE", "ANDESITE", "GRAVEL", "SAND", "ENDSTONE", "CLAY", "SNOW"};
         for (int i = 0; i < 9; i++) {
-            grid.setItem(i, SlimefunItems.stack("SUPREME_CORE_" + cores[i]));
+            grid.setItem(i, SlimefunItems.stack("SUPREME_CORE_" + cores[i], 64));
         }
         helper.assertTrue(rig.run("SUPREME_ELECTRIC_MAGICAL_II", 4) == 3 && grid.isEmpty()
                 && "SUPREME_CORE_OF_BLOCK".equals(SlimefunItems.idOf(rig.inv.removeItem(2, 1))), "magical recipe failed");
