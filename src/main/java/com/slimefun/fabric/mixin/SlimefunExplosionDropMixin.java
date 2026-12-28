@@ -42,7 +42,12 @@ public abstract class SlimefunExplosionDropMixin {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         if (!"REINFORCED_SPAWNER".equals(id)
                 && SlimefunItems.get(id) != null && !Mechanics.suppressSelfDrop(id)) {
-            dropConsumer.accept(CultivationMechanics.blockDrop(id, storage.machineStateOrNull(key)), pos);
+            var machineState = storage.machineStateOrNull(key);
+            var drop = CultivationMechanics.blockDrop(id, machineState);
+            if ("HZ_ZERO_POINT_MODULE".equals(id)) {
+                drop = com.slimefun.fabric.electric.Electric.decorateZeroPointDrop(drop, machineState);
+            }
+            dropConsumer.accept(drop, pos);
         }
         storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
         storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());

@@ -301,7 +301,9 @@ public final class Megastructures implements ModInitializer {
         }
         registered = true;
         load();
-        UseBlockCallback.EVENT.register(Megastructures::onUse);
+        var phase = Identifier.fromNamespaceAndPath("slimefun", "horizons_megastructures");
+        UseBlockCallback.EVENT.addPhaseOrdering(phase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(phase, Megastructures::onUse);
         // skin entities are cleaned positionally the moment a controller breaks,
         // before storage wipes the uuid-keyed machineState — no lingering entities
         net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register(
@@ -348,8 +350,9 @@ public final class Megastructures implements ModInitializer {
         if (id == null || !BY_CONTROLLER.containsKey(id)) {
             return InteractionResult.PASS;
         }
-        if (SlimefunBlocks.bypassesInteraction(player, hand)) {
-            return InteractionResult.PASS;
+        if (SlimefunBlocks.bypassesInteraction(player, hand)
+                || !Researches.isUnlocked(player, id)) {
+            return InteractionResult.PASS; // the original research gate still owns the denial
         }
         return useController(player, sl, pos, hand);
     }
@@ -412,6 +415,8 @@ public final class Megastructures implements ModInitializer {
                 useElevatorTravel(player, level, pos, formed);
             } else if (!player.isCrouching()) {
                 projectGhostPreview(player, level, pos, s);
+            } else if (com.slimefun.fabric.electric.Electric.opensInventoryMenu(id)) {
+                return InteractionResult.PASS; // sneak-empty-click still opens the generator inventory
             }
             return InteractionResult.SUCCESS_SERVER;
         }
@@ -420,6 +425,9 @@ public final class Megastructures implements ModInitializer {
         Recipe recipe = inputKey == null ? null : findRecipe(s, inputKey);
         if (recipe == null) {
             validateAndUpdate(level, pos, s);
+            if (com.slimefun.fabric.electric.Electric.opensInventoryMenu(id)) {
+                return InteractionResult.PASS; // generator controllers keep fuel/menu access
+            }
             player.sendSystemMessage(Component.literal(
                     "The " + s.name() + " has no use for this item."));
             return InteractionResult.SUCCESS_SERVER;

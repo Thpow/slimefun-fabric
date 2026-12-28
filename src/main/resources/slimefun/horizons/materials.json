@@ -1,5 +1,5 @@
 {
- "description": "Post-Infinity material/component icon assignments (art direction 2.5 material x form grid). form is a fixed silhouette recoloured by the material ramp; tier drives the bottom-left pips; discipline paints one edge. Tier judgement: T6 transcendence, T7 crystamae amalgamate line, T8 endgame cores \u2014 art-direction placeholders for the progression designer to confirm, same status as the spine mapping in visual.json.",
+ "description": "Post-Infinity material/component icon assignments (art direction 2.5 material x form grid). form is a fixed silhouette recoloured by the material ramp; tier drives the bottom-left pips; discipline paints one edge. Tier judgement: T6 transcendence, T7 crystamae amalgamate line, T8 endgame cores, T9 spine-tier-4 transuranic, T10 spine-tier-5 quantum, T11 spine-tier-6 event horizon \u2014 art-direction placeholders for the progression designer to confirm, same status as the spine mapping in visual.json.",
  "items": {
   "QUIRP_UP": {
    "form": "shard",
@@ -175,6 +175,111 @@
    "tier": 8,
    "discipline": "works",
    "base": "smithing_table"
+  },
+  "HZ_ISLAND_ALLOY": {
+   "form": "ingot",
+   "material": "#B8C4D8",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "iron_ingot"
+  },
+  "HZ_NEUTRONIUM_INGOT": {
+   "form": "ingot",
+   "material": "#A8ADB8",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "netherite_ingot"
+  },
+  "HZ_ANTIMATTER_CELL": {
+   "form": "cell",
+   "material": "#E65AE6",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "ender_pearl"
+  },
+  "HZ_ZOT_CRYSTAL": {
+   "form": "crystal",
+   "material": "#5AE6B4",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "echo_shard"
+  },
+  "HZ_CHRONOSTEEL_INGOT": {
+   "form": "ingot",
+   "material": "#7C8CD9",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "netherite_ingot"
+  },
+  "HZ_QUBIT": {
+   "form": "circuit",
+   "material": "#8CF0E6",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "prismarine_shard"
+  },
+  "HZ_DARK_MATTER": {
+   "form": "shard",
+   "material": "#6A4A9A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "echo_shard"
+  },
+  "HZ_HORIZON_ALLOY": {
+   "form": "ingot",
+   "material": "#5A6CD9",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_HAWKING_CELL": {
+   "form": "cell",
+   "material": "#E6B45A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "prismarine_crystals"
+  },
+  "HZ_GENESIS_SEED": {
+   "form": "core",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "heart_of_the_sea"
+  },
+  "HZ_COSMIC_WEAVE": {
+   "form": "wire",
+   "material": "#8C5AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "phantom_membrane"
+  },
+  "HZ_STARSTEEL_INGOT": {
+   "form": "ingot",
+   "material": "#5AC8E6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_EON_CRYSTAL": {
+   "form": "crystal",
+   "material": "#5AE6D9",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "amethyst_shard"
+  },
+  "HZ_ETERNIUM_INGOT": {
+   "form": "ingot",
+   "material": "#E6A45A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_scrap"
+  },
+  "HZ_REALITY_SHARD": {
+   "form": "shard",
+   "material": "#E6C85A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "prismarine_shard"
   }
  }
 }

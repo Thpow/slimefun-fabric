@@ -63,6 +63,7 @@ public final class DataLint {
         lintHorizonsFx();
         lintHorizonsRigs();
         lintHorizonsMaterials();
+        lintModelData();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
         }
@@ -635,7 +636,7 @@ public final class DataLint {
     }
 
 
-    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..7. */
+    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..9. */
     private static void lintTier(String id, JsonObject obj) {
         if (!obj.has("tier")) {
             return;
@@ -926,6 +927,93 @@ public final class DataLint {
     /** Horizons materials.json (art direction 2.5): every icon assignment is a
      *  real item whose base matches, form/tier/discipline stay in the art
      *  vocabulary, and the item carries reserved-range custom model data. */
+    private static JsonObject modelDataBaseline;
+
+    private static JsonObject modelDataBaseline() {
+        if (modelDataBaseline == null) {
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data_baseline.json")) {
+                if (in == null) {
+                    error("model_data", "slimefun",
+                            "model_data_baseline.json missing — without it reassignment checks are disabled");
+                    return null;
+                }
+                modelDataBaseline = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            } catch (RuntimeException | java.io.IOException ex) {
+                error("model_data", "slimefun", "could not read model_data_baseline.json: " + ex.getMessage());
+                return null;
+            }
+        }
+        return modelDataBaseline;
+    }
+
+    /** model_data.json is append-only: custom model data is baked into items
+     *  already in player inventories, so reassigning an id silently re-skins
+     *  or de-skins existing items. Guards: no duplicate keys in the raw file
+     *  (Gson's last-wins parsing hides them) and every committed-baseline
+     *  assignment survives with its exact value. New assignments append to
+     *  both files together (tools/guitex/allocate_icon_cmd.py). */
+    private static void lintModelData() {
+        java.util.List<String> lines;
+        try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+            if (in == null) {
+                error("model_data", "slimefun", "model_data.json missing");
+                return;
+            }
+            lines = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                    .lines().toList();
+        } catch (java.io.IOException ex) {
+            error("model_data", "slimefun", "could not read model_data.json: " + ex.getMessage());
+            return;
+        }
+        var seen = new java.util.HashSet<String>();
+        var duplicates = new java.util.TreeSet<String>();
+        var keyPattern = java.util.regex.Pattern.compile("\"([^\"]+)\"\\s*:");
+        String wholeFile = String.join("\n", lines);
+        for (var m = keyPattern.matcher(wholeFile); m.find();) {
+            if (!seen.add(m.group(1))) {
+                duplicates.add(m.group(1));
+            }
+        }
+        for (String dup : duplicates) {
+            error("model_data", "slimefun",
+                    "duplicate key '" + dup + "' — last-wins parsing silently reassigns custom model data");
+        }
+        // two ids sharing one number is a merge-time collision: parallel branches
+        // each allocate the lowest free value, and last-wins in the item dispatch
+        // then silently drops one icon
+        JsonObject forValues = com.google.gson.JsonParser.parseString(wholeFile).getAsJsonObject();
+        var byValue = new java.util.HashMap<Integer, String>();
+        var valueCollisions = new java.util.TreeSet<String>();
+        for (var e : forValues.entrySet()) {
+            String prior = byValue.put(e.getValue().getAsInt(), e.getKey());
+            if (prior != null) {
+                valueCollisions.add(prior + " + " + e.getKey() + " = " + e.getValue().getAsInt());
+            }
+        }
+        for (String collision : valueCollisions) {
+            error("model_data", "slimefun",
+                    "custom model data value collision: " + collision
+                            + " — one of the two branches must be reallocated with tools/guitex/allocate_icon_cmd.py");
+        }
+        JsonObject baseline = modelDataBaseline();
+        if (baseline != null) {
+            JsonObject current = com.google.gson.JsonParser.parseString(String.join("\n", lines)).getAsJsonObject();
+            for (var e : baseline.entrySet()) {
+                if (!current.has(e.getKey())) {
+                    error("model_data", "slimefun",
+                            "baseline assignment '" + e.getKey() + "' removed — assignments are append-only");
+                } else if (current.get(e.getKey()).getAsInt() != e.getValue().getAsInt()) {
+                    error("model_data", "slimefun",
+                            "baseline assignment '" + e.getKey() + "' changed " + e.getValue().getAsInt()
+                                    + " -> " + current.get(e.getKey()).getAsInt()
+                                    + " — items already in inventories carry the original value");
+                }
+            }
+        }
+    }
+
     private static void lintHorizonsMaterials() {
         java.util.Set<String> forms = java.util.Set.of(
                 "ingot", "dust", "shard", "crystal", "core", "cell", "plate", "circuit", "wire");
