@@ -238,7 +238,7 @@ public final class SupremeMobTechCards implements ModInitializer {
 
 
     /** Power draw for integration; only the new TechGenerator cycle uses modifiers. */
-    public static int energyUse(String id, CompoundTag state, int baseConsumption) {
+    public static long energyUse(String id, CompoundTag state, long baseConsumption) {
         return TECH_GENERATOR.equals(id) && state.getIntOr("active", -1) < 0
                 ? generatorEnergyUse(state, baseConsumption) : baseConsumption;
     }
@@ -567,7 +567,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         lines.add(typeLore(type, tier));
         lines.add(amountLore(type, tier));
         lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
-        lines.add(lorePart("Supreme Component", net.minecraft.ChatFormatting.DARK_AQUA));
+        lines.add(lorePart("Fabrication Component", net.minecraft.ChatFormatting.DARK_AQUA));
         return lines;
     }
 
@@ -702,8 +702,8 @@ public final class SupremeMobTechCards implements ModInitializer {
     }
 
     /** Exact upstream energy adjustment, exposed for the energy integration. */
-    public static int generatorEnergyUse(CompoundTag state, int baseConsumption) {
-        int consumption = baseConsumption;
+    public static long generatorEnergyUse(CompoundTag state, long baseConsumption) {
+        long consumption = baseConsumption;
         for (int slot = 1; slot <= 4; slot++) {
             ItemStack stack = input(state, slot);
             MobTechInfo tech = mobTechInfo(stack);
@@ -711,7 +711,7 @@ public final class SupremeMobTechCards implements ModInitializer {
                 continue;
             }
             float percent = (tech.tier() + 1) * stack.getCount() * 0.15625f;
-            int adjust = Math.round(consumption / 100.0f * percent);
+            long adjust = Math.round(consumption / 100.0f * percent);
             if (tech.type() == MobTechType.ROBOTIC_EFFICIENCY
                     || tech.type() == MobTechType.MUTATION_INTELLIGENCE) {
                 consumption -= adjust;

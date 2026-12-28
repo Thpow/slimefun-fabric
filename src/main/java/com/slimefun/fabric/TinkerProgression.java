@@ -256,7 +256,7 @@ public final class TinkerProgression {
             exp = 0;
             promoted = promote(stack, level);
             player.sendSystemMessage(Component.literal(
-                    "Your Tinker's tool has leveled up! +1 Modifier Slot"));
+                    "Your assembled tool has leveled up! +1 Modifier Slot"));
             silverChecks(stack, player);
         } else {
             exp += amount;

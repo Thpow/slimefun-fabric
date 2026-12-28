@@ -342,7 +342,7 @@ public final class NetworksMechanics implements ModInitializer {
         if (CAPACITY.containsKey(id)) {
             SimpleContainer icons = new SimpleContainer(9);
             icons.setItem(4, icon(SlimefunItems.stack(id), "Network Capacitor",
-                    "Charge: " + storage.charge(key) + " / " + CAPACITY.get(id) + " J"));
+                    "Charge: " + com.slimefun.fabric.EnergyFormat.format(storage.charge(key)) + " / " + com.slimefun.fabric.EnergyFormat.format(CAPACITY.get(id)) + " J"));
             player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
                     MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null), com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));
             return InteractionResult.FAIL;
@@ -644,7 +644,7 @@ public final class NetworksMechanics implements ModInitializer {
             if (!scan.usable() && !id.equals("NTW_CONTROLLER")) continue;
             switch (id) {
                 case "NTW_POWER_DISPLAY" -> Holograms.setText(level, pos, e.getKey(),
-                        Component.literal(power(storage, scan) + " J"));
+                        Component.literal(com.slimefun.fabric.EnergyFormat.format(power(storage, scan)) + " J"));
                 case TX, RX -> wireless(storage, level, scan, e.getKey(), id);
                 case "NTW_GRABBER", "NTW_PUSHER", "NTW_VANILLA_GRABBER", "NTW_VANILLA_PUSHER" ->
                         transfer(storage, level, scan, e.getKey(), pos, id);
@@ -664,14 +664,14 @@ public final class NetworksMechanics implements ModInitializer {
         }
     }
 
-    private static int power(SlimefunStorage storage, Scan scan) {
-        return scan.capacitors().stream().mapToInt(storage::charge).sum();
+    private static long power(SlimefunStorage storage, Scan scan) {
+        return scan.capacitors().stream().mapToLong(storage::charge).sum();
     }
 
     private static void spend(SlimefunStorage storage, Scan scan, int amount) {
         for (String cap : scan.capacitors()) {
-            int charge = storage.charge(cap);
-            int take = Math.min(charge, amount);
+            long charge = storage.charge(cap);
+            int take = (int) Math.min(charge, amount);
             storage.setCharge(cap, charge - take);
             amount -= take;
             if (amount == 0) return;
@@ -1611,14 +1611,14 @@ public final class NetworksMechanics implements ModInitializer {
     private static void openPowerDisplay(Player player, SlimefunStorage storage, String key) {
         ServerLevel level = levelFor(player.level().getServer(), key);
         BlockPos pos = parseKey(key);
-        int charge = 0;
+        long charge = 0;
         if (level != null && pos != null) {
             Scan scan = scanNetwork(storage.blockMap(), dimensionOf(key), pos);
             if (scan.usable()) charge = power(storage, scan);
         }
         SimpleContainer icons = new SimpleContainer(9);
         icons.setItem(4, icon(new ItemStack(Items.STAINED_GLASS_PANE.green()), "Status",
-                "Current Network Charge: " + charge + "j"));
+                "Current Network Charge: " + com.slimefun.fabric.EnergyFormat.format(charge) + "j"));
         player.openMenu(new SimpleMenuProvider((sync, inv, p) -> new NodeMenu(
                 MenuType.GENERIC_9x1, sync, inv, icons, 9, Set.of(), null),
                 com.slimefun.fabric.ComputerGui.windowTitle("Network Power", "energy", 1)));

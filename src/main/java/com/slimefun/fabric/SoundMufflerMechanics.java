@@ -148,7 +148,7 @@ public final class SoundMufflerMechanics implements ModInitializer {
             CompoundTag state = storage.machineState(key);
             boolean enabled = state.getBooleanOr("enabled", false);
             var cfg = Electric.machine(ITEM_ID);
-            int charge = storage.charge(key);
+            long charge = storage.charge(key);
             if (advance) {
                 if (enabled && charge > cfg.energy()) charge -= cfg.energy();
                 if (charge != storage.charge(key)) storage.setCharge(key, charge);

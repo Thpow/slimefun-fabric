@@ -1,7 +1,7 @@
 {
  "id": "crystamaehistoria",
- "name": "CrystamaeHistoria",
- "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Chronicler Panels add stories; Realisation Altars extract them from fully chronicled items into growing amethyst buds that yield story-specific crystals and can yield Arcane Sigils from gilded items. Panels and altars use right-click insertion and withdrawal instead of upstream menus; tier-5 machines also process dropped inputs. Liquefaction Basins share one liquid balance for dropped and held inputs, melt crystals, craft items and charge spell plates from their dominant three elements. Charged plates only recharge for the same spell; a different three-element mix is drained without changing the plate. Charging a blank plate unlocks the spell for the basin owner and advances their spell rank; Grandmaster Magi unlocks rank-gated recipes. Staves track successful casts and cast with normal or sneak right clicks, air swings, block attacks, and entity attacks. The Stave Configurator installs and removes four spell plates; some spell effects use vanilla approximations. Open each satchel once to enable tier-gated crystal pickup, then click or shift-click to withdraw one crystal or a stack. Nether portals drain dropped Mythical crystals into Blank Crystals without changing the stack count. Runes use Arcane Sigil recipes at the Ancient Altar.",
+ "name": "Crystamae Studies",
+ "description": "The magic of storytelling crystallized (port of Sefiraat's CrystamaeHistoria). Chronicler Panels add stories; Realisation Altars extract them from fully chronicled items into growing amethyst buds that yield story-specific crystals and can yield Arcane Sigils from gilded items. Panels and altars use right-click insertion and withdrawal instead of upstream menus; tier-5 machines also process dropped inputs. Liquefaction Basins share one liquid balance for dropped and held inputs, melt crystals, craft items and charge spell plates from their dominant three elements. Charged plates only recharge for the same spell; a different three-element mix is drained without changing the plate. Charging a blank plate unlocks the spell for the basin owner and advances their spell rank; Grandmaster Magi unlocks rank-gated recipes. Staves track successful casts and cast with normal or sneak right clicks, air swings, block attacks, and entity attacks. The Stave Configurator installs and removes four spell plates; some spell effects use vanilla approximations. Open each satchel once to enable tier-gated crystal pickup, then click or shift-click to withdraw one crystal or a stack. Nether portals drain dropped Mythical crystals into Blank Crystals without changing the stack count. Runes use Arcane Sigil recipes at the Ancient Altar. Horizons deviation (owner-approved progression spine): new crafts of CRY_CHRONICLER_PANEL_1 (+HZ_SEAL_INDUSTRY) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
  "items": {
   "CRY_CRYSTAL_COMMON_ELEMENTAL": {
    "base": "PLAYER_HEAD",
@@ -5304,11 +5304,11 @@
   "CRY_NETWORK_COVER": {
    "base": "PAPER",
    "name": {
-    "text": "Block Veil - Networks",
+    "text": "Network Veils",
     "color": 12778499
    },
    "name_en": {
-    "text": "Block Veil - Networks",
+    "text": "Network Veils",
     "color": 12778499
    },
    "lore_en": [
@@ -5320,7 +5320,7 @@
      "color": 11184810
     },
     {
-     "text": "block veil over a Networks node.",
+     "text": "block veil over a network node.",
      "color": 11184810
     },
     {
@@ -9952,11 +9952,11 @@
   "CRY_ANNIVERSARY_TROPHY": {
    "base": "COOKIE",
    "name": {
-    "text": "Founders’ Day • Year Ten",
+    "text": "Founders\u2019 Day \u2022 Year Ten",
     "color": 14405289
    },
    "name_en": {
-    "text": "Founders’ Day • Year Ten",
+    "text": "Founders\u2019 Day \u2022 Year Ten",
     "color": 14405289
    },
    "lore_en": [
@@ -9971,7 +9971,7 @@
      "text": ""
     },
     {
-     "text": "Requires the Founders’ Day celebration",
+     "text": "Requires the Founders\u2019 Day celebration",
      "color": 15002930
     },
     {
@@ -14894,13 +14894,16 @@
    "outCount": 1,
    "grid": [
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
-     "sf": "CRY_CRYSTAL_MYTHICAL_VOID"
+     "sf": "CRY_CRYSTAL_UNIQUE_VOID",
+     "count": 1
     },
     {
      "item": "DIRT"

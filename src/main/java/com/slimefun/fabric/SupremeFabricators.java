@@ -37,6 +37,9 @@ final class SupremeFabricators {
             for (var recipe : SlimefunRecipes.allGrid()) {
                 String out = recipe.out().sfId();
                 if (out == null || !out.startsWith("SUPREME_") || recipe.grid().length != 9) continue;
+                // guideOnly grids are display-only cheap duplicates (Horizons J2);
+                // the fabricator must use the real fabricator-tier recipe
+                if (recipe.guideOnly()) continue;
                 if (out.startsWith("SUPREME_CORE_OF_") || out.startsWith("SUPREME_ATTRIBUTE_")
                         || out.startsWith("SUPREME_CETRUS_") || out.equals("SUPREME_BLEND_MACHINE")
                         || out.equals("SUPREME_SUPREME")) MAGICAL.recipes.add(recipe);

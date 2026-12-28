@@ -63,7 +63,7 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
         var container = new WorkbenchContainer(level, pos);
         player.openMenu(new SimpleMenuProvider(
                 (id, inventory, p) -> new TinkerWorkbenchMenu(id, inventory, container),
-                Component.literal("Tinker's Workbench")));
+                Component.literal("Artisan Workbench")));
     }
 
     @Override

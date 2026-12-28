@@ -43,7 +43,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
                 var pos = new net.minecraft.core.BlockPos(
                         Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
                 if (!level.hasChunkAt(pos)) continue;
-                int charge = storage.charge(key);
+                long charge = storage.charge(key);
                 var current = level.getBlockState(pos);
                 if (charge >= 10000) {
                     storage.setCharge(key, charge - 10000);
@@ -202,31 +202,57 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         return index >= 10 && index < 14 && !level.dimension().equals(Level.NETHER) ? Items.COBBLESTONE : ORES[index];
     }
 
-    private record Material(String name, int cost) {}
-    private static final Map<String, Material> MATERIALS = new HashMap<>();
-    static {
-        for (String metal : List.of("COPPER", "ZINC", "TIN", "ALUMINUM", "SILVER", "MAGNESIUM", "LEAD"))
-            MATERIALS.put(metal + "_INGOT", new Material(metal, 3000));
-        MATERIALS.put("INFINITE_INGOT", new Material("INFINITY", 100));
-        MATERIALS.put("minecraft:gold_ingot", new Material("GOLD", 2000));
-        MATERIALS.put("minecraft:iron_ingot", new Material("IRON", 2000));
-        MATERIALS.put("minecraft:diamond", new Material("DIAMOND", 500));
-        MATERIALS.put("minecraft:emerald", new Material("EMERALD", 500));
-        MATERIALS.put("minecraft:netherite_ingot", new Material("NETHERITE", 200));
-        MATERIALS.put("minecraft:coal", new Material("COAL", 1500));
-        MATERIALS.put("minecraft:redstone", new Material("REDSTONE", 1500));
-        MATERIALS.put("minecraft:lapis_lazuli", new Material("LAPIS", 1500));
-        MATERIALS.put("minecraft:quartz", new Material("QUARTZ", 1500));
+    public record SingularityMaterial(String name, String input, int cost) {}
+
+    private static Map<String, SingularityMaterial> materialsByInput;
+
+    private static String materialInputRef(String ref) {
+        if (ref.startsWith("minecraft:")) {
+            return ref.toLowerCase(Locale.ROOT);
+        }
+        if (SlimefunItems.get(ref) != null) {
+            return ref;
+        }
+        Item vanilla = BuiltInRegistries.ITEM.getValue(
+                Identifier.withDefaultNamespace(ref.toLowerCase(Locale.ROOT)));
+        return vanilla != null ? BuiltInRegistries.ITEM.getKey(vanilla).toString() : ref;
+    }
+
+    /** Singularity input/cost table owned by infinityexpansion.json. */
+    public static Map<String, SingularityMaterial> singularityMaterials() {
+        if (materialsByInput == null) {
+            materialsByInput = new LinkedHashMap<>();
+            for (var entry : SlimefunData.singularities.entrySet()) {
+                JsonObject spec = entry.getValue().getAsJsonObject();
+                String input = materialInputRef(spec.get("in").getAsString());
+                materialsByInput.put(input, new SingularityMaterial(
+                        entry.getKey(), input, spec.get("cost").getAsInt()));
+            }
+        }
+        return materialsByInput;
+    }
+
+    public static SingularityMaterial singularityMaterialForOutput(String outputId) {
+        if (!outputId.endsWith("_SINGULARITY")) {
+            return null;
+        }
+        String name = outputId.substring(0, outputId.length() - "_SINGULARITY".length());
+        for (SingularityMaterial material : singularityMaterials().values()) {
+            if (material.name().equals(name)) {
+                return material;
+            }
+        }
+        return null;
     }
 
     private static boolean construct(CompoundTag state, int speed) {
         ItemStack input = read(state, "in", 0);
         String id = identity(input);
         String locked = state.getStringOr("material", id);
-        Material recipe = MATERIALS.get(locked);
+        SingularityMaterial recipe = singularityMaterials().get(locked);
         if (recipe == null) return false;
         int progress = state.getIntOr("built", 0);
-        int n = locked.equals(id) ? Math.min(recipe.cost - progress, Math.min(speed, input.getCount())) : 0;
+        int n = locked.equals(id) ? Math.min(recipe.cost() - progress, Math.min(speed, input.getCount())) : 0;
         if (n > 0) {
             // Electric.dropStateItems refunds this list automatically on break.
             int index = progress / 64;
@@ -238,15 +264,15 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
             progress += n;
             state.putString("material", locked);
             state.putInt("built", progress);
-            state.putInt("required", recipe.cost);
+            state.putInt("required", recipe.cost());
         }
-        if (progress == recipe.cost && push(state, SlimefunItems.stack(recipe.name + "_SINGULARITY"), 1)) {
+        if (progress == recipe.cost() && push(state, SlimefunItems.stack(recipe.name() + "_SINGULARITY"), 1)) {
             for (String field : List.of("refund", "material", "built", "required")) state.remove(field);
         }
         return n > 0;
     }
 
-    private static boolean charge(CompoundTag state, int energy) {
+    private static boolean charge(CompoundTag state, long energy) {
         for (int i = 0; i < 2; i++) {
             ItemStack stack = read(state, "in", i);
             if (stack.getCount() != 1 || SlimefunItems.idOf(stack) == null) continue;
@@ -266,7 +292,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         if (FORGE.equals(id) || ASSEMBLY.equals(id)) {
             int stored = state.getIntOr("joules", 0);
             if (stored >= COST) return false;
-            state.putInt("joules", Math.min(COST, stored + cfg.energy()));
+            state.putInt("joules", (int) Math.min(COST, stored + cfg.energy()));
             return true;
         }
         Quarry tier = QUARRIES.get(id);

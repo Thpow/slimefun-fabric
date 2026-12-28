@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /** Loads the JSON data extracted from the Slimefun4 sources at build time. */
@@ -22,6 +24,7 @@ public final class SlimefunData {
     public static JsonObject backpacks;
     public static JsonObject electric;
     public static JsonObject talismans;
+    public static JsonObject singularities;
 
     /** Upstream Rechargeable capacity lookup: {@code charge_capacity} item field. */
     public static float chargeCapacity(String itemId) {
@@ -45,6 +48,7 @@ public final class SlimefunData {
         backpacks = loadObject("backpacks.json");
         electric = loadObject("electric.json");
         talismans = loadObject("talismans.json");
+        singularities = new JsonObject();
 
         // The index partitions the source data for maintenance. Every part is
         // required, since a recipe in any one can depend on items from another.
@@ -54,6 +58,107 @@ public final class SlimefunData {
             if ("foxymachines".equals(id)) FoxyGhostBlocks.addDefinitions(section);
             Addons.registerAndMerge(section, id);
         }
+
+        applyBridgeOverlay();
+    }
+
+    /** Overlay application problems, drained into DataLint errors by {@link DataLint#run()}. */
+    public static final java.util.List<String> bridgeErrors = new java.util.ArrayList<>();
+
+    /**
+     * Horizons bridge overlay ({@code horizons/bridges.json}), applied after every
+     * catalog has merged: {@code replace} rewrites the grid of exactly one existing
+     * recipe matched by out+type, {@code add} appends new recipes, {@code guideOnly}
+     * flags matching recipes as display-only. All matching problems are reported
+     * through {@link #bridgeErrors} so bad overlay data fails the build instead of
+     * silently not applying.
+     */
+    private static void applyBridgeOverlay() {
+        bridgeErrors.clear();
+        java.io.InputStream stream = SlimefunData.class.getResourceAsStream("/slimefun/horizons/bridges.json");
+        if (stream == null) {
+            return;
+        }
+        JsonObject overlay;
+        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            overlay = JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            bridgeErrors.add("could not read horizons/bridges.json: " + e.getMessage());
+            return;
+        }
+
+        if (overlay.has("replace")) {
+            for (JsonElement el : overlay.getAsJsonArray("replace")) {
+                JsonObject rep = el.getAsJsonObject();
+                String out = rep.has("out") ? rep.get("out").getAsString() : "?";
+                String type = rep.has("type") ? rep.get("type").getAsString() : "?";
+                if (!rep.has("grid") || rep.getAsJsonArray("grid").size() != 9) {
+                    bridgeErrors.add(out + "/" + type + ": replace entry needs a 9-cell grid");
+                    continue;
+                }
+                String matchContains = rep.has("matchContains")
+                        ? rep.get("matchContains").getAsString() : null;
+                List<JsonObject> matches = new ArrayList<>();
+                for (JsonElement r : recipes) {
+                    JsonObject recipe = r.getAsJsonObject();
+                    if (recipe.has("out") && recipe.get("out").isJsonPrimitive()
+                            && out.equals(recipe.get("out").getAsString())
+                            && type.equals(recipe.get("type").getAsString())) {
+                        if (matchContains != null && !gridContains(recipe, matchContains)) {
+                            continue;
+                        }
+                        matches.add(recipe);
+                    }
+                }
+                if (matches.size() != 1) {
+                    bridgeErrors.add(out + "/" + type + ": replace matched " + matches.size()
+                            + " recipes (must be exactly one)");
+                    continue;
+                }
+                matches.get(0).add("grid", rep.getAsJsonArray("grid").deepCopy());
+            }
+        }
+
+        if (overlay.has("add")) {
+            for (JsonElement el : overlay.getAsJsonArray("add")) {
+                recipes.add(el.deepCopy());
+            }
+        }
+
+        if (overlay.has("guideOnly")) {
+            for (JsonElement el : overlay.getAsJsonArray("guideOnly")) {
+                JsonObject mark = el.getAsJsonObject();
+                String out = mark.has("out") ? mark.get("out").getAsString() : "?";
+                String type = mark.has("type") ? mark.get("type").getAsString() : null;
+                int matched = 0;
+                for (JsonElement r : recipes) {
+                    JsonObject recipe = r.getAsJsonObject();
+                    if (recipe.has("out") && recipe.get("out").isJsonPrimitive()
+                            && out.equals(recipe.get("out").getAsString())
+                            && (type == null || type.equals(recipe.get("type").getAsString()))) {
+                        recipe.addProperty("guideOnly", true);
+                        matched++;
+                    }
+                }
+                if (matched == 0) {
+                    bridgeErrors.add(out + "/" + type + ": guideOnly matched no recipe");
+                }
+            }
+        }
+    }
+
+    /** True when the recipe's grid has at least one cell referencing sf item {@code sfId}. */
+    private static boolean gridContains(JsonObject recipe, String sfId) {
+        if (!recipe.has("grid") || !recipe.get("grid").isJsonArray()) {
+            return false;
+        }
+        for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+            if (cell.isJsonObject() && cell.getAsJsonObject().has("sf")
+                    && sfId.equals(cell.getAsJsonObject().get("sf").getAsString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Import additional data from servers running the original Fabric port. */
@@ -107,6 +212,7 @@ public final class SlimefunData {
         mergeObject(machines, addon, "machines");
         mergeObject(backpacks, addon, "backpacks");
         mergeObject(talismans, addon, "talismans");
+        mergeObject(singularities, addon, "singularities");
         // "electric" is itself a table of sections (machineConfig, generators,
         // capacitors, machineRecipes, fuels, classes, gadgets) — merge each
         // sub-section by key so addon machines become real powered devices.

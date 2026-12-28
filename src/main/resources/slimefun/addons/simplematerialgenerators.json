@@ -1,6 +1,6 @@
 {
  "id": "simplematerialgenerators",
- "name": "SimpleMaterialGenerators",
+ "name": "Material Generators",
  "description": "Simple generators that passively produce cobblestone, stone, gravel, sand, glass, netherrack and soul sand into a chest directly above.",
  "items": {
   "SMG_GENERATOR_MULTIBLOCK": {
@@ -63,7 +63,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -104,7 +104,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -137,7 +137,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -178,7 +178,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -211,7 +211,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -252,7 +252,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -285,7 +285,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -326,7 +326,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -359,7 +359,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -392,7 +392,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -425,7 +425,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }
@@ -458,7 +458,7 @@
      "text": ""
     },
     {
-     "text": "SimpleMaterialGenerators",
+     "text": "Material Generators",
      "color": 5592575,
      "italic": true
     }

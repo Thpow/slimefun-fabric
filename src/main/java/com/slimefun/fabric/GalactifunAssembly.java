@@ -142,7 +142,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
 
     private void craft(ServerPlayer player) {
         var storage = SlimefunStorage.get(player.level().getServer());
-        int cost = Electric.machine(TABLE).energy();
+        long cost = Electric.machine(TABLE).energy();
         if (storage.charge(key) < cost) {
             player.sendSystemMessage(Component.literal("Assembly requires " + cost + " J"));
             return;

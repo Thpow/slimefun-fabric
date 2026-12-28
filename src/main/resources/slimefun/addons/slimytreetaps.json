@@ -1,6 +1,6 @@
 {
  "id": "slimytreetaps",
- "name": "SlimyTreeTaps",
+ "name": "Tree Taps",
  "description": "Tap unstripped logs for resin (12/24/32%) or scrape for amber (16%). Uses vanilla build permissions and preserves log axis. Electric Rubber Factory and Resin Extractor. Hold the Magical Mirror while naming it in chat to bind a visible destination; click its frame to travel for one plain Ender Pearl.",
  "items": {
   "TREE_TAP": {
@@ -885,7 +885,7 @@
   "tree_taps": {
    "key": "tree_taps",
    "name": {
-    "text": "Slimy TreeTaps",
+    "text": "Tree Taps",
     "color": 16755200
    },
    "icon": {

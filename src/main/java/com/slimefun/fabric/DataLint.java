@@ -27,6 +27,13 @@ public final class DataLint {
             "COMPRESSOR", "MAGIC_WORKBENCH", "ARMOR_FORGE", "PRESSURE_CHAMBER",
             "UU_CRAFTER", "MACERATOR", "TABLE_SAW", "ANCIENT_ALTAR");
 
+    /** Shaped 3x3 crafting stations — the cost-dominance rule only compares these. */
+    private static final Set<String> SHAPED_CRAFTING_TYPES = Set.of(
+            "ENHANCED_CRAFTING_TABLE", "MAGIC_WORKBENCH", "ARMOR_FORGE", "ANCIENT_ALTAR",
+            "NANOBOT_CRAFTER", "ELEMENT_FORGE", "ALCHEMIC_STATION", "KITCHEN",
+            "REFINEDSMELTERY", "MANUALMILL", "METALFORGE",
+            "SUPREME_CORE_FABRICATOR", "SUPREME_MAGICAL_FABRICATOR", "SUPREME_GEAR_FABRICATOR");
+
     private static final List<String> ERRORS = new ArrayList<>();
 
     public static List<String> run() {
@@ -37,6 +44,9 @@ public final class DataLint {
         }
         lintItems();
         lintRecipes();
+        for (String bridgeError : SlimefunData.bridgeErrors) {
+            error("bridges", "horizons", bridgeError);
+        }
         lintResearches();
         for (String issue : com.slimefun.fabric.guide.GuideIndex.validate()) {
             error("atlas", "horizons", issue);
@@ -52,6 +62,11 @@ public final class DataLint {
         lintGeoResources();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
+        }
+        lintSingularities();
+        lintReachability();
+        for (String issue : com.slimefun.fabric.horizons.Megastructures.validateData()) {
+            error("structures", "horizons", issue);
         }
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
@@ -316,6 +331,64 @@ public final class DataLint {
             }
             if (r.has("in")) {
                 checkRef(label, "in", r.get("in").getAsString());
+            }
+        }
+        lintCostDominance();
+    }
+
+    /**
+     * Horizons policy J2: when one output has two craftable recipes whose total
+     * input counts differ by more than 4x, the cheaper one almost always is a
+     * porting error (a Magic Workbench placeholder duplicating a fabricator or
+     * altar recipe without its upstream stack counts). Guide-only recipes are
+     * excluded — they are not craftable by definition.
+     */
+    private static void lintCostDominance() {
+        Map<String, List<String>> costs = new java.util.HashMap<>();
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject r = el.getAsJsonObject();
+            if (!r.has("grid") || !r.has("out") || !r.get("out").isJsonPrimitive()) {
+                continue;
+            }
+            if (r.has("guideOnly") && r.get("guideOnly").getAsBoolean()) {
+                continue;
+            }
+            int total = 0;
+            boolean any = false;
+            for (JsonElement cell : r.getAsJsonArray("grid")) {
+                if (cell.isJsonObject()) {
+                    any = true;
+                    JsonObject g = cell.getAsJsonObject();
+                    total += g.has("count") ? g.get("count").getAsInt() : 1;
+                }
+            }
+            if (!any) {
+                continue;
+            }
+            String type = r.has("type") ? r.get("type").getAsString() : "?";
+            if (!SHAPED_CRAFTING_TYPES.contains(type)) {
+                // process machines legitimately invert or recover shaped recipes at
+                // a fraction of the input cost (decompressor, dissolver, salvager)
+                continue;
+            }
+            costs.computeIfAbsent(r.get("out").getAsString(), k -> new ArrayList<>())
+                    .add(type + "=" + total);
+        }
+        for (Map.Entry<String, List<String>> e : costs.entrySet()) {
+            if (e.getValue().size() < 2) {
+                continue;
+            }
+            int min = Integer.MAX_VALUE;
+            int max = 0;
+            for (String entry : e.getValue()) {
+                int cost = Integer.parseInt(entry.substring(entry.indexOf('=') + 1));
+                min = Math.min(min, cost);
+                max = Math.max(max, cost);
+            }
+            if (min > 0 && max > 4 * min) {
+                error(e.getKey(), Addons.addonOfItem(e.getKey()),
+                        "cost-dominance: craftable recipes for one output differ in total"
+                                + " input count by more than 4x " + e.getValue());
             }
         }
     }
@@ -703,6 +776,78 @@ public final class DataLint {
         }
     }
 
+    /** InfinityExpansion singularity costs are data-owned; validate the table,
+     * duplicate inputs, outputs and guide recipe counts against that one source. */
+    private static void lintSingularities() {
+        var materials = InfinityExpansionMechanics.singularityMaterials();
+        if (materials.isEmpty()) {
+            error("singularities", "infinityexpansion", "missing singularity material table");
+            return;
+        }
+        Set<String> inputs = new LinkedHashSet<>();
+        for (var material : materials.values()) {
+            String output = material.name() + "_SINGULARITY";
+            if (!material.name().matches("[A-Z0-9]+")) {
+                error(material.name(), "infinityexpansion", "singularity material key must be uppercase letters/digits");
+            }
+            if (material.cost() <= 0) {
+                error(output, "infinityexpansion", "singularity cost must be positive");
+            }
+            boolean vanilla = material.input().startsWith("minecraft:");
+            if (vanilla ? vanillaItem(material.input()) == null : SlimefunItems.get(material.input()) == null) {
+                error(output, "infinityexpansion", "unknown singularity input '" + material.input() + "'");
+            }
+            if (!inputs.add(material.input())) {
+                error(output, "infinityexpansion", "duplicate singularity input '" + material.input() + "'");
+            }
+            if (SlimefunItems.get(output) == null) {
+                error(output, "infinityexpansion", "singularity output item does not exist");
+            }
+            if ("INFINITY".equals(material.name())) {
+                continue; // the Infinity Constructor has no legacy 3x3 guide card
+            }
+            var recipes = com.slimefun.fabric.crafting.SlimefunRecipes.gridRecipes("SINGULARITY_CONSTRUCTOR")
+                    .stream().filter(r -> output.equals(r.out().sfId())).toList();
+            if (recipes.isEmpty()) {
+                error(output, "infinityexpansion", "missing SINGULARITY_CONSTRUCTOR guide recipe");
+                continue;
+            }
+            for (var recipe : recipes) {
+                var input = recipe.grid()[0];
+                if (input == null) {
+                    error(output, "infinityexpansion", "constructor guide recipe has no input");
+                    continue;
+                }
+                String actual = input.sfId() != null ? input.sfId()
+                        : BuiltInRegistries.ITEM.getKey(input.item()).toString();
+                if (!material.input().equals(actual)) {
+                    error(output, "infinityexpansion", "guide input " + actual
+                            + " does not match data input " + material.input());
+                }
+                if (input.count() != material.cost()) {
+                    error(output, "infinityexpansion", "guide count " + input.count()
+                            + " does not match data cost " + material.cost());
+                }
+            }
+        }
+    }
+
+    /** Horizons production-spine invariant: configured capstones must remain
+     * reachable when GEO sources, machine recipes, ordinary recipes and drops
+     * are folded into one item-flow graph. Other unreachable productions are
+     * warning-only while the catalog burn-down continues. */
+    private static void lintReachability() {
+        var report = ReachabilityLint.analyze();
+        for (var missing : report.missingTargets().entrySet()) {
+            error(missing.getKey(), "horizons", "unreachable from vanilla items through recipes,"
+                    + " machine recipes, GEO resources and drops");
+        }
+        if (!report.unreachableCraftables().isEmpty()) {
+            SlimefunMod.LOGGER.warn("DataLint reachability: {} unreachable craftable item(s): {}",
+                    report.unreachableCraftables().size(), report.unreachableCraftables());
+        }
+    }
+
     /** geo_resources.json: every entry needs a resolvable item, sane numbers,
      * well-formed biome/dimension keys, and at least one supply entry. */
     private static void lintGeoResources() {
@@ -760,8 +905,10 @@ public final class DataLint {
     }
 
     private static Item vanillaItem(String id) {
-        return BuiltInRegistries.ITEM.getValue(
-                Identifier.withDefaultNamespace(id.toLowerCase()));
+        String normalized = id.toLowerCase();
+        return BuiltInRegistries.ITEM.getValue(normalized.contains(":")
+                ? Identifier.parse(normalized)
+                : Identifier.withDefaultNamespace(normalized));
     }
 
     public static void error(String id, String pack, String detail) {

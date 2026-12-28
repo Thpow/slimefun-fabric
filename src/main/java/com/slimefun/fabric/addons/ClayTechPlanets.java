@@ -31,9 +31,9 @@ public final class ClayTechPlanets {
     }
 
     public static final Planet EARTH = new Planet(Level.OVERWORLD, "Earth", Items.GRASS_BLOCK, 0, true, false, 1, 0);
-    public static final Planet MOON = new Planet(key("claytech_moon"), "CMoon", Items.GLAZED_TERRACOTTA.gray(),
+    public static final Planet MOON = new Planet(key("claytech_moon"), "Celadon", Items.GLAZED_TERRACOTTA.gray(),
             100, false, true, 3, 1);
-    public static final Planet MARS = new Planet(key("claytech_mars"), "CMars", Items.GLAZED_TERRACOTTA.yellow(),
+    public static final Planet MARS = new Planet(key("claytech_mars"), "Terracotta", Items.GLAZED_TERRACOTTA.yellow(),
             100, true, false, 1, 0);
     static final List<Planet> PLANETS = List.of(EARTH, MOON, MARS);
     private static final int GRAVITY_DURATION = 25;
