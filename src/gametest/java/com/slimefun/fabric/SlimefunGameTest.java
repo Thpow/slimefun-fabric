@@ -24574,13 +24574,15 @@ public final class SlimefunGameTest {
     }
 
     /** Tier-critical crafting is gated in data: every casing tier directly requires
-     *  the non-consumed Seal of Infinity, and tiers 2-6 consume the prior casing. */
+     *  the non-consumed Seal of Infinity, and tiers 2-9 consume the prior casing. */
     @GameTest(maxTicks = 30)
     public void postInfinityCasingRecipesAreTierGated(GameTestHelper helper) {
         String[] casings = {"HZ_CASING_T1", "HZ_CASING_T2", "HZ_CASING_T3",
-                "HZ_CASING_T4", "HZ_CASING_T5", "HZ_CASING_T6"};
+                "HZ_CASING_T4", "HZ_CASING_T5", "HZ_CASING_T6",
+                "HZ_CASING_T7", "HZ_CASING_T8", "HZ_CASING_T9"};
         String[] previous = {null, "HZ_CASING_T1", "HZ_CASING_T2",
-                "HZ_CASING_T3", "HZ_CASING_T4", "HZ_CASING_T5"};
+                "HZ_CASING_T3", "HZ_CASING_T4", "HZ_CASING_T5",
+                "HZ_CASING_T6", "HZ_CASING_T7", "HZ_CASING_T8"};
         for (int i = 0; i < casings.length; i++) {
             SlimefunRecipes.GridRecipe found = null;
             for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
@@ -24831,6 +24833,23 @@ public final class SlimefunGameTest {
      *  the scanner. Optional casing is intentionally omitted unless requested. */
     private static void buildHorizonsStructure(GameTestHelper helper, SlimefunStorage st,
             String dim, BlockPos controller, String key, boolean includeOptional) {
+        buildHorizonsStructure(helper, st, dim, controller, key, includeOptional, helper.getLevel());
+    }
+
+    private static BlockPos placeHorizonsBlockInLevel(net.minecraft.server.level.ServerLevel level,
+            SlimefunStorage st, String dim, BlockPos abs, String id) {
+        var def = SlimefunItems.get(id);
+        if (def == null || !(def.base() instanceof net.minecraft.world.item.BlockItem blockItem)) {
+            throw new AssertionError(id + " must use a block item base");
+        }
+        level.setBlockAndUpdate(abs, blockItem.getBlock().defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        return abs;
+    }
+
+    private static void buildHorizonsStructure(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos controller, String key, boolean includeOptional,
+            net.minecraft.server.level.ServerLevel buildLevel) {
         try (var reader = new InputStreamReader(com.slimefun.fabric.horizons.Megastructures.class
                 .getResourceAsStream("/slimefun/horizons/structures.json"), StandardCharsets.UTF_8)) {
             com.google.gson.JsonObject root = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
@@ -24855,7 +24874,7 @@ public final class SlimefunGameTest {
                         if (cell.has("air")) {
                             BlockPos airPos = controller.offset(rowIndex - anchorRow,
                                     layerIndex - anchorLayer, col - anchorCol);
-                            helper.getLevel().setBlockAndUpdate(airPos, Blocks.AIR.defaultBlockState());
+                            buildLevel.setBlockAndUpdate(airPos, Blocks.AIR.defaultBlockState());
                             continue;
                         }
                         if (cell.has("optional") && cell.get("optional").getAsBoolean() && !includeOptional) {
@@ -24869,7 +24888,7 @@ public final class SlimefunGameTest {
                             var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                                     net.minecraft.resources.Identifier.parse(cell.get("block").getAsString()));
                             helper.assertTrue(block != null, key + " block cell must resolve");
-                            helper.getLevel().setBlockAndUpdate(pos, block.defaultBlockState());
+                            buildLevel.setBlockAndUpdate(pos, block.defaultBlockState());
                         }
                     }
                     rowIndex++;
@@ -24917,8 +24936,13 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getMainHandItem().isEmpty(),
                 "attuned " + structureKey + " should accept its input batch");
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
-                "formed attuned " + structureKey + " should run one real recipe");
+        // Item entities can be queued for a tick when validation runs from the
+        // GameTest phase; assert the real drop after the entity manager flushes.
+        helper.runAfterDelay(2, () -> {
+            helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
+                    "formed attuned " + structureKey + " should run one real recipe");
+            helper.succeed();
+        });
     }
 
     /** Tier 4: the fixed 17x17 Synchrotron loop is exactly the documented minimum
@@ -24927,7 +24951,6 @@ public final class SlimefunGameTest {
     public void postInfinityTier4SynchrotronRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_SYNCHROTRON", "HZ_SYNCHROTRON_CONTROLLER",
                 "HZ_ISLAND_ALLOY", 2, "HZ_ANTIMATTER_CELL", "HZ_CASING_T3");
-        helper.succeed();
     }
 
     /** Tier 5: the Stargate Array forms from existing gate ring segments and
@@ -24936,7 +24959,6 @@ public final class SlimefunGameTest {
     public void postInfinityTier5StargateArrayRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_STARGATE_ARRAY", "HZ_GATE_STABILIZER",
                 "HZ_ZOT_CRYSTAL", 2, "HZ_QUBIT", "HZ_CASING_T4");
-        helper.succeed();
     }
 
     /** Tier 6: the Penrose shell requires its contained singularity heart and emits
@@ -24945,7 +24967,6 @@ public final class SlimefunGameTest {
     public void postInfinityTier6PenroseRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_PENROSE", "HZ_PENROSE_CONTROLLER",
                 "HZ_HORIZON_ALLOY", 2, "HZ_HAWKING_CELL", "HZ_CASING_T5");
-        helper.succeed();
     }
 
     /** Penrose power is megastructure power: the controller is inert before the
@@ -25267,5 +25288,198 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+
+    /** Tier 7: the World Engine's frontier offering is sixteen distinct seals.
+     *  They are consumed once, then cosmic weave becomes one Genesis Seed and the
+     *  formed engine can burn cosmic weave at the tier-7 8G J/t rate. */
+    @GameTest(maxTicks = 100)
+    public void postInfinityTier7WorldEngineConsumesSixteenSealsAndRuns(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(12, 8, 12));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_WORLD_ENGINE");
+        buildHorizonsStructure(helper, st, dim, controller, "HZ_WORLD_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete World Engine should form");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack input = SlimefunItems.stack("HZ_COSMIC_WEAVE");
+        input.setCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, input);
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
+                "World Engine must refuse input before the sixteen-seal offering");
+
+        String[] seals = {"HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT",
+                "HZ_SEAL_INDUSTRY", "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT",
+                "HZ_SEAL_VOID", "HZ_SEAL_INFINITY", "HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION",
+                "HZ_SEAL_CRYO", "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE",
+                "HZ_SEAL_GENESIS"};
+        for (int i = 0; i < seals.length; i++) {
+            player.getInventory().setItem(10 + i, SlimefunItems.stack(seals[i]));
+        }
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the completed offering should attune the engine and accept the input batch");
+        int sealsLeft = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            String id = SlimefunItems.idOf(player.getInventory().getItem(slot));
+            if (id != null && id.startsWith("HZ_SEAL_")) {
+                sealsLeft += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
+
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                "formed attuned World Engine should output one Genesis Seed");
+        String key = Electric.posKey(dim, controller);
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
+        st.machineState(key).put("in", fuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                8_000_000_000L, "formed World Engine should generate 8G J/t");
+        helper.succeed();
+    }
+
+    /** Shared End-dimension real-path megastructure check for tiers 8-9. */
+    private static void endMegastructureRunsAndGenerates(GameTestHelper helper,
+            String structureKey, String controllerId, String inputId, String outputId,
+            String previousCasing, BlockPos controller, long expectedPower) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "the test requires the End dimension");
+        SlimefunStorage st = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = end.dimension().identifier().toString();
+        end.getChunkAt(controller); // promote the End test chunk before entity drops are queried
+        placeHorizonsBlockInLevel(end, st, dim, controller, controllerId);
+        buildHorizonsStructure(helper, st, dim, controller, structureKey, false, end);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller),
+                "complete " + structureKey + " should form in the End");
+
+        var player = survivalPlayerInLevel(helper);
+        player.teleportTo(end, controller.getX() + 0.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack input = SlimefunItems.stack(inputId);
+        input.setCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, input);
+        com.slimefun.fabric.horizons.Megastructures.useController(player, end, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
+                "unattuned " + structureKey + " must refuse input");
+        player.getInventory().setItem(7, SlimefunItems.stack(previousCasing));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, end, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "attuned " + structureKey + " should accept its input batch");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+        String key = Electric.posKey(dim, controller);
+        CompoundTag debugState = st.machineState(key);
+        int debugStored = debugState.getCompoundOrEmpty("hz_buffer").getIntOr(inputId, 0);
+        helper.assertValueEqual(SlimefunItems.idOf(SlimefunItems.stack(outputId)), outputId,
+                outputId + " output stacks must retain their slimefun id");
+        helper.runAfterDelay(2, () -> {
+            String entityDebug = end.getEntitiesOfClass(ItemEntity.class, new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            helper.assertValueEqual((int) droppedCount(end, controller, outputId), 1,
+                    "formed attuned " + structureKey + " should run one real recipe"
+                            + " (formed=" + debugState.getBooleanOr("hz_formed", false)
+                            + ", attuned=" + debugState.getBooleanOr("hz_attuned", false)
+                            + ", stored=" + debugStored
+                            + ", parallels=" + debugState.getIntOr("hz_parallels", 0)
+                            + ", entities=" + entityDebug + ")");
+            helper.succeed();
+        });
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(SlimefunItems.stack(outputId)));
+        st.machineState(key).put("in", fuel);
+        helper.assertTrue(Electric.generator(controllerId) != null
+                        && Electric.generator(controllerId).production() == expectedPower,
+                controllerId + " generator config should produce " + expectedPower
+                        + ", got " + (Electric.generator(controllerId) == null ? "missing"
+                        : Electric.generator(controllerId).production()));
+        helper.assertValueEqual(Electric.fuelsFor(controllerId).size(), 1,
+                controllerId + " should have one configured fuel");
+        long generated = Electric.tickGenerator(st, end, key, controllerId);
+        helper.assertValueEqual(generated, expectedPower,
+                "formed " + structureKey + " should generate at its tier rate"
+                        + " (formed=" + st.machineState(key).getBooleanOr("hz_formed", false)
+                        + ", fuelLeft=" + st.machineState(key).getIntOr("fuelLeft", 0)
+                        + ", charge=" + st.charge(key) + ", capacity=" + Electric.generator(controllerId).capacity()
+                        + ", fuelMatches=" + (!Electric.fuelsFor(controllerId).isEmpty()
+                        && Electric.fuelsFor(controllerId).get(0).item() != null
+                        && Electric.fuelsFor(controllerId).get(0).item().matchesIgnoreCount(
+                                SlimefunItems.stack(outputId))) + ")");
+    }
+
+    /** Tier 8 frontier: the Celestial Loom only forms in the End. The same physical
+     *  pattern in the overworld is inert; in the End it makes Eon Crystals and 32G J/t. */
+    @GameTest(maxTicks = 100)
+    public void postInfinityTier8CelestialLoomIsEndBoundAndRuns(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos overworldController = helper.absolutePos(new BlockPos(12, 8, 12));
+        placeHorizonsBlock(helper, st, dim, overworldController, "HZ_LOOM_CONTROLLER");
+        buildHorizonsStructure(helper, st, dim, overworldController, "HZ_CELESTIAL_LOOM", false);
+        helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, overworldController),
+                "Celestial Loom must not form outside the End");
+
+        endMegastructureRunsAndGenerates(helper, "HZ_CELESTIAL_LOOM", "HZ_LOOM_CONTROLLER",
+                "HZ_STARSTEEL_INGOT", "HZ_EON_CRYSTAL", "HZ_CASING_T7",
+                new BlockPos(2000, 100, 2000), 32_000_000_000L);
+    }
+
+    /** Tier 9 frontier: the Omega Spire must start in the End void floor at y=0.
+     *  A complete tower higher in the End is inert; at the floor it makes Reality
+     *  Shards and generates 128G J/t. */
+    @GameTest(maxTicks = 100)
+    public void postInfinityTier9OmegaSpireIsVoidBoundAndRuns(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
+        helper.assertTrue(end != null, "the test requires the End dimension");
+        SlimefunStorage st = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = end.dimension().identifier().toString();
+        BlockPos highController = new BlockPos(2200, 70, 2200);
+        placeHorizonsBlockInLevel(end, st, dim, highController, "HZ_OMEGA_CONTROLLER");
+        buildHorizonsStructure(helper, st, dim, highController, "HZ_OMEGA_SPIRE", false, end);
+        helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, highController),
+                "Omega Spire must not form above the End void floor");
+
+        endMegastructureRunsAndGenerates(helper, "HZ_OMEGA_SPIRE", "HZ_OMEGA_CONTROLLER",
+                "HZ_ETERNIUM_INGOT", "HZ_REALITY_SHARD", "HZ_CASING_T8",
+                new BlockPos(2300, 0, 2300), 128_000_000_000L);
+    }
+
+    /** Tier 9 regulators are real EnergyNet components and remain backward
+     *  compatible with older post-Infinity machines. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTier9RegulatorPowersLowerTierMachine(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T9");
+        String machine = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine) > 0,
+                "tier-9 regulator should power the older tier-3 cryo plant");
+        removeFromColumn(helper, reg, cap, machine);
+        helper.succeed();
+    }
 
 }
