@@ -25798,15 +25798,17 @@ public final class SlimefunGameTest {
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                "formed attuned World Engine should output one Genesis Seed");
-        String key = Electric.posKey(dim, controller);
-        var fuel = new net.minecraft.nbt.ListTag();
-        fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
-        st.machineState(key).put("in", fuel);
-        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
-                8_000_000_000L, "formed World Engine should generate 8G J/t");
-        helper.succeed();
+        helper.runAfterDelay(1, () -> {
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                    "formed attuned World Engine should output one Genesis Seed");
+            String key = Electric.posKey(dim, controller);
+            var fuel = new net.minecraft.nbt.ListTag();
+            fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
+            st.machineState(key).put("in", fuel);
+            helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                    8_000_000_000L, "formed World Engine should generate 8G J/t");
+            helper.succeed();
+        });
     }
 
     /** Shared End-dimension real-path megastructure check for tiers 8-9. */
