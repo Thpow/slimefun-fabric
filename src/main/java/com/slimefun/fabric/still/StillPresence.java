@@ -119,8 +119,21 @@ public final class StillPresence {
         }
         mirrorCooldown.put(player.getUUID(), now);
         var v = projectile.getDeltaMovement();
-        projectile.setDeltaMovement(-v.x * 1.2, -v.y * 1.2 + 0.05, -v.z * 1.2);
-        projectile.setOwner(player);
+        // impact handlers (GunBullet, arrows) discard the original no matter how
+        // the damage event ends — the reflection is a rebounded copy
+        var type = ((net.minecraft.world.entity.Entity) projectile).getType();
+        var copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        if (copy != null) {
+            copy.snapTo(((net.minecraft.world.entity.Entity) projectile).getX(),
+                    ((net.minecraft.world.entity.Entity) projectile).getY(),
+                    ((net.minecraft.world.entity.Entity) projectile).getZ());
+            copy.setDeltaMovement(-v.x * 1.2, -v.y * 1.2 + 0.05, -v.z * 1.2);
+            if (copy instanceof net.minecraft.world.entity.projectile.Projectile copyProj) {
+                copyProj.setOwner(player);
+            }
+            level.addFreshEntity(copy);
+        }
+        ((net.minecraft.world.entity.Entity) projectile).discard();
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§7The mirror catches it."), true);
         if (!Boolean.getBoolean("slimefun.gametest")) {
