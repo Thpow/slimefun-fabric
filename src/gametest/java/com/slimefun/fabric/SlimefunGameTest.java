@@ -2457,6 +2457,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void cargoRoutesAssemblyTableInputsAndOutputs(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        BlockPos srcChest = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos inputA = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos manager = helper.absolutePos(new BlockPos(4, 1, 1));
+        BlockPos outputA = helper.absolutePos(new BlockPos(6, 1, 1));
+        BlockPos assemblyPos = helper.absolutePos(new BlockPos(7, 1, 1));
+        BlockPos inputB = helper.absolutePos(new BlockPos(8, 1, 1));
+        BlockPos outputB = helper.absolutePos(new BlockPos(9, 1, 1));
+        BlockPos dstChest = helper.absolutePos(new BlockPos(10, 1, 1));
+
+        helper.getLevel().setBlockAndUpdate(srcChest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(dstChest, Blocks.CHEST.defaultBlockState());
+        for (var entry : java.util.Map.of(inputA, net.minecraft.core.Direction.EAST,
+                outputA, net.minecraft.core.Direction.WEST, inputB, net.minecraft.core.Direction.EAST,
+                outputB, net.minecraft.core.Direction.WEST).entrySet()) {
+            helper.getLevel().setBlockAndUpdate(entry.getKey(), Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                            entry.getValue()));
+        }
+        var assemblyDef = SlimefunItems.get("GF_ASSEMBLY_TABLE");
+        helper.getLevel().setBlockAndUpdate(assemblyPos,
+                ((net.minecraft.world.item.BlockItem) assemblyDef.base()).getBlock().defaultBlockState());
+
+        java.util.function.BiConsumer<BlockPos, String> reg = (pos, id) -> {
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        };
+        reg.accept(inputA, "CARGO_NODE_INPUT");
+        reg.accept(inputB, "CARGO_NODE_INPUT");
+        reg.accept(outputA, "CARGO_NODE_OUTPUT");
+        reg.accept(outputB, "CARGO_NODE_OUTPUT");
+        reg.accept(manager, "CARGO_MANAGER");
+        reg.accept(assemblyPos, "GF_ASSEMBLY_TABLE");
+        coreauditCargoState(helper, inputA).putString("filter_type", "blacklist");
+        coreauditCargoState(helper, inputB).putString("filter_type", "blacklist");
+
+        var source = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
+        source.setItem(0, new ItemStack(Items.DIAMOND, 3));
+        String assemblyKey = dim + ";" + assemblyPos.getX() + ";" + assemblyPos.getY() + ";" + assemblyPos.getZ();
+        var machineState = storage.machineState(assemblyKey);
+        var out = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(out, 0, new ItemStack(Items.EMERALD, 2));
+        machineState.put("out", out);
+
+        String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+
+        boolean inserted = false;
+        var inputs = machineState.getListOrEmpty("in");
+        for (int i = 0; i < 36 && i < inputs.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inputs.getCompoundOrEmpty(i));
+            inserted |= stack.is(Items.DIAMOND) && stack.getCount() == 3;
+        }
+        helper.assertTrue(inserted, "cargo must insert into the assembly grid inventory");
+        var destination = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(dstChest);
+        helper.assertTrue(destination.getItem(0).is(Items.EMERALD) && destination.getItem(0).getCount() == 2,
+                "cargo must extract the assembly output inventory");
+        helper.succeed();
+    }
+
     /** Round-robin cargo alternation: two outputs must receive alternating stacks,
      *  regression for the rotated-index frame bug (batches piled onto one output). */
     @GameTest(maxTicks = 20)
@@ -8233,6 +8299,29 @@ public final class SlimefunGameTest {
         menu.clicked(16, 0, click, player);
         helper.assertTrue("GF_ROCKET_TIER_ONE".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
                 && storage.charge(key) == 0 && !menu.getSlot(47).hasItem(), "rocket assembly failed");
+
+        menu.getSlot(43).set(ItemStack.EMPTY);
+        String[] engineRows = {".CCCC.", "b.CC..", ".DNND.", ".PSSP.", "P....P", "P....P"};
+        for (int i = 0; i < 36; i++) {
+            char c = engineRows[i / 6].charAt(i % 6);
+            if (c == 'b' || c == '.') continue;
+            String sfId = switch (c) {
+                case 'C' -> "GF_REINFORCED_CHANNEL";
+                case 'D' -> "GF_DIAMOND_CIRCUIT";
+                case 'N' -> "GF_NOZZLE";
+                case 'P' -> "REINFORCED_PLATE";
+                default -> "GF_SPARK_PLUG";
+            };
+            menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack(sfId));
+        }
+        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE"), "recharge engine assembly");
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue(menu.getSlot(43).getItem().isEmpty() && storage.charge(key) == 2048,
+                "engine assembly must reject the missing Horizons alloy");
+        menu.getSlot(9).set(SlimefunItems.stack("NDFEB_ALLOY"));
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue("GF_ROCKET_ENGINE_2".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
+                && storage.charge(key) == 0, "engine assembly must consume the Horizons alloy pattern");
         for (int i = 0; i < 36; i++) {
             char c = rows[i / 6].charAt(i % 6);
             if (c == '.') continue;
