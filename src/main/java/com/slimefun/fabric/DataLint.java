@@ -67,6 +67,9 @@ public final class DataLint {
         }
         lintSingularities();
         lintReachability();
+        for (String issue : PacingReport.validateConfig()) {
+            error("pacing", "horizons", issue);
+        }
         for (String issue : com.slimefun.fabric.horizons.Megastructures.validateData()) {
             error("structures", "horizons", issue);
         }

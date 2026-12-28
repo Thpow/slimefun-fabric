@@ -3595,6 +3595,18 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons progression pacing: the seal/casing acquisition curve must stay
+     * hard but fair — monotonic, without flat steps or cliff jumps. The audit also
+     * emits build/reports/pacing.md as a build artifact. */
+    @GameTest(maxTicks = 20)
+    public void horizonsPacingCurveIsMonotonicAndBounded(GameTestHelper helper) {
+        var report = com.slimefun.fabric.PacingReport.analyze();
+        com.slimefun.fabric.PacingReport.writeMarkdown(report);
+        helper.assertTrue(report.violations().isEmpty(),
+                "Horizons pacing curve violations: " + report.violations());
+        helper.succeed();
+    }
+
     /** Horizons J6: singularity costs and input identity come from addon data,
      *  the constructor completes at the data cost, and guide cards show that
      *  true count rather than the legacy x64 display approximation. */

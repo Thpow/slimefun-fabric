@@ -1,0 +1,1088 @@
+package com.slimefun.fabric;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.slimefun.fabric.crafting.Ingredient;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+
+/**
+ * Progression-cost audit for the Horizons seal ladder.
+ *
+ * <p>The model deliberately differs from reachability: ordinary consumed inputs
+ * are flattened with counts, while Horizons seals are reusable catalysts. A
+ * milestone therefore pays the seal's acquisition cost once even when several
+ * intermediate recipes require it. Vanilla items are axioms; GEO, drop and
+ * empty-input generated outputs count as one raw acquisition unit. Machine
+ * time uses the recipe's nominal seconds divided by machine speed, and energy
+ * uses the configured draw per half-second Slimefun tick.</p>
+ */
+public final class PacingReport {
+    private static final String CONFIG_RESOURCE = "/slimefun/horizons/pacing.json";
+    private static final double INFINITE = 1.0e100;
+
+    private record Counted(String ref, int count) {}
+
+    private record Edge(String type, List<Counted> inputs, List<Counted> outputs,
+            double machineSeconds, double machineEnergy, int chance) {}
+
+    private record Cost(double resource, double machineSeconds, double energy, int depth,
+            Set<String> catalysts) {
+        static Cost infinite() {
+            return new Cost(INFINITE, INFINITE, INFINITE, Integer.MAX_VALUE / 2, Set.of());
+        }
+
+        static Cost leaf() {
+            return new Cost(1, 0, 0, 0, Set.of());
+        }
+
+        boolean finite() {
+            return resource < INFINITE / 2;
+        }
+    }
+
+    private record Graph(Map<String, Cost> costs, Map<String, Edge> choices,
+            Map<String, String> leafKinds, Map<String, List<Edge>> producers) {
+        Cost cost(String ref) {
+            if (ref.startsWith("mc:")) {
+                return Cost.leaf();
+            }
+            return costs.getOrDefault(ref, Cost.infinite());
+        }
+    }
+
+    private record Config(double minStepRatio, double maxStepRatio, List<String> milestones) {}
+
+    /** One report row. {@code progressionCost} includes reusable seal acquisition;
+     *  {@code rawUnits} also includes those seals' flattened raw inputs. */
+    public record Row(String id, double progressionCost, double rawUnits, Double stepRatio,
+            int depth, double machineSeconds, double energy, Map<String, Double> rawInputs) {}
+
+    public record Report(List<Row> rows, List<String> violations, String markdown) {}
+
+    private record Extraction(List<Edge> edges, Map<String, String> leafKinds) {
+        Map<String, List<Edge>> producers() {
+            Map<String, List<Edge>> out = new HashMap<>();
+            for (Edge edge : edges) {
+                for (Counted output : edge.outputs()) {
+                    out.computeIfAbsent(output.ref(), k -> new ArrayList<>()).add(edge);
+                }
+            }
+            return out;
+        }
+    }
+
+    private record Aggregate(double resource, double machineSeconds, double energy) {}
+
+    private PacingReport() {}
+
+    public static Report analyze() {
+        Config config = loadConfig();
+        Extraction extraction = extract();
+        Map<String, Double> sealEstimates = new LinkedHashMap<>();
+        for (String milestone : config.milestones()) {
+            if (milestone.startsWith("HZ_SEAL_")) {
+                sealEstimates.put(milestone, INFINITE);
+            }
+        }
+
+        Graph graph = null;
+        for (String seal : sealEstimates.keySet()) {
+            graph = solve(extraction, sealEstimates);
+            Cost cost = graph.cost("sf:" + seal);
+            sealEstimates.put(seal, acquisitionScalar(cost, sealEstimates));
+        }
+        graph = solve(extraction, sealEstimates);
+
+        List<Row> rows = new ArrayList<>();
+        Map<String, Aggregate> aggregates = new HashMap<>();
+        Double previous = null;
+        for (String milestone : config.milestones()) {
+            String ref = canonicalLooseRef(milestone);
+            Cost cost = graph.cost(ref);
+            double progression = acquisitionScalar(cost, sealEstimates);
+            Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
+            Map<String, Double> raw = new LinkedHashMap<>();
+            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
+            Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
+                    ? progression / previous : null;
+            rows.add(new Row(milestone, progression, rawUnits, ratio, cost.depth(),
+                    aggregate.machineSeconds(), aggregate.energy(), raw));
+            previous = progression;
+        }
+
+        List<String> violations = new ArrayList<>();
+        for (int i = 0; i < rows.size(); i++) {
+            Row row = rows.get(i);
+            if (!(row.progressionCost() > 0) || row.progressionCost() >= INFINITE / 2) {
+                violations.add(row.id() + ": no finite cheapest recipe path");
+                continue;
+            }
+            if (i == 0) {
+                continue;
+            }
+            Row prior = rows.get(i - 1);
+            if (row.progressionCost() <= prior.progressionCost()) {
+                violations.add(row.id() + ": cost is not monotonic after " + prior.id()
+                        + " (" + format(row.progressionCost()) + " <= "
+                        + format(prior.progressionCost()) + ")");
+            }
+            if (row.stepRatio() == null) {
+                violations.add(row.id() + ": step ratio is undefined after " + prior.id());
+            } else if (row.stepRatio() < config.minStepRatio()
+                    || row.stepRatio() > config.maxStepRatio()) {
+                violations.add(row.id() + ": step ratio " + format(row.stepRatio())
+                        + "x is outside [" + format(config.minStepRatio()) + "x, "
+                        + format(config.maxStepRatio()) + "x] after " + prior.id());
+            }
+        }
+        Report report = new Report(rows, List.copyOf(violations), null);
+        return new Report(rows, List.copyOf(violations), markdown(report, config, graph));
+    }
+
+    /** Writes the markdown report below the Gradle build directory and returns its path. */
+    public static Path writeMarkdown(Report report) {
+        Path buildDir = Path.of(System.getProperty("slimefun.buildDir", "build"));
+        Path out = buildDir.resolve("reports/pacing.md");
+        try {
+            Files.createDirectories(out.getParent());
+            Files.writeString(out, report.markdown(), StandardCharsets.UTF_8);
+            return out;
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not write pacing report to " + out, e);
+        }
+    }
+
+    /** DataLint validation for horizons/pacing.json. */
+    public static List<String> validateConfig() {
+        List<String> errors = new ArrayList<>();
+        JsonObject root = configJson(errors);
+        if (root == null) {
+            return errors;
+        }
+        double min = number(root, "minStepRatio", errors);
+        double max = number(root, "maxStepRatio", errors);
+        if (!Double.isFinite(min) || !Double.isFinite(max) || min <= 1 || max <= min) {
+            errors.add("thresholds must be finite and satisfy 1 < minStepRatio < maxStepRatio");
+        }
+        if (!root.has("milestones") || !root.get("milestones").isJsonArray()
+                || root.getAsJsonArray("milestones").isEmpty()) {
+            errors.add("milestones must be a non-empty array");
+            return errors;
+        }
+        List<String> milestones = new ArrayList<>();
+        for (JsonElement el : root.getAsJsonArray("milestones")) {
+            if (!el.isJsonPrimitive()) {
+                errors.add("milestones entries must be item id strings");
+                continue;
+            }
+            String id = el.getAsString();
+            if (!SlimefunData.items.has(id)) {
+                errors.add("unknown milestone item '" + id + "'");
+            }
+            if (milestones.contains(id)) {
+                errors.add("duplicate milestone '" + id + "'");
+            }
+            milestones.add(id);
+        }
+        requireCoverage(errors, milestones, "INFINITE_INGOT");
+        for (String id : SlimefunData.items.keySet()) {
+            if ((id.startsWith("HZ_SEAL_") || id.matches("HZ_CASING_T\\d+"))
+                    && !milestones.contains(id)) {
+                errors.add("milestones omits progression item '" + id + "'");
+            }
+        }
+        return errors;
+    }
+
+    private static void requireCoverage(List<String> errors, List<String> milestones, String id) {
+        if (SlimefunData.items.has(id) && !milestones.contains(id)) {
+            errors.add("milestones omits progression item '" + id + "'");
+        }
+    }
+
+    private static double number(JsonObject root, String key, List<String> errors) {
+        if (!root.has(key) || !root.get(key).isJsonPrimitive()) {
+            errors.add("missing numeric '" + key + "'");
+            return Double.NaN;
+        }
+        try {
+            return root.get(key).getAsDouble();
+        } catch (RuntimeException e) {
+            errors.add("'" + key + "' must be numeric");
+            return Double.NaN;
+        }
+    }
+
+    private static Config loadConfig() {
+        List<String> errors = new ArrayList<>();
+        JsonObject root = configJson(errors);
+        if (root == null) {
+            throw new IllegalStateException("pacing.json could not be loaded: " + errors);
+        }
+        List<String> milestones = new ArrayList<>();
+        for (JsonElement el : root.getAsJsonArray("milestones")) {
+            milestones.add(el.getAsString());
+        }
+        return new Config(root.get("minStepRatio").getAsDouble(),
+                root.get("maxStepRatio").getAsDouble(), List.copyOf(milestones));
+    }
+
+    private static JsonObject configJson(List<String> errors) {
+        try (var in = PacingReport.class.getResourceAsStream(CONFIG_RESOURCE)) {
+            if (in == null) {
+                errors.add("horizons/pacing.json is missing");
+                return null;
+            }
+            return JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (Exception e) {
+            errors.add("horizons/pacing.json is malformed: " + e.getMessage());
+            return null;
+        }
+    }
+
+    private static Graph solve(Extraction extraction, Map<String, Double> sealEstimates) {
+        Map<String, Cost> costs = new HashMap<>();
+        Map<String, Edge> choices = new HashMap<>();
+        for (String leaf : extraction.leafKinds().keySet()) {
+            costs.put(leaf, Cost.leaf());
+        }
+        Graph view = new Graph(costs, choices, extraction.leafKinds(), extraction.producers());
+        for (int iteration = 0; iteration < 200; iteration++) {
+            boolean changed = false;
+            for (Edge edge : extraction.edges()) {
+                Candidate candidate = evaluate(edge, view, sealEstimates);
+                if (candidate == null) {
+                    continue;
+                }
+                for (Counted output : edge.outputs()) {
+                    Cost scaled = candidate.scale(output.count());
+                    Cost existing = costs.getOrDefault(output.ref(), Cost.infinite());
+                    if (better(scaled, existing, sealEstimates)) {
+                        costs.put(output.ref(), scaled);
+                        choices.put(output.ref(), edge);
+                        changed = true;
+                    }
+                }
+            }
+            if (!changed) {
+                break;
+            }
+        }
+        return new Graph(Map.copyOf(costs), Map.copyOf(choices), extraction.leafKinds(),
+                extraction.producers());
+    }
+
+    private record Candidate(double resource, double machineSeconds, double energy,
+            int depth, Set<String> catalysts) {
+        Cost scale(int outputCount) {
+            double divisor = Math.max(1, outputCount);
+            return new Cost(resource / divisor, machineSeconds / divisor, energy / divisor,
+                    depth, catalysts);
+        }
+    }
+
+    private static Candidate evaluate(Edge edge, Graph graph, Map<String, Double> estimates) {
+        double resource = 0;
+        double machineSeconds = edge.machineSeconds();
+        double energy = edge.machineEnergy();
+        int depth = 0;
+        Set<String> catalysts = new HashSet<>();
+        for (Counted input : edge.inputs()) {
+            Cost cost = graph.cost(input.ref());
+            if (!cost.finite()) {
+                return null;
+            }
+            depth = Math.max(depth, cost.depth());
+            catalysts.addAll(cost.catalysts());
+            if (isCatalyst(input.ref())) {
+                catalysts.add(input.ref().substring(3));
+            } else {
+                resource += cost.resource() * input.count();
+                machineSeconds += cost.machineSeconds() * input.count();
+                energy += cost.energy() * input.count();
+            }
+        }
+        double factor = 100.0 / Math.max(1, edge.chance());
+        return new Candidate(resource * factor, machineSeconds * factor, energy * factor,
+                depth + 1, normalizeCatalysts(catalysts));
+    }
+
+    private static boolean better(Cost candidate, Cost existing, Map<String, Double> estimates) {
+        double newScalar = acquisitionScalar(candidate, estimates);
+        double oldScalar = acquisitionScalar(existing, estimates);
+        if (newScalar < oldScalar - 1.0e-9) {
+            return true;
+        }
+        if (Math.abs(newScalar - oldScalar) > 1.0e-9) {
+            return false;
+        }
+        if (candidate.machineSeconds() < existing.machineSeconds() - 1.0e-9) {
+            return true;
+        }
+        if (Math.abs(candidate.machineSeconds() - existing.machineSeconds()) > 1.0e-9) {
+            return false;
+        }
+        if (candidate.energy() < existing.energy() - 1.0e-9) {
+            return true;
+        }
+        return Math.abs(candidate.energy() - existing.energy()) <= 1.0e-9
+                && candidate.depth() < existing.depth();
+    }
+
+    private static double acquisitionScalar(Cost cost, Map<String, Double> estimates) {
+        if (!cost.finite()) {
+            return INFINITE;
+        }
+        double total = cost.resource();
+        for (String catalyst : cost.catalysts()) {
+            double estimate = estimates.getOrDefault(catalyst, INFINITE);
+            if (estimate >= INFINITE / 2) {
+                return INFINITE;
+            }
+            total += estimate;
+        }
+        return total;
+    }
+
+    /** Higher ladder seals satisfy lower-seal requirements, so only the highest
+     *  required ladder seal is a distinct acquisition dependency. */
+    private static Set<String> normalizeCatalysts(Set<String> catalysts) {
+        int highestTier = -1;
+        String highest = null;
+        Set<String> out = new LinkedHashSet<>();
+        for (String catalyst : catalysts) {
+            int tier = Ingredient.sealTier(catalyst);
+            if (tier >= 0) {
+                if (tier > highestTier) {
+                    highestTier = tier;
+                    highest = catalyst;
+                }
+            } else {
+                out.add(catalyst);
+            }
+        }
+        if (highest != null) {
+            out.add(highest);
+        }
+        return Set.copyOf(out);
+    }
+
+    private static Aggregate aggregate(String ref, Graph graph, Map<String, Aggregate> memo,
+            Set<String> visiting) {
+        if (memo.containsKey(ref)) {
+            return memo.get(ref);
+        }
+        if (!visiting.add(ref)) {
+            return new Aggregate(0, 0, 0);
+        }
+        Cost cost = graph.cost(ref);
+        double resource = cost.finite() ? cost.resource() : 0;
+        double seconds = cost.finite() ? cost.machineSeconds() : 0;
+        double energy = cost.finite() ? cost.energy() : 0;
+        for (String catalyst : cost.catalysts()) {
+            Aggregate nested = aggregate("sf:" + catalyst, graph, memo, visiting);
+            resource += nested.resource();
+            seconds += nested.machineSeconds();
+            energy += nested.energy();
+        }
+        visiting.remove(ref);
+        Aggregate out = new Aggregate(resource, seconds, energy);
+        memo.put(ref, out);
+        return out;
+    }
+
+    private static void expandRaw(String ref, double amount, Graph graph, Map<String, Double> raw,
+            Set<String> expandedCatalysts, Set<String> visiting) {
+        if (amount <= 0) {
+            return;
+        }
+        if (ref.startsWith("mc:")) {
+            raw.merge("vanilla:" + displayRef(ref), amount, Double::sum);
+            return;
+        }
+        String leafKind = graph.leafKinds().get(ref);
+        if (leafKind != null) {
+            raw.merge(leafKind + ":" + displayRef(ref), amount, Double::sum);
+            return;
+        }
+        if (isCatalyst(ref)) {
+            if (!expandedCatalysts.add(ref)) {
+                return;
+            }
+        }
+        Edge edge = graph.choices().get(ref);
+        if (edge == null || !visiting.add(ref)) {
+            raw.merge("unresolved:" + displayRef(ref), amount, Double::sum);
+            return;
+        }
+        int outputCount = 1;
+        for (Counted output : edge.outputs()) {
+            if (output.ref().equals(ref)) {
+                outputCount = Math.max(1, output.count());
+                break;
+            }
+        }
+        double inputAmount = amount * (100.0 / Math.max(1, edge.chance())) / outputCount;
+        for (Counted input : edge.inputs()) {
+            expandRaw(input.ref(), inputAmount * input.count(), graph, raw, expandedCatalysts, visiting);
+        }
+        visiting.remove(ref);
+    }
+
+    private static boolean isCatalyst(String ref) {
+        return ref.startsWith("sf:")
+                && com.slimefun.fabric.crafting.Machines.isNonConsumed(ref.substring(3));
+    }
+
+    private static Extraction extract() {
+        List<Edge> edges = new ArrayList<>();
+        Map<String, String> leafKinds = new LinkedHashMap<>();
+        addGridRecipes(edges, leafKinds);
+        addMachineRecipes(edges, leafKinds);
+        addMegastructureRecipes(edges);
+        addWorkbenchRecipes(edges);
+        addSingularityRecipes(edges);
+        addChemistryDecay(edges);
+        addChemistryDissolution(edges);
+        addSpecialAcquisitionLeaves(leafKinds);
+        addGeoLeaves(leafKinds);
+        return new Extraction(List.copyOf(edges), Map.copyOf(leafKinds));
+    }
+
+    private static void addGridRecipes(List<Edge> edges, Map<String, String> leafKinds) {
+        if (SlimefunData.recipes == null) {
+            return;
+        }
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            String type = recipe.has("type") ? recipe.get("type").getAsString() : "?";
+            if ("GUIDE".equals(type) || "TINKERS_DUMMY".equals(type) || !recipe.has("grid")
+                    || (recipe.has("guideOnly") && recipe.get("guideOnly").getAsBoolean())) {
+                continue;
+            }
+            List<Counted> inputs = new ArrayList<>();
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                Counted input = typedCounted(cell);
+                if (input != null) {
+                    inputs.add(input);
+                }
+            }
+            List<Counted> outputs = new ArrayList<>();
+            for (String field : new String[] {"out", "out2", "out3"}) {
+                if (recipe.has(field)) {
+                    Counted output = outputCounted(recipe.get(field), recipe, field);
+                    if (output != null) {
+                        outputs.add(output);
+                    }
+                }
+            }
+            if (outputs.isEmpty()) {
+                continue;
+            }
+            // RTG recipe-table rows are guide displays of fuels/decay chains, not
+            // production recipes. Real RTG conversion is the chemistry decay edge below.
+            if (type.startsWith("RTG_")) {
+                continue;
+            }
+            if (isDropType(type)) {
+                for (Counted output : outputs) {
+                    leafKinds.putIfAbsent(output.ref(), "drop");
+                }
+                continue;
+            }
+            if (inputs.isEmpty()) {
+                for (Counted output : outputs) {
+                    leafKinds.putIfAbsent(output.ref(), "generated");
+                }
+                continue;
+            }
+            // Recipes whose type is an electric machine are represented through
+            // Electric.recipesFor below, where their real seconds and machine tier
+            // are known. Other types are manual/multiblock recipes with no measured time.
+            if (!isElectricMachine(type)) {
+                double seconds = recipe.has("seconds") ? Math.max(0, recipe.get("seconds").getAsDouble()) : 0;
+                edges.add(new Edge(type, List.copyOf(inputs), List.copyOf(outputs), seconds, 0, 100));
+            }
+        }
+    }
+
+    private static void addMachineRecipes(List<Edge> edges, Map<String, String> leafKinds) {
+        if (SlimefunData.electric == null || !SlimefunData.electric.has("machineConfig")) {
+            return;
+        }
+        for (String machine : SlimefunData.electric.getAsJsonObject("machineConfig").keySet()) {
+            var cfg = com.slimefun.fabric.electric.Electric.machine(machine);
+            if (cfg == null) {
+                continue;
+            }
+            int speed = Math.max(1, cfg.speed());
+            for (var recipe : com.slimefun.fabric.electric.Electric.recipesFor(machine)) {
+                List<Counted> inputs = new ArrayList<>();
+                for (Ingredient ingredient : recipe.in()) {
+                    String ref = ingredientRef(ingredient);
+                    if (ref != null) {
+                        inputs.add(new Counted(ref, Math.max(1, ingredient.count())));
+                    }
+                }
+                inputs.addAll(progressionGateInputs(machine));
+                // Molecule-input dissolver rows are guide examples. Runtime instead
+                // reverses the combiner recipe and picks uniformly among distinct
+                // constituents; those real stochastic edges are added below.
+                if ("CHEMICAL_DISSOLVER".equals(machine) && inputs.size() == 1
+                        && inputs.get(0).ref().startsWith("sf:MOLECULE_")) {
+                    continue;
+                }
+                List<Counted> outputs = new ArrayList<>();
+                for (Ingredient ingredient : recipe.out()) {
+                    String ref = ingredientRef(ingredient);
+                    if (ref != null) {
+                        outputs.add(new Counted(ref, Math.max(1, ingredient.count())));
+                    }
+                }
+                if (outputs.isEmpty()) {
+                    continue;
+                }
+                if (inputs.isEmpty()) {
+                    for (Counted output : outputs) {
+                        leafKinds.putIfAbsent(output.ref(), "generated");
+                    }
+                    continue;
+                }
+                double seconds = recipe.seconds() / (double) speed;
+                double energy = cfg.energy() * seconds * 2;
+                edges.add(new Edge("machine:" + machine, List.copyOf(inputs), List.copyOf(outputs),
+                        seconds, energy, recipe.chance()));
+            }
+        }
+    }
+
+    private static void addMegastructureRecipes(List<Edge> edges) {
+        try (var in = PacingReport.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var structure : root.entrySet()) {
+                if (!structure.getValue().isJsonObject()
+                        || !structure.getValue().getAsJsonObject().has("recipes")) {
+                    continue;
+                }
+                for (JsonElement el : structure.getValue().getAsJsonObject().getAsJsonArray("recipes")) {
+                    JsonObject recipe = el.getAsJsonObject();
+                    if (!recipe.has("in") || !recipe.has("out")) {
+                        continue;
+                    }
+                    edges.add(new Edge("megastructure:" + structure.getKey(),
+                            List.of(new Counted(canonicalLooseRef(recipe.get("in").getAsString()),
+                                    Math.max(1, recipe.get("cost").getAsInt()))),
+                            List.of(new Counted(canonicalLooseRef(recipe.get("out").getAsString()), 1)),
+                            0, 0, 100));
+                }
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Pacing report could not read horizons/structures.json", e);
+        }
+    }
+
+    private static void addWorkbenchRecipes(List<Edge> edges) {
+        if (SlimefunData.items == null) {
+            return;
+        }
+        for (var item : SlimefunData.items.entrySet()) {
+            if (!item.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject def = item.getValue().getAsJsonObject();
+            for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                if (!def.has(field) || !def.get(field).isJsonObject()) {
+                    continue;
+                }
+                JsonObject book = def.getAsJsonObject(field);
+                if (!book.has("key") || !book.has("recipes")) {
+                    continue;
+                }
+                JsonObject key = book.getAsJsonObject("key");
+                for (var recipe : book.getAsJsonObject("recipes").entrySet()) {
+                    List<Counted> inputs = new ArrayList<>();
+                    for (char c : recipe.getValue().getAsString().toCharArray()) {
+                        JsonElement ref = key.get(String.valueOf(c));
+                        if (ref == null) {
+                            continue;
+                        }
+                        String input = explicitRef(ref.getAsString());
+                        if (input != null) {
+                            inputs.add(new Counted(input, 1));
+                        }
+                    }
+                    if (!inputs.isEmpty()) {
+                        inputs.addAll(progressionGateInputs(item.getKey()));
+                        edges.add(new Edge(field, List.copyOf(inputs),
+                                List.of(new Counted(canonicalLooseRef(recipe.getKey()), 1)), 0, 0, 100));
+                    }
+                }
+            }
+        }
+    }
+
+    /** Data-driven Singularity Constructor recipes live outside machineRecipes:
+     *  one singularity costs the configured number of input items. At speed 1
+     *  the constructor consumes one item per half-second tick; the Infinity
+     *  Constructor consumes 64. Cheapest selection naturally prefers the faster
+     *  machine when resource cost ties. */
+    private static void addSingularityRecipes(List<Edge> edges) {
+        for (var material : InfinityExpansionMechanics.singularityMaterials().values()) {
+            String input = material.input().contains(":")
+                    ? vanillaRef(material.input()) : canonicalLooseRef(material.input());
+            String output = canonicalLooseRef(material.name() + "_SINGULARITY");
+            for (String machine : new String[] {"SINGULARITY_CONSTRUCTOR", "INFINITY_CONSTRUCTOR"}) {
+                var cfg = com.slimefun.fabric.electric.Electric.machine(machine);
+                if (cfg == null) {
+                    continue;
+                }
+                double ticks = Math.ceil(material.cost() / (double) Math.max(1, cfg.speed()));
+                double seconds = ticks * 0.5;
+                List<Counted> inputs = new ArrayList<>();
+                inputs.add(new Counted(input, material.cost()));
+                inputs.addAll(progressionGateInputs(machine));
+                edges.add(new Edge("machine:" + machine,
+                        List.copyOf(inputs),
+                        List.of(new Counted(output, 1)),
+                        seconds, cfg.energy() * ticks, 100));
+            }
+        }
+    }
+
+    /** SlimeChem's dissolver reverses combiner recipes at runtime: one molecule
+     *  is consumed and one uniformly chosen distinct constituent is emitted. The
+     *  recipe table contains only one example row per molecule, so model the real
+     *  fan-out here instead of treating that example as deterministic. */
+    private static void addChemistryDissolution(List<Edge> edges) {
+        if (SlimefunData.recipes == null) {
+            return;
+        }
+        var cfg = com.slimefun.fabric.electric.Electric.machine("CHEMICAL_DISSOLVER");
+        double seconds = cfg == null ? 0.5 : 0.5 / Math.max(1, cfg.speed());
+        double energy = cfg == null ? 0 : cfg.energy() * seconds * 2;
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            if (!"CHEMICAL_COMBINER".equals(recipe.has("type") ? recipe.get("type").getAsString() : "")
+                    || !recipe.has("grid") || !recipe.has("out")) {
+                continue;
+            }
+            Counted molecule = outputCounted(recipe.get("out"), recipe, "out");
+            if (molecule == null) {
+                continue;
+            }
+            Map<String, Integer> constituents = new LinkedHashMap<>();
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                Counted input = typedCounted(cell);
+                if (input != null) {
+                    constituents.putIfAbsent(input.ref(), Math.max(1, input.count()));
+                }
+            }
+            if (constituents.isEmpty()) {
+                continue;
+            }
+            int chance = Math.max(1, (int) Math.round(100.0 / constituents.size()));
+            for (var constituent : constituents.entrySet()) {
+                edges.add(new Edge("machine:CHEMICAL_DISSOLVER",
+                        List.of(new Counted(molecule.ref(), 1)),
+                        List.of(new Counted(constituent.getKey(), constituent.getValue())),
+                        seconds, energy, chance));
+            }
+        }
+    }
+
+    /** SlimeChem RTGs convert one radioactive isotope into its data-driven decay
+     *  product after the configured tick count. The RTG is a generator, so the
+     *  conversion itself has time but no consumed energy cost. */
+    private static void addChemistryDecay(List<Edge> edges) {
+        try (var in = PacingReport.class.getResourceAsStream("/slimefun/addons/slimechem.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("chemistry") || !root.getAsJsonObject("chemistry").has("isotopes")) {
+                return;
+            }
+            for (var entry : root.getAsJsonObject("chemistry").getAsJsonObject("isotopes").entrySet()) {
+                JsonObject isotope = entry.getValue().getAsJsonObject();
+                if (!isotope.has("product")) {
+                    continue;
+                }
+                double seconds = Math.max(1, isotope.get("ticks").getAsInt()) / 20.0;
+                List<Counted> outputs = new ArrayList<>();
+                outputs.add(new Counted(canonicalLooseRef(isotope.get("product").getAsString()), 1));
+                // RTG_2 captures the upstream decay particles as by-products. They
+                // matter to progression: neutron capture is the practical route to
+                // heavy hydrogen isotopes.
+                if (isotope.has("particles")) {
+                    for (JsonElement particle : isotope.getAsJsonArray("particles")) {
+                        JsonObject p = particle.getAsJsonObject();
+                        outputs.add(new Counted(canonicalLooseRef(p.get("sf").getAsString()),
+                                Math.max(1, p.has("count") ? p.get("count").getAsInt() : 1)));
+                    }
+                }
+                edges.add(new Edge("rtg-decay",
+                        List.of(new Counted(canonicalLooseRef(entry.getKey()), 1)),
+                        List.copyOf(outputs), seconds, 0, 100));
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Pacing report could not read SlimeChem decay data", e);
+        }
+    }
+
+    /** Acquisition sources implemented as mechanics rather than recipe-table rows.
+     *  Quirps are generated over time by the Quirp Oscillator; condensed souls and
+     *  filled soul jars are kill/drop acquisitions. Counting one raw unit avoids
+     *  treating these real world interactions as free while keeping them in the
+     *  explicitly requested vanilla/GEO/drop input model. */
+    private static void addSpecialAcquisitionLeaves(Map<String, String> leafKinds) {
+        for (String id : new String[] {"QUIRP_UP", "QUIRP_DOWN", "QUIRP_LEFT", "QUIRP_RIGHT"}) {
+            leafKinds.putIfAbsent(canonicalLooseRef(id), "generated");
+        }
+        leafKinds.putIfAbsent(canonicalLooseRef("AV_CONDENSED_SOUL"), "drop");
+        if (SlimefunData.items != null) {
+            for (String id : SlimefunData.items.keySet()) {
+                if (id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
+                    leafKinds.putIfAbsent(canonicalLooseRef(id), "drop");
+                }
+            }
+        }
+    }
+
+    private static void addGeoLeaves(Map<String, String> leafKinds) {
+        for (var resource : com.slimefun.fabric.gps.GeoResources.all().values()) {
+            leafKinds.putIfAbsent(canonicalLooseRef(resource.itemId()), "geo");
+        }
+        try (var in = PacingReport.class.getResourceAsStream("/slimefun/geo_resources.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (String key : root.keySet()) {
+                leafKinds.putIfAbsent(canonicalLooseRef(root.getAsJsonObject(key).get("item").getAsString()),
+                        "geo");
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Pacing report could not read geo_resources.json", e);
+        }
+    }
+
+    /** The smallest seal gate common to every craftable producer of a machine.
+     *  Machine ownership is capital infrastructure rather than a consumed input;
+     *  recording only its progression gate keeps machine recipes ordered without
+     *  charging the whole machine for every craft. If any producer is ungated,
+     *  the machine is ungated for pacing purposes. */
+    private static List<Counted> progressionGateInputs(String machine) {
+        if (SlimefunData.recipes == null) {
+            return List.of();
+        }
+        boolean sawProducer = false;
+        int easiestTier = Integer.MAX_VALUE;
+        String easiest = null;
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            if (!recipe.has("out") || !recipe.get("out").isJsonPrimitive()
+                    || !machine.equals(recipe.get("out").getAsString()) || !recipe.has("grid")
+                    || (recipe.has("guideOnly") && recipe.get("guideOnly").getAsBoolean())) {
+                continue;
+            }
+            sawProducer = true;
+            int highestTier = -1;
+            String highest = null;
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                Counted input = typedCounted(cell);
+                if (input != null && isCatalyst(input.ref())) {
+                    String id = input.ref().substring(3);
+                    int tier = Ingredient.sealTier(id);
+                    if (tier > highestTier) {
+                        highestTier = tier;
+                        highest = id;
+                    }
+                }
+            }
+            if (highest == null) {
+                return List.of();
+            }
+            if (highestTier < easiestTier) {
+                easiestTier = highestTier;
+                easiest = highest;
+            }
+        }
+        return sawProducer && easiest != null
+                ? List.of(new Counted(canonicalLooseRef(easiest), 1)) : List.of();
+    }
+
+    private static boolean isElectricMachine(String type) {
+        return SlimefunData.electric != null && SlimefunData.electric.has("machineConfig")
+                && SlimefunData.electric.getAsJsonObject("machineConfig").has(type);
+    }
+
+    private static Counted typedCounted(JsonElement element) {
+        if (!element.isJsonObject()) {
+            return null;
+        }
+        JsonObject object = element.getAsJsonObject();
+        String ref = null;
+        if (object.has("sf")) {
+            ref = "sf:" + object.get("sf").getAsString();
+        } else if (object.has("item")) {
+            ref = vanillaRef(object.get("item").getAsString());
+        }
+        return ref == null ? null : new Counted(canonicalLooseRef(ref),
+                Math.max(1, object.has("count") ? object.get("count").getAsInt() : 1));
+    }
+
+    private static Counted outputCounted(JsonElement element, JsonObject recipe, String field) {
+        if (element.isJsonPrimitive()) {
+            int count = "out".equals(field) && recipe.has("outCount") ? recipe.get("outCount").getAsInt() : 1;
+            return new Counted("sf:" + element.getAsString(), Math.max(1, count));
+        }
+        if (!element.isJsonObject()) {
+            return null;
+        }
+        Counted counted = typedCounted(element);
+        if (counted != null || !"out".equals(field)) {
+            return counted;
+        }
+        return null;
+    }
+
+    private static String ingredientRef(Ingredient ingredient) {
+        if (ingredient.sfId() != null) {
+            return canonicalLooseRef("sf:" + ingredient.sfId());
+        }
+        var id = BuiltInRegistries.ITEM.getKey(ingredient.item());
+        return id == null ? null : "mc:" + id;
+    }
+
+    /** Explicit workbench key references use minecraft: for vanilla and bare ids for sf items. */
+    private static String explicitRef(String ref) {
+        if (ref.startsWith("minecraft:")) {
+            return "mc:" + ref.toLowerCase(Locale.ROOT);
+        }
+        return canonicalLooseRef(ref);
+    }
+
+    /** Loose data reference: existing sf ids win; otherwise vanilla ids are namespaced. */
+    private static String canonicalLooseRef(String ref) {
+        if (ref.startsWith("sf:") || ref.startsWith("mc:")) {
+            if (ref.startsWith("sf:") && SlimefunItems.get(ref.substring(3)) == null) {
+                return vanillaRef(ref.substring(3));
+            }
+            return ref;
+        }
+        if (SlimefunItems.get(ref) != null) {
+            return "sf:" + ref;
+        }
+        return vanillaRef(ref);
+    }
+
+    private static String vanillaRef(String ref) {
+        String normalized = ref.toLowerCase(Locale.ROOT);
+        if (!normalized.contains(":")) {
+            normalized = "minecraft:" + normalized;
+        }
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(normalized));
+        return item == null ? "mc:" + normalized : "mc:" + BuiltInRegistries.ITEM.getKey(item);
+    }
+
+    private static boolean isDropType(String type) {
+        return type.contains("DROP") || type.startsWith("GEO") || type.startsWith("HARVEST")
+                || type.contains("FISHING") || "BREAKING_GRASS".equals(type)
+                || "METEOR_ATTRACTOR".equals(type) || "BUCKETING".equals(type);
+    }
+
+    private static String markdown(Report report, Config config, Graph graph) {
+        StringBuilder out = new StringBuilder();
+        out.append("# Horizons progression pacing audit\n\n");
+        out.append("Cost model: vanilla items, GEO resources, drops and empty-input generated ");
+        out.append("outputs are raw acquisition units. Consumed recipe inputs are flattened by count ");
+        out.append("through the cheapest finite real recipe path. Horizons seals are reusable catalysts, ");
+        out.append("so each required seal's acquisition cost is counted once. Machine seconds use ");
+        out.append("`seconds / speed`; energy uses configured draw per half-second Slimefun tick. ");
+        out.append("Megastructure and manual-station processing time is not modeled when the data ");
+        out.append("has no timing source.\n\n");
+        out.append("Step bounds: minimum ").append(format(config.minStepRatio()))
+                .append("x, maximum ").append(format(config.maxStepRatio())).append("x.\n\n");
+        out.append("| Milestone | Progression cost | Raw units | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
+        out.append("|---|---:|---:|---:|---:|---:|---:|---|\n");
+        for (Row row : report.rows()) {
+            out.append("| `").append(row.id()).append("` | ")
+                    .append(format(row.progressionCost())).append(" | ")
+                    .append(format(row.rawUnits())).append(" | ")
+                    .append(row.stepRatio() == null ? "—" : format(row.stepRatio()) + "x").append(" | ")
+                    .append(row.depth() >= Integer.MAX_VALUE / 4 ? "—" : row.depth()).append(" | ")
+                    .append(format(row.machineSeconds())).append(" | ")
+                    .append(format(row.energy())).append(" | ")
+                    .append(topInputs(row.rawInputs())).append(" |\n");
+        }
+        out.append('\n');
+        if (report.violations().isEmpty()) {
+            out.append("Curve check: **pass** — every consecutive step is monotonic and inside the configured bounds.\n");
+        } else {
+            out.append("Curve check: **fail**\n\n");
+            for (String violation : report.violations()) {
+                out.append("- ").append(violation).append('\n');
+            }
+        }
+        out.append("\n## Resolution diagnostics\n\n");
+        for (Row row : report.rows()) {
+            if (row.progressionCost() < INFINITE / 2) {
+                continue;
+            }
+            out.append("- `").append(row.id()).append("`: ").append(inputDiagnostics(row.id(), graph))
+                    .append("; unresolved prerequisites ").append(unresolvedPrerequisites(
+                            canonicalLooseRef(row.id()), graph, 18))
+                    .append("; dependency cycle ").append(dependencyCycle(
+                            canonicalLooseRef(row.id()), graph)).append('\n');
+        }
+        out.append("\n_Note: the Infinity Expansion item id is `INFINITE_INGOT` (the upstream spelling), ");
+        out.append("not `INFINITY_INGOT`._\n");
+        return out.toString();
+    }
+
+    private static List<String> dependencyCycle(String ref, Graph graph) {
+        return findCycle(ref, graph, new ArrayList<>(), new HashSet<>());
+    }
+
+    private static List<String> findCycle(String ref, Graph graph, List<String> path,
+            Set<String> visiting) {
+        if (graph.cost(ref).finite()) {
+            return List.of();
+        }
+        int prior = path.indexOf(ref);
+        if (prior >= 0) {
+            List<String> cycle = new ArrayList<>(path.subList(prior, path.size()));
+            cycle.add(ref);
+            return cycle.stream().map(PacingReport::displayRef).toList();
+        }
+        if (!visiting.add(ref)) {
+            return List.of();
+        }
+        path.add(ref);
+        for (Edge edge : graph.producers().getOrDefault(ref, List.of())) {
+            for (Counted input : edge.inputs()) {
+                if (!isCatalyst(input.ref()) && !graph.cost(input.ref()).finite()) {
+                    List<String> cycle = findCycle(input.ref(), graph, path, visiting);
+                    if (!cycle.isEmpty()) {
+                        return cycle;
+                    }
+                }
+            }
+        }
+        path.remove(path.size() - 1);
+        visiting.remove(ref);
+        return List.of();
+    }
+
+    private static Set<String> unresolvedPrerequisites(String ref, Graph graph, int limit) {
+        Set<String> out = new LinkedHashSet<>();
+        collectUnresolved(ref, graph, out, new HashSet<>(), limit);
+        return out;
+    }
+
+    private static void collectUnresolved(String ref, Graph graph, Set<String> out,
+            Set<String> visiting, int limit) {
+        if (out.size() >= limit || graph.cost(ref).finite() || !visiting.add(ref)) {
+            return;
+        }
+        List<Edge> producers = graph.producers().getOrDefault(ref, List.of());
+        if (producers.isEmpty()) {
+            out.add(displayRef(ref));
+        } else {
+            for (Edge edge : producers) {
+                for (Counted input : edge.inputs()) {
+                    if (!isCatalyst(input.ref()) && !graph.cost(input.ref()).finite()) {
+                        collectUnresolved(input.ref(), graph, out, visiting, limit);
+                    }
+                }
+            }
+        }
+        visiting.remove(ref);
+    }
+
+    private static String inputDiagnostics(String id, Graph graph) {
+        List<String> parts = new ArrayList<>();
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            if (!recipe.has("out") || !recipe.get("out").isJsonPrimitive()
+                    || !id.equals(recipe.get("out").getAsString()) || !recipe.has("grid")) {
+                continue;
+            }
+            List<String> missing = new ArrayList<>();
+            List<String> present = new ArrayList<>();
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                Counted input = typedCounted(cell);
+                if (input == null || isCatalyst(input.ref())) {
+                    continue;
+                }
+                Cost cost = graph.cost(input.ref());
+                String label = displayRef(input.ref());
+                if (!cost.finite()) {
+                    label += "(producers=" + graph.producers().getOrDefault(input.ref(), List.of()).size();
+                    List<Edge> producers = graph.producers().getOrDefault(input.ref(), List.of());
+                    if (!producers.isEmpty()) {
+                        label += ": " + producers.stream().map(edge -> edge.type() + "<-" + edge.inputs().stream()
+                                .map(counted -> displayRef(counted.ref()) + "x" + counted.count())
+                                .toList()).toList();
+                    }
+                    label += ")";
+                }
+                (cost.finite() ? present : missing).add(label);
+            }
+            parts.add("missing " + (missing.isEmpty() ? "none" : missing)
+                    + ", finite " + (present.isEmpty() ? "none" : present));
+        }
+        return parts.isEmpty() ? "no grid producer found" : String.join("; ", parts);
+    }
+
+    private static String topInputs(Map<String, Double> raw) {
+        return raw.entrySet().stream()
+                .sorted(Map.Entry.<String, Double>comparingByValue().reversed())
+                .limit(5)
+                .map(e -> "`" + e.getKey() + "`×" + format(e.getValue()))
+                .reduce((a, b) -> a + ", " + b)
+                .orElse("—");
+    }
+
+    private static String displayRef(String ref) {
+        int colon = ref.indexOf(':');
+        return colon >= 0 ? ref.substring(colon + 1) : ref;
+    }
+
+    private static String format(double value) {
+        if (!Double.isFinite(value) || value >= INFINITE / 2) {
+            return "∞";
+        }
+        if (Math.abs(value) >= 100) {
+            return String.format(Locale.ROOT, "%.0f", value);
+        }
+        if (Math.abs(value) >= 10) {
+            return String.format(Locale.ROOT, "%.1f", value);
+        }
+        return String.format(Locale.ROOT, "%.2f", value);
+    }
+}

@@ -341,7 +341,7 @@
    "type": "ENHANCED_CRAFTING_TABLE",
    "grid": [
     {
-     "sf": "HZ_SEAL_VERDANT",
+     "sf": "HZ_SEAL_CURRENT",
      "count": 1
     },
     {
@@ -2050,6 +2050,43 @@
    ]
   }
  ],
- "add": [],
+ "add": [
+  {
+   "type": "CHEMICAL_COMBINER",
+   "group": "horizons_calibration",
+   "out": "NEUTRON",
+   "outCount": 1,
+   "seconds": 20,
+   "grid": [
+    { "sf": "ELEMENT_HYDROGEN", "count": 1 },
+    { "sf": "ELECTRON", "count": 1 },
+    null, null, null, null, null, null, null
+   ]
+  },
+  {
+   "type": "CHEMICAL_COMBINER",
+   "group": "horizons_calibration",
+   "out": "ISOTOPE_HYDROGEN_2",
+   "outCount": 1,
+   "seconds": 12,
+   "grid": [
+    { "sf": "ELEMENT_HYDROGEN", "count": 1 },
+    { "sf": "NEUTRON", "count": 1 },
+    null, null, null, null, null, null, null
+   ]
+  },
+  {
+   "type": "CHEMICAL_COMBINER",
+   "group": "horizons_calibration",
+   "out": "ISOTOPE_HYDROGEN_3",
+   "outCount": 1,
+   "seconds": 12,
+   "grid": [
+    { "sf": "ISOTOPE_HYDROGEN_2", "count": 1 },
+    { "sf": "NEUTRON", "count": 1 },
+    null, null, null, null, null, null, null
+   ]
+  }
+ ],
  "guideOnly": []
 }

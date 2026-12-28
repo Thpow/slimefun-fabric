@@ -47,6 +47,7 @@ fabricApi {
 loom.runs.getByName("gameTest") {
 	vmArg "-XX:+UseParallelGC"
 	vmArg "-Dslimefun.gametest=true"
+	vmArg "-Dslimefun.buildDir=${layout.buildDirectory.get().asFile.absolutePath}"
 }
 
 // fabric's gametest harness deletes the entire run dir every build, forcing
