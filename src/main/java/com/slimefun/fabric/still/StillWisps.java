@@ -5,7 +5,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,15 +22,14 @@ import org.joml.Vector3f;
 /**
  * Ephemeral steam wisps left by a flawless rank-4 tea ceremony. The wisps are
  * ordinary item-display entities (snowball puffs arranged as an ascending
- * curl), never block or item state. They live for four seconds and carry their
- * expiry in an entity tag so chunk reloads cannot orphan them permanently.
+ * curl), never block or item state. They live for four seconds and are
+ * non-persistent, so chunk unloads and restarts cannot orphan them permanently.
  */
 public final class StillWisps {
 
     private StillWisps() {}
 
     static final String TAG = "sf_still_wisp";
-    private static final String UNTIL_TAG = "sf_still_wisp_until;";
     private static final long LIFETIME_TICKS = 80;
     private static final Map<UUID, ActiveWisp> ACTIVE = new HashMap<>();
     private static boolean registered;
@@ -45,7 +43,6 @@ public final class StillWisps {
         }
         registered = true;
         ServerTickEvents.END_SERVER_TICK.register(StillWisps::tick);
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> sweepChunk(level, chunk));
     }
 
     /** Spawns the three-wisp curl above a tea table, replacing any prior curl
@@ -64,7 +61,6 @@ public final class StillWisps {
             float scale = 0.18f - i * 0.025f;
             Display.ItemDisplay display = newDisplay(level, x, y, z, angle, scale);
             display.addTag(TAG);
-            display.addTag(UNTIL_TAG + until);
             level.addFreshEntity(display);
             // client-side scale-in: spawn small, then keyframe to the final puff
             display.setTransformationInterpolationDelay(0);
@@ -84,7 +80,12 @@ public final class StillWisps {
             double x, double y, double z, double angle, float scale) {
         EntityType<Display.ItemDisplay> type = (EntityType<Display.ItemDisplay>) (EntityType<?>)
                 BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("item_display"));
-        Display.ItemDisplay display = new Display.ItemDisplay(type, level);
+        Display.ItemDisplay display = new Display.ItemDisplay(type, level) {
+            @Override
+            public boolean shouldBeSaved() {
+                return false;
+            }
+        };
         display.getSlot(0).set(new ItemStack(Items.SNOWBALL));
         display.snapTo(x, y, z);
         display.setNoGravity(true);
@@ -132,37 +133,6 @@ public final class StillWisps {
         }
     }
 
-    /** Re-registers or discards tagged wisps whose chunk was unloaded across
-     *  their expiry. This keeps the cosmetic entity bounded across restarts. */
-    private static void sweepChunk(ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
-        long now = level.getGameTime();
-        int chunkX = chunk.getPos().x();
-        int chunkZ = chunk.getPos().z();
-        AABB box = new AABB(chunkX * 16, level.getMinY(), chunkZ * 16,
-                chunkX * 16 + 16, level.getMaxY(), chunkZ * 16 + 16);
-        String dim = level.dimension().identifier().toString();
-        for (Display.ItemDisplay display : level.getEntitiesOfClass(Display.ItemDisplay.class, box,
-                entity -> entity.entityTags().contains(TAG))) {
-            long until = Long.MIN_VALUE;
-            for (String tag : display.entityTags()) {
-                if (tag.startsWith(UNTIL_TAG)) {
-                    try {
-                        until = Long.parseLong(tag.substring(UNTIL_TAG.length()));
-                    } catch (NumberFormatException malformed) {
-                        until = Long.MIN_VALUE;
-                    }
-                    break;
-                }
-            }
-            if (until <= now) {
-                ACTIVE.remove(display.getUUID());
-                display.discard();
-            } else {
-                ACTIVE.putIfAbsent(display.getUUID(), new ActiveWisp(dim, display.getUUID(), until));
-            }
-        }
-    }
-
     private static ServerLevel levelFor(MinecraftServer server, String dim) {
         for (ServerLevel level : server.getAllLevels()) {
             if (level.dimension().identifier().toString().equals(dim)) {
@@ -172,10 +142,10 @@ public final class StillWisps {
         return null;
     }
 
-    /** Number of live tagged wisps in a small box; package-visible for tests. */
+    /** Number of live non-persistent tagged wisps in a small box; package-visible for tests. */
     static int countNearby(ServerLevel level, BlockPos table) {
         return level.getEntitiesOfClass(Display.ItemDisplay.class,
                 new AABB(table).inflate(2.0, 2.0, 2.0),
-                entity -> entity.entityTags().contains(TAG)).size();
+                entity -> entity.entityTags().contains(TAG) && !entity.shouldBeSaved()).size();
     }
 }
