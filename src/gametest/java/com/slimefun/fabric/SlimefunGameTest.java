@@ -26127,6 +26127,19 @@ public final class SlimefunGameTest {
                 new BlockPos(2300, 0, 2300), 128_000_000_000L);
     }
 
+    /** The first Genesis-capable regulator must not itself cost the reward it
+     *  is needed to earn; otherwise fresh survival progression deadlocks. */
+    @GameTest(maxTicks = 20)
+    public void tier7RegulatorIsCraftableBeforeFirstGenesisSeed(GameTestHelper helper) {
+        var recipes = com.slimefun.fabric.guide.GuideGui.recipesFor("HZ_REGULATOR_T7");
+        helper.assertValueEqual(recipes.size(), 1, "the tier-7 regulator should have one real crafting recipe");
+        for (var ingredient : recipes.getFirst().grid()) {
+            helper.assertFalse(ingredient != null && "HZ_GENESIS_SEED".equals(ingredient.sfId()),
+                    "the first Genesis-capable regulator must not cost a Genesis Seed");
+        }
+        helper.succeed();
+    }
+
     /** Genesis is a real network load: an active World Engine draws exactly
      *  8G J from available capacitor charge before ordinary machine filling. */
     @GameTest(maxTicks = 40)
