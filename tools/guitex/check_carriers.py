@@ -55,6 +55,18 @@ def main():
                 mismatches.append(f"{state}: expected {expected}, got {actual}")
             elif f"assets/slimefun/models/block/{machine.lower()}.json" not in files:
                 mismatches.append(f"{state}: model {expected} missing from pack")
+            # powered=true running variant must map to the _on model, which
+            # must exist in the pack along with its animated front strip
+            on_state = f"instrument={instrument},note={note},powered=true"
+            states.add(on_state)
+            on_expected = f"slimefun:block/{machine.lower()}_on"
+            on_actual = variants.get(on_state, {}).get("model")
+            if on_actual != on_expected:
+                mismatches.append(f"{on_state}: expected {on_expected}, got {on_actual}")
+            elif f"assets/slimefun/models/block/{machine.lower()}_on.json" not in files:
+                mismatches.append(f"{on_state}: model {on_expected} missing from pack")
+            elif f"assets/slimefun/textures/block/{machine.lower()}_front_on.png" not in files:
+                mismatches.append(f"{on_state}: running strip for {machine} missing from pack")
 
     print(f"Embedded pack carriers: {len(carriers) - len(mismatches)}/{len(carriers)} matched")
     if mismatches:
