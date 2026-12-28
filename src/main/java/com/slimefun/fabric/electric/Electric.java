@@ -554,7 +554,9 @@ public final class Electric {
                 } else if ("GF_ASSEMBLY_TABLE".equals(id)) {
                     // Upstream Galactifun uses a manual six-row assembly grid;
                     // the abbreviated electric recipes are guide thumbnails only.
-                    com.slimefun.fabric.GalactifunAssembly.open(player, key, id);
+                    if (!SlimefunItems.disabledFor(level.getServer(), id)) {
+                        com.slimefun.fabric.GalactifunAssembly.open(player, key, id);
+                    }
                 } else if (FluffyElectric.owns(id)) {
                     FluffyElectric.open((net.minecraft.server.level.ServerPlayer) player, key, id);
                 } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
