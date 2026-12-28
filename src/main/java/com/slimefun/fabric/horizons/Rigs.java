@@ -529,10 +529,10 @@ public final class Rigs implements ModInitializer {
             }
             BlockPos pos = new BlockPos(x, Integer.parseInt(parts[2]), z);
             String key = key(level, pos);
-            // machineState (not the OrNull variant) on purpose: automated
-            // placement records the block without state, and the sweep is the
-            // path that attaches its rig on first chunk load
-            CompoundTag state = storage.machineState(key);
+            String rigName = rigFor(entry.getValue());
+            // read-only first: creating state for every decorative block in a
+            // loading chunk would bloat the machine save with empty entries
+            CompoundTag state = storage.machineStateOrNull(key);
             // migration: sanctuaries consecrated before the halo pass, and
             // retargeted cores generally, are driven by the recorded state —
             // the tier composite is derived, never stored, so upgrades apply
@@ -548,10 +548,14 @@ public final class Rigs implements ModInitializer {
                     storage.touchMachines();
                 }
             }
-            String rigName = rigFor(entry.getValue());
-            String recorded = state.getStringOr(KEY, "");
+            String recorded = state != null ? state.getStringOr(KEY, "") : "";
             if (rigName == null && recorded.isEmpty()) {
                 continue;
+            }
+            if (state == null) {
+                // automated placement records the block without state; the
+                // sweep is the path that attaches its rig on first chunk load
+                state = storage.machineState(key);
             }
             if (recorded.isEmpty()) {
                 state.putString(KEY, rigName);
