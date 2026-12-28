@@ -1745,6 +1745,53 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A saved job follows its recipe when a data update reorders the machine list. */
+    @GameTest(maxTicks = 40)
+    public void electricSmelteryResumesFingerprintedJobAfterRecipeReorder(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "ELECTRIC_SMELTERY");
+        var state = storage.machineState(key);
+        state.remove("in");
+        state.putInt("active", -1);
+
+        var recipes = Electric.recipesFor("ELECTRIC_SMELTERY");
+        int starsteelIndex = -1;
+        for (int i = 0; i < recipes.size(); i++) {
+            if ("HZ_STARSTEEL_INGOT".equals(recipes.get(i).out().getFirst().sfId())) {
+                starsteelIndex = i;
+                break;
+            }
+        }
+        helper.assertTrue(starsteelIndex > 0, "starsteel must be present after another smeltery recipe");
+        var recipe = recipes.get(starsteelIndex);
+        var in = new net.minecraft.nbt.ListTag();
+        for (Ingredient input : recipe.in()) {
+            in.add(Electric.encodeStack(input.stack()));
+        }
+        state.put("in", in);
+        Electric.tickMachine(storage, level, key, "ELECTRIC_SMELTERY", Electric.machine("ELECTRIC_SMELTERY"));
+        helper.assertTrue(state.getIntOr("active", -1) == starsteelIndex,
+                "starsteel job should start at its current recipe index");
+        helper.assertTrue(!state.getStringOr("recipe_fingerprint", "").isEmpty(),
+                "started jobs must record their recipe identity");
+
+        state.putInt("active", 0);
+        state.putInt("progress", recipe.seconds() * 2 - 1);
+        Electric.tickMachine(storage, level, key, "ELECTRIC_SMELTERY", Electric.machine("ELECTRIC_SMELTERY"));
+        var out = state.getListOrEmpty("out");
+        boolean starsteel = false;
+        for (int i = 0; i < out.size(); i++) {
+            starsteel |= "HZ_STARSTEEL_INGOT".equals(SlimefunItems.idOf(
+                    Electric.decodeStack(out.getCompoundOrEmpty(i))));
+        }
+        helper.assertTrue(starsteel, "a reordered saved job must complete as starsteel, not the recipe now at index 0");
+        storage.removeBlock(dim, helper.absolutePos(new BlockPos(1, 1, 1)).getX(),
+                helper.absolutePos(new BlockPos(1, 1, 1)).getY(), helper.absolutePos(new BlockPos(1, 1, 1)).getZ());
+        helper.succeed();
+    }
+
     /** Repeated recipe entries are satisfied by one stack that is large enough. */
     @GameTest(maxTicks = 40)
     public void electricRepeatedIngredientsShareAStack(GameTestHelper helper) {
