@@ -1120,6 +1120,24 @@ public final class Electric {
                 return 0;
             }
         }
+        if ("HZZeroPointModule".equals(g.kind())) {
+            // Horizons ZPMs are fuel-free while charged, decay after a long run,
+            // and are rebuilt in place with one qubit rather than burning continuously.
+            long zpmCharge = storage.charge(pos);
+            if (g.capacity() - zpmCharge < g.production()) {
+                return 0;
+            }
+            int decay = state.getIntOr("zpm_decay", 0);
+            if (decay >= 4096) {
+                Fuel rebuild = findFuel(state, id);
+                if (rebuild == null) {
+                    return 0;
+                }
+                decay = 0;
+            }
+            state.putInt("zpm_decay", decay + 1);
+            return g.production();
+        }
         if ("HZPenroseEngine".equals(g.kind()) && !state.getBooleanOr("hz_formed", false)) {
             return 0; // the controller only generates while the megastructure shell is formed
         }

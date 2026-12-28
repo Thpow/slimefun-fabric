@@ -24968,6 +24968,34 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Zero-Point Modules follow the tier-5 design: passive generation while
+     *  charged, decay, then an in-place rebuild consuming exactly one qubit. */
+    @GameTest(maxTicks = 40)
+    public void zeroPointModuleDecaysAndRebuildsWithQubit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 4, 2));
+        placeHorizonsBlock(helper, st, dim, pos, "HZ_ZERO_POINT_MODULE");
+        String key = Electric.posKey(dim, pos);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_ZERO_POINT_MODULE"),
+                512_000_000L, "charged ZPM should generate without fuel");
+
+        st.machineState(key).putInt("zpm_decay", 4096);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_ZERO_POINT_MODULE"),
+                0L, "decayed ZPM without a qubit should stop");
+        var input = new net.minecraft.nbt.ListTag();
+        input.add(Electric.encodeStack(SlimefunItems.stack("HZ_QUBIT")));
+        st.machineState(key).put("in", input);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_ZERO_POINT_MODULE"),
+                512_000_000L, "a qubit should rebuild the decayed ZPM");
+        helper.assertTrue(st.machineState(key).getListOrEmpty("in").isEmpty()
+                || Electric.decodeStack(st.machineState(key).getListOrEmpty("in")
+                        .getCompoundOrEmpty(0)).isEmpty(),
+                "the rebuild must consume the qubit");
+        helper.succeed();
+    }
+
     /** Frontier mechanic: solar sails in Earth-orbit rocket cargo are consumed
      *  into the launching player's persistent swarm while ordinary cargo lands. */
     @GameTest(maxTicks = 100)
@@ -25016,6 +25044,27 @@ public final class SlimefunGameTest {
         }
         helper.assertFalse(sailLanded, "deployed sails must not remain in the landing chest");
         helper.assertTrue(methaneLanded, "ordinary cargo must still land in Earth orbit");
+        helper.succeed();
+    }
+
+    /** Space Elevator frontier travel uses the real orbital-arrival core: with no
+     *  surface in the column it creates only a vanilla dock and places the player on it. */
+    @GameTest(maxTicks = 60)
+    public void spaceElevatorTravelBuildsOrbitalDockWhenNoSurfaceExists(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = survivalPlayerInLevel(helper);
+        BlockPos origin = helper.absolutePos(new BlockPos(3, 5, 3));
+        for (int y = level.getMinY(); y < level.getMaxY(); y++) {
+            level.setBlockAndUpdate(new BlockPos(origin.getX(), y, origin.getZ()),
+                    Blocks.AIR.defaultBlockState());
+        }
+        com.slimefun.fabric.horizons.Megastructures.travelToOrbit(player, origin, level);
+        helper.assertTrue(Math.abs(player.getX() - (origin.getX() + 0.5)) < 0.01
+                && Math.abs(player.getY() - 81.0) < 0.01
+                && Math.abs(player.getZ() - (origin.getZ() + 0.5)) < 0.01,
+                "player should arrive on the orbital dock, got " + player.position());
+        helper.assertTrue(level.getBlockState(new BlockPos(origin.getX(), 80, origin.getZ()))
+                .is(Blocks.POLISHED_BLACKSTONE), "empty orbital columns receive a vanilla dock block");
         helper.succeed();
     }
 

@@ -378,8 +378,10 @@ public final class Megastructures implements ModInitializer {
         ItemStack held = player.getItemInHand(hand);
 
         if (held.isEmpty()) {
-            validateAndUpdate(level, pos, s);
-            if (!player.isCrouching()) {
+            boolean formed = validateAndUpdate(level, pos, s);
+            if (player.isCrouching() && "HZ_ELEVATOR".equals(s.key())) {
+                useElevatorTravel(player, level, pos, formed);
+            } else if (!player.isCrouching()) {
                 projectGhostPreview(player, level, pos, s);
             }
             return InteractionResult.SUCCESS_SERVER;
@@ -409,6 +411,67 @@ public final class Megastructures implements ModInitializer {
                 + recipe.cost() + " " + inputKey));
         level.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.6f, 1.2f);
         return InteractionResult.SUCCESS_SERVER;
+    }
+
+    /** Space Elevator frontier travel: a formed, attuned elevator carries the
+     *  crouch-clicking player to Earth Orbit. If no asteroid or station surface
+     *  exists in the arrival column, the elevator anchors a small vanilla dock
+     *  platform there; the dock is deliberately not valuable casing or loot. */
+    private static void useElevatorTravel(Player player, ServerLevel level, BlockPos pos,
+            boolean formed) {
+        CompoundTag state = SlimefunStorage.get(level.getServer()).machineState(key(level, pos));
+        if (!formed) {
+            player.sendSystemMessage(Component.literal("The Space Elevator is incomplete."));
+            return;
+        }
+        if (!state.getBooleanOr("hz_attuned", false)) {
+            player.sendSystemMessage(Component.literal("The Space Elevator requires attunement first."));
+            return;
+        }
+        if (!(player instanceof ServerPlayer sp)) {
+            return;
+        }
+        var orbitKey = net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION,
+                Identifier.fromNamespaceAndPath("slimefun", "earth_orbit"));
+        ServerLevel orbit = level.getServer().getLevel(orbitKey);
+        if (orbit == null) {
+            player.sendSystemMessage(Component.literal("Earth Orbit is not available on this server."));
+            return;
+        }
+        travelToOrbit(sp, pos, orbit);
+    }
+
+    /** Public for GameTests: the harness cannot instantiate datapack dimensions,
+     *  so tests pass their level while production passes Earth Orbit. */
+    public static void travelToOrbit(ServerPlayer player, BlockPos origin, ServerLevel orbit) {
+        int x = origin.getX();
+        int z = origin.getZ();
+        orbit.getChunkAt(new BlockPos(x, 80, z));
+        int arrivalY = -1;
+        for (int y = orbit.getMaxY() - 1; y > orbit.getMinY() + 4; y--) {
+            BlockPos probe = new BlockPos(x, y, z);
+            if (!orbit.getBlockState(probe).isAir()
+                    && orbit.getBlockState(probe).isSolidRender()
+                    && orbit.getBlockState(probe.above()).isAir()) {
+                arrivalY = y + 1;
+                break;
+            }
+        }
+        if (arrivalY < 0) {
+            arrivalY = 81;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos dock = new BlockPos(x + dx, 80, z + dz);
+                    if (orbit.getBlockState(dock).isAir()) {
+                        orbit.setBlockAndUpdate(dock, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+                    }
+                }
+            }
+        }
+        player.teleportTo(orbit, x + 0.5, arrivalY, z + 0.5,
+                java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        player.sendSystemMessage(Component.literal("Space Elevator: arrived in Earth Orbit."));
     }
 
     private static Recipe findRecipe(Structure s, String inputKey) {
