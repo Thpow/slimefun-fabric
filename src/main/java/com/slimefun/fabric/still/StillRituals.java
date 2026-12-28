@@ -111,10 +111,23 @@ public final class StillRituals {
             mobId = id.substring("FILLED_".length(), id.length() - "_SOUL_JAR".length())
                     .toLowerCase(java.util.Locale.ROOT);
             jar = true;
-        } else {
+        }
+        net.minecraft.nbt.CompoundTag savedMob = null;
+        if (mobId == null) {
             var data = held.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
-            if (data != null && data.copyTag().contains("captured_entity")) {
-                mobId = data.copyTag().getStringOr("captured_entity", "");
+            if (data != null) {
+                var tag = data.copyTag();
+                if (tag.contains("captured_entity")) {
+                    mobId = tag.getStringOr("captured_entity", "");
+                } else if (tag.contains("mobcapturer_entity")) {
+                    // Mob Capturer eggs carry the full mob NBT — the freed mob
+                    // comes back exactly as it was caught
+                    var saved = tag.getCompound("mobcapturer_entity").orElse(null);
+                    if (saved != null && saved.contains("id")) {
+                        mobId = saved.getStringOr("id", "");
+                        savedMob = saved;
+                    }
+                }
             }
         }
         if (mobId == null || mobId.isEmpty()) {
@@ -127,6 +140,10 @@ public final class StillRituals {
         var entity = type.create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
         if (entity == null) {
             return false;
+        }
+        if (savedMob != null) {
+            entity.load(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, entity.registryAccess(), savedMob));
         }
         entity.snapTo(bowl.getX() + 0.5, bowl.getY() + 1.2, bowl.getZ() + 0.5);
         if (!sl.addFreshEntity(entity)) {
