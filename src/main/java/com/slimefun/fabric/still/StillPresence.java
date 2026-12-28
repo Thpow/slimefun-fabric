@@ -185,11 +185,16 @@ public final class StillPresence {
 
     private static void tickUnbind(ServerPlayer player, int rank) {
         UUID id = player.getUUID();
-        // end an active unbind: back to survival exactly where the form drifted
-        Integer until = unbindUntil.get(id);
-        if (until != null && player.tickCount >= until) {
+        // end an active unbind: back to survival exactly where the form drifted.
+        // the deadline is wall-clock in the player's persistent state so a
+        // relog (which resets tickCount) or a restart (which clears memory)
+        // can never strand anyone in the light form
+        long deadline = storage0(player).still(id).getLongOr("unbindUntil", 0);
+        if (deadline > 0 && System.currentTimeMillis() >= deadline) {
+            long finalDeadline = deadline;
+            storage0(player).stillUpdate(id, still -> still.remove("unbindUntil"));
             unbindUntil.remove(id);
-            if (player.gameMode() != GameType.SURVIVAL) {
+            if (player.gameMode() == GameType.SPECTATOR) {
                 player.setGameMode(GameType.SURVIVAL);
             }
             if (!Boolean.getBoolean("slimefun.gametest") && player.level() instanceof ServerLevel level) {
@@ -226,9 +231,12 @@ public final class StillPresence {
                 presses[0] = presses[1];
                 presses[1] = now;
                 if (presses[0] != 0 && presses[1] - presses[0] < 1000
-                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000) {
+                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000
+                        && player.gameMode() == GameType.SURVIVAL) {
                     unbindCooldown.put(id, now);
                     unbindUntil.put(id, player.tickCount + 200);
+                    SlimefunStorage.get(server).stillUpdate(id, still ->
+                            still.putLong("unbindUntil", now + 10_000));
                     player.setGameMode(GameType.SPECTATOR);
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "§8The body is set down. Ten breaths of light."), true);
@@ -271,6 +279,10 @@ public final class StillPresence {
                         1, 0, 0.01, 0, 0);
             }
         }
+    }
+
+    private static SlimefunStorage storage0(ServerPlayer player) {
+        return SlimefunStorage.get(player.level().getServer());
     }
 
     /** test-visible mirror cooldown setter */
