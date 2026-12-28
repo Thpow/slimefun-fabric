@@ -306,7 +306,7 @@ public final class SlimefunGameTest {
     }
 
     private static ServerboundSignUpdatePacket guideSignUpdate(BlockPos pos, String first, String second) {
-        return new ServerboundSignUpdatePacket(pos, List.of(first, second, "^^^^^^^^^^^^^^^", "Search Slimefun"),
+        return new ServerboundSignUpdatePacket(pos, List.of(first, second, "^^^^^^^^^^^^^^^", "Search Horizons"),
                 SignTextSlot.FRONT);
     }
 
@@ -614,7 +614,7 @@ public final class SlimefunGameTest {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
         GuideGui.open(player);
-        clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("SLIMEFUN CORE"), "core section");
+        clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("Workshop"), "workshop chapter");
         clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("Basic Machines"), "basic machines");
         clickGuideSlot(helper, player, stack -> "OUTPUT_CHEST".equals(SlimefunItems.idOf(stack)), "output chest recipe");
         clickGuideSlot(helper, player, 3);
@@ -657,8 +657,94 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void horizonsGuidePreviewsStudiesAndPersistsShortcuts(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.setGameMode(GameType.SURVIVAL);
+            var storage = SlimefunStorage.get(player.level().getServer());
+            GuideGui.open(player);
+            clickGuideSlot(helper, player, 28);
+            clickGuideSlot(helper, player, stack -> "GOLD_PAN".equals(SlimefunItems.idOf(stack)), "first panning project");
+            var page = guideScreen(helper, player);
+            helper.assertTrue(page.getItem(25).is(Items.EXPERIENCE_BOTTLE), "study is offered on the design");
+            helper.assertTrue(page.getItem(13).is(Items.BOWL), "locked projects show ingredients before purchase");
+            helper.assertFalse(Researches.isUnlocked(player, "GOLD_PAN"), "preview is free and grants no knowledge");
+            clickGuideSlot(helper, player, 6);
+            helper.assertTrue(storage.guidePins(player.getUUID()).contains("GOLD_PAN"), "pinned to saved data");
+            player.closeContainer();
+            GuideGui.disconnect(player);
+            GuideGui.open(player);
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(37)), "GOLD_PAN",
+                    "pinned recipe is available after clearing volatile navigation");
+            clickGuideSlot(helper, player, 37);
+            clickGuideSlot(helper, player, 6);
+            helper.assertTrue(storage.guidePins(player.getUUID()).isEmpty(), "pin can be removed");
+            player.setGameMode(GameType.CREATIVE);
+            clickGuideSlot(helper, player, 25);
+            helper.assertTrue(Researches.isUnlocked(player, "GOLD_PAN"), "a deliberate click purchases the study");
+            helper.assertTrue(guideScreen(helper, player).getItem(25).isEmpty(), "study button clears on unlock");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void horizonsGuideIndexesUsesAndShelves(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            GuideGui.openSearch(player, "#cargo routing", 0, false);
+            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                    stack -> "CARGO_MANAGER".equals(SlimefunItems.idOf(stack))) >= 0, "search by shelf");
+            GuideGui.openSearch(player, "cargo manager", 0, false);
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(10)), "CARGO_MANAGER",
+                    "exact match ranks first");
+            clickGuideSlot(helper, player, 10);
+            clickGuideSlot(helper, player, 7);
+            clickGuideSlot(helper, player, stack -> "NTW_CONTROLLER".equals(SlimefunItems.idOf(stack)), "control network");
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(13)), "CARGO_MANAGER",
+                    "the linked controller really consumes the original machine");
+            clickGuideSlot(helper, player, 0);
+            clickGuideSlot(helper, player, 45);
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "CARGO_MANAGER",
+                    "reverse navigation preserves history");
+            GuideGui.openSearch(player, "FILLED_BLAZE_SOUL_JAR", 0, false);
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(10)), "FILLED_BLAZE_SOUL_JAR",
+                    "stateful items outside recipe groups are searchable");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void horizonsGuideMatchesRealAssemblyCells(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            openGuideDetail(helper, player, "INFINITY_PICKAXE");
+            var screen = guideScreen(helper, player);
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(34)), "INFINITY_FORGE", "forge station");
+            helper.assertTrue(screen.getItem(0).isEmpty(), "the first cell is empty");
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(45)), "VOID_INGOT", "bottom-left cell");
+            clickGuideSlot(helper, player, 2);
+            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "INFINITE_INGOT",
+                    "ingredient inside a full six-wide pattern");
+            clickGuideSlot(helper, player, 0);
+            clickGuideSlot(helper, player, 51);
+            openGuideDetail(helper, player, "GF_ROCKET_TIER_ONE");
+            screen = guideScreen(helper, player);
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(34)), "GF_ASSEMBLY_TABLE", "spacecraft station");
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(47)), "GF_ROCKET_ENGINE",
+                    "the real six-wide station layout takes priority over the abbreviated recipe");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     private static Container guideScreen(GameTestHelper helper, ServerPlayer player) {
-        helper.assertTrue(player.containerMenu instanceof GuideMenu, "expected the Slimefun Guide menu");
+        helper.assertTrue(player.containerMenu instanceof GuideMenu, "expected the Horizons Field Guide menu");
         return ((GuideMenu) player.containerMenu).getContainer();
     }
 

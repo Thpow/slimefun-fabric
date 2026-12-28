@@ -7165,7 +7165,7 @@
   "dynatech_materials": {
    "key": "dynatech_materials",
    "name": {
-    "text": "DynaTech Materials",
+    "text": "Kinetic Components",
     "color": 16755200
    },
    "icon": {
@@ -7175,7 +7175,7 @@
   "dynatech_tools": {
    "key": "dynatech_tools",
    "name": {
-    "text": "DynaTech Tools & Gadgets",
+    "text": "Service Tools & Gadgets",
     "color": 16755200
    },
    "icon": {
@@ -7185,7 +7185,7 @@
   "dynatech_machines": {
    "key": "dynatech_machines",
    "name": {
-    "text": "DynaTech Machines",
+    "text": "Kinetic Machines",
     "color": 16755200
    },
    "icon": {
@@ -11832,7 +11832,7 @@
   {
    "key": "dynatech_materials",
    "id": 4082,
-   "name": "DynaTech Materials",
+   "name": "Kinetic Components",
    "cost": 20,
    "items": [
     "DYNATECH_STAINLESS_STEEL_INGOT",
@@ -11854,7 +11854,7 @@
   {
    "key": "dynatech_tools",
    "id": 4083,
-   "name": "DynaTech Tools",
+   "name": "Service Tools",
    "cost": 20,
    "items": [
     "DYNATECH_INVENTORY_FILTER",
@@ -11877,7 +11877,7 @@
   {
    "key": "dynatech_machines",
    "id": 4084,
-   "name": "DynaTech Machines",
+   "name": "Kinetic Machines",
    "cost": 30,
    "items": [
     "DYNATECH_COAL_COKE_OVEN",

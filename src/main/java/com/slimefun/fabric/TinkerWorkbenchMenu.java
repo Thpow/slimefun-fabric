@@ -122,7 +122,7 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
             return;
         }
         if (!Researches.isUnlocked(player, recipe.out().sfId())) {
-            player.sendSystemMessage(Component.literal("Unlock this item in the Slimefun Guide first."));
+            player.sendSystemMessage(Component.literal("Unlock this item in the Horizons Field Guide first."));
             return;
         }
         ItemStack result = recipe.out().stack();

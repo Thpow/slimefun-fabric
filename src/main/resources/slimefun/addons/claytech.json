@@ -15,7 +15,7 @@
    },
    "lore_en": [
     {
-     "text": "The basic item of ClayTech.",
+     "text": "The foundation of ceramic engineering.",
      "color": 5636095
     }
    ],
@@ -33,7 +33,7 @@
    },
    "lore_en": [
     {
-     "text": "The basic item of ClayTech.",
+     "text": "The foundation of ceramic engineering.",
      "color": 5636095
     }
    ],
@@ -2173,7 +2173,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some ClayTech items.",
+     "text": "Assembles ceramic components.",
      "color": 16777215
     },
     {
@@ -2298,7 +2298,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some food of ClayTech.",
+     "text": "Prepares meals on a ceramic plate.",
      "color": 16777215
     },
     {
@@ -2361,7 +2361,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some powder of ClayTech.",
+     "text": "Grinds materials into powder.",
      "color": 16777215
     },
     {
@@ -5050,7 +5050,7 @@
   {
    "key": "claytech_basic",
    "id": 4100,
-   "name": "The start of ClayTech",
+   "name": "Ceramic Engineering",
    "cost": 20,
    "items": [
     "CT_MAGIC_CLAY",
@@ -5122,7 +5122,7 @@
   {
    "key": "claytech_armors",
    "id": 4106,
-   "name": "ClayTech Armors",
+   "name": "Ceramic Armor",
    "cost": 60,
    "items": [
     "CT_ANTI_SLOWNESS_BOOTS",
@@ -5186,7 +5186,7 @@
   {
    "key": "claytech_food",
    "id": 4110,
-   "name": "ClayTech Food",
+   "name": "Ceramic Cookware",
    "cost": 50,
    "items": [
     "CT_CHICKEN_FOOT",

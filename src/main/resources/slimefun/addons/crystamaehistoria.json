@@ -9952,11 +9952,11 @@
   "CRY_ANNIVERSARY_TROPHY": {
    "base": "COOKIE",
    "name": {
-    "text": "Slimefun's 10th Anniversary",
+    "text": "Founders’ Day • Year Ten",
     "color": 14405289
    },
    "name_en": {
-    "text": "Slimefun's 10th Anniversary",
+    "text": "Founders’ Day • Year Ten",
     "color": 14405289
    },
    "lore_en": [
@@ -9971,7 +9971,7 @@
      "text": ""
     },
     {
-     "text": "Requires: Slimefun's Anniversary",
+     "text": "Requires the Founders’ Day celebration",
      "color": 15002930
     },
     {

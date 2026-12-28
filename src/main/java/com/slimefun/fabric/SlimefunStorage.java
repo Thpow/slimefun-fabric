@@ -66,6 +66,33 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
+    /** The seven shortcuts on the home screen are stored with the player's research. */
+    public java.util.List<String> guidePins(UUID player) {
+        var pins = data.getCompoundOrEmpty("guide_pins").getListOrEmpty(player.toString());
+        var result = new java.util.ArrayList<String>();
+        for (Tag pin : pins) {
+            pin.asString().map(SlimefunItems::canonicalId)
+                    .filter(id -> SlimefunItems.get(id) != null).ifPresent(result::add);
+        }
+        return result;
+    }
+
+    public boolean toggleGuidePin(UUID player, String id) {
+        if (SlimefunItems.get(id) == null) return false;
+        var pins = guidePins(player);
+        if (!pins.remove(id)) {
+            if (pins.size() >= 7) return false;
+            pins.add(id);
+        }
+        var players = data.getCompoundOrEmpty("guide_pins");
+        ListTag list = new ListTag();
+        for (String pin : pins) list.add(net.minecraft.nbt.StringTag.valueOf(pin));
+        players.put(player.toString(), list);
+        data.put("guide_pins", players);
+        setDirty();
+        return true;
+    }
+
     // ---------------- researches ----------------
 
     public Set<String> unlocked(UUID player) {

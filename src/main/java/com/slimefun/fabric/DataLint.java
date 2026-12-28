@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.Block;
 
 /**
  * Post-load data validation: checks every item base, recipe reference, effect
- * id, mob id, and mechanic annotation across core and all 37 addon packs
+ * id, mob id, and mechanic annotation across the entire catalog
  * against the real registries. Runs at init (logs every issue) and is
  * re-checked by a GameTest so bad data fails the build instead of shipping.
  */
@@ -38,6 +38,9 @@ public final class DataLint {
         lintItems();
         lintRecipes();
         lintResearches();
+        for (String issue : com.slimefun.fabric.guide.GuideIndex.validate()) {
+            error("atlas", "horizons", issue);
+        }
         lintElectric();
         lintSlimeChem();
         lintTinkerMaterials();

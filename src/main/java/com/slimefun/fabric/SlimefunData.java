@@ -12,6 +12,7 @@ import java.util.Map;
 /** Loads the JSON data extracted from the Slimefun4 sources at build time. */
 public final class SlimefunData {
 
+    public static JsonArray atlas;
     public static JsonObject items;
     public static JsonObject groups;
     public static JsonArray recipes;
@@ -34,6 +35,7 @@ public final class SlimefunData {
     }
 
     public static void init() {
+        atlas = loadArray("horizons/atlas.json");
         items = loadObject("items.json");
         groups = loadObject("groups.json");
         recipes = loadArray("recipes.json");
@@ -43,16 +45,19 @@ public final class SlimefunData {
         backpacks = loadObject("backpacks.json");
         electric = loadObject("electric.json");
         talismans = loadObject("talismans.json");
+
+        // The index partitions the source data for maintenance. Every part is
+        // required, since a recipe in any one can depend on items from another.
+        for (JsonElement entry : loadArray("addons/index.json")) {
+            String id = entry.getAsString();
+            JsonObject section = loadObject("addons/" + id + ".json");
+            if ("foxymachines".equals(id)) FoxyGhostBlocks.addDefinitions(section);
+            Addons.registerAndMerge(section, id);
+        }
     }
 
-    /**
-     * Addon consumer: merges {@code slimefun-addon.json} resources embedded in
-     * any mod jar on the classpath, plus every {@code *.json} file in
-     * {@code config/slimefun-addons/}. All sections are optional and merge
-     * into the built-in tables. Each file registers under its {@code "id"}
-     * (or the file name) so it can be toggled in {@code config/slimefun/addons.json}.
-     */
-    public static void loadAddons() {
+    /** Import additional data from servers running the original Fabric port. */
+    public static void loadLegacyContent() {
         int addons = 0;
         try {
             var urls = SlimefunData.class.getClassLoader().getResources("slimefun-addon.json");
@@ -91,7 +96,7 @@ public final class SlimefunData {
             }
         }
         if (addons > 0) {
-            SlimefunMod.LOGGER.info("Loaded {} Slimefun addon file(s)", addons);
+            SlimefunMod.LOGGER.info("Imported {} legacy catalog file(s)", addons);
         }
     }
 
@@ -143,18 +148,22 @@ public final class SlimefunData {
     }
 
     private static JsonObject loadObject(String name) {
-        return JsonParser.parseReader(reader(name)).getAsJsonObject();
+        return load(name).getAsJsonObject();
     }
 
     private static JsonArray loadArray(String name) {
-        return JsonParser.parseReader(reader(name)).getAsJsonArray();
+        return load(name).getAsJsonArray();
     }
 
-    private static InputStreamReader reader(String name) {
+    private static JsonElement load(String name) {
         InputStream stream = SlimefunData.class.getResourceAsStream("/slimefun/" + name);
         if (stream == null) {
             throw new IllegalStateException("Missing generated data file: " + name);
         }
-        return new InputStreamReader(stream, StandardCharsets.UTF_8);
+        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException("Could not read " + name, e);
+        }
     }
 }

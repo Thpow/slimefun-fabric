@@ -151,7 +151,7 @@ public final class ShowcaseBuilder {
 
     private static void coreSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.lightGray());
-        label(cx, cz - 7, "SLIMEFUN CORE", 0xFFAA00);
+        label(cx, cz - 7, "THE WORKSHOP", 0xFFAA00);
         // enhanced crafting table multiblock: dispenser + crafting table on top
         machine(cx - 5, cz - 3, "ENHANCED_CRAFTING_TABLE");
         // ore crusher multiblock
@@ -196,7 +196,7 @@ public final class ShowcaseBuilder {
 
     private static void infinitySection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.cyan());
-        label(cx, cz - 7, "INFINITY EXPANSION", 0x55FFFF);
+        label(cx, cz - 7, "SINGULARITY FOUNDRY", 0x55FFFF);
         powered(cx - 5, cz - 3, "INFINITY_QUARRY");
         powered(cx - 2, cz - 3, "MOB_SIMULATION_CHAMBER");
         powered(cx + 1, cz - 3, "SINGULARITY_CONSTRUCTOR");
@@ -212,7 +212,7 @@ public final class ShowcaseBuilder {
 
     private static void networksSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.lightBlue());
-        label(cx, cz - 7, "NETWORKS", 0x55AAFF);
+        label(cx, cz - 7, "LOGISTICS", 0x55AAFF);
         machine(cx - 4, cz - 3, "NTW_CONTROLLER");
         machine(cx - 2, cz - 3, "NTW_BRIDGE");
         set(cx, Y + 1, cz - 3, Blocks.CHEST);
@@ -229,7 +229,7 @@ public final class ShowcaseBuilder {
 
     private static void tinkerSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.orange());
-        label(cx, cz - 7, "SLIMETINKER", 0xFFAA55);
+        label(cx, cz - 7, "METALWORK", 0xFFAA55);
         machine(cx - 4, cz - 3, "TINKERS_SMELTERY_CORE");
         machine(cx - 1, cz - 3, "TINKERS_WORKBENCH");
         machine(cx + 2, cz - 3, "TINKERS_MOD_STATION");
@@ -241,7 +241,7 @@ public final class ShowcaseBuilder {
 
     private static void galactifunSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.blue());
-        label(cx, cz - 7, "GALACTIFUN", 0x5555FF);
+        label(cx, cz - 7, "ORBITAL ENGINEERING", 0x5555FF);
         machine(cx - 4, cz - 3, "GF_ASSEMBLY_TABLE");
         machine(cx - 1, cz - 3, "GF_ROCKET_TIER_ONE");
         powered(cx + 2, cz - 3, "GF_FUSION_REACTOR");
@@ -253,7 +253,7 @@ public final class ShowcaseBuilder {
 
     private static void litexSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.lime());
-        label(cx, cz - 7, "LITEXPANSION", 0x55FF55);
+        label(cx, cz - 7, "MATTER SYNTHESIS", 0x55FF55);
         powered(cx - 5, cz - 3, "UU_CRAFTER");
         powered(cx - 2, cz - 3, "MASS_FABRICATOR_MACHINE");
         powered(cx + 1, cz - 3, "SCRAP_MACHINE");
@@ -267,7 +267,7 @@ public final class ShowcaseBuilder {
 
     private static void crystamaeSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.purple());
-        label(cx, cz - 7, "CRYSTAMAE HISTORIA", 0xAA55FF);
+        label(cx, cz - 7, "CRYSTAL ARCHIVES", 0xAA55FF);
         machine(cx - 4, cz - 3, "CRY_STAVE_CONFIGURATOR");
         machine(cx - 1, cz - 3, "CRY_LIQUEFACTION_BASIN_1");
         machine(cx + 2, cz - 3, "CRY_REALISATION_ALTAR_1");
@@ -278,7 +278,7 @@ public final class ShowcaseBuilder {
 
     private static void funSection(int cx, int cz) {
         plot(cx, cz, Blocks.CONCRETE.red());
-        label(cx, cz - 7, "FUN + PETS", 0xFF5555);
+        label(cx, cz - 7, "FAMILIARS", 0xFF5555);
         machine(cx - 5, cz - 3, "LUCKY_BLOCK");
         machine(cx - 3, cz - 3, "LUCKY_BLOCK");
         machine(cx - 1, cz - 3, "LUCKY_BLOCK");
@@ -293,8 +293,8 @@ public final class ShowcaseBuilder {
 
     private static void spawnPlaza() {
         // central welcome display
-        label(0, 46, "SLIMEFUN FABRIC SHOWCASE", 0xFFFFFF);
-        label(0, 49, "37 addons - 16000 items - all server-side", 0xAAAAAA);
+        label(0, 46, "SLIMETECH NEW HORIZONS", 0xFFFFFF);
+        label(0, 49, "From the first anvil to the last star", 0xAAAAAA);
         sign(0, 43, "Welcome!", "walk the gold paths");
     }
 }

@@ -1,0 +1,228 @@
+[
+  {
+    "id": "workshop",
+    "title": "Workshop",
+    "icon": "iron_pickaxe",
+    "hint": "Build your first press, tools and shelter.",
+    "shelves": {
+      "Basic Machines": ["basicMachines", "fl_multiblocks"],
+      "Field Tools": ["tools", "extra_tools", "fl_tools"],
+      "Workshop Fixtures": ["usefulItems", "fl_misc", "sound_muffler"],
+      "Toolboxes": ["dyed_backpacks"],
+      "Clay & Ceramics": ["ct_basics", "ct_makings"],
+      "Miniature Workshop": ["miniblocks_machines", "miniblocks_synthetic"],
+      "Architectural Models": ["miniblocks_blocks"],
+      "Curios & Trophies": ["extra_heads", "ct_decorates", "lucky_blocks"],
+      "Seasonal Crafts": ["christmas", "birthday", "easter", "valentinesDay", "halloween"],
+      "Supplies": ["misc"]
+    }
+  },
+  {
+    "id": "foundry",
+    "title": "Metallurgy",
+    "icon": "iron_ingot",
+    "hint": "Take ore from dust to a finished tool.",
+    "shelves": {
+      "Ore, Dust & Ingots": ["resources", "ore_chunks", "ct_orethings"],
+      "Kilns & Workstations": ["tinkers_workstations"],
+      "Refractories": ["tinkers_materials"],
+      "Liquid Metals": ["tinkers_molten"],
+      "Crucible Alloys": ["tinkers_alloys"],
+      "Patterns & Casts": ["tinkers_casts"],
+      "Parts & Moulds": ["tinkers_parts", "tinkers_partdict"],
+      "Tool Assembly": ["tinkers_tools"],
+      "Armor Assembly": ["tinkers_armour"],
+      "Material Traits": ["tinkers_traits"],
+      "Modifiers": ["tinkers_mods"]
+    }
+  },
+  {
+    "id": "power",
+    "title": "Power Systems",
+    "icon": "redstone",
+    "hint": "Supply, store and distribute charge.",
+    "shelves": {
+      "Grid & Consumers": ["electricity"],
+      "Circuits & Components": ["technicalComponents", "dynatech_materials"],
+      "Rotors & Generators": ["fl_generators", "dynatech_generators"],
+      "Bioelectric Power": ["supreme_electric"],
+      "Chargers": ["fl_portable_chargers"],
+      "Resin & Insulation": ["tree_taps"]
+    }
+  },
+  {
+    "id": "industry",
+    "title": "Automation",
+    "icon": "clock",
+    "hint": "Turn workshops into continuous production lines.",
+    "shelves": {
+      "Processing Lines": ["fl_machines", "dynatech_machines"],
+      "Programmable Workers": ["androids"],
+      "Material Generators": ["simplematerialgenerators"],
+      "Improvement Forge": ["foxy_machines"],
+      "Heavy Fabrication": ["supreme_main", "supreme_machines"],
+      "Resource Cores": ["supreme_resource"],
+      "Production Cards": ["supreme_cards"],
+      "Machine Components": ["supreme_components"],
+      "Service Tools": ["fl_wrenches", "dynatech_tools"]
+    }
+  },
+  {
+    "id": "logistics",
+    "title": "Logistics",
+    "icon": "chest_minecart",
+    "hint": "Move, track and stockpile goods.",
+    "shelves": {
+      "Cargo Routing": ["cargo", "fl_cargo"],
+      "Control Networks": ["ntw_network_items"],
+      "Optical Parts": ["ntw_materials"],
+      "Probes & Blueprints": ["ntw_tools"],
+      "Quantum Storage": ["ntw_network_quantums"],
+      "Bulk Storage": ["ie_storage", "fl_barrels"],
+      "Private Vaults": ["privatestorage"],
+      "Ender Channels": ["colored_enderchests"],
+      "Tracking & Transport": ["gps"]
+    }
+  },
+  {
+    "id": "garden",
+    "title": "Botany",
+    "icon": "wheat",
+    "hint": "Breed crops and cultivate useful essences.",
+    "shelves": {
+      "Propagation": ["cultivation_tools", "cultivation_crafting"],
+      "Greenhouses": ["cultivation_machines"],
+      "Wild Seeds": ["exotic_plants"],
+      "Crossbreeding": ["cultivation_plants"],
+      "Bushes": ["cultivation_bushes"],
+      "Orchards": ["cultivation_trees"],
+      "Harvests": ["cultivation_produce"],
+      "Elemental Agriculture": ["exotic_magical"]
+    }
+  },
+  {
+    "id": "kitchen",
+    "title": "Culinary Arts",
+    "icon": "honey_bottle",
+    "hint": "Preserve the harvest and prepare expedition food.",
+    "shelves": {
+      "Ingredients": ["exotic_misc", "ct_foodmakings"],
+      "Food Preparation": ["cultivation_by_products"],
+      "Meals": ["food", "exotic_food", "cultivation_foods", "ct_food"],
+      "Drinks": ["exotic_drinks", "ct_drink"]
+    }
+  },
+  {
+    "id": "life",
+    "title": "Living Systems",
+    "icon": "egg",
+    "hint": "Raise companions, collect souls and simulate life.",
+    "shelves": {
+      "Husbandry": ["gce"],
+      "Genetic Strains": ["gce_chickens"],
+      "Capture Equipment": ["mobcapturer_tools"],
+      "Specimens": ["mobcapturer_mob_eggs"],
+      "Familiar Charms": ["hotbarpets"],
+      "Village Trading": ["villager_util"],
+      "Soul Vessels": ["soul_jars"],
+      "Genetic Cards": ["supreme_techmob"],
+      "Simulation": ["ie_mob"]
+    }
+  },
+  {
+    "id": "arcana",
+    "title": "Ritual Arts",
+    "icon": "amethyst_shard",
+    "hint": "Bind power to runes, offerings and relics.",
+    "shelves": {
+      "Reagents": ["magicalResources", "foxy_materials"],
+      "Arcane Instruments": ["magicalGadgets", "foxy_tools"],
+      "Sacrifice & Summoning": ["foxy_sacrificial_altar", "foxy_bosses"],
+      "Talismans": ["talismans", "talismans2"],
+      "Potion Brewing": ["potionexpansion"],
+      "Vital Alchemy": ["av_general"],
+      "Transmutation": ["av_transmutation"],
+      "Infusions": ["av_infusions"],
+      "Unearthed Relics": ["relic_common", "relic_uncommon", "relic_rare"],
+      "Ancient Treasures": ["relic_epic", "relic_legendary", "relic_voiders"]
+    }
+  },
+  {
+    "id": "memory",
+    "title": "Crystal Archives",
+    "icon": "echo_shard",
+    "hint": "Record stories and shape them into spells.",
+    "shelves": {
+      "First Records": ["cry_guide"],
+      "Crystal Cutting": ["cry_materials", "cry_crystals"],
+      "Inscription Engines": ["cry_mechanisms"],
+      "Runic Alphabet": ["cry_runes"],
+      "Staves & Spells": ["cry_tools"],
+      "Chromatic Magic": ["cry_art"],
+      "Enchanted Devices": ["cry_gadgets"],
+      "Exaltation": ["cry_exalted", "cry_uniques"]
+    }
+  },
+  {
+    "id": "arsenal",
+    "title": "Equipment",
+    "icon": "diamond_chestplate",
+    "hint": "Forge, augment and power your loadout.",
+    "shelves": {
+      "Weapons": ["weapons", "warfare_melee", "ct_weapons"],
+      "Protective Gear": ["armor", "ct_armors"],
+      "Alloy Equipment": ["extragear"],
+      "Arcane Equipment": ["magicalArmor", "foxy_weapons_and_armors"],
+      "Flight & Gadgets": ["technicalGadgets", "ct_tools"],
+      "Ballistics": ["warfare_guns", "warfare_explosives"],
+      "Power Suits": ["warfare_power_suits"],
+      "Precision Tools": ["supreme_tools"],
+      "Thornium Armor": ["supreme_armor"],
+      "Forged Weapons": ["supreme_weapons"]
+    }
+  },
+  {
+    "id": "science",
+    "title": "Matter Science",
+    "icon": "glass_bottle",
+    "hint": "Dissolve, combine and transform elements.",
+    "shelves": {
+      "Laboratory Equipment": ["sc_machines"],
+      "Industrial Chemistry": ["warfare_general", "warfare_machines"],
+      "Mineral Reagents": ["warfare_resources", "ct_elements"],
+      "Molecules": ["sc_molecules"],
+      "Elements": ["sc_elements"],
+      "Isotopes": ["sc_isotopes"],
+      "Subatomic Matter": ["sc_subatomic"],
+      "Matter Replication": ["litexpansion"]
+    }
+  },
+  {
+    "id": "orbit",
+    "title": "Astronautics",
+    "icon": "firework_rocket",
+    "hint": "Pressurize a habitat and chart other worlds.",
+    "shelves": {
+      "Launch Systems": ["ct_machines"],
+      "Airlocks & Seals": ["ct_other"],
+      "Space Suits": ["gf_equipment"],
+      "Spacecraft Components": ["gf_components"],
+      "Orbital Infrastructure": ["gf_machines"],
+      "Planetary Resources": ["gf_blocks"],
+      "Gases & Fuels": ["gf_items"]
+    }
+  },
+  {
+    "id": "horizon",
+    "title": "New Horizons",
+    "icon": "nether_star",
+    "hint": "Work beyond Infinity and harness starlight.",
+    "shelves": {
+      "High-Energy Components": ["ie_materials"],
+      "Precision Machines": ["ie_basic"],
+      "Advanced Manufacture": ["ie_advanced"],
+      "Infinity Forge": ["ie_infinity"],
+      "End Physics": ["te_transcendence"]
+    }
+  }
+]

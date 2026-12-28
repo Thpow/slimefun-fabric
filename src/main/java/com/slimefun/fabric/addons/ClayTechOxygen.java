@@ -90,7 +90,7 @@ public final class ClayTechOxygen {
             ItemStack equipped = player.getItemBySlot(piece.getKey());
             Gauge oxygen = gauge(equipped);
             if (!piece.getValue().equals(SlimefunItems.idOf(equipped)) || oxygen == null) {
-                player.sendSystemMessage(Component.literal("Equip all four ClayTech spacesuit pieces."));
+                player.sendSystemMessage(Component.literal("Equip all four ceramic spacesuit pieces."));
                 return;
             }
             if (oxygen.current() < oxygen.capacity()) {
@@ -138,7 +138,7 @@ public final class ClayTechOxygen {
                     || protection(stack) < harm) {
                 resetDrain(player);
                 player.setHealth(Math.max(0, player.getHealth() - 5));
-                player.sendOverlayMessage(Component.literal("You need a full ClayTech spacesuit with oxygen and adequate protection."));
+                player.sendOverlayMessage(Component.literal("You need a full ceramic spacesuit with oxygen and adequate protection."));
                 return;
             }
         }

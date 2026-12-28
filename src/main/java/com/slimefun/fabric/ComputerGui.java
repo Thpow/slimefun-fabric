@@ -142,6 +142,9 @@ public final class ComputerGui {
             case "energy" -> 4;
             case "magic" -> 5;
             case "guide" -> 6;
+            case "atlas" -> 7;
+            case "blueprint" -> 8;
+            case "assembly" -> 9;
             default -> 0;
         };
         // Start at the window edge, then move back 169px after the 177px bitmap advance.
