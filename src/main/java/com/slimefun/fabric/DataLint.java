@@ -1359,9 +1359,10 @@ public final class DataLint {
                     error(path, "horizons", "pitch must be positive");
                 }
                 if (cue.has("layers")) {
+                    double raw = cue.get("layers").getAsDouble();
                     int layers = cue.get("layers").getAsInt();
-                    if (layers < 1 || layers > 4) {
-                        error(path, "horizons", "layers must be 1-4");
+                    if (raw != layers || layers < 1 || layers > 4) {
+                        error(path, "horizons", "layers must be an integer in 1-4");
                     }
                 }
             }
