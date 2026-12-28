@@ -1080,10 +1080,11 @@ public final class Megastructures implements ModInitializer {
             double dropZ = at.z;
             if (s.voidAnchor()) {
                 // Omega's throat is also its matter-collection mouth. Eject
-                // products onto the solid casing crown so a completed craft is
-                // not converted back into the fuel resource on the next scan.
-                dropX = pos.getX() + s.cols() / 2 + 0.5;
-                dropY = pos.getY() + s.height() + 0.1;
+                // products onto the controller cap with no initial motion; the
+                // anchor only consumes falling matter, so the craft remains a
+                // pickup instead of becoming fuel again on the next scan.
+                dropX = pos.getX() + 0.5;
+                dropY = pos.getY() + 1.0;
                 dropZ = pos.getZ() + 0.5;
             }
             ItemEntity drop = new ItemEntity(level, dropX, dropY, dropZ, out);

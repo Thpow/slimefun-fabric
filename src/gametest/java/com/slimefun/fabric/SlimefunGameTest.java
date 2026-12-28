@@ -26304,7 +26304,8 @@ public final class SlimefunGameTest {
         helper.runAfterDelay(2, () -> {
             var sacrifice = new ItemEntity(end, controller.getX() + 0.5, controller.getY() + 1.5,
                     controller.getZ() + 0.5, new ItemStack(Items.COBBLESTONE, 8));
-            var parked = new ItemEntity(end, controller.getX() + 0.5, controller.getY() + 1.0,
+            sacrifice.setDeltaMovement(0.0, -0.2, 0.0);
+            var parked = new ItemEntity(end, controller.getX() + 1.5, controller.getY() + 1.0,
                     controller.getZ() + 0.5, new ItemStack(Items.COBBLESTONE, 4));
             boolean added = end.addFreshEntity(sacrifice);
             boolean parkedAdded = end.addFreshEntity(parked);
