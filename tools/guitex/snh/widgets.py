@@ -183,6 +183,7 @@ def write_animated_items(out):
     import os
     os.makedirs(out + "/assets/slimefun/textures/item/widget", exist_ok=True)
     os.makedirs(out + "/assets/slimefun/models/item/widget", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/items/widget", exist_ok=True)
     count = 0
     for discipline, spec in palette.DISCIPLINES.items():
         accent = spec["accent"]
@@ -199,5 +200,10 @@ def write_animated_items(out):
                      "textures": {"layer0": "slimefun:item/widget/%s" % name}}
             with open(out + "/assets/slimefun/models/item/widget/%s.json" % name, "w") as fh:
                 json.dump(model, fh, indent=1)
+            # item definition: item_model references resolve through
+            # assets/<ns>/items/, not the model file directly
+            with open(out + "/assets/slimefun/items/widget/%s.json" % name, "w") as fh:
+                json.dump({"model": {"type": "minecraft:model",
+                                     "model": "slimefun:item/widget/%s" % name}}, fh, indent=1)
             count += 1
     return count
