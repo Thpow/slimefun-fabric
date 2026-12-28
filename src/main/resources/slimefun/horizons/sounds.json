@@ -7,182 +7,208 @@
       "fallback": "minecraft:block.furnace.fire_crackle",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.forge": {
       "sound": "slimefun:craft.complete.forge",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.grid": {
       "sound": "slimefun:machine.run.grid",
       "fallback": "minecraft:block.beacon.ambient",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.grid": {
       "sound": "slimefun:craft.complete.grid",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.works": {
       "sound": "slimefun:machine.run.works",
       "fallback": "minecraft:block.grindstone.use",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.works": {
       "sound": "slimefun:craft.complete.works",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.route": {
       "sound": "slimefun:machine.run.route",
       "fallback": "minecraft:block.conduit.ambient",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.route": {
       "sound": "slimefun:craft.complete.route",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.verdant": {
       "sound": "slimefun:machine.run.verdant",
       "fallback": "minecraft:block.respawn_anchor.ambient",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.verdant": {
       "sound": "slimefun:craft.complete.verdant",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.arcana": {
       "sound": "slimefun:machine.run.arcana",
       "fallback": "minecraft:block.enchantment_table.use",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.arcana": {
       "sound": "slimefun:craft.complete.arcana",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.matter": {
       "sound": "slimefun:machine.run.matter",
       "fallback": "minecraft:block.sculk.charge",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.matter": {
       "sound": "slimefun:craft.complete.matter",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.arms": {
       "sound": "slimefun:machine.run.arms",
       "fallback": "minecraft:block.grindstone.use",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.arms": {
       "sound": "slimefun:craft.complete.arms",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.aether": {
       "sound": "slimefun:machine.run.aether",
       "fallback": "minecraft:block.beacon.ambient",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.aether": {
       "sound": "slimefun:craft.complete.aether",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "machine_run.dawn": {
       "sound": "slimefun:machine.run.dawn",
       "fallback": "minecraft:block.conduit.ambient",
       "category": "ambience",
       "volume": 0.35,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 2
     },
     "craft_complete.dawn": {
       "sound": "slimefun:craft.complete.dawn",
       "fallback": "minecraft:block.smithing_table.use",
       "category": "flourish",
       "volume": 0.7,
-      "pitch": 1.1
+      "pitch": 1.1,
+      "layers": 2
     },
     "seal_rite": {
       "sound": "slimefun:seal.rite",
       "fallback": "minecraft:block.amethyst_block.resonate",
       "category": "flourish",
       "volume": 0.8,
-      "pitch": 1.2
+      "pitch": 1.2,
+      "layers": 3
     },
     "megastructure_form": {
       "sound": "slimefun:megastructure.form",
       "fallback": "minecraft:block.beacon.activate",
       "category": "flourish",
       "volume": 0.9,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 3
     },
     "megastructure_collapse": {
       "sound": "slimefun:megastructure.collapse",
       "fallback": "minecraft:block.beacon.power_select",
       "category": "flourish",
       "volume": 0.9,
-      "pitch": 0.7
+      "pitch": 0.7,
+      "layers": 3
     },
     "still_bell": {
       "sound": "slimefun:still.bell",
       "fallback": "minecraft:block.bell.use",
       "category": "flourish",
       "volume": 0.8,
-      "pitch": 1.0
+      "pitch": 1.0,
+      "layers": 3
     },
     "still_breath": {
       "sound": "slimefun:still.breath",
       "fallback": "minecraft:block.amethyst_block.chime",
       "category": "ambience",
       "volume": 0.5,
-      "pitch": 0.9
+      "pitch": 0.9,
+      "layers": 2
     },
     "genesis_tick": {
       "sound": "slimefun:genesis.tick",
       "fallback": "minecraft:block.note_block.harp",
       "category": "ambience",
       "volume": 0.4,
-      "pitch": 1.4
+      "pitch": 1.4,
+      "layers": 2
     }
   }
 }

@@ -1358,6 +1358,12 @@ public final class DataLint {
                 if (cue.has("pitch") && cue.get("pitch").getAsFloat() <= 0) {
                     error(path, "horizons", "pitch must be positive");
                 }
+                if (cue.has("layers")) {
+                    int layers = cue.get("layers").getAsInt();
+                    if (layers < 1 || layers > 4) {
+                        error(path, "horizons", "layers must be 1-4");
+                    }
+                }
             }
             for (String discipline : disciplines.keySet()) {
                 for (String family : new String[]{"machine_run.", "craft_complete."}) {

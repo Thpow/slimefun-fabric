@@ -62,13 +62,23 @@ def _entry(layers):
 
 
 def build_sounds():
+    # a vanilla sound event is a single random pick from its sounds array, so
+    # multi-entry compositions can never play simultaneously: layered cues are
+    # emitted server-side as one event per layer, each resolving to a
+    # single-entry sub-key `<key>.<n>`. the base key stays as the random-pick
+    # form for any direct reference.
     doc = {}
-    for discipline, layers in RUN_LAYERS.items():
-        doc["machine.run.%s" % discipline] = _entry(layers)
-    for discipline, layers in CRAFT_LAYERS.items():
-        doc["craft.complete.%s" % discipline] = _entry(layers)
-    for key, layers in SINGLETONS.items():
+    def add(key, layers):
         doc[key] = _entry(layers)
+        if len(layers) > 1:
+            for index, layer in enumerate(layers, start=1):
+                doc["%s.%d" % (key, index)] = _entry([layer])
+    for discipline, layers in RUN_LAYERS.items():
+        add("machine.run.%s" % discipline, layers)
+    for discipline, layers in CRAFT_LAYERS.items():
+        add("craft.complete.%s" % discipline, layers)
+    for key, layers in SINGLETONS.items():
+        add(key, layers)
     return doc
 
 

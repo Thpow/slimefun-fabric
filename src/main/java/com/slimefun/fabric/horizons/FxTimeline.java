@@ -176,14 +176,24 @@ public final class FxTimeline implements ModInitializer {
                 SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId));
                 if (event == null && soundId.startsWith("slimefun:")) {
                     // pack-layered custom key: unregistered direct event, resolved
-                    // client-side through the pack sounds.json; silent without the pack
+                    // client-side through the pack sounds.json; silent without the pack.
+                    // custom keys are ambience/flourish, so they consume the shared
+                    // per-chunk cue budget instead of bypassing it
+                    if (!SnhSounds.budgetAllows(a.level, net.minecraft.core.BlockPos.containing(a.origin))) {
+                        continue;
+                    }
                     event = SnhSounds.eventFor(soundId);
                 }
                 if (event != null) {
                     float volume = (float) num(cue.get("volume"), tick, duration, a.params, 1.0);
                     float pitch = (float) num(cue.get("pitch"), tick, duration, a.params, 1.0);
-                    a.level.playSound(null, net.minecraft.core.BlockPos.containing(a.origin),
-                            event, SoundSource.BLOCKS, volume, pitch);
+                    var soundPos = net.minecraft.core.BlockPos.containing(a.origin);
+                    if (soundId.startsWith("slimefun:")) {
+                        SnhSounds.playLayered(a.level, soundPos, soundId,
+                                SnhSounds.layersFor(soundId), volume, pitch);
+                    } else {
+                        a.level.playSound(null, soundPos, event, SoundSource.BLOCKS, volume, pitch);
+                    }
                 }
                 continue;
             }

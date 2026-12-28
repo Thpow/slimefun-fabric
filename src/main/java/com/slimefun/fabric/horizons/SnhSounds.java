@@ -107,8 +107,7 @@ public final class SnhSounds {
                 : cue.get("sound").getAsString();
         float volume = cue.has("volume") ? cue.get("volume").getAsFloat() : 1.0f;
         float pitch = cue.has("pitch") ? cue.get("pitch").getAsFloat() : 1.0f;
-        level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                Holder.direct(eventFor(soundId)), SoundSource.BLOCKS, volume, pitch);
+        emitCue(level, pos, soundId, cue, volume, pitch);
         return true;
     }
 
@@ -128,16 +127,65 @@ public final class SnhSounds {
                 : cue.get("sound").getAsString();
         float volume = cue.has("volume") ? cue.get("volume").getAsFloat() : 1.0f;
         float pitch = (cue.has("pitch") ? cue.get("pitch").getAsFloat() : 1.0f) * pitchScale;
-        level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
-                Holder.direct(eventFor(soundId)), SoundSource.BLOCKS, volume, pitch);
+        emitCue(level, pos, soundId, cue, volume, pitch);
         return true;
     }
 
-    private static boolean budgetAllows(ServerLevel level, BlockPos pos) {
+    /** Emits the cue's sound. A vanilla sound event is a single random pick
+     *  from its sounds array, so a multi-layer composition can never play
+     *  simultaneously through one event — layered cues declare their layer
+     *  count in the data and fire one event per layer, each resolving to the
+     *  pack's single-layer sub-key `<sound>.<n>`. Single-layer cues fire the
+     *  base key as-is. */
+    private static void emitCue(ServerLevel level, BlockPos pos, String soundId,
+                                JsonObject cue, float volume, float pitch) {
+        int layers = cue.has("layers") ? cue.get("layers").getAsInt() : 1;
+        playLayered(level, pos, soundId, layers, volume, pitch);
+    }
+
+    /** Layer count declared for the cue whose sound id matches, or 1 — lets
+     *  FxTimeline expand direct slimefun: sound references the same way. */
+    public static int layersFor(String soundId) {
+        for (var e : data().getAsJsonObject("cues").entrySet()) {
+            var cue = e.getValue().getAsJsonObject();
+            if (cue.get("sound").getAsString().equals(soundId)) {
+                return cue.has("layers") ? cue.get("layers").getAsInt() : 1;
+            }
+        }
+        return 1;
+    }
+
+    /** Plays a sound id, expanding layered slimefun: compositions into one
+     *  simultaneous event per layer (`<sound>.<n>` sub-keys in the pack). */
+    public static void playLayered(ServerLevel level, BlockPos pos, String soundId,
+                                   int layers, float volume, float pitch) {
+        if (layers <= 1 || !soundId.startsWith("slimefun:")) {
+            level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    Holder.direct(eventFor(soundId)), SoundSource.BLOCKS, volume, pitch);
+            return;
+        }
+        for (int layer = 1; layer <= layers; layer++) {
+            level.playSound(null, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+                    Holder.direct(eventFor(soundId + "." + layer)), SoundSource.BLOCKS, volume, pitch);
+        }
+    }
+
+    /** Consumes one emission slot of the chunk budget — public so FxTimeline
+     *  sound cues on custom keys stay inside the same per-chunk budget. */
+    public static boolean budgetAllows(ServerLevel level, BlockPos pos) {
         int budget = data().has("chunkBudget") ? data().get("chunkBudget").getAsInt() : 12;
         String key = level.dimension().identifier() + ";" + (pos.getX() >> 4) + ";" + (pos.getZ() >> 4);
         int tick = level.getServer().getTickCount();
+        boolean known = CHUNK_WINDOWS.containsKey(key);
         long[] window = CHUNK_WINDOWS.computeIfAbsent(key, k -> new long[2]);
+        if (!known) {
+            // first emission from this chunk: drop entries for chunks whose
+            // window has expired so long-running servers do not accumulate
+            // counters for every chunk that ever emitted audio
+            int currentWindow = tick / 20;
+            CHUNK_WINDOWS.entrySet().removeIf(e -> e.getValue()[0] != currentWindow
+                    && !e.getKey().equals(key));
+        }
         if (window[0] != tick / 20) {
             window[0] = tick / 20;
             window[1] = 0;
