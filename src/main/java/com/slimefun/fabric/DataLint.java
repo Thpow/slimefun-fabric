@@ -1007,6 +1007,51 @@ public final class DataLint {
                     }
                 }
             }
+            // multiblock dressing: machine names must be real multiblocks,
+            // disciplines in the palette vocabulary, rigs present in rigs.json,
+            // the shared timeline must exist
+            if (root.has("multiblock")) {
+                var mb = root.getAsJsonObject("multiblock");
+                if (!mb.has("cooldown") || mb.get("cooldown").getAsInt() < 1) {
+                    error("fx/multiblock", "horizons", "cooldown must be a positive integer");
+                }
+                String mbTimeline = mb.has("timeline") ? mb.get("timeline").getAsString() : "multiblock_craft";
+                if (!timelines.has(mbTimeline)) {
+                    error("fx/multiblock", "horizons", "timeline '" + mbTimeline + "' does not exist");
+                }
+                var disciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+                var rigsRoot = com.slimefun.fabric.horizons.Rigs.data();
+                java.util.Set<String> machineNames = new java.util.HashSet<>();
+                for (var me : SlimefunData.machines.entrySet()) {
+                    machineNames.add(me.getKey());
+                }
+                if (!mb.has("machines")) {
+                    error("fx/multiblock", "horizons", "no machines mapping");
+                } else {
+                    for (var me : mb.getAsJsonObject("machines").entrySet()) {
+                        if (!machineNames.contains(me.getKey())) {
+                            error("fx/multiblock/" + me.getKey(), "horizons", "not a multiblock machine");
+                            continue;
+                        }
+                        var entry = me.getValue().getAsJsonObject();
+                        if (!entry.has("discipline") || !disciplines.containsKey(entry.get("discipline").getAsString())) {
+                            error("fx/multiblock/" + me.getKey(), "horizons", "unknown discipline");
+                        }
+                        if (entry.has("rig")) {
+                            String rigName = entry.get("rig").getAsString();
+                            var rigDef = rigsRoot.has(rigName) ? rigsRoot.getAsJsonObject(rigName) : null;
+                            if (rigDef == null) {
+                                error("fx/multiblock/" + me.getKey(), "horizons",
+                                        "rig '" + rigName + "' not in rigs.json");
+                            } else if (!rigDef.has("coreBlock")) {
+                                error("fx/multiblock/" + me.getKey(), "horizons",
+                                        "rig '" + rigName + "' has no coreBlock — the sweep could not "
+                                                + "retire accents of broken multiblocks");
+                            }
+                        }
+                    }
+                }
+            }
             lintSealArt(root);
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
@@ -1286,6 +1331,14 @@ public final class DataLint {
                         if (!assigned.add(id)) {
                             error("rigs/" + rigName, "horizons", "item '" + id + "' has more than one rig");
                         }
+                    }
+                }
+                if (rig.has("coreBlock")) {
+                    var core = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                            Identifier.parse(rig.get("coreBlock").getAsString()));
+                    if (core == null) {
+                        error("rigs/" + rigName, "horizons",
+                                "coreBlock '" + rig.get("coreBlock").getAsString() + "' does not resolve");
                     }
                 }
                 var parts = rig.getAsJsonArray("parts");

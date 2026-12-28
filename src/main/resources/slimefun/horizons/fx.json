@@ -1207,6 +1207,58 @@
           "y": 1.8
         }
       ]
+    },
+    "multiblock_craft": {
+      "duration": 18,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 12,
+          "r": {
+            "from": 0.3,
+            "to": 1.1
+          },
+          "y": 1.2
+        },
+        {
+          "at": 2,
+          "until": 14,
+          "every": 4,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 6,
+          "r": 0.45,
+          "h": 1.2,
+          "turns": 1.2,
+          "y": 0.9
+        },
+        {
+          "at": 6,
+          "shape": "burst",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 10,
+          "spread": 0.4,
+          "speed": 0.02,
+          "y": 1.3
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.5,
+          "pitch": 1.2
+        }
+      ]
     }
   },
   "ambient": {
@@ -1400,6 +1452,82 @@
         "spread": 0.3,
         "speed": 0.02,
         "y": 1.05
+      }
+    }
+  },
+  "multiblock": {
+    "_doc": "Classic multiblock dressing (art direction 4.5): a successful Machines.interact craft fires the shared multiblock_craft timeline in the machine discipline accent colour, rate-limited per dispenser core by cooldown ticks. Machines with a rig entry get a display-rig accent attached to the dispenser core on first successful craft; the rig is data in rigs.json (mb_<discipline>) and carries coreBlock so the sweep can tell a live core from a broken one.",
+    "timeline": "multiblock_craft",
+    "cooldown": 16,
+    "machines": {
+      "EnhancedCraftingTable": {
+        "discipline": "works",
+        "rig": "mb_works"
+      },
+      "ArmorForge": {
+        "discipline": "arms",
+        "rig": "mb_arms"
+      },
+      "MagicWorkbench": {
+        "discipline": "arcana",
+        "rig": "mb_arcana"
+      },
+      "Smeltery": {
+        "discipline": "forge",
+        "rig": "mb_forge"
+      },
+      "MakeshiftSmeltery": {
+        "discipline": "forge"
+      },
+      "GrindStone": {
+        "discipline": "works"
+      },
+      "OreCrusher": {
+        "discipline": "works",
+        "rig": "mb_works"
+      },
+      "Compressor": {
+        "discipline": "works"
+      },
+      "PressureChamber": {
+        "discipline": "forge"
+      },
+      "Juicer": {
+        "discipline": "verdant",
+        "rig": "mb_verdant"
+      },
+      "OreWasher": {
+        "discipline": "verdant"
+      },
+      "Kitchen": {
+        "discipline": "verdant"
+      },
+      "NanobotCrafter": {
+        "discipline": "matter"
+      },
+      "ElementForge": {
+        "discipline": "arcana"
+      },
+      "AlchemicStation": {
+        "discipline": "arcana"
+      },
+      "RefinedSmeltery": {
+        "discipline": "forge"
+      },
+      "ManualMill": {
+        "discipline": "works"
+      },
+      "MetalForge": {
+        "discipline": "forge"
+      },
+      "MultiBlockCoreFabricator": {
+        "discipline": "matter"
+      },
+      "MultiBlockMagicalFabricator": {
+        "discipline": "arcana"
+      },
+      "MultiBlockGearFabricator": {
+        "discipline": "works"
       }
     }
   }
