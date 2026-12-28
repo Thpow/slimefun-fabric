@@ -90,7 +90,8 @@ public final class Megastructures implements ModInitializer {
                              int parallelPerCasing, int maxParallels,
                              int anchorLayer, int anchorRow, int anchorCol,
                              List<String[]> layers, Map<Character, Cell> legend,
-                             List<Recipe> recipes, Block skinBlock, float skinScale,
+                             List<Recipe> recipes, List<String> attunement,
+                             Block skinBlock, float skinScale,
                              double skinHeight) {
         int height() { return layers.size(); }
         int rows() { return layers.get(0).length; }
@@ -149,6 +150,12 @@ public final class Megastructures implements ModInitializer {
                     if (skin.has("scale")) skinScale = skin.get("scale").getAsFloat();
                     if (skin.has("height")) skinHeight = skin.get("height").getAsDouble();
                 }
+                List<String> attunement = new ArrayList<>();
+                if (d.has("attunement")) {
+                    for (JsonElement a : d.getAsJsonArray("attunement")) {
+                        attunement.add(a.getAsString());
+                    }
+                }
                 JsonObject anchor = d.getAsJsonObject("anchor");
                 Structure s = new Structure(e.getKey(),
                         d.has("name") ? d.get("name").getAsString() : e.getKey(),
@@ -158,7 +165,7 @@ public final class Megastructures implements ModInitializer {
                         d.has("maxParallels") ? d.get("maxParallels").getAsInt() : 16,
                         anchor.get("layer").getAsInt(), anchor.get("row").getAsInt(),
                         anchor.get("col").getAsInt(),
-                        layers, legend, recipes, skinBlock, skinScale, skinHeight);
+                        layers, legend, recipes, attunement, skinBlock, skinScale, skinHeight);
                 STRUCTURES.put(s.key(), s);
                 BY_CONTROLLER.put(s.controller(), s);
             }
@@ -234,6 +241,11 @@ public final class Megastructures implements ModInitializer {
             }
             if (!casingDefined) {
                 errors.add(s.key() + ": casing '" + s.casing() + "' never appears in the pattern");
+            }
+            for (String gate : s.attunement()) {
+                if (SlimefunItems.get(gate) == null) {
+                    errors.add(s.key() + ": unknown attunement item '" + gate + "'");
+                }
             }
             for (Recipe r : s.recipes()) {
                 if (r.cost() < 1) {
@@ -328,6 +340,30 @@ public final class Megastructures implements ModInitializer {
         return useController(player, sl, pos, hand);
     }
 
+    private static boolean hasAttunement(Player player, Structure s) {
+        for (String gate : s.attunement()) {
+            if (!player.getInventory().contains(stack -> gate.equals(SlimefunItems.idOf(stack)))) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static boolean attune(Player player, SlimefunStorage st, CompoundTag state, Structure s) {
+        if (s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false)) {
+            return true;
+        }
+        if (!hasAttunement(player, s)) {
+            player.sendSystemMessage(Component.literal(s.name()
+                    + " requires attunement: carry " + String.join(" + ", s.attunement()) + "."));
+            return false;
+        }
+        state.putBoolean("hz_attuned", true);
+        st.touchMachines();
+        player.sendSystemMessage(Component.literal(s.name() + " attuned."));
+        return true;
+    }
+
     /** The real interaction path, exercised directly by GameTests. */
     public static InteractionResult useController(Player player, ServerLevel level, BlockPos pos,
             InteractionHand hand) {
@@ -357,6 +393,9 @@ public final class Megastructures implements ModInitializer {
             return InteractionResult.SUCCESS_SERVER;
         }
         CompoundTag state = st.machineState(key);
+        if (!attune(player, st, state, s)) {
+            return InteractionResult.SUCCESS_SERVER;
+        }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         buffer.putInt(inputKey, buffer.getIntOr(inputKey, 0) + held.getCount());
         state.put("hz_buffer", buffer);
@@ -609,10 +648,14 @@ public final class Megastructures implements ModInitializer {
                         SoundSource.BLOCKS, 0.4f, 1.6f);
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
+            boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
             Holograms.setText(level, pos, key, Component.literal(
                     s.name() + " — formed, " + parallels + " parallels, "
-                            + scan.casings + " casings"));
-            processRecipes(level, pos, s, state, st, parallels);
+                            + scan.casings + " casings"
+                            + (attuned ? "" : ", requires attunement")));
+            if (attuned) {
+                processRecipes(level, pos, s, state, st, parallels);
+            }
         } else {
             if (wasFormed || state.contains("hz_formed")) {
                 state.remove("hz_formed");

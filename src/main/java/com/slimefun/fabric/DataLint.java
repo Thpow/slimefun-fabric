@@ -466,6 +466,7 @@ public final class DataLint {
                         error(e.getKey(), "electric", "machineConfig missing required field '" + field + "'");
                     }
                 }
+                lintTier(e.getKey(), e.getValue().getAsJsonObject());
                 // Fluffy* classes are dispatched by item id in FluffyElectric
                 var cls = e.getValue().getAsJsonObject().get("class");
                 if (cls != null && cls.getAsString().startsWith("Fluffy")
@@ -550,6 +551,24 @@ public final class DataLint {
                         && com.slimefun.fabric.electric.Electric.parseGeneratorMobRange(go) == 0) {
                     error(g.getKey(), "electric", "supreme_mob generator requires a positive integer mobRange");
                 }
+                lintTier(g.getKey(), go);
+            }
+        }
+        if (SlimefunData.electric.has("capacitors")) {
+            for (Map.Entry<String, JsonElement> c
+                    : SlimefunData.electric.getAsJsonObject("capacitors").entrySet()) {
+                if (SlimefunItems.get(c.getKey()) == null) {
+                    error(c.getKey(), "electric", "capacitor references unknown item");
+                }
+                if (c.getValue().isJsonObject()) {
+                    JsonObject co = c.getValue().getAsJsonObject();
+                    if (!co.has("capacity") || co.get("capacity").getAsLong() <= 0) {
+                        error(c.getKey(), "electric", "capacitor object needs positive capacity");
+                    }
+                    lintTier(c.getKey(), co);
+                } else if (!c.getValue().isJsonPrimitive() || c.getValue().getAsLong() <= 0) {
+                    error(c.getKey(), "electric", "capacitor capacity must be positive");
+                }
             }
         }
         java.util.Set<String> configured = new java.util.HashSet<>(
@@ -614,6 +633,21 @@ public final class DataLint {
         }
     }
 
+
+    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..7. */
+    private static void lintTier(String id, JsonObject obj) {
+        if (!obj.has("tier")) {
+            return;
+        }
+        try {
+            int tier = obj.get("tier").getAsInt();
+            if (tier < 0 || tier > 7) {
+                error(id, "electric", "tier must be in 0..7, got " + tier);
+            }
+        } catch (RuntimeException ex) {
+            error(id, "electric", "tier is not an integer");
+        }
+    }
 
     /** CrystamaeHistoria additive annotations: liquefaction liquid tables and rune recipes. */
     private static void lintCrystamae() {

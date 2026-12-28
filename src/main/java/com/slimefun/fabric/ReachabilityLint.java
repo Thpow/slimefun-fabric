@@ -21,9 +21,11 @@ import net.minecraft.world.item.Item;
 
 /**
  * Survival-production reachability over the data catalog. Vanilla items are
- * axioms; every recipe, electric machine recipe, GEO resource and drop adds a
- * production edge from its item inputs to its item outputs. This deliberately
- * models item flow rather than power, research, dimensions or machine ownership.
+ * axioms; every recipe, electric machine recipe, megastructure recipe, GEO
+ * resource and drop adds a production edge from its item inputs to its item
+ * outputs. Non-consumed catalysts (the Horizons seals) are progression gates
+ * rather than item-flow inputs and are deliberately excluded. The graph likewise
+ * does not model power, research, dimensions or machine ownership.
  */
 public final class ReachabilityLint {
 
@@ -47,6 +49,7 @@ public final class ReachabilityLint {
         List<Edge> edges = new ArrayList<>();
         addGridRecipes(edges);
         addMachineRecipes(edges);
+        addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
         addGeoResources(edges, suppressedGeoItems);
 
@@ -139,7 +142,7 @@ public final class ReachabilityLint {
             List<String> inputs = new ArrayList<>();
             for (JsonElement cell : recipe.getAsJsonArray("grid")) {
                 String input = typedRef(cell);
-                if (input != null && !inputs.contains(input)) {
+                if (input != null && !isNonConsumedCatalyst(input) && !inputs.contains(input)) {
                     inputs.add(input);
                 }
             }
@@ -189,6 +192,37 @@ public final class ReachabilityLint {
                     }
                 }
             }
+        }
+    }
+
+    /** Horizons megastructures are real production machines: their buffered
+     *  input item is transformed into the configured output once the structure
+     *  forms. Attunement items are progression gates, not item-flow inputs. */
+    private static void addMegastructureRecipes(List<Edge> edges) {
+        try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var structure : root.entrySet()) {
+                if (!structure.getValue().isJsonObject()
+                        || !structure.getValue().getAsJsonObject().has("recipes")) {
+                    continue;
+                }
+                for (JsonElement el : structure.getValue().getAsJsonObject()
+                        .getAsJsonArray("recipes")) {
+                    JsonObject recipe = el.getAsJsonObject();
+                    if (!recipe.has("in") || !recipe.has("out")) {
+                        continue;
+                    }
+                    edges.add(new Edge("megastructure:" + structure.getKey(),
+                            List.of(canonicalLooseRef(recipe.get("in").getAsString())),
+                            List.of(canonicalLooseRef(recipe.get("out").getAsString())), true));
+                }
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Reachability lint could not read horizons/structures.json", e);
         }
     }
 
@@ -296,6 +330,13 @@ public final class ReachabilityLint {
             return vanillaRef(object.get("item").getAsString());
         }
         return null;
+    }
+
+    /** Horizons seals are catalysts: real crafting leaves the seal in the grid,
+     *  so requiring it does not consume one item-flow unit per output. */
+    private static boolean isNonConsumedCatalyst(String ref) {
+        return ref.startsWith("sf:")
+                && com.slimefun.fabric.crafting.Machines.isNonConsumed(ref.substring(3));
     }
 
     private static String outputRef(JsonElement element) {

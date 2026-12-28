@@ -5,6 +5,7 @@
     "casing": "HZ_CASING_T1",
     "parallelPerCasing": 4,
     "maxParallels": 16,
+    "attunement": ["HZ_SEAL_INFINITY"],
     "anchor": { "layer": 3, "row": 2, "col": 2 },
     "layers": [
       [
@@ -62,6 +63,96 @@
       { "in": "SILVER_INGOT", "cost": 750, "out": "SILVER_SINGULARITY" },
       { "in": "MAGNESIUM_INGOT", "cost": 750, "out": "MAGNESIUM_SINGULARITY" },
       { "in": "LEAD_INGOT", "cost": 750, "out": "LEAD_SINGULARITY" }
+    ]
+  },
+  "HZ_UPLINK": {
+    "name": "Dyson Swarm Uplink",
+    "controller": "HZ_UPLINK_CONTROLLER",
+    "casing": "HZ_CASING_T2",
+    "parallelPerCasing": 4,
+    "maxParallels": 8,
+    "attunement": ["HZ_SEAL_INFINITY", "HZ_CASING_T1"],
+    "anchor": { "layer": 2, "row": 2, "col": 2 },
+    "layers": [
+      [
+        "~~~~~",
+        "~CCC~",
+        "~CCC~",
+        "~CCC~",
+        "~~~~~"
+      ],
+      [
+        "~~~~~",
+        "~CCC~",
+        "~C.C~",
+        "~CCC~",
+        "~~~~~"
+      ],
+      [
+        "~~~~~",
+        "~ccc~",
+        "~cXc~",
+        "~ccc~",
+        "~~~~~"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T2" },
+      "c": { "sf": "HZ_CASING_T2", "optional": true },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:beacon", "scale": 0.45, "height": 1.2 },
+    "recipes": [
+      { "in": "ISOTOPE_HELIUM_3", "cost": 4, "out": "HZ_HELION_PLASMA" }
+    ]
+  },
+  "HZ_ELEVATOR": {
+    "name": "Space Elevator",
+    "controller": "HZ_ELEVATOR_BASE",
+    "casing": "HZ_CASING_T3",
+    "parallelPerCasing": 8,
+    "maxParallels": 8,
+    "attunement": ["HZ_SEAL_INFINITY", "HZ_CASING_T2"],
+    "anchor": { "layer": 4, "row": 1, "col": 1 },
+    "layers": [
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "ccc",
+        "cXc",
+        "ccc"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T3" },
+      "c": { "sf": "HZ_CASING_T3", "optional": true },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:lightning_rod", "scale": 0.5, "height": 1.8 },
+    "recipes": [
+      { "in": "HZ_CRYOSTEEL_INGOT", "cost": 2, "out": "HZ_SUPERCONDUCTOR_WIRE" }
     ]
   }
 }
