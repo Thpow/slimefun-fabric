@@ -143,7 +143,6 @@ public final class FxTimeline implements ModInitializer {
         return n;
     }
 
-
     /** Stops a running timeline (ritual cancellation); unknown handles are ignored. */
     public static void stop(int handle) {
         ACTIVE.removeIf(a -> a.handle == handle);
