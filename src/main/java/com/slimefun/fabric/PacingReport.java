@@ -89,9 +89,9 @@ public final class PacingReport {
     private record Config(double minStepRatio, double maxStepRatio, List<String> milestones,
             List<String> observed) {}
 
-    /** One report row. {@code progressionCost} includes reusable seal acquisition;
-     *  {@code rawUnits} also includes those seals' flattened raw inputs. */
-    public record Row(String id, double progressionCost, double rawUnits, Double stepRatio,
+    /** One report row. {@code progressionCost} is the flattened raw vanilla/GEO/drop
+     *  acquisition cost, including reusable catalyst infrastructure exactly once. */
+    public record Row(String id, double progressionCost, Double stepRatio,
             int depth, double machineSeconds, double energy, Map<String, Double> rawInputs) {}
 
     public record Report(List<Row> rows, List<Row> observedRows, List<String> violations, String markdown) {}
@@ -136,14 +136,14 @@ public final class PacingReport {
         for (String milestone : config.milestones()) {
             String ref = canonicalLooseRef(milestone);
             Cost cost = graph.cost(ref);
-            double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
             expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
-            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
+            double progression = cost.finite()
+                    ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
                     ? progression / previous : null;
-            rows.add(new Row(milestone, progression, rawUnits, ratio,
+            rows.add(new Row(milestone, progression, ratio,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
             previous = progression;
         }
@@ -152,12 +152,12 @@ public final class PacingReport {
         for (String milestone : config.observed()) {
             String ref = canonicalLooseRef(milestone);
             Cost cost = graph.cost(ref);
-            double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
             expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
-            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
-            observedRows.add(new Row(milestone, progression, rawUnits, null,
+            double progression = cost.finite()
+                    ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
+            observedRows.add(new Row(milestone, progression, null,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
             // Capstones form a dependency chain outside the ladder; make each
             // measured seal available as a catalyst estimate for the next one.
@@ -1252,12 +1252,11 @@ public final class PacingReport {
         out.append("cyclic back-edges are not counted.\n\n");
         out.append("Step bounds: minimum ").append(format(config.minStepRatio()))
                 .append("x, maximum ").append(format(config.maxStepRatio())).append("x.\n\n");
-        out.append("| Milestone | Progression cost | Raw units | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
-        out.append("|---|---:|---:|---:|---:|---:|---:|---|\n");
+        out.append("| Milestone | Raw progression cost | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
+        out.append("|---|---:|---:|---:|---:|---:|---|\n");
         for (Row row : report.rows()) {
             out.append("| `").append(row.id()).append("` | ")
                     .append(format(row.progressionCost())).append(" | ")
-                    .append(format(row.rawUnits())).append(" | ")
                     .append(row.stepRatio() == null ? "—" : format(row.stepRatio()) + "x").append(" | ")
                     .append(row.depth() >= Integer.MAX_VALUE / 4 ? "—" : row.depth()).append(" | ")
                     .append(format(row.machineSeconds())).append(" | ")
@@ -1283,12 +1282,11 @@ public final class PacingReport {
             out.append("\n## Off-ladder capstone seal costs\n\n");
             out.append("These post-Infinity seals are one-time World Engine attunement offerings rather than ");
             out.append("ladder gates, so they are measured here but excluded from the ladder step-ratio curve.\n\n");
-            out.append("| Seal | Cost | Raw units | Depth | Machine s | Energy J |\n");
-            out.append("|---|---:|---:|---:|---:|---:|\n");
+            out.append("| Seal | Raw cost | Depth | Machine s | Energy J |\n");
+            out.append("|---|---:|---:|---:|---:|\n");
             for (Row row : report.observedRows()) {
                 out.append("| `").append(row.id()).append("` | ")
                         .append(format(row.progressionCost())).append(" | ")
-                        .append(format(row.rawUnits())).append(" | ")
                         .append(row.depth()).append(" | ")
                         .append(format(row.machineSeconds())).append(" | ")
                         .append(format(row.energy())).append(" |\n");
