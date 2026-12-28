@@ -2,6 +2,10 @@ package com.slimefun.fabric;
 
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import java.util.Map;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ClipContext;
@@ -26,6 +30,10 @@ public class HudMechanics implements ModInitializer {
     private static final String GEAR = "\uE103";
 
     private static int tick = 0;
+    private static final Map<ServerPlayer, CachedLook> LOOKS = new WeakHashMap<>();
+
+    private record CachedLook(String dim, Vec3 eye, Vec3 look, double range, BlockPos hit) {
+    }
 
     @Override
     public void onInitialize() {
@@ -54,14 +62,30 @@ public class HudMechanics implements ModInitializer {
             }
         } catch (Throwable ignored) {
         }
-        Vec3 end = eye.add(look.scale(range));
-        var hit = player.level().clip(new ClipContext(eye, end,
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
-        if (hit.getType() != HitResult.Type.BLOCK) {
-            return;
-        }
-        var pos = ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos();
         String dim = player.level().dimension().identifier().toString();
+        CachedLook cached = LOOKS.get(player);
+        BlockPos pos;
+        if (cached != null && cached.dim().equals(dim) && cached.eye().equals(eye)
+                && cached.look().equals(look) && cached.range() == range) {
+            // most players — and every leaked finished-test player — do not move
+            // or turn between HUD passes. The raycast is the expensive part;
+            // charge/progress below is re-read every pass so the HUD stays live.
+            if (cached.hit() == null) {
+                return;
+            }
+            pos = cached.hit();
+        } else {
+            Vec3 end = eye.add(look.scale(range));
+            var hit = player.level().clip(new ClipContext(eye, end,
+                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+            pos = hit.getType() == HitResult.Type.BLOCK
+                    ? ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos()
+                    : null;
+            LOOKS.put(player, new CachedLook(dim, eye, look, range, pos));
+            if (pos == null) {
+                return;
+            }
+        }
         String id = storage.blockId(dim, pos.getX(), pos.getY(), pos.getZ());
         if (id == null) {
             return;
