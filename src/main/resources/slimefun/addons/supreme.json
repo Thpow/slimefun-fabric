@@ -32852,7 +32852,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_PORKCHOP",
+       "sf": "AV_EVIL_ESSENCE",
        "count": 1
       },
       {
@@ -32899,7 +32899,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_POTATO",
+       "sf": "AV_GOOD_ESSENCE",
        "count": 1
       },
       {
@@ -32993,7 +32993,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_OAK_LOG",
+       "sf": "CLT_PLANT_ENDER_DRAGON",
        "count": 1
       },
       {

@@ -6245,6 +6245,12 @@
       {
        "sf": "GF_MOON_DUST",
        "count": 8
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_2"
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_3"
       }
      ],
      "out": [
@@ -6260,6 +6266,12 @@
       {
        "sf": "GF_ATMOSPHERIC_GAS_HELIUM",
        "count": 4
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_2"
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_3"
       }
      ],
      "out": [
