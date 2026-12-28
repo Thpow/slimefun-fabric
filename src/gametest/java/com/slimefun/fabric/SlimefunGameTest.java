@@ -23837,6 +23837,7 @@ public final class SlimefunGameTest {
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
         Researches.unlockAll(player);
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
         player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 64));
         com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
                 InteractionHand.MAIN_HAND);
@@ -23889,5 +23890,292 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-}
 
+    // ---------------- post-Infinity tiers 1–3 ----------------
+
+    private static BlockPos placeHorizonsBlock(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos abs, String id) {
+        var def = SlimefunItems.get(id);
+        helper.assertTrue(def != null, id + " item should be registered");
+        helper.assertTrue(def.base() instanceof net.minecraft.world.item.BlockItem,
+                id + " must use a block item base");
+        helper.getLevel().setBlockAndUpdate(abs,
+                ((net.minecraft.world.item.BlockItem) def.base()).getBlock().defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        return abs;
+    }
+
+    private static void placeUplinkCasing(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos controller, int layer, int row, int col) {
+        BlockPos pos = controller.offset(row - 2, layer - 2, col - 2);
+        placeHorizonsBlock(helper, st, dim, pos, "HZ_CASING_T2");
+    }
+
+    /** Builds the required casing cells of the 5x5x3 Dyson Swarm Uplink. */
+    private static void buildUplink(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos controller) {
+        for (int row = 1; row <= 3; row++) {
+            for (int col = 1; col <= 3; col++) {
+                placeUplinkCasing(helper, st, dim, controller, 0, row, col);
+                if (!(row == 2 && col == 2)) {
+                    placeUplinkCasing(helper, st, dim, controller, 1, row, col);
+                }
+            }
+        }
+    }
+
+    private static void placeElevatorCasing(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos controller, int layer, int row, int col) {
+        BlockPos pos = controller.offset(row - 1, layer - 4, col - 1);
+        placeHorizonsBlock(helper, st, dim, pos, "HZ_CASING_T3");
+    }
+
+    /** Builds the required casing rings of the 3x3x5 Space Elevator. */
+    private static void buildElevator(GameTestHelper helper, SlimefunStorage st,
+            String dim, BlockPos controller) {
+        for (int layer = 0; layer < 4; layer++) {
+            for (int row = 0; row < 3; row++) {
+                for (int col = 0; col < 3; col++) {
+                    if (!(row == 1 && col == 1)) {
+                        placeElevatorCasing(helper, st, dim, controller, layer, row, col);
+                    }
+                }
+            }
+        }
+    }
+
+    private static long droppedCount(net.minecraft.server.level.ServerLevel level,
+            BlockPos center, String id) {
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(center).inflate(4, 4, 4))
+                .stream().filter(e -> id.equals(SlimefunItems.idOf(e.getItem())))
+                .mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    /** Tier-critical crafting is gated in data: every casing tier directly requires
+     *  the non-consumed Seal of Infinity, and tiers 2/3 consume the prior casing. */
+    @GameTest(maxTicks = 30)
+    public void postInfinityCasingRecipesAreTierGated(GameTestHelper helper) {
+        String[] casings = {"HZ_CASING_T1", "HZ_CASING_T2", "HZ_CASING_T3"};
+        String[] previous = {null, "HZ_CASING_T1", "HZ_CASING_T2"};
+        for (int i = 0; i < casings.length; i++) {
+            SlimefunRecipes.GridRecipe found = null;
+            for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+                if (casings[i].equals(r.out().sfId()) && "ENHANCED_CRAFTING_TABLE".equals(r.type())) {
+                    found = r;
+                    break;
+                }
+            }
+            helper.assertTrue(found != null, casings[i] + " should have an Enhanced Crafting Table recipe");
+            boolean seal = false;
+            boolean prior = previous[i] == null;
+            for (Ingredient in : found.grid()) {
+                if (in != null && "HZ_SEAL_INFINITY".equals(in.sfId())) seal = true;
+                if (previous[i] != null && in != null && previous[i].equals(in.sfId())) prior = true;
+            }
+            helper.assertTrue(seal, casings[i] + " must require HZ_SEAL_INFINITY");
+            helper.assertTrue(prior, casings[i] + " must require " + previous[i]);
+        }
+        helper.succeed();
+    }
+
+    /** Real Enhanced Crafting Table path: a tier-2 casing refuses the grid without
+     *  the Seal of Infinity, then crafts with it and leaves the seal behind. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTierCasingCraftRequiresInfinitySeal(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+
+        dispenser.setItem(0, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(1, SlimefunItems.stack("HZ_CASING_T1"));
+        dispenser.setItem(2, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(3, SlimefunItems.stack("HZ_CASING_T1"));
+        dispenser.setItem(5, SlimefunItems.stack("HZ_CASING_T1"));
+        dispenser.setItem(6, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        dispenser.setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        dispenser.setItem(8, SlimefunItems.stack("HZ_HELIONITE_INGOT"));
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        helper.assertFalse(dispenserHolds(dispenser, "HZ_CASING_T2") > 0,
+                "tier-2 casing must not craft without HZ_SEAL_INFINITY");
+
+        dispenser.setItem(4, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        helper.assertTrue(dispenserHolds(dispenser, "HZ_CASING_T2") > 0,
+                "tier-2 casing should craft once HZ_SEAL_INFINITY is present");
+        helper.assertTrue("HZ_SEAL_INFINITY".equals(SlimefunItems.idOf(dispenser.getItem(4))),
+                "HZ_SEAL_INFINITY must not be consumed");
+        helper.succeed();
+    }
+
+    /** Tier 1: the existing Thornium Crucible forms through the real scanner and
+     *  its recipe is attunement-gated by the carried Seal of Infinity. */
+    @GameTest(maxTicks = 70)
+    public void postInfinityTier1CrucibleRunsAndEnforcesGate(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        buildCrucible(helper, st, dim, controller, false, null);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete tier-1 crucible should form");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 50));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 50,
+                "unattuned crucible must refuse input");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "NETHERITE_SINGULARITY"), 0,
+                "unattuned crucible must not process");
+
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "attuned crucible should accept the netherite batch");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "NETHERITE_SINGULARITY"), 1,
+                "formed attuned crucible should run one real recipe");
+        helper.succeed();
+    }
+
+    /** Tier 2: the Dyson Swarm Uplink forms, refuses helium-3 without the Infinity
+     *  seal plus tier-1 casing, then condenses one plasma cell through the real path. */
+    @GameTest(maxTicks = 70)
+    public void postInfinityTier2UplinkRunsAndEnforcesGate(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos rel = new BlockPos(4, 5, 4);
+        BlockPos controller = helper.absolutePos(rel);
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete tier-2 uplink should form");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack helium = SlimefunItems.stack("ISOTOPE_HELIUM_3");
+        helium.setCount(4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, helium);
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 4,
+                "unattuned uplink must refuse helium-3");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_HELION_PLASMA"), 0,
+                "unattuned uplink must not process");
+
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "attuned uplink should accept the helium-3 batch");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_HELION_PLASMA"), 1,
+                "formed attuned uplink should run one real recipe");
+        helper.succeed();
+    }
+
+    /** Tier 3: the Space Elevator forms, enforces the Infinity plus tier-2 casing
+     *  attunement, then draws one superconductor wire through the real path. */
+    @GameTest(maxTicks = 70)
+    public void postInfinityTier3ElevatorRunsAndEnforcesGate(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 7, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_ELEVATOR_BASE");
+        buildElevator(helper, st, dim, controller);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete tier-3 elevator should form");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        ItemStack cryosteel = SlimefunItems.stack("HZ_CRYOSTEEL_INGOT");
+        cryosteel.setCount(2);
+        player.setItemInHand(InteractionHand.MAIN_HAND, cryosteel);
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
+                "unattuned elevator must refuse cryosteel");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_SUPERCONDUCTOR_WIRE"), 0,
+                "unattuned elevator must not process");
+
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T2"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "attuned elevator should accept the cryosteel batch");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_SUPERCONDUCTOR_WIRE"), 1,
+                "formed attuned elevator should run one real recipe");
+        helper.succeed();
+    }
+
+    /** Horizons energy tiers are runtime network rules: a tier-3 machine does not
+     *  charge on a tier-1 regulator, but does charge after the regulator is upgraded. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityEnergyRegulatorTierGatesMachines(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T1");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T1");
+        String machine = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap, 64_000_000L);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertValueEqual(st.charge(machine), 0L,
+                "tier-3 cryo plant must not charge on a tier-1 regulator");
+        removeFromColumn(helper, reg, cap);
+
+        reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T3");
+        cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T3");
+        st.setCharge(cap, 64_000_000L);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) > 0,
+                "tier-3 cryo plant should charge on a tier-3 regulator");
+        removeFromColumn(helper, reg, cap, machine);
+        helper.succeed();
+    }
+
+
+    /** Tier 1 re-homes the existing Supreme generators: they no longer run on a
+     *  vanilla tier-0 regulator, but do run after upgrading to HZ_REGULATOR_T1. */
+    @GameTest(maxTicks = 40)
+    public void postInfinitySupremeGeneratorRequiresTier1Regulator(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String generator = placeInColumn(helper, 1, 0, "SUPREME_THORNIUM_GENERATOR");
+        String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertValueEqual(st.charge(machine), 0L,
+                "tier-1 Supreme generator must not run on a tier-0 regulator");
+        removeFromColumn(helper, reg);
+
+        reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T1");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) > 0,
+                "tier-1 Supreme generator should run on a tier-1 regulator");
+        removeFromColumn(helper, reg, generator, machine);
+        helper.succeed();
+    }
+
+}

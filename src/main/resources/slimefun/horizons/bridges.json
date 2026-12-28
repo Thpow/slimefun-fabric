@@ -998,6 +998,237 @@
      "sf": "VOID_INGOT"
     }
    ]
+  },
+  {
+   "out": "SUPREME_THORNIUM_GENERATOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_IGNIS_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_AQUA_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_VENTUS_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_SUPREME_GENERATOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_LUX_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_LUMIUM_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_GENERATOR"
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_THORNIUM_CAPACITOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_CAPACITOR"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_ENERGIZED"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_ADAMANTIUM_CAPACITOR"
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_SUPREME_CAPACITOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CAPACITOR"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_CAPACITOR"
+    },
+    {
+     "sf": "SUPREME_THORNERITE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_FOUNDRY_III",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_THORNERITE"
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_FORTUNE"
+    },
+    {
+     "sf": "SUPREME_THORNERITE"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_FOUNDRY_II"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM"
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_MAGIC_ALTAR_III",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SUPREME_THORNERITE"
+    },
+    {
+     "sf": "SUPREME_ATTRIBUTE_MAGIC"
+    },
+    {
+     "sf": "SUPREME_THORNERITE"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "SUPREME_MAGIC_ALTAR_II"
+    },
+    {
+     "sf": "SUPREME_SUPREME"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM"
+    },
+    {
+     "sf": "SUPREME_CRYSTALLIZER_MACHINE"
+    }
+   ]
+  },
+  {
+   "out": "SUPREME_SUPREME_NUGGETS_QUARRY",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "SUPREME_THORNERITE"
+    },
+    {
+     "sf": "SUPREME_CETRUS_LUMIUM"
+    },
+    {
+     "sf": "SUPREME_CORE_OF_NATURE"
+    },
+    {
+     "sf": "SUPREME_THORNIUM_QUARRY"
+    },
+    {
+     "sf": "SUPREME_CORE_OF_BLOCK"
+    },
+    {
+     "sf": "SUPREME_CORE_OF_LIFE"
+    },
+    {
+     "sf": "NUCLEAR_REACTOR"
+    },
+    {
+     "sf": "SUPREME_CORE_OF_DEATH"
+    }
+   ]
   }
  ],
  "add": [],

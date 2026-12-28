@@ -53,7 +53,26 @@ public final class Electric {
     public static final int TICK_INTERVAL = 10; // one "Slimefun tick" = 0.5s
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
-    public record MachineCfg(long capacity, long energy, int speed, String cls) {}
+    public record MachineCfg(long capacity, long energy, int speed, String cls, int tier) {
+        /** Existing callers construct tier-0 machines; data may opt into tiers 1..7. */
+        public MachineCfg(long capacity, long energy, int speed, String cls) {
+            this(capacity, energy, speed, cls, 0);
+        }
+    }
+
+    /** Horizons overclock rule: N network tiers above the machine run it 2^N
+     *  faster for 4^N J per tick. Buffer capacity scales by the same energy
+     *  factor so the overclocked tick cost remains reachable. */
+    private static MachineCfg overclocked(MachineCfg cfg, int networkTier) {
+        int diff = Math.min(8, networkTier - cfg.tier());
+        if (diff <= 0) {
+            return cfg;
+        }
+        int speedMul = 1 << diff;
+        long energyMul = 1L << (2 * diff);
+        return new MachineCfg(cfg.capacity() * energyMul, cfg.energy() * energyMul,
+                cfg.speed() * speedMul, cfg.cls(), cfg.tier());
+    }
 
     /** Advanced Charging Bench capacity and draw scale with its upgrade tier. */
     static MachineCfg configAt(SlimefunStorage storage, String pos, String id) {
@@ -62,7 +81,7 @@ public final class Electric {
             return cfg;
         }
         int scale = 1 + FluffyElectric.chargingTier(storage.machineState(pos));
-        return new MachineCfg(cfg.capacity() * scale, cfg.energy() * scale, cfg.speed(), cfg.cls());
+        return new MachineCfg(cfg.capacity() * scale, cfg.energy() * scale, cfg.speed(), cfg.cls(), cfg.tier());
     }
 
     /** Kinds the runtime actually generates power for — anything else in data is a
@@ -86,7 +105,7 @@ public final class Electric {
     }
 
     public record GenCfg(long production, long capacity, String kind, long day, long night, boolean litexDims,
-        long minRate, int durability, int mobRange) {}
+        long minRate, int durability, int mobRange, int tier) {}
 
     public static int parseGeneratorMobRange(JsonObject generator) {
         JsonElement value = generator.get("mobRange");
@@ -129,10 +148,13 @@ public final class Electric {
 
     private static final Map<String, MachineCfg> MACHINES = new HashMap<>();
     private static final Map<String, GenCfg> GENERATORS = new HashMap<>();
-    private static final Map<String, Long> CAPACITORS = new HashMap<>();
+    private record CapCfg(long capacity, int tier) {}
+
+    private static final Map<String, CapCfg> CAPACITORS = new HashMap<>();
     /** Capacitor capacity lookup for HUD display; null if not a capacitor. */
     public static Long capacitorCapacity(String sfId) {
-        return CAPACITORS.get(sfId);
+        CapCfg cfg = CAPACITORS.get(sfId);
+        return cfg == null ? null : cfg.capacity();
     }
 
     private static final Map<String, List<MRecipe>> CLASS_RECIPES = new HashMap<>();
@@ -140,7 +162,24 @@ public final class Electric {
     private static final Map<String, String> CLASSES = new HashMap<>();
     private static final Map<String, List<MRecipe>> TYPE_RECIPES = new HashMap<>();
 
-    private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR");
+    private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
+            "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3");
+
+    private static boolean isRegulator(String id) {
+        return "ENERGY_REGULATOR".equals(id)
+                || "HZ_REGULATOR_T1".equals(id)
+                || "HZ_REGULATOR_T2".equals(id)
+                || "HZ_REGULATOR_T3".equals(id);
+    }
+
+    private static int regulatorTier(String id) {
+        return switch (id) {
+            case "HZ_REGULATOR_T1" -> 1;
+            case "HZ_REGULATOR_T2" -> 2;
+            case "HZ_REGULATOR_T3" -> 3;
+            default -> 0;
+        };
+    }
 
     /** Addon consumers whose own ticker pays from the machine's buffer. */
     private static final Set<String> SELF_TICKING = Set.of("COBBLESTONE_GENERATOR", "SOUND_MUFFLER",
@@ -161,7 +200,8 @@ public final class Electric {
                     c.get("capacity").getAsLong(),
                     c.get("energy").getAsLong(),
                     c.get("speed").getAsInt(),
-                    c.get("class").getAsString()));
+                    c.get("class").getAsString(),
+                    c.has("tier") ? c.get("tier").getAsInt() : 0));
             CLASSES.put(en.getKey(), c.get("class").getAsString());
         }
         for (var en : e.getAsJsonObject("generators").entrySet()) {
@@ -175,10 +215,17 @@ public final class Electric {
                     "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
                     g.has("min") ? g.get("min").getAsLong() : 0,
                     g.has("durability") ? g.get("durability").getAsInt() : 0,
-                    parseGeneratorMobRange(g)));
+                    parseGeneratorMobRange(g),
+                    g.has("tier") ? g.get("tier").getAsInt() : 0));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
-            CAPACITORS.put(en.getKey(), en.getValue().getAsLong());
+            if (en.getValue().isJsonObject()) {
+                JsonObject c = en.getValue().getAsJsonObject();
+                CAPACITORS.put(en.getKey(), new CapCfg(c.get("capacity").getAsLong(),
+                        c.has("tier") ? c.get("tier").getAsInt() : 0));
+            } else {
+                CAPACITORS.put(en.getKey(), new CapCfg(en.getValue().getAsLong(), 0));
+            }
         }
         for (var en : e.getAsJsonObject("machineRecipes").entrySet()) {
             List<MRecipe> list = new ArrayList<>();
@@ -526,7 +573,7 @@ public final class Electric {
 
     // ---------------- ticking ----------------
 
-    private record Net(String regulator, List<String> positions, List<String> capacitors,
+    private record Net(String regulator, int tier, List<String> positions, List<String> capacitors,
             List<String> generators, List<String> consumers) {}
 
     private static long cachedTopologyVersion = -1;
@@ -582,7 +629,12 @@ public final class Electric {
         if (cachedNets != null) {
             cachedNets.forEach(net -> established.add(net.regulator()));
         }
-        List<String> regulators = new ArrayList<>(storage.keysWithId("ENERGY_REGULATOR"));
+        List<String> regulators = new ArrayList<>();
+        for (String id : COMPONENTS) {
+            if (isRegulator(id)) {
+                regulators.addAll(storage.keysWithId(id));
+            }
+        }
         regulators.sort(Comparator.<String, Boolean>comparing(r -> !established.contains(r))
                 .thenComparing(Comparator.naturalOrder()));
 
@@ -608,8 +660,9 @@ public final class Electric {
      *  endpoints. Every scanned position is added to {@code claimed}. */
     private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed) {
         String dim = regulator.substring(0, regulator.indexOf(';'));
-        Net net = new Net(regulator, new ArrayList<>(List.of(regulator)), new ArrayList<>(),
-                new ArrayList<>(), new ArrayList<>());
+        String regulatorId = electric.get(regulator);
+        Net net = new Net(regulator, regulatorTier(regulatorId), new ArrayList<>(List.of(regulator)),
+                new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         Set<String> scanned = new HashSet<>(Set.of(regulator));
         Deque<String> queue = new ArrayDeque<>(List.of(regulator));
         while (!queue.isEmpty()) {
@@ -653,7 +706,10 @@ public final class Electric {
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
         for (String cap : new ArrayList<>(net.capacitors())) {
-            supply += storage.charge(cap);
+            CapCfg capCfg = CAPACITORS.get(electric.get(cap));
+            if (capCfg != null && capCfg.tier() <= net.tier()) {
+                supply += storage.charge(cap);
+            }
         }
 
         // Generation. All four loops iterate copies: reconciliation mutates the
@@ -667,6 +723,10 @@ public final class Electric {
                 continue;
             }
             String id = electric.get(pos);
+            GenCfg genCfg = GENERATORS.get(id);
+            if (genCfg != null && genCfg.tier() > net.tier()) {
+                continue;
+            }
             if (!physicallyPresent(level, blockPos(pos), id)) {
                 // same phantom class as consumers: /fill-removed generators otherwise
                 // keep ticking forever (burning phantom fuel) and never clean up
@@ -701,6 +761,10 @@ public final class Electric {
                 continue;
             }
             MachineCfg cfg = configAt(storage, pos, registered);
+            if (cfg == null || cfg.tier() > net.tier()) {
+                continue;
+            }
+            cfg = overclocked(cfg, net.tier());
             long charge = storage.charge(pos);
             long space = Math.max(0L, cfg.capacity() - charge);
             demand += space;
@@ -756,8 +820,11 @@ public final class Electric {
                 net.capacitors().remove(cap);
                 continue;
             }
-            long capMax = CAPACITORS.get(electric.get(cap));
-            long storedCharge = Math.min(capMax, remaining);
+            CapCfg capCfg = CAPACITORS.get(electric.get(cap));
+            if (capCfg == null || capCfg.tier() > net.tier()) {
+                continue;
+            }
+            long storedCharge = Math.min(capCfg.capacity(), remaining);
             storage.setCharge(cap, storedCharge);
             remaining -= storedCharge;
         }

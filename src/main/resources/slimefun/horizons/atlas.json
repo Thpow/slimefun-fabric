@@ -222,7 +222,10 @@
       "Precision Machines": ["ie_basic"],
       "Advanced Manufacture": ["ie_advanced"],
       "Infinity Forge": ["ie_infinity"],
-      "End Physics": ["te_transcendence"]
+      "End Physics": ["te_transcendence"],
+      "Horizons Spine": ["horizons"],
+      "Horizons Power": ["horizons_power"],
+      "Megastructures": ["horizons_structures"]
     }
   }
 ]

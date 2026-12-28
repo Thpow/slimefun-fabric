@@ -631,6 +631,10 @@
      "color": 11184810
     },
     {
+     "text": "Requires the Seal of Infinity to craft.",
+     "color": 43690
+    },
+    {
      "text": "Placeholder look \u2014 carrier pending.",
      "color": 5592405
     }
@@ -661,8 +665,548 @@
      "color": 11184810
     },
     {
+     "text": "Requires the Seal of Infinity to craft and attune.",
+     "color": 43690
+    },
+    {
      "text": "Placeholder look \u2014 carrier pending.",
      "color": 5592405
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_THORNSTEEL_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Thornsteel Ingot",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thornsteel Ingot",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-1 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Thornium stabilized by Infinity and TranscEndence metal.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_THORNSTEEL_COIL": {
+   "base": "COPPER_INGOT",
+   "name": {
+    "text": "Thornsteel Coil",
+    "color": 16769336
+   },
+   "name_en": {
+    "text": "Thornsteel Coil",
+    "color": 16769336
+   },
+   "lore_en": [
+    {
+     "text": "Tier-1 high-current component.",
+     "color": 11184810
+    },
+    {
+     "text": "Used in Horizons regulators and controllers.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T1": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Thornium Energy Regulator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thornium Energy Regulator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-1 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-1 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T1": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Thornium Capacitor",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thornium Capacitor",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-1 energy storage: 8G J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SOLAR_SAIL": {
+   "base": "PHANTOM_MEMBRANE",
+   "name": {
+    "text": "Solar Sail",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Solar Sail",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 orbital collector membrane.",
+     "color": 11184810
+    },
+    {
+     "text": "Feed the Dyson Swarm Uplink with helium-3.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HELION_PLASMA": {
+   "base": "MAGMA_CREAM",
+   "name": {
+    "text": "Helion Plasma Cell",
+    "color": 16744448
+   },
+   "name_en": {
+    "text": "Helion Plasma Cell",
+    "color": 16744448
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 stellar plasma fuel.",
+     "color": 11184810
+    },
+    {
+     "text": "Condensed from helium-3 by the Dyson Swarm Uplink.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HELIONITE_INGOT": {
+   "base": "GOLD_INGOT",
+   "name": {
+    "text": "Helionite Ingot",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Helionite Ingot",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "A sunlight-hardened successor to thornsteel.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HELION_LENS": {
+   "base": "END_ROD",
+   "name": {
+    "text": "Helion Focusing Lens",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Helion Focusing Lens",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 power component.",
+     "color": 11184810
+    },
+    {
+     "text": "Focuses uplink power into reactors and regulators.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CASING_T2": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Helion Casing",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Helion Casing",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-2 megastructure casing.",
+     "color": 11184810
+    },
+    {
+     "text": "Placeholder look \u2014 carrier pending.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_UPLINK_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Dyson Swarm Uplink Controller",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Dyson Swarm Uplink Controller",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Dyson Swarm Uplink (5x5x3).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 43690
+    },
+    {
+     "text": "Feed it helium-3 isotope cells.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Helion Energy Regulator",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Helion Energy Regulator",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-2 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T2": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Helion Capacitor",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Helion Capacitor",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 energy storage: 32G J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HELION_REACTOR": {
+   "base": "ORANGE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Helion Reactor",
+    "color": 16744448
+   },
+   "name_en": {
+    "text": "Helion Reactor",
+    "color": 16744448
+   },
+   "lore_en": [
+    {
+     "text": "Tier-2 generator: 8M J/t.",
+     "color": 11184810
+    },
+    {
+     "text": "Burns Helion Plasma Cells.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CRYOSTEEL_INGOT": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Cryosteel Ingot",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryosteel Ingot",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Helionite stabilized at cryogenic temperatures.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SUPERCONDUCTOR_WIRE": {
+   "base": "STRING",
+   "name": {
+    "text": "Superconductor Wire",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Superconductor Wire",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 zero-resistance component.",
+     "color": 11184810
+    },
+    {
+     "text": "Drawn in parallel by the Space Elevator.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CRYO_COOLANT": {
+   "base": "GLASS_BOTTLE",
+   "name": {
+    "text": "Cryo Coolant Cell",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Coolant Cell",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 coolant.",
+     "color": 11184810
+    },
+    {
+     "text": "Produced by the Cryo Plant.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CRYO_FUEL_CELL": {
+   "base": "FIRE_CHARGE",
+   "name": {
+    "text": "Cryo Fuel Cell",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Fuel Cell",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 tokamak fuel.",
+     "color": 11184810
+    },
+    {
+     "text": "Helion plasma suspended in cryo coolant.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_TETHER": {
+   "base": "CHAIN",
+   "name": {
+    "text": "Orbital Tether",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Orbital Tether",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 megastructure component.",
+     "color": 11184810
+    },
+    {
+     "text": "Braided cryosteel and superconductor wire.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CASING_T3": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Cryo Casing",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Casing",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-3 megastructure casing.",
+     "color": 11184810
+    },
+    {
+     "text": "Placeholder look \u2014 carrier pending.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ELEVATOR_BASE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Space Elevator Base",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Space Elevator Base",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Space Elevator (3x3x5).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 43690
+    },
+    {
+     "text": "Feed it cryosteel to draw superconductor wire.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T3": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Cryo Energy Regulator",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Energy Regulator",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-3 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T3": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Cryo Capacitor",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Capacitor",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 energy storage: 128G J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CRYO_PLANT": {
+   "base": "LIGHT_BLUE_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Cryo Plant",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Plant",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 powered coolant factory.",
+     "color": 11184810
+    },
+    {
+     "text": "Makes Cryo Coolant Cells on an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_TOKAMAK": {
+   "base": "CYAN_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Cryo Tokamak",
+    "color": 11206655
+   },
+   "name_en": {
+    "text": "Cryo Tokamak",
+    "color": 11206655
+   },
+   "lore_en": [
+    {
+     "text": "Tier-3 generator: 32M J/t.",
+     "color": 11184810
+    },
+    {
+     "text": "Burns Cryo Fuel Cells.",
+     "color": 43690
     }
    ],
    "class": "SlimefunItem"
@@ -687,6 +1231,16 @@
    },
    "icon": {
     "sf": "HZ_CRUCIBLE_CONTROLLER"
+   }
+  },
+  "horizons_power": {
+   "key": "horizons_power",
+   "name": {
+    "text": "Horizons Power",
+    "color": 16766720
+   },
+   "icon": {
+    "sf": "HZ_REGULATOR_T1"
    }
   }
  },
@@ -1094,31 +1648,31 @@
    "outCount": 2,
    "grid": [
     {
-     "item": "IRON_BLOCK"
+     "sf": "HZ_THORNSTEEL_INGOT"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "MACHINE_PLATE"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "HZ_THORNSTEEL_INGOT"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "MACHINE_PLATE"
     },
     {
-     "item": "LAVA_BUCKET"
+     "sf": "HZ_SEAL_INFINITY"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "MACHINE_PLATE"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "HZ_THORNSTEEL_INGOT"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "MACHINE_PLATE"
     },
     {
-     "item": "IRON_BLOCK"
+     "sf": "HZ_THORNSTEEL_INGOT"
     }
    ]
   },
@@ -1131,28 +1685,736 @@
      "sf": "HZ_CASING_T1"
     },
     {
-     "sf": "HZ_CASING_T1"
+     "sf": "HZ_THORNSTEEL_COIL"
     },
     {
      "sf": "HZ_CASING_T1"
     },
     {
-     "sf": "HZ_CASING_T1"
+     "sf": "HZ_THORNSTEEL_COIL"
     },
     {
      "item": "BLAST_FURNACE"
     },
     {
-     "sf": "HZ_CASING_T1"
+     "sf": "HZ_THORNSTEEL_COIL"
     },
     {
      "sf": "HZ_CASING_T1"
     },
     {
-     "sf": "HZ_CASING_T1"
+     "sf": "HZ_SEAL_INFINITY"
     },
     {
      "sf": "HZ_CASING_T1"
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_THORNSTEEL_INGOT",
+   "grid": [
+    {
+     "sf": "SUPREME_THORNIUM_INGOT"
+    },
+    {
+     "sf": "INFINITE_INGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_THORNSTEEL_COIL",
+   "grid": [
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "INFINITE_MACHINE_CIRCUIT"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "COPPER_WIRE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T1",
+   "grid": [
+    {
+     "sf": "HZ_THORNSTEEL_COIL"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_COIL"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "ENERGY_REGULATOR"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_COIL"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_COIL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T1",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "INFINITY_CAPACITOR"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_SOLAR_SAIL",
+   "grid": [
+    {
+     "item": "PHANTOM_MEMBRANE"
+    },
+    {
+     "sf": "ADVANCED_SOLAR_PANEL"
+    },
+    {
+     "item": "PHANTOM_MEMBRANE"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "GF_DIAMOND_CIRCUIT"
+    },
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "item": "PHANTOM_MEMBRANE"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "item": "PHANTOM_MEMBRANE"
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_HELIONITE_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_THORNSTEEL_INGOT"
+    },
+    {
+     "sf": "GF_TUNGSTEN_CARBIDE"
+    },
+    {
+     "sf": "ISOTOPE_HELIUM_3"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_HELION_LENS",
+   "grid": [
+    {
+     "item": "END_ROD"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "item": "END_ROD"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "GF_DIAMOND_CIRCUIT"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "item": "END_ROD"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "item": "END_ROD"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T2",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_UPLINK_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_SOLAR_SAIL"
+    },
+    {
+     "item": "BEACON"
+    },
+    {
+     "sf": "HZ_SOLAR_SAIL"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T2",
+   "grid": [
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_REGULATOR_T1"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T2",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T1"
+    },
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_HELION_REACTOR",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "SUPREME_SUPREME_GENERATOR"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_CRYOSTEEL_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_HELIONITE_INGOT"
+    },
+    {
+     "sf": "TITANIUM"
+    },
+    {
+     "sf": "NETHER_ICE_COOLANT_CELL"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_SUPERCONDUCTOR_WIRE",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "NDFEB_ALLOY"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "NDFEB_ALLOY"
+    },
+    {
+     "sf": "ELEMENT_IRIDIUM"
+    },
+    {
+     "sf": "GF_ATMOSPHERIC_GAS_HELIUM"
+    },
+    {
+     "sf": "ELEMENT_IRIDIUM"
+    },
+    {
+     "sf": "NDFEB_ALLOY"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "NDFEB_ALLOY"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_CRYO_FUEL_CELL",
+   "grid": [
+    null,
+    {
+     "sf": "HZ_HELION_PLASMA"
+    },
+    null,
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CRYO_COOLANT"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    null,
+    {
+     "sf": "HZ_HELION_PLASMA"
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_TETHER",
+   "outCount": 2,
+   "grid": [
+    {
+     "item": "CHAIN"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "item": "CHAIN"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "item": "CHAIN"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "item": "CHAIN"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T3",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T2"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_ELEVATOR_BASE",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_TETHER"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_TETHER"
+    },
+    {
+     "item": "LIGHTNING_ROD"
+    },
+    {
+     "sf": "HZ_TETHER"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T3",
+   "grid": [
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_REGULATOR_T2"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T3",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T2"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CRYO_PLANT",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "NETHER_ICE_COOLANT_CELL"
+    },
+    {
+     "sf": "FREEZER_3"
+    },
+    {
+     "sf": "NETHER_ICE_COOLANT_CELL"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_TOKAMAK",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_CRYO_FUEL_CELL"
+    },
+    {
+     "sf": "HZ_HELION_REACTOR"
+    },
+    {
+     "sf": "HZ_CRYO_FUEL_CELL"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T3"
     }
    ]
   }
@@ -1167,6 +2429,143 @@
     "HZ_CASING_T1",
     "HZ_CRUCIBLE_CONTROLLER"
    ]
+  },
+  {
+   "key": "horizons_tier1_power",
+   "id": 9002,
+   "name": "Thornium Grid",
+   "cost": 200,
+   "items": [
+    "HZ_THORNSTEEL_INGOT",
+    "HZ_THORNSTEEL_COIL",
+    "HZ_REGULATOR_T1",
+    "HZ_CAPACITOR_T1"
+   ]
+  },
+  {
+   "key": "horizons_tier2_helion",
+   "id": 9003,
+   "name": "Helion Swarm",
+   "cost": 250,
+   "items": [
+    "HZ_SOLAR_SAIL",
+    "HZ_HELIONITE_INGOT",
+    "HZ_HELION_LENS",
+    "HZ_CASING_T2",
+    "HZ_UPLINK_CONTROLLER",
+    "HZ_REGULATOR_T2",
+    "HZ_CAPACITOR_T2",
+    "HZ_HELION_REACTOR"
+   ]
+  },
+  {
+   "key": "horizons_tier3_cryo",
+   "id": 9004,
+   "name": "Cryo-Superconductors",
+   "cost": 300,
+   "items": [
+    "HZ_CRYOSTEEL_INGOT",
+    "HZ_SUPERCONDUCTOR_WIRE",
+    "HZ_CRYO_COOLANT",
+    "HZ_CRYO_FUEL_CELL",
+    "HZ_TETHER",
+    "HZ_CASING_T3",
+    "HZ_ELEVATOR_BASE",
+    "HZ_REGULATOR_T3",
+    "HZ_CAPACITOR_T3",
+    "HZ_CRYO_PLANT",
+    "HZ_TOKAMAK"
+   ]
   }
- ]
+ ],
+ "electric": {
+  "machineConfig": {
+   "HZ_CRYO_PLANT": {
+    "capacity": 64000000,
+    "energy": 4000000,
+    "speed": 4,
+    "class": "HZCryoPlant",
+    "tier": 3
+   }
+  },
+  "generators": {
+   "HZ_HELION_REACTOR": {
+    "production": 8000000,
+    "capacity": 48000000,
+    "kind": "HZHelionReactor",
+    "tier": 2
+   },
+   "HZ_TOKAMAK": {
+    "production": 32000000,
+    "capacity": 192000000,
+    "kind": "HZTokamak",
+    "tier": 3
+   },
+   "SUPREME_THORNIUM_GENERATOR": {
+    "production": 1000000,
+    "capacity": 6000000,
+    "kind": "supreme_every",
+    "tier": 1
+   },
+   "SUPREME_SUPREME_GENERATOR": {
+    "production": 2000000,
+    "capacity": 12000000,
+    "kind": "supreme_every",
+    "tier": 1
+   }
+  },
+  "capacitors": {
+   "HZ_CAPACITOR_T1": {
+    "capacity": 8000000000,
+    "tier": 1
+   },
+   "HZ_CAPACITOR_T2": {
+    "capacity": 32000000000,
+    "tier": 2
+   },
+   "HZ_CAPACITOR_T3": {
+    "capacity": 128000000000,
+    "tier": 3
+   }
+  },
+  "machineRecipes": {
+   "HZCryoPlant": [
+    {
+     "seconds": 8,
+     "in": [
+      {
+       "sf": "GF_ATMOSPHERIC_GAS_HELIUM",
+       "count": 1
+      },
+      {
+       "item": "BLUE_ICE",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "sf": "HZ_CRYO_COOLANT",
+       "count": 1
+      }
+     ]
+    }
+   ]
+  },
+  "fuels": {
+   "HZHelionReactor": [
+    {
+     "sf": "HZ_HELION_PLASMA",
+     "count": 1,
+     "seconds": 64
+    }
+   ],
+   "HZTokamak": [
+    {
+     "sf": "HZ_CRYO_FUEL_CELL",
+     "count": 1,
+     "seconds": 128
+    }
+   ]
+  }
+ }
 }
