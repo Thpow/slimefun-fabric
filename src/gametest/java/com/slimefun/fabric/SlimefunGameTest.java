@@ -8271,7 +8271,7 @@ public final class SlimefunGameTest {
         player.closeContainer();
 
         menu = new GalactifunAssembly(2, player.getInventory(), key);
-        menu.getSlot(0).getItem();
+        menu.getSlot(0).set(ItemStack.EMPTY);
         Electric.insertIntoMachine(storage.machineState(key), new ItemStack(Items.DIAMOND, 3), 36);
         menu.removed(player);
         boolean cargoSurvives = false;
