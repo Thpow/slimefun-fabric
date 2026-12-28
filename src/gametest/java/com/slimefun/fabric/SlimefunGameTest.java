@@ -466,6 +466,34 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void guideMachineBrowserSkipsEmptyAndShadowedGridRecipes(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "RTG_1");
+        var screen = guideScreen(helper, player);
+        for (int col = 0; col < 9; col++) {
+            helper.assertTrue(!screen.getItem(36 + col).isEmpty() && !screen.getItem(45 + col).isEmpty(),
+                    "RTG I only shows complete decay pairs, column " + col);
+        }
+
+        openGuideDetail(helper, player, "SMELTERY");
+        screen = guideScreen(helper, player);
+        helper.assertTrue("IRON_DUST".equals(SlimefunItems.idOf(screen.getItem(36)))
+                && screen.getItem(45).is(Items.IRON_INGOT), "the core smeltery makes ingots from iron dust");
+        while (true) {
+            helper.assertTrue(findGuideSlot(screen, stack -> "IRON_LIQUID".equals(SlimefunItems.idOf(stack))) < 0,
+                    "the core smeltery must not advertise the shadowed molten-iron recipe");
+            if (screen.getItem(34).isEmpty()) {
+                break;
+            }
+            clickGuideSlot(helper, player, 34);
+            screen = guideScreen(helper, player);
+        }
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void guideShowsFullMachineQuantityAboveStackLimit(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);

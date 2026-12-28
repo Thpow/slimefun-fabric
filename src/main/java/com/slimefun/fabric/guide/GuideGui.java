@@ -612,14 +612,19 @@ public final class GuideGui {
                 recipes.add(pair);
             }
         }
-        for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.allGrid()) {
-            if (itemId.equals(recipe.type()) || recipeType.equals(recipe.type())) {
-                List<Ingredient> inputs = new ArrayList<>();
-                for (Ingredient ingredient : recipe.grid()) {
-                    if (ingredient != null) {
-                        inputs.add(ingredient);
-                    }
+        List<SlimefunRecipes.GridRecipe> gridRecipes = machine != null
+                ? SlimefunRecipes.gridRecipes(recipeType) : SlimefunRecipes.allGrid();
+        for (SlimefunRecipes.GridRecipe recipe : gridRecipes) {
+            if (!recipeType.equals(recipe.type())) {
+                continue;
+            }
+            List<Ingredient> inputs = new ArrayList<>();
+            for (Ingredient ingredient : recipe.grid()) {
+                if (ingredient != null) {
+                    inputs.add(ingredient);
                 }
+            }
+            if (!inputs.isEmpty()) {
                 DisplayRecipe pair = new DisplayRecipe(inputs, List.of(recipe.out()), 100);
                 if (!electricBaseRecipes.contains(pair)) {
                     recipes.add(pair);
