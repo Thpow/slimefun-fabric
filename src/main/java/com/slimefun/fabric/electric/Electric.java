@@ -162,7 +162,7 @@ public final class Electric {
     private static final Map<String, String> CLASSES = new HashMap<>();
     private static final Map<String, List<MRecipe>> TYPE_RECIPES = new HashMap<>();
 
-    private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
+    private static final List<String> COMPONENTS = List.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
             "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3");
 
     private static boolean isRegulator(String id) {
@@ -637,6 +637,7 @@ public final class Electric {
             }
         }
         regulators.sort(Comparator.<String, Boolean>comparing(r -> !established.contains(r))
+                .thenComparingInt(r -> regulatorTier(electric.get(r)))
                 .thenComparing(Comparator.naturalOrder()));
 
         List<Net> nets = new ArrayList<>();

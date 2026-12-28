@@ -24848,6 +24848,26 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Overlapping regulators partition deterministically: tier order wins before
+     *  position, so the vanilla regulator keeps an overlapped net away from tier-3. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityOverlappingRegulatorOrderIsDeterministic(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String lowReg = placeInColumn(helper, 2, 0, "ENERGY_REGULATOR");
+        String highReg = placeInColumn(helper, 10, 0, "HZ_REGULATOR_T3");
+        String cap = placeInColumn(helper, 4, 0, "HZ_CAPACITOR_T3");
+        String machine = placeInColumn(helper, 6, 0, "HZ_CRYO_PLANT");
+        st.setCharge(cap, 64_000_000L);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertValueEqual(st.charge(machine), 0L,
+                "the tier-0 regulator must deterministically claim the overlapping net first");
+
+        removeFromColumn(helper, lowReg, highReg, cap, machine);
+        helper.succeed();
+    }
+
 
     /** Tier 1 re-homes the existing Supreme generators: they no longer run on a
      *  vanilla tier-0 regulator, but do run after upgrading to HZ_REGULATOR_T1. */
