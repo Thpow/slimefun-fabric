@@ -22,6 +22,30 @@ public final class Glyphs {
     public static final int ENERGY_BASE = 0xE420;
     public static final int TANK_BASE = 0xE440;
     public static final int HEAT_BASE = 0xE460;
+    public static final int EMBLEM_BASE = 0xE500;
+    public static final int SPLASH_BASE = 0xE510;
+
+    /** Chapter ids in atlas order — emblem/splash glyph indices follow this. */
+    public static final String[] CHAPTERS = {"workshop", "foundry", "power", "industry",
+            "logistics", "garden", "kitchen", "life", "arcana", "memory", "arsenal",
+            "science", "orbit", "horizon", "stillness"};
+
+    public static char chapterEmblem(String chapterId) {
+        return (char) (EMBLEM_BASE + chapterIndex(chapterId));
+    }
+
+    public static char chapterSplash(String chapterId) {
+        return (char) (SPLASH_BASE + chapterIndex(chapterId));
+    }
+
+    private static int chapterIndex(String chapterId) {
+        for (int i = 0; i < CHAPTERS.length; i++) {
+            if (CHAPTERS[i].equals(chapterId)) {
+                return i;
+            }
+        }
+        return 0;
+    }
 
     private static int rowsIndex(int rows) {
         for (int i = 0; i < ROWS_VARIANTS.length; i++) {

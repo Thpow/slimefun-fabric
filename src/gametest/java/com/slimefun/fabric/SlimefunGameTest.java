@@ -24493,6 +24493,161 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** Status panels (art direction 4.6): the megastructure readout composes
+     *  the tier pip glyph, the name in the tier glow, a font-glyph progress bar
+     *  and the parallels/casings readout. Casing saturation moves the bar. */
+    @GameTest
+    public void megastructureStatusPanelComposes(GameTestHelper helper) {
+        var byKey = com.slimefun.fabric.horizons.Megastructures.structureForTest("HZ_CRUCIBLE");
+        helper.assertTrue(byKey != null, "crucible structure must be registered");
+        var empty = com.slimefun.fabric.horizons.Megastructures.statusPanel(byKey, 1, 0, "", true);
+        var full = com.slimefun.fabric.horizons.Megastructures.statusPanel(
+                byKey, byKey.maxParallels(), byKey.maxParallels() * byKey.parallelPerCasing(), "", true);
+        String emptyStr = empty.getString();
+        String fullStr = full.getString();
+        helper.assertTrue(emptyStr.indexOf(com.slimefun.fabric.Glyphs.pip(1)) >= 0,
+                "panel carries the tier pip glyph");
+        helper.assertTrue(emptyStr.contains("parallels"), "panel carries the parallels readout");
+        helper.assertTrue(emptyStr.contains("casings"), "panel carries the casings readout");
+        helper.assertTrue(emptyStr.indexOf(com.slimefun.fabric.Glyphs.progress(0)) >= 0,
+                "empty structure shows empty bar cells");
+        helper.assertTrue(fullStr.indexOf(com.slimefun.fabric.Glyphs.progress(16)) >= 0,
+                "saturated structure shows full bar cells");
+        helper.assertTrue(fullStr.indexOf(com.slimefun.fabric.Glyphs.progress(0)) < 0,
+                "saturated structure has no empty bar cells");
+        var unattuned = com.slimefun.fabric.horizons.Megastructures.statusPanel(byKey, 1, 0, "", false);
+        helper.assertTrue(unattuned.getString().contains("requires attunement"),
+                "unattuned panel says so");
+        helper.succeed();
+    }
+
+    /** Panel lifecycle: breaking a formed controller through the real break
+     *  path clears the structure state entirely — no hz keys, no hologram
+     *  reference survive (the panel entity itself is skipped in gametest runs,
+     *  so state is the leak surface). */
+    @GameTest
+    public void megastructurePanelStateCleansUpOnBreak(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        helper.assertTrue(st.machineState(key).getBooleanOr("hz_formed", false),
+                "formed state recorded before break");
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.gameMode.destroyBlock(controller);
+        } catch (RuntimeException ignored) {
+            // mock player edge cases are not the subject; the break path is
+        }
+        var after = st.machineStateOrNull(key);
+        helper.assertTrue(after == null || !after.contains("hz_formed"),
+                "formed state must not survive the controller break");
+        helper.assertTrue(after == null || !after.contains("hologram"),
+                "hologram reference must not survive the controller break");
+        helper.succeed();
+    }
+
+    /** Casing shimmer (art direction 4.5): offering formed-structure casings
+     *  emits within the shared per-chunk budget no matter how many structures
+     *  are offered in one chunk, and at least some cadence-aligned controller
+     *  actually emits. */
+    @GameTest(maxTicks = 120)
+    public void casingShimmerRespectsChunkBudget(GameTestHelper helper) {
+        var level = helper.getLevel();
+        java.util.List<BlockPos> casings = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            casings.add(helper.absolutePos(new BlockPos(1 + i, 3, 1)));
+        }
+        int budget = com.slimefun.fabric.horizons.AmbientFx.chunkBudget();
+        boolean sawEmission = false;
+        // emission is a 1/interval random chance per offer; two dozen
+        // controllers offered twice makes a silent run astronomically unlikely
+        for (int x = 1; x <= 24; x++) {
+            BlockPos controller = helper.absolutePos(new BlockPos(x, 3, 3));
+            com.slimefun.fabric.horizons.AmbientFx.offerStructureShimmer(
+                    level, controller, casings, 0xFFD9A0);
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "shimmer chunk emissions " + peak + " exceed the per-chunk budget " + budget);
+            sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
+        }
+        for (int x = 1; x <= 24; x++) {
+            BlockPos controller = helper.absolutePos(new BlockPos(x, 3, 3));
+            com.slimefun.fabric.horizons.AmbientFx.offerStructureShimmer(
+                    level, controller, casings, 0xFFD9A0);
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "shimmer chunk emissions " + peak + " exceed the per-chunk budget " + budget);
+            sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
+        }
+        helper.assertTrue(sawEmission, "offered controllers must emit shimmer");
+        helper.succeed();
+    }
+
+    /** Animated widgets (art direction 4.7): the discipline overloads carry
+     *  the animated widget item_model while the legacy overloads stay exactly
+     *  what they were — a bare clock with no model override. */
+    @GameTest
+    public void widgetItemsCarryDisciplineModels(GameTestHelper helper) {
+        var grid = com.slimefun.fabric.ComputerGui.progress(0.5, "grid");
+        helper.assertValueEqual(
+                grid.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/progress_grid"),
+                "discipline progress item carries the animated widget model");
+        helper.assertTrue(grid.is(net.minecraft.world.item.Items.CLOCK),
+                "widget item stays a clock so pack-less clients see the old display");
+        var legacy = com.slimefun.fabric.ComputerGui.progress(0.5);
+        helper.assertValueEqual(legacy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "legacy progress overload keeps the vanilla clock model");
+        var legacyEnergy = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200);
+        helper.assertTrue(!legacyEnergy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "legacy energy overload carries no widget override");
+        var filled = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200, "forge");
+        helper.assertValueEqual(
+                filled.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/energy_forge"),
+                "filled energy cell carries the discipline energy widget");
+        var emptyCell = com.slimefun.fabric.ComputerGui.energyCell(false, 50, 100, 200, "forge");
+        helper.assertTrue(!emptyCell.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "empty energy cells stay plain");
+        var unknown = com.slimefun.fabric.ComputerGui.progress(0.5, "not-a-discipline");
+        helper.assertValueEqual(unknown.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "unknown disciplines fall back to the plain clock");
+        helper.succeed();
+    }
+
+    /** Seal art data: all sixteen seals resolve a palette colour, and the rite
+     *  palette keys match the item ids exactly (the icon generator and the
+     *  rite both resolve from these keys). */
+    @GameTest
+    public void sealsResolvePaletteAndModelData(GameTestHelper helper) {
+        var fx = com.slimefun.fabric.horizons.FxTimeline.data();
+        var palette = fx.getAsJsonObject("palette");
+        String[] seals = {"ARCANE", "CRYO", "CURRENT", "FORGE", "GENESIS", "HELION", "INDUSTRY",
+                "INFINITY", "ISLAND", "MATTER", "ORBIT", "PENROSE", "THORNSTEEL", "VERDANT", "VOID", "ZOT"};
+        for (String seal : seals) {
+            String key = "seal_" + seal.toLowerCase(java.util.Locale.ROOT);
+            helper.assertTrue(palette.has(key), "palette key " + key + " must exist");
+            String hex = palette.get(key).getAsString();
+            try {
+                Integer.parseInt(hex.replace("#", ""), 16);
+            } catch (NumberFormatException e) {
+                helper.fail("palette key " + key + " is not a hex colour: " + hex);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Ambient signatures (art direction 4.5): a powered, working machine emits
      *  within the per-chunk particle budget — emissions happen, offers are
      *  cadence-spread, and no tick ever exceeds the chunk cap. */
@@ -25209,6 +25364,12 @@ public final class SlimefunGameTest {
                 "complete " + structureKey + " should form");
 
         var player = survivalPlayerInLevel(helper);
+        // Output drops are real entities. Keep the interacting player close
+        // enough that the controller chunk is entity-active; otherwise drop
+        // visibility depends on how the parallel GameTest batch aligns with
+        // chunk/ticket borders rather than on the mechanic being tested.
+        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
         ItemStack input = SlimefunItems.stack(inputId);
@@ -25232,8 +25393,19 @@ public final class SlimefunGameTest {
         // Item entities can be queued for a tick when validation runs from the
         // GameTest phase; assert the real drop after the entity manager flushes.
         helper.runAfterDelay(2, () -> {
+            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                    .validateAndUpdate(level, controller);
+            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            helper.assertTrue(stillFormed,
+                    structureKey + " must still be formed immediately before output accounting");
             helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
-                    "formed attuned " + structureKey + " should run one real recipe");
+                    "formed attuned " + structureKey + " should run one real recipe"
+                            + " (entities=" + entityDebug + ")");
             helper.succeed();
         });
     }
@@ -25778,6 +25950,8 @@ public final class SlimefunGameTest {
                 "complete World Engine should form");
 
         var player = survivalPlayerInLevel(helper);
+        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
         ItemStack input = SlimefunItems.stack("HZ_COSMIC_WEAVE");
@@ -25821,6 +25995,32 @@ public final class SlimefunGameTest {
                     8_000_000_000L, "formed World Engine should generate 8G J/t");
             helper.succeed();
         });
+        // Match the other megastructure tests: entity insertion/visibility is
+        // asynchronous in the harness, so account for the drop after the entity
+        // manager and player chunk tickets settle. Revalidating here also
+        // discriminates structure loss from output-entity loss if this flakes again.
+        helper.runAfterDelay(2, () -> {
+            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                    .validateAndUpdate(level, controller);
+            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            helper.assertTrue(stillFormed,
+                    "World Engine must still be formed immediately before output accounting");
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                    "formed attuned World Engine should output one Genesis Seed"
+                            + " (entities=" + entityDebug + ")");
+            helper.succeed();
+        });
+        String key = Electric.posKey(dim, controller);
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
+        st.machineState(key).put("in", fuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                8_000_000_000L, "formed World Engine should generate 8G J/t");
     }
 
     /** Shared End-dimension real-path megastructure check for tiers 8-9. */

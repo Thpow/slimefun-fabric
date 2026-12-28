@@ -188,6 +188,7 @@ public final class StillSlice34GameTest {
         ServerPlayer player = playerNear(helper, core);
 
         // consecrate the seat through the survey path, then seed the rank-1 gate
+        give(player, "STILL_SEAL_1");
         StillSanctuary.consecrate(player, core, StillData.sanctuaries.get(1));
         var coreKey = StillSanctuary.keyOf(dim, core);
         helper.assertTrue(storage.machineState(coreKey).getBooleanOr("consecrated", false),

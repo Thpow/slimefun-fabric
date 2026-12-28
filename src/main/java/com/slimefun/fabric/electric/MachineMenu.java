@@ -423,7 +423,9 @@ public final class MachineMenu extends AbstractContainerMenu {
                 }
                 int pct = (int) Math.min(100, charge * 100 / capacity);
                 boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
-                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
+                var energyLook = id != null ? com.slimefun.fabric.horizons.Visuals.of(id) : null;
+                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity,
+                        energyLook != null ? energyLook.discipline() : null);
             }
             // texture-driven interface: the window texture carries the frame,
             // labels and slot wells — dead chrome slots stay empty so nothing
@@ -502,10 +504,13 @@ public final class MachineMenu extends AbstractContainerMenu {
                             Component.literal(" " + ComputerGui.bar(fraction, 8) + " §f" + Math.round(fraction * 100) + "%")));
                     return icon;
                 }
+                String machineId = storage.blockMap().get(key);
+                var look = machineId != null ? com.slimefun.fabric.horizons.Visuals.of(machineId) : null;
+                String discipline = look != null ? look.discipline() : null;
                 if (progress <= 0 || max <= 0) {
-                    return ComputerGui.idleProgress();
+                    return ComputerGui.idleProgress(discipline);
                 }
-                return ComputerGui.progress(Math.min(1.0, (double) progress / max));
+                return ComputerGui.progress(Math.min(1.0, (double) progress / max), discipline);
             }
             String section = section(slot);
             if (section == null) {

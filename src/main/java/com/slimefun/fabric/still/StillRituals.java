@@ -96,6 +96,98 @@ public final class StillRituals {
         return out;
     }
 
+    /**
+     * Release ritual (design 8): a FILLED soul jar or a captured-entity item
+     * opened at the bowl frees the mob alive in SOUL particles and pays as a
+     * high-value offering — inside the same budget, novelty and multiplier
+     * path as practices. Returns true when the held item was a release.
+     */
+    public static boolean tryRelease(ServerPlayer player, net.minecraft.core.BlockPos bowl,
+            net.minecraft.world.item.ItemStack held) {
+        String id = com.slimefun.fabric.SlimefunItems.idOf(held);
+        String mobId = null;
+        boolean jar = false;
+        if (id != null && id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
+            mobId = id.substring("FILLED_".length(), id.length() - "_SOUL_JAR".length())
+                    .toLowerCase(java.util.Locale.ROOT);
+            jar = true;
+        }
+        net.minecraft.nbt.CompoundTag savedMob = null;
+        if (mobId == null) {
+            var data = held.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (data != null) {
+                var tag = data.copyTag();
+                if (tag.contains("captured_entity")) {
+                    mobId = tag.getStringOr("captured_entity", "");
+                } else if (tag.contains("mobcapturer_entity")) {
+                    // Mob Capturer eggs carry the full mob NBT — the freed mob
+                    // comes back exactly as it was caught
+                    var saved = tag.getCompound("mobcapturer_entity").orElse(null);
+                    if (saved != null && saved.contains("id")) {
+                        mobId = saved.getStringOr("id", "");
+                        savedMob = saved;
+                    }
+                }
+            }
+        }
+        if (mobId == null || mobId.isEmpty()) {
+            return false;
+        }
+        var type = com.slimefun.fabric.EntityLookup.byId(mobId);
+        if (type == null || !(player.level() instanceof net.minecraft.server.level.ServerLevel sl)) {
+            return false;
+        }
+        var entity = type.create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        if (entity == null) {
+            return false;
+        }
+        if (savedMob != null) {
+            entity.load(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, entity.registryAccess(), savedMob));
+        }
+        entity.snapTo(bowl.getX() + 0.5, bowl.getY() + 1.2, bowl.getZ() + 0.5);
+        if (!sl.addFreshEntity(entity)) {
+            return false;
+        }
+        held.shrink(1);
+        if (jar) {
+            String emptyId = id.substring("FILLED_".length());
+            var empty = com.slimefun.fabric.SlimefunItems.stack(emptyId, 1);
+            if (!empty.isEmpty() && !player.getInventory().add(empty)) {
+                player.drop(empty, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+        }
+        if (!Boolean.getBoolean("slimefun.gametest")) {
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL,
+                    bowl.getX() + 0.5, bowl.getY() + 1.0, bowl.getZ() + 0.5,
+                    24, 0.3, 0.4, 0.3, 0.02);
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        storage.stillUpdate(player.getUUID(), still -> {
+            com.slimefun.fabric.still.StillBudget.rollover(still,
+                    StillPath.dayOf(player.level()));
+            double quality = 1.0;
+            if (com.slimefun.fabric.still.StillBudget.grasping(still)) {
+                quality *= 0.25;
+            }
+            StillData.load();
+            StillData.PracticeDef def = StillData.practices.get("offer");
+            double base = def != null ? def.base() + 10.0 : 16.0;
+            double budgetFactor = com.slimefun.fabric.still.StillBudget.budgetFactor(still);
+            double noveltyFactor = com.slimefun.fabric.still.StillBudget.noveltyFactor(still, "offer");
+            double multiplier = StillPath.multiplier(player, still, storage);
+            long gain = Math.round(base * quality * budgetFactor * noveltyFactor * multiplier);
+            if (gain > 0) {
+                still.putLong("insight", still.getLongOr("insight", 0) + gain);
+                still.putLong("insightTotal", still.getLongOr("insightTotal", 0) + gain);
+                com.slimefun.fabric.still.StillBudget.recordPractice(still, "offer", base);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§8The creature goes free. +" + gain + " Insight."), true);
+            }
+        });
+        return true;
+    }
+
     public static String bowlKey(ServerPlayer player, BlockPos bowl) {
         return StillSanctuary.keyOf(player.level().dimension().identifier().toString(), bowl);
     }
@@ -153,10 +245,49 @@ public final class StillRituals {
             }
             state.remove("offerings");
             storage.touchMachines();
+            if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
+                // the final ascension is a ten-breath ceremony, not a moment:
+                // the offering and the Insight are spent now, the rank is
+                // granted only when the player stays with it to the end
+                storage.stillUpdate(player.getUUID(), still ->
+                        still.putLong("insight", still.getLongOr("insight", 0) - costInsight));
+                ceremonies.put(player.getUUID(), new Ceremony(
+                        player.tickCount + 200, seat.immutable(), bowl.immutable(), next));
+                if (player.level() instanceof ServerLevel sl) {
+                    FxTimeline.start(sl, Vec3.atCenterOf(seat), "still_ascension");
+                    FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
+                }
+                player.sendSystemMessage(Component.literal(
+                        "§6The offering rises. §fStay with it — ten breaths."));
+                return true;
+            }
             storage.stillUpdate(player.getUUID(), still -> {
                 still.putLong("insight", still.getLongOr("insight", 0) - costInsight);
                 still.putInt("rank", current + 1);
             });
+            // the sutra shelf gains a book — recorded on the nearest shelf's
+            // machine state (the visible slot-state projection is a documented
+            // deferral; the ledger entry carries rank and date as data)
+            String shelfKey = null;
+            for (String shelfScan : storage.keysWithId("STILL_SUTRA_SHELF")) {
+                net.minecraft.core.BlockPos shelfPos = StillSanctuary.parseKey(shelfScan,
+                        player.level().dimension().identifier().toString());
+                if (shelfPos != null && shelfPos.distSqr(seat) <= 32.0 * 32.0) {
+                    shelfKey = shelfScan;
+                    break;
+                }
+            }
+            if (shelfKey != null) {
+                var shelfState = storage.machineState(shelfKey);
+                var sutras = shelfState.getListOrEmpty("sutras");
+                var entry = new net.minecraft.nbt.CompoundTag();
+                entry.putInt("rank", current + 1);
+                entry.putString("player", player.getName().getString());
+                entry.putLong("at", System.currentTimeMillis());
+                sutras.add(entry);
+                shelfState.put("sutras", sutras);
+                storage.touchMachines();
+            }
             if (player.level() instanceof ServerLevel sl) {
                 FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
                 FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_rank_up");
@@ -166,5 +297,52 @@ public final class StillRituals {
             return true;
         }
         return false;
+    }
+
+    private record Ceremony(int endTick, BlockPos seat, BlockPos bowl, StillData.RankDef next) {}
+
+    private static final Map<java.util.UUID, Ceremony> ceremonies = new HashMap<>();
+
+    /**
+     * Once-per-second driver for the final ascension ceremony. The rank is
+     * granted when the player is still near the seat at the end; stepping
+     * away abandons the ceremony — the offering is already spent either way.
+     */
+    public static void tickCeremony(ServerPlayer player) {
+        Ceremony c = ceremonies.get(player.getUUID());
+        if (c == null) {
+            return;
+        }
+        boolean near = player.blockPosition().distSqr(c.seat()) <= 16.0 * 16.0;
+        if (!near) {
+            ceremonies.remove(player.getUUID());
+            player.sendSystemMessage(Component.literal(
+                    "§8You rose before the end. The offering does not return."), true);
+            return;
+        }
+        if (player.level() instanceof ServerLevel sl && player.tickCount % 40 == 0) {
+            FxTimeline.start(sl, Vec3.atCenterOf(c.bowl()), "still_rank_up");
+        }
+        if (player.tickCount >= c.endTick()) {
+            ceremonies.remove(player.getUUID());
+            storage0(player).stillUpdate(player.getUUID(), still -> still.putInt("rank", 13));
+            if (player.level() instanceof ServerLevel sl) {
+                FxTimeline.start(sl, Vec3.atCenterOf(c.seat()), "still_rank_up");
+                FxTimeline.start(sl, Vec3.atCenterOf(c.seat()), "still_renunciation");
+            }
+            player.sendSystemMessage(Component.literal(
+                    "§6It is finished. §fYou are now " + c.next().name() + "§6, rank 13."));
+            // the whole sanctuary sees it
+            for (ServerPlayer other : player.level().players()) {
+                if (other != player && other.blockPosition().distSqr(c.seat()) <= 48.0 * 48.0) {
+                    other.sendSystemMessage(Component.literal("§6" + player.getName().getString()
+                            + " has become " + c.next().name() + "."));
+                }
+            }
+        }
+    }
+
+    private static SlimefunStorage storage0(ServerPlayer player) {
+        return SlimefunStorage.get(player.level().getServer());
     }
 }

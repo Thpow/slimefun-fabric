@@ -173,11 +173,28 @@ def main():
         nl = gui_frames.write_layouts(OUT)
         ns = gui_frames.write_strips(OUT)
         nw = widgets.write_widgets(OUT)
+        naw = widgets.write_animated_items(OUT)
+        print("animated widget items: %d" % naw)
         nt = tooltips.write_tooltips(OUT)
         ng = guide_pages.write_guide_assets(OUT)
         from . import rigs as rigsmod
         nr = rigsmod.write_rigs(OUT)
         print("rigs: %d shell models" % nr)
+        from . import chapters as chaptermod
+        chapter_ids = chaptermod.load_chapter_order(REPO)
+        chapter_disc = chaptermod.load_chapter_accents(REPO)
+        nc = chaptermod.write_chapter_art(OUT, chapter_ids, chapter_disc)
+        print("chapter art: %d emblem+splash glyphs for %d chapters"
+              % (nc, len(chapter_ids)))
+        from . import seals as sealmod
+        nseals, seal_missing = sealmod.write_seals(OUT, REPO)
+        print("seals: %d animated seal textures" % nseals)
+        if seal_missing:
+            print("WARNING: seals without palette colours:", ",".join(seal_missing))
+        pack_zip = REPO + "/resourcepack/Slimefun-ResourcePack.zip"
+        if os.path.exists(pack_zip):
+            print("singularities: %d static textures animated"
+                  % sealmod.write_animated_singularities(OUT, pack_zip))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)
         if materials is not None:
@@ -187,7 +204,12 @@ def main():
         families = gui_frames.FAMILIES
 
     kinds = list(gui.THEMES.keys())
-    fontdef = fontmod.build_font(kinds, icons, pips=pips, families=families)
+    chapter_ids_for_font = None
+    if vis is not None:
+        from . import chapters as chaptermod
+        chapter_ids_for_font = chaptermod.load_chapter_order(REPO)
+    fontdef = fontmod.build_font(kinds, icons, pips=pips, families=families,
+                                 chapters=chapter_ids_for_font)
     fontmod.write_font(OUT, fontdef)
     if vis is not None:
         fontmod.write_manifest(OUT)

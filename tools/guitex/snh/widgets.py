@@ -122,3 +122,88 @@ def write_widgets(out):
         lamp(kind).save(out + "/assets/slimefun/textures/gui/lamp_%s.png" % kind)
         count += 1
     return count
+
+
+def progress_item_frame(accent, frame, frames=4):
+    """16x16 item-frame of the animated progress widget: a rightward arrow in
+    the discipline accent with a brightness wave sweeping along it."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    base = _hex(accent)
+    dark = palette.shade(base, -70)
+    edge = palette.shade(base, -110)
+    # arrow silhouette: stem rows 6-9, head at x 10-14
+    for x in range(2, 15):
+        for y in range(16):
+            in_stem = 6 <= y <= 9 and x <= 10
+            in_head = x >= 9 and abs(7.5 - y) <= (x - 8) and x - 8 <= 5
+            if in_stem or (in_head and x >= 9):
+                # brightness wave: position of the pulse sweeps with the frame
+                wave = (x - frame * 4) % 16
+                lift = 60 if wave < 3 else (30 if wave < 5 else 0)
+                d.point((x, y), fill=palette.shade(base, lift))
+    # outline pass
+    for x in range(2, 15):
+        for y in range(16):
+            in_stem = 6 <= y <= 9 and x <= 10
+            in_head = x >= 9 and abs(7.5 - y) <= (x - 8) and x - 8 <= 5
+            if not (in_stem or (in_head and x >= 9)):
+                continue
+            for dx, dy in ((0, -1), (0, 1), (-1, 0), (1, 0)):
+                nx, ny = x + dx, y + dy
+                if 0 <= nx < 16 and 0 <= ny < 16 and img.getpixel((nx, ny))[3] == 0:
+                    img.putpixel((nx, ny), edge + (255,))
+    return img
+
+
+def energy_item_frame(accent, frame, frames=4):
+    """16x16 item-frame of the animated energy widget: a bolt in a battery
+    outline, charge shimmer rising with the frame."""
+    img = Image.new("RGBA", (16, 16), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    base = _hex(accent)
+    edge = palette.shade(base, -110)
+    # battery outline
+    d.rectangle((3, 2, 12, 14), outline=edge)
+    d.rectangle((6, 0, 9, 1), fill=edge)
+    # charge level rises with the frame
+    level = 2 + frame * 2
+    for y in range(13, 13 - level, -1):
+        d.line((4, y, 11, y), fill=palette.shade(base, -40))
+    # bolt
+    bolt = [(9, 3), (6, 8), (8, 8), (6, 13), (10, 7), (8, 7), (10, 3)]
+    d.polygon(bolt, fill=palette.shade(base, 60))
+    return img
+
+
+def write_animated_items(out):
+    """Per-discipline animated progress/energy widget item textures + models,
+    referenced by item_model directly (no custom model data involved)."""
+    import json
+    import os
+    os.makedirs(out + "/assets/slimefun/textures/item/widget", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/models/item/widget", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/items/widget", exist_ok=True)
+    count = 0
+    for discipline, spec in palette.DISCIPLINES.items():
+        accent = spec["accent"]
+        for kind, painter in (("progress", progress_item_frame), ("energy", energy_item_frame)):
+            frames = 4
+            strip = Image.new("RGBA", (16, 16 * frames), (0, 0, 0, 0))
+            for f in range(frames):
+                strip.paste(painter(accent, f, frames), (0, 16 * f))
+            name = "%s_%s" % (kind, discipline)
+            strip.save(out + "/assets/slimefun/textures/item/widget/%s.png" % name)
+            with open(out + "/assets/slimefun/textures/item/widget/%s.png.mcmeta" % name, "w") as fh:
+                json.dump({"animation": {"frametime": 3, "interpolate": False}}, fh)
+            model = {"parent": "minecraft:item/generated",
+                     "textures": {"layer0": "slimefun:item/widget/%s" % name}}
+            with open(out + "/assets/slimefun/models/item/widget/%s.json" % name, "w") as fh:
+                json.dump(model, fh, indent=1)
+            # item definition: item_model references resolve through
+            # assets/<ns>/items/, not the model file directly
+            with open(out + "/assets/slimefun/items/widget/%s.json" % name, "w") as fh:
+                json.dump({"model": {"type": "minecraft:model",
+                                     "model": "slimefun:item/widget/%s" % name}}, fh, indent=1)
+            count += 1
+    return count

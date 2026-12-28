@@ -452,14 +452,19 @@
   }
  ],
  "siddhi": [
-  {
-   "rank": 1,
-   "passive": "hunger_drain_20"
-  },
-  {
-   "rank": 2,
-   "passive": "sneak_speed_50_no_trample"
-  }
+  {"rank": 1, "passive": "hunger_drain_20"},
+  {"rank": 2, "passive": "sneak_speed_50_no_trample"},
+  {"rank": 3, "passive": "bonemeal_hand_never_fails_tend"},
+  {"rank": 4, "passive": "tea_buffs_2x_serve"},
+  {"rank": 5, "passive": "personal_light_lantern_aura"},
+  {"rank": 6, "passive": "safe_fall_step_toll"},
+  {"rank": 7, "passive": "gravity_calm_cloud_step"},
+  {"rank": 8, "passive": "machine_vision_mirror"},
+  {"rank": 9, "passive": "water_regen_walk_bloom"},
+  {"rank": 10, "passive": "sanctuary_flight_sky_seat"},
+  {"rank": 11, "passive": "void_immune_gaze_teleport"},
+  {"rank": 12, "passive": "death_keep_unbind"},
+  {"rank": 13, "passive": "calm_undecaying_quiet_sun"}
  ],
  "multipliers": {
   "tiers": [

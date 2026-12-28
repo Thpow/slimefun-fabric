@@ -19,6 +19,13 @@
     "seal_orbit": "#8FC7EA",
     "seal_void": "#5A4A8A",
     "seal_infinity": "#FFC57A",
+    "seal_cryo": "#A8E0F0",
+    "seal_genesis": "#8FD46A",
+    "seal_helion": "#FFD75E",
+    "seal_island": "#5EC8A8",
+    "seal_penrose": "#E0A050",
+    "seal_thornsteel": "#A8A060",
+    "seal_zot": "#C8A0F0",
     "t7_glow": "#F4E7A1",
     "t8_glow": "#E9EEF7",
     "t9_glow": "#FFD9A0",
@@ -1085,12 +1092,136 @@
           }
         }
       ]
+    },
+    "still_ascension": {
+      "duration": 200,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.5,
+          "y": 0.3
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.6
+        },
+        {
+          "at": 10,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 0.2
+        },
+        {
+          "at": 40,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.3,
+          "y": 0.8
+        },
+        {
+          "at": 40,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.75
+        },
+        {
+          "at": 50,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 0.6000000000000001
+        },
+        {
+          "at": 80,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.1,
+          "y": 1.3
+        },
+        {
+          "at": 80,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.9
+        },
+        {
+          "at": 90,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.0
+        },
+        {
+          "at": 120,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 0.8999999999999999,
+          "y": 1.8
+        },
+        {
+          "at": 120,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 1.05
+        },
+        {
+          "at": 130,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.4000000000000001
+        },
+        {
+          "at": 160,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 0.7,
+          "y": 2.3
+        },
+        {
+          "at": 160,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 1.2
+        },
+        {
+          "at": 170,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.8
+        }
+      ]
     }
   },
   "ambient": {
     "_doc": "Per-discipline ambient signatures for powered machines (art direction 4.5). idle fires while powered but not running, working while running. count/spread/speed per emission; cadence is counted in offer rounds (the electric runtime offers every 10 ticks, so 2 ~= once a second per machine); the per-chunk budget lives in AmbientFx.",
     "interval": 2,
     "chunkBudget": 24,
+    "shimmer": {
+      "_doc": "formed megastructure casing shimmer: tier-glow sparkles rotating round-robin through the casing shell; shares the machine cadence counter and the per-chunk budget",
+      "interval": 3,
+      "count": 2,
+      "positionsPerRound": 3,
+      "spread": 0.3,
+      "speed": 0.005,
+      "y": 0.6
+    },
     "forge": {
       "idle": {
         "particle": "dust",

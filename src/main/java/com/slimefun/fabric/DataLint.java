@@ -978,6 +978,21 @@ public final class DataLint {
                     if (key.startsWith("_") || key.equals("interval") || key.equals("chunkBudget")) {
                         continue;
                     }
+                    if (key.equals("shimmer")) {
+                        var shimmer = ambient.getAsJsonObject(key);
+                        for (String field : java.util.List.of("interval", "count", "positionsPerRound")) {
+                            if (shimmer.has(field) && shimmer.get(field).getAsInt() < 1) {
+                                error("fx/ambient/shimmer", "horizons",
+                                        field + " must be a positive integer");
+                            }
+                        }
+                        int shimmerCount = shimmer.has("count") ? shimmer.get("count").getAsInt() : 1;
+                        if (shimmerCount > 8) {
+                            error("fx/ambient/shimmer", "horizons",
+                                    "count " + shimmerCount + " outside 1-8 (ambient must stay whisper-quiet)");
+                        }
+                        continue;
+                    }
                     if (!disciplines.containsKey(key)) {
                         error("fx/ambient/" + key, "horizons", "unknown discipline '" + key + "'");
                         continue;
@@ -1002,8 +1017,54 @@ public final class DataLint {
                     }
                 }
             }
+            lintSealArt(root);
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
+        }
+    }
+
+    /** Seal art data: every HZ_SEAL_* item has its seal_* palette key (the rite
+     *  particles and the item icon both resolve from it — a missing key silently
+     *  fell back to generic witch sparks before) and a custom-model-data entry
+     *  for its animated icon. */
+    private static void lintSealArt(com.google.gson.JsonObject fxRoot) {
+        try (var in = DataLint.class.getResourceAsStream("/slimefun/addons/horizons.json")) {
+            if (in == null) {
+                return;
+            }
+            var addons = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            var items = addons.getAsJsonObject("items");
+            if (items == null) {
+                return;
+            }
+            var palette = fxRoot != null && fxRoot.has("palette") ? fxRoot.getAsJsonObject("palette") : null;
+            com.google.gson.JsonObject modelData = null;
+            try (var mdIn = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                if (mdIn != null) {
+                    modelData = com.google.gson.JsonParser.parseReader(
+                            new java.io.InputStreamReader(mdIn, java.nio.charset.StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+                }
+            }
+            for (String id : items.keySet()) {
+                if (!id.startsWith("HZ_SEAL_")) {
+                    continue;
+                }
+                String key = "seal_" + id.substring("HZ_SEAL_".length())
+                        .toLowerCase(java.util.Locale.ROOT);
+                if (palette == null || !palette.has(key)) {
+                    error("fx/palette", "horizons", id + " has no palette key " + key
+                            + " — its rite and icon have no colour");
+                }
+                if (modelData == null || !modelData.has(id)) {
+                    error("model_data", "slimefun", id + " has no custom model data entry"
+                            + " — its animated seal icon cannot reach the client");
+                }
+            }
+        } catch (java.io.IOException | RuntimeException ex) {
+            error("seals", "horizons", "seal art lint failed to read data: " + ex.getMessage());
         }
     }
 

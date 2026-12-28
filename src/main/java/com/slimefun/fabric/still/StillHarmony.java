@@ -36,8 +36,14 @@ public final class StillHarmony {
     /** part indices in harmonyParts */
     public static final int PART_PALETTE = 0;
     public static final int PART_LIVING = 1;
+    public static final int PART_WATER_STONE = 2;
     public static final int PART_EMPTINESS = 3;
+    public static final int PART_BALANCE = 4;
+    public static final int PART_LEVELS = 5;
+    public static final int PART_LIGHT = 6;
+    public static final int PART_CHARACTER = 7;
     public static final int PART_QUIET = 8;
+    public static final int PART_CRAFT = 9;
 
     /** Survey-scroll use on a sanctuary core block. */
     public static void surveyOnUse(ServerPlayer player, BlockPos pos, String coreId) {
@@ -59,6 +65,16 @@ public final class StillHarmony {
                 return;
             }
         }
+        // measure against the consecrated tier — tiers 2-4 share the bronze
+        // bell core, so the core alone cannot say which sanctuary this is
+        int consecratedTier = state.getIntOr("tier", 0);
+        if (consecratedTier > 0) {
+            StillData.load();
+            var actual = StillData.sanctuaries.get(consecratedTier);
+            if (actual != null) {
+                def = actual;
+            }
+        }
         long now = System.currentTimeMillis();
         long surveyedAt = state.getLongOr("surveyedAt", 0L);
         if (now - surveyedAt < SURVEY_COOLDOWN_MS && surveyedAt != 0) {
@@ -68,6 +84,7 @@ public final class StillHarmony {
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
+        int tendStreak = storage.still(player.getUUID()).getIntOr("tendStreak", 0);
         Survey survey = survey(level, pos, def, storage);
         if (survey == null) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
@@ -77,17 +94,26 @@ public final class StillHarmony {
         int[] parts = new int[10];
         parts[PART_PALETTE] = survey.palette;
         parts[PART_LIVING] = survey.living;
+        parts[PART_WATER_STONE] = survey.waterStone;
         parts[PART_EMPTINESS] = survey.emptiness;
+        parts[PART_BALANCE] = survey.balance;
+        parts[PART_LEVELS] = survey.levels;
+        parts[PART_LIGHT] = survey.light;
+        parts[PART_CHARACTER] = survey.character;
         parts[PART_QUIET] = survey.quiet;
+        parts[PART_CRAFT] = survey.craft;
         var list = new net.minecraft.nbt.ListTag();
         for (int p : parts) {
             list.add(net.minecraft.nbt.IntTag.valueOf(p));
         }
         state.put("harmonyParts", list);
-        // harmony sums the measured parts, rescaled to 0-1000 over their share of
-        // the ten-part scale (slice 2 measures 4 of 10 parts)
-        int measured = survey.palette + survey.living + survey.emptiness + survey.quiet;
-        state.putInt("harmony", Math.min(1000, measured * 1000 / 400));
+        // harmony sums all ten parts on the 0-1000 scale
+        parts[PART_CRAFT] = Math.min(100, parts[PART_CRAFT] + Math.min(30, tendStreak));
+        int measured = 0;
+        for (int p : parts) {
+            measured += p;
+        }
+        state.putInt("harmony", Math.min(1000, measured));
         state.putLong("surveyedAt", now);
         state.putInt("paletteHash", survey.sampleHash);
         var ids = new net.minecraft.nbt.ListTag();
@@ -104,8 +130,14 @@ public final class StillHarmony {
     static final class Survey {
         int palette;
         int living;
+        int waterStone;
         int emptiness;
+        int balance;
+        int levels;
+        int light;
+        int character;
         public int quiet;
+        int craft;
         int sampleHash;
     }
 
@@ -134,6 +166,13 @@ public final class StillHarmony {
         boolean spawnerFound = false;
         int yTop = core.getY() + 24;
         int yBottom = Math.max(level.getMinY(), core.getY() - 8);
+        // per-column surface data for parts 3, 5, 6, 7, 8
+        Map<Long, String> surfaceFamily = new HashMap<>();
+        Map<Long, Integer> surfaceY = new HashMap<>();
+        Map<Long, String> surfaceBlock = new HashMap<>();
+        List<BlockPos> lightPositions = new ArrayList<>();
+        int waterColumns = 0;
+        boolean fallingWater = false;
         for (int x = core.getX() - r; x <= core.getX() + r; x++) {
             for (int z = core.getZ() - r; z <= core.getZ() + r; z++) {
                 double dx = x - core.getX();
@@ -142,8 +181,9 @@ public final class StillHarmony {
                     continue;
                 }
                 columns++;
-                // column pass: scan down for the surface, count families on the way
+                long columnKey = columnKey(x - core.getX(), z - core.getZ());
                 boolean surfaceFound = false;
+                boolean columnHasWater = false;
                 for (int y = Math.min(yTop, level.getMaxY() - 1); y >= yBottom; y--) {
                     var pos = new BlockPos(x, y, z);
                     var state = level.getBlockState(pos);
@@ -159,16 +199,35 @@ public final class StillHarmony {
                     if (StillData.mechanicalBlocks.contains(id)) {
                         mechanical++;
                     }
-                    familyHist.merge(familyOf(id), 1, Integer::sum);
+                    String family = familyOf(id);
+                    familyHist.merge(family, 1, Integer::sum);
                     if (StillData.livingVanilla.contains(id)) {
                         species.add("v:" + id);
                     }
+                    if ("lantern".equals(family)) {
+                        lightPositions.add(pos.immutable());
+                    }
+                    if ("water".equals(family)) {
+                        columnHasWater = true;
+                        // falling water: a water column with air or non-water far below
+                        if (y - 2 >= yBottom
+                                && level.getBlockState(new BlockPos(x, y - 2, z)).isAir()
+                                && level.getBlockState(new BlockPos(x, y - 1, z)).isAir()) {
+                            fallingWater = true;
+                        }
+                    }
                     if (!surfaceFound) {
                         surfaceFound = true;
-                        if (StillData.emptinessFamilies.contains(familyOf(id))) {
+                        surfaceFamily.put(columnKey, family);
+                        surfaceY.put(columnKey, y);
+                        surfaceBlock.put(columnKey, id);
+                        if (StillData.emptinessFamilies.contains(family)) {
                             openColumns++;
                         }
                     }
+                }
+                if (columnHasWater) {
+                    waterColumns++;
                 }
             }
         }
@@ -202,8 +261,203 @@ public final class StillHarmony {
         double share = columns == 0 ? 0 : (double) openColumns / columns;
         survey.emptiness = invertedU(share, 0.35, 0.55, 0.15, 0.85);
         survey.quiet = quietScore(level, core, r, dim, storage, mechanical, spawnerFound);
+        survey.waterStone = waterStoneScore(waterColumns, columns, fallingWater, surfaceFamily);
+        survey.balance = balanceScore(surfaceFamily, core);
+        survey.levels = levelsScore(surfaceY);
+        survey.light = lightScore(lightPositions, columns);
+        survey.character = characterScore(surfaceBlock, surfaceFamily);
+        survey.craft = craftScore(storage, dim, core, r, core);
         survey.sampleHash = sampleHash(level, core);
         return survey;
+    }
+
+    static long columnKey(int dx, int dz) {
+        return ((long) (dx + 64) << 8) | (long) (dz + 64);
+    }
+
+    /** Part 3: water surface 5-25% of the disc, at least one falling water column,
+     *  at least three stone groupings of odd count. Banded. The grouping count is
+     *  approximated over a coarse 2x2 grid (documented deviation). */
+    static int waterStoneScore(int waterColumns, int columns, boolean fallingWater,
+            Map<Long, String> surfaceFamily) {
+        double share = columns == 0 ? 0 : (double) waterColumns / columns;
+        int score = invertedU(share, 0.05, 0.25, 0.0, 0.5);
+        if (!fallingWater) {
+            score = Math.min(score, 60);
+        }
+        // stone groupings on a coarse grid, odd-count groups only
+        Map<Long, Integer> gridCounts = new HashMap<>();
+        for (var entry : surfaceFamily.entrySet()) {
+            if (!"stone".equals(entry.getValue())) {
+                continue;
+            }
+            long key = entry.getKey();
+            int dx = (int) (key >> 8) - 64;
+            int dz = (int) (key & 0xff) - 64;
+            long grid = ((long) ((dx >> 1) + 32) << 8) | (long) ((dz >> 1) + 32);
+            gridCounts.merge(grid, 1, Integer::sum);
+        }
+        long oddGroups = gridCounts.values().stream().filter(c -> c % 2 == 1).count();
+        if (oddGroups < 3) {
+            score = Math.min(score, (int) (score * (0.4 + 0.2 * oddGroups)));
+        }
+        return score;
+    }
+
+    /** Part 5: best of mirror symmetry on either axis or 4-fold rotational
+     *  symmetry of the surface families, or asymmetric balance (mass centroid
+     *  within 15% of core radius while mirror symmetry is under 0.5). */
+    static int balanceScore(Map<Long, String> surfaceFamily, BlockPos core) {
+        if (surfaceFamily.size() < 9) {
+            return 0;
+        }
+        int total = 0;
+        int mirrorX = 0;
+        int mirrorZ = 0;
+        int rotational = 0;
+        double massX = 0;
+        double massZ = 0;
+        int mass = 0;
+        for (var entry : surfaceFamily.entrySet()) {
+            long key = entry.getKey();
+            int dx = (int) (key >> 8) - 64;
+            int dz = (int) (key & 0xff) - 64;
+            String family = entry.getValue();
+            total++;
+            massX += dx;
+            massZ += dz;
+            mass++;
+            String mx = surfaceFamily.get(columnKey(-dx, dz));
+            if (mx != null && mx.equals(family)) {
+                mirrorX++;
+            }
+            String mz = surfaceFamily.get(columnKey(dx, -dz));
+            if (mz != null && mz.equals(family)) {
+                mirrorZ++;
+            }
+            String rot = surfaceFamily.get(columnKey(dz, -dx));
+            if (rot != null && rot.equals(family)) {
+                rotational++;
+            }
+        }
+        double symX = (double) mirrorX / total;
+        double symZ = (double) mirrorZ / total;
+        double rot4 = (double) rotational / total;
+        double best = Math.max(Math.max(symX, symZ), rot4);
+        double centroid = Math.sqrt(massX * massX + massZ * massZ) / mass;
+        double radius = Math.sqrt(total / Math.PI);
+        if (best < 0.5 && centroid <= 0.15 * radius) {
+            best = Math.max(best, 0.7); // asymmetric balance
+        }
+        return (int) Math.round(100 * Math.min(1.0, best * 1.4));
+    }
+
+    /** Part 6: distinct terrace heights, 3-7 ideal, banded. */
+    static int levelsScore(Map<Long, Integer> surfaceY) {
+        if (surfaceY.isEmpty()) {
+            return 0;
+        }
+        Set<Integer> heights = new HashSet<>(surfaceY.values());
+        int distinct = heights.size();
+        double mean = surfaceY.values().stream().mapToInt(Integer::intValue).average().orElse(0);
+        double variance = surfaceY.values().stream()
+                .mapToDouble(y -> (y - mean) * (y - mean)).average().orElse(0);
+        // gentle variance only: wild cliffs are not terraces
+        double gentleness = variance <= 9 ? 1.0 : Math.max(0.2, 1.0 - (variance - 9) / 30.0);
+        int band;
+        if (distinct >= 3 && distinct <= 7) {
+            band = 100;
+        } else if (distinct < 3) {
+            band = distinct * 30;
+        } else {
+            band = Math.max(20, 100 - (distinct - 7) * 12);
+        }
+        return (int) Math.round(band * gentleness);
+    }
+
+    /** Part 7: lanterns at 5-9 block spacing. Approximated as coverage density:
+     *  one light per ~49 columns is spacing 7; scored banded 0.5x-1.5x of ideal,
+     *  needing at least three fixtures (documented simplification). */
+    static int lightScore(List<BlockPos> lightPositions, int columns) {
+        if (lightPositions.size() < 3) {
+            return lightPositions.size() * 10;
+        }
+        double ideal = Math.max(1.0, columns / 49.0);
+        double ratio = lightPositions.size() / ideal;
+        return invertedU(ratio, 0.5, 1.5, 0.1, 2.5);
+    }
+
+    /** Part 8: summed story vectors of surface blocks — reward the ELEMENTAL,
+     *  CELESTIAL and PHILOSOPHICAL share, punish MECHANICAL. Linear. */
+    static int characterScore(Map<Long, String> surfaceBlock, Map<Long, String> surfaceFamily) {
+        long good = 0;
+        long bad = 0;
+        long total = 0;
+        for (String id : surfaceBlock.values()) {
+            int[] vector = storyVector(id);
+            if (vector == null) {
+                continue;
+            }
+            int sum = 0;
+            for (int v : vector) {
+                sum += v;
+            }
+            if (sum == 0) {
+                continue;
+            }
+            total += sum;
+            good += vector[0] + vector[6] + vector[8];
+            bad += vector[1];
+        }
+        if (total == 0) {
+            return 30; // no data reads as neutral-low
+        }
+        double share = (double) (good - bad) / total;
+        return (int) Math.round(Math.max(0, Math.min(100, 50 + share * 50)));
+    }
+
+    private static Map<String, int[]> shardCache;
+
+    static int[] storyVector(String blockId) {
+        if (shardCache == null) {
+            shardCache = new HashMap<>();
+            try (var stream = StillHarmony.class.getResourceAsStream(
+                    "/slimefun/crystamaehistoria_block_shards.json")) {
+                if (stream != null) {
+                    var root = com.google.gson.JsonParser.parseString(
+                            new String(stream.readAllBytes())).getAsJsonObject();
+                    for (var entry : root.entrySet()) {
+                        var arr = entry.getValue().getAsJsonArray();
+                        int[] vector = new int[9];
+                        for (int i = 0; i < Math.min(9, arr.size()); i++) {
+                            vector[i] = arr.get(i).getAsInt();
+                        }
+                        shardCache.put(entry.getKey(), vector);
+                    }
+                }
+            } catch (java.io.IOException ignored) {
+                // missing shard data reads as no vectors — part 8 neutral
+            }
+            for (var entry : StillData.storySupplement.entrySet()) {
+                shardCache.putIfAbsent(entry.getKey(), entry.getValue());
+            }
+        }
+        return shardCache.get(blockId);
+    }
+
+    /** Part 10: distinct fixture types placed in range, 7 points each up to 70,
+     *  plus tendStreak one point per day capped at 30 (documented scaling — the
+     *  design leaves the fixture weight unspecified). */
+    static int craftScore(SlimefunStorage storage, String dim, BlockPos core, int r,
+            BlockPos corePos) {
+        Set<String> fixtureTypes = new HashSet<>();
+        for (Map.Entry<String, String> e : storage.blockMap().entrySet()) {
+            String id = e.getValue();
+            if (id.startsWith("STILL_") && inRange(e.getKey(), dim, core, r)) {
+                fixtureTypes.add(id.replaceAll("_\\d+$", ""));
+            }
+        }
+        return Math.min(70, fixtureTypes.size() * 7) + 0; // streak added by caller path
     }
 
     static String familyOf(String blockId) {
