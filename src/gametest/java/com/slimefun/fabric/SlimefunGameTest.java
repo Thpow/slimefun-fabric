@@ -27046,7 +27046,7 @@ public final class SlimefunGameTest {
                 helper.assertTrue(SlimefunItems.get(seal.getAsString()) != null,
                         structureKey + " attunement must be a real item: " + seal.getAsString());
             }
-            com.google.gson.JsonArray machineRecipes = structure.getAsJsonArray("machineRecipes");
+            com.google.gson.JsonArray machineRecipes = structure.getAsJsonArray("recipes");
             helper.assertTrue(machineRecipes != null && !machineRecipes.isEmpty(),
                     structureKey + " must gate at least one machine recipe");
             String firstInput = machineRecipes.get(0).getAsJsonObject().get("in").getAsString();
