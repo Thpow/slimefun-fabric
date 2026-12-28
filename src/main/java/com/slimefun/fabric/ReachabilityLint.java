@@ -49,6 +49,7 @@ public final class ReachabilityLint {
         List<Edge> edges = new ArrayList<>();
         addGridRecipes(edges);
         addMachineRecipes(edges);
+        addFuelByproducts(edges);
         addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
         addGeoResources(edges, suppressedGeoItems);
@@ -140,9 +141,11 @@ public final class ReachabilityLint {
                 continue;
             }
             List<String> inputs = new ArrayList<>();
+            boolean altarRitual = "ANCIENT_ALTAR".equals(type);
             for (JsonElement cell : recipe.getAsJsonArray("grid")) {
                 String input = typedRef(cell);
-                if (input != null && !isNonConsumedCatalyst(input) && !inputs.contains(input)) {
+                if (input != null && (altarRitual || !isNonConsumedCatalyst(input))
+                        && !inputs.contains(input)) {
                     inputs.add(input);
                 }
             }
@@ -190,6 +193,33 @@ public final class ReachabilityLint {
                     if (!outputs.isEmpty() && seen.add(fingerprint)) {
                         edges.add(new Edge("machine:" + machine, inputs, outputs, !inputs.isEmpty()));
                     }
+                }
+            }
+        }
+    }
+
+    /** Generator fuel byproducts are real item flow: RTG-style burns consume
+     *  the input isotope and push the configured decay product into the output
+     *  slots. Without these edges the transuranic cyclotron chain is wrongly
+     *  judged unreachable. */
+    private static void addFuelByproducts(List<Edge> edges) {
+        if (SlimefunData.electric == null || !SlimefunData.electric.has("fuels")) {
+            return;
+        }
+        for (var table : SlimefunData.electric.getAsJsonObject("fuels").entrySet()) {
+            if (!table.getValue().isJsonArray()) {
+                continue;
+            }
+            for (JsonElement el : table.getValue().getAsJsonArray()) {
+                if (!el.isJsonObject()) {
+                    continue;
+                }
+                JsonObject fuel = el.getAsJsonObject();
+                String input = typedRef(fuel);
+                String output = fuel.has("byproduct") ? typedRef(fuel.get("byproduct")) : null;
+                if (input != null && output != null) {
+                    edges.add(new Edge("generatorFuel:" + table.getKey(),
+                            List.of(input), List.of(output), true));
                 }
             }
         }

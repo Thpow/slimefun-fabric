@@ -84,7 +84,7 @@ public abstract class BlockItemPlaceMixin {
                 custom != null ? custom.getString() : null,
                 player != null ? player.getYRot() : 0f,
                 com.slimefun.fabric.Consumables.spawnerEntity(stack),
-                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack));
+                com.slimefun.fabric.InfinityStorageMechanics.contentsOf(stack), stack);
         if (FluffyMachinesMechanics.isEnderNode(id) && player instanceof ServerPlayer placer) {
             FluffyMachinesMechanics.registerEnderNode(placer, context.getClickedPos(), id);
         }

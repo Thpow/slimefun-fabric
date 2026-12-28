@@ -74,6 +74,21 @@ public final class StillLint {
             }
         }
 
+        // every raked-sand visual state needs a note-block carrier (owner decision 5:
+        // append-only; the rake practice swaps the placed states)
+        for (String state : StillRake.STATES) {
+            if (!com.slimefun.fabric.Carriers.MAP.containsKey(state)) {
+                issues.add("sand court state " + state + " has no note-block carrier entry");
+            }
+        }
+        // every vow id in data is one the runtime knows how to check
+        for (String vowId : new String[]{"quiet_hands", "non_harm", "open_hand", "bare",
+                "tending", "one_bowl", "no_flight"}) {
+            if (!StillData.vowIds.contains(vowId)) {
+                issues.add("vow " + vowId + " is implemented but missing from still_path.json");
+            }
+        }
+
         // no still_* item may be the output of an electric machine recipe
         if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
             for (String out : collectOutputs(SlimefunData.electric.getAsJsonObject("machineRecipes"))) {

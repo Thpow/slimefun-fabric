@@ -2015,39 +2015,6 @@
      "sf": "SUPREME_CRYSTALLIZER_MACHINE"
     }
    ]
-  },
-  {
-   "out": "SUPREME_SUPREME_NUGGETS_QUARRY",
-   "type": "ENHANCED_CRAFTING_TABLE",
-   "grid": [
-    {
-     "sf": "HZ_CASING_T1"
-    },
-    {
-     "sf": "SUPREME_THORNERITE"
-    },
-    {
-     "sf": "SUPREME_CETRUS_LUMIUM"
-    },
-    {
-     "sf": "SUPREME_CORE_OF_NATURE"
-    },
-    {
-     "sf": "SUPREME_THORNIUM_QUARRY"
-    },
-    {
-     "sf": "SUPREME_CORE_OF_BLOCK"
-    },
-    {
-     "sf": "SUPREME_CORE_OF_LIFE"
-    },
-    {
-     "sf": "NUCLEAR_REACTOR"
-    },
-    {
-     "sf": "SUPREME_CORE_OF_DEATH"
-    }
-   ]
   }
  ],
  "add": [

@@ -326,7 +326,9 @@ public final class PacingReport {
             }
             depth = Math.max(depth, cost.depth());
             catalysts.addAll(cost.catalysts());
-            if (isCatalyst(input.ref())) {
+            // Ancient Altar rituals consume the previous seal. Ordinary gated
+            // machine/grid crafts use seals as non-consumed catalysts.
+            if (isCatalyst(input.ref()) && !"ANCIENT_ALTAR".equals(edge.type())) {
                 catalysts.add(input.ref().substring(3));
             } else {
                 resource += cost.resource() * input.count();
@@ -1010,8 +1012,8 @@ public final class PacingReport {
         out.append("# Horizons progression pacing audit\n\n");
         out.append("Cost model: vanilla items, GEO resources, drops and empty-input generated ");
         out.append("outputs are raw acquisition units. Consumed recipe inputs are flattened by count ");
-        out.append("through the cheapest finite real recipe path. Horizons seals are reusable catalysts, ");
-        out.append("so each required seal's acquisition cost is counted once. Machine seconds use ");
+        out.append("through the cheapest finite real recipe path. Horizons seals are reusable catalysts ");
+        out.append("in gated crafts but consumed by Ancient Altar rituals. Machine seconds use ");
         out.append("`seconds / speed`; energy uses configured draw per half-second Slimefun tick. ");
         out.append("Megastructure and manual-station processing time is not modeled when the data ");
         out.append("has no timing source.\n\n");

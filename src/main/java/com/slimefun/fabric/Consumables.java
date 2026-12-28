@@ -144,11 +144,12 @@ public final class Consumables {
                 || stack.is(net.minecraft.world.item.Items.LINGERING_POTION)) {
             return;
         }
+        int teaFactor = com.slimefun.fabric.still.StillSiddhi.teaDurationFactor(entity, id);
         for (var eff : def.effects()) {
             var type = BuiltInRegistries.MOB_EFFECT
                     .get(Identifier.withDefaultNamespace(eff.id())).orElse(null);
             if (type != null) {
-                entity.addEffect(new MobEffectInstance(type, eff.duration(), eff.level() - 1));
+                entity.addEffect(new MobEffectInstance(type, eff.duration() * teaFactor, eff.level() - 1));
             }
         }
     }

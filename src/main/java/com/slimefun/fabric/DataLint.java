@@ -62,6 +62,8 @@ public final class DataLint {
         lintGeoResources();
         lintHorizonsFx();
         lintHorizonsRigs();
+        lintHorizonsMaterials();
+        lintModelData();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
         }
@@ -309,9 +311,9 @@ public final class DataLint {
             } else if (r.has("out") && r.get("out").isJsonObject()) {
                 JsonObject out = r.getAsJsonObject("out");
                 if (out.has("sf")) {
-                    checkRef(label, "out.sf", out.get("sf").getAsString());
+                    checkSfRef(label, "out.sf", out.get("sf").getAsString());
                 } else if (out.has("item")) {
-                    checkRef(label, "out.item", out.get("item").getAsString());
+                    checkVanillaRef(label, "out.item", out.get("item").getAsString());
                 }
             }
             if (r.has("grid")) {
@@ -321,9 +323,9 @@ public final class DataLint {
                         anyCell = true;
                         JsonObject g = cell.getAsJsonObject();
                         if (g.has("sf")) {
-                            checkRef(label, "grid.sf", g.get("sf").getAsString());
+                            checkSfRef(label, "grid.sf", g.get("sf").getAsString());
                         } else if (g.has("item")) {
-                            checkRef(label, "grid.item", g.get("item").getAsString());
+                            checkVanillaRef(label, "grid.item", g.get("item").getAsString());
                         }
                     }
                 }
@@ -803,6 +805,18 @@ public final class DataLint {
         }
     }
 
+    private static void checkSfRef(String label, String field, String ref) {
+        if (SlimefunItems.get(ref) == null) {
+            error(label + " " + field, "recipes", "unknown slimefun ref '" + ref + "'");
+        }
+    }
+
+    private static void checkVanillaRef(String label, String field, String ref) {
+        if (vanillaItem(ref) == null) {
+            error(label + " " + field, "recipes", "unknown vanilla item '" + ref + "'");
+        }
+    }
+
     private static void checkEnchant(String id, String pack, String key, String ench) {
         var access = SlimefunItems.registryAccess;
         if (access == null) {
@@ -910,6 +924,155 @@ public final class DataLint {
             }
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
+        }
+    }
+
+    /** Horizons materials.json (art direction 2.5): every icon assignment is a
+     *  real item whose base matches, form/tier/discipline stay in the art
+     *  vocabulary, and the item carries reserved-range custom model data. */
+    private static JsonObject modelDataBaseline;
+
+    private static JsonObject modelDataBaseline() {
+        if (modelDataBaseline == null) {
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data_baseline.json")) {
+                if (in == null) {
+                    error("model_data", "slimefun",
+                            "model_data_baseline.json missing — without it reassignment checks are disabled");
+                    return null;
+                }
+                modelDataBaseline = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            } catch (RuntimeException | java.io.IOException ex) {
+                error("model_data", "slimefun", "could not read model_data_baseline.json: " + ex.getMessage());
+                return null;
+            }
+        }
+        return modelDataBaseline;
+    }
+
+    /** model_data.json is append-only: custom model data is baked into items
+     *  already in player inventories, so reassigning an id silently re-skins
+     *  or de-skins existing items. Guards: no duplicate keys in the raw file
+     *  (Gson's last-wins parsing hides them) and every committed-baseline
+     *  assignment survives with its exact value. New assignments append to
+     *  both files together (tools/guitex/allocate_icon_cmd.py). */
+    private static void lintModelData() {
+        java.util.List<String> lines;
+        try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+            if (in == null) {
+                error("model_data", "slimefun", "model_data.json missing");
+                return;
+            }
+            lines = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8)
+                    .lines().toList();
+        } catch (java.io.IOException ex) {
+            error("model_data", "slimefun", "could not read model_data.json: " + ex.getMessage());
+            return;
+        }
+        var seen = new java.util.HashSet<String>();
+        var duplicates = new java.util.TreeSet<String>();
+        var keyPattern = java.util.regex.Pattern.compile("\"([^\"]+)\"\\s*:");
+        String wholeFile = String.join("\n", lines);
+        for (var m = keyPattern.matcher(wholeFile); m.find();) {
+            if (!seen.add(m.group(1))) {
+                duplicates.add(m.group(1));
+            }
+        }
+        for (String dup : duplicates) {
+            error("model_data", "slimefun",
+                    "duplicate key '" + dup + "' — last-wins parsing silently reassigns custom model data");
+        }
+        // two ids sharing one number is a merge-time collision: parallel branches
+        // each allocate the lowest free value, and last-wins in the item dispatch
+        // then silently drops one icon
+        JsonObject forValues = com.google.gson.JsonParser.parseString(wholeFile).getAsJsonObject();
+        var byValue = new java.util.HashMap<Integer, String>();
+        var valueCollisions = new java.util.TreeSet<String>();
+        for (var e : forValues.entrySet()) {
+            String prior = byValue.put(e.getValue().getAsInt(), e.getKey());
+            if (prior != null) {
+                valueCollisions.add(prior + " + " + e.getKey() + " = " + e.getValue().getAsInt());
+            }
+        }
+        for (String collision : valueCollisions) {
+            error("model_data", "slimefun",
+                    "custom model data value collision: " + collision
+                            + " — one of the two branches must be reallocated with tools/guitex/allocate_icon_cmd.py");
+        }
+        JsonObject baseline = modelDataBaseline();
+        if (baseline != null) {
+            JsonObject current = com.google.gson.JsonParser.parseString(String.join("\n", lines)).getAsJsonObject();
+            for (var e : baseline.entrySet()) {
+                if (!current.has(e.getKey())) {
+                    error("model_data", "slimefun",
+                            "baseline assignment '" + e.getKey() + "' removed — assignments are append-only");
+                } else if (current.get(e.getKey()).getAsInt() != e.getValue().getAsInt()) {
+                    error("model_data", "slimefun",
+                            "baseline assignment '" + e.getKey() + "' changed " + e.getValue().getAsInt()
+                                    + " -> " + current.get(e.getKey()).getAsInt()
+                                    + " — items already in inventories carry the original value");
+                }
+            }
+        }
+    }
+
+    private static void lintHorizonsMaterials() {
+        java.util.Set<String> forms = java.util.Set.of(
+                "ingot", "dust", "shard", "crystal", "core", "cell", "plate", "circuit", "wire");
+        try {
+            JsonObject root;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/horizons/materials.json")) {
+                if (in == null) {
+                    return;
+                }
+                root = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            JsonObject modelData;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                modelData = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            var paletteDisciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+            for (var e : root.getAsJsonObject("items").entrySet()) {
+                String id = e.getKey();
+                var spec = e.getValue().getAsJsonObject();
+                if (!SlimefunData.items.has(id)) {
+                    error("materials/" + id, "horizons", "unknown item id");
+                    continue;
+                }
+                if (!forms.contains(spec.get("form").getAsString())) {
+                    error("materials/" + id, "horizons", "unknown form '" + spec.get("form").getAsString() + "'");
+                }
+                int tier = spec.get("tier").getAsInt();
+                if (tier < 0 || tier > 11) {
+                    error("materials/" + id, "horizons", "tier " + tier + " outside 0-11");
+                }
+                if (spec.has("discipline") && !paletteDisciplines.containsKey(spec.get("discipline").getAsString())) {
+                    error("materials/" + id, "horizons", "unknown discipline '" + spec.get("discipline").getAsString() + "'");
+                }
+                String realBase = SlimefunData.items.getAsJsonObject(id).get("base").getAsString().toLowerCase();
+                if (!realBase.equals(spec.get("base").getAsString())) {
+                    error("materials/" + id, "horizons",
+                            "base '" + spec.get("base").getAsString() + "' != item base '" + realBase + "'");
+                }
+                if (!modelData.has(id)) {
+                    error("materials/" + id, "horizons", "no custom model data entry in model_data.json");
+                } else {
+                    int cmd = modelData.get(id).getAsInt();
+                    boolean snhRange = cmd >= 2400000 && cmd <= 2409999;
+                    boolean legacyAssigned = !id.startsWith("HZ_") && !id.startsWith("SNH_")
+                            && cmd >= 2200000 && cmd < 2400000;
+                    if (!snhRange && !legacyAssigned) {
+                        error("materials/" + id, "horizons", "custom model data outside the SNH reserved range");
+                    }
+                }
+            }
+        } catch (RuntimeException | java.io.IOException ex) {
+            error("materials", "horizons", "could not validate materials.json: " + ex.getMessage());
         }
     }
 
