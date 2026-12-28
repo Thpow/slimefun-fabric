@@ -1,0 +1,63 @@
+{
+  "id": "horizons",
+  "name": "Slimetech New Horizons",
+  "description": "Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers.",
+  "groups": {
+    "horizons_structures": {
+      "key": "horizons_structures",
+      "name": { "text": "Horizons Megastructures", "color": 16733695 },
+      "icon": { "sf": "HZ_CRUCIBLE_CONTROLLER" }
+    }
+  },
+  "items": {
+    "HZ_CASING_T1": {
+      "base": "NOTE_BLOCK",
+      "name": { "text": "Thornium Casing", "color": 16755200 },
+      "name_en": { "text": "Thornium Casing", "color": 16755200 },
+      "lore_en": [
+        { "text": "A Tier-1 megastructure casing.", "color": 11184810 },
+        { "text": "Placeholder look — carrier pending.", "color": 5592405 }
+      ],
+      "class": "SlimefunItem"
+    },
+    "HZ_CRUCIBLE_CONTROLLER": {
+      "base": "NOTE_BLOCK",
+      "name": { "text": "Thornium Crucible Controller", "color": 16733695 },
+      "name_en": { "text": "Thornium Crucible Controller", "color": 16733695 },
+      "lore_en": [
+        { "text": "Forms the Thornium Crucible (5x5x4).", "color": 11184810 },
+        { "text": "Right-click with empty hand for a build preview.", "color": 11184810 },
+        { "text": "Feed it ingots: parallel batches scale with casings.", "color": 11184810 },
+        { "text": "Placeholder look — carrier pending.", "color": 5592405 }
+      ],
+      "class": "SlimefunItem"
+    }
+  },
+  "recipes": [
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "horizons_structures",
+      "out": "HZ_CASING_T1",
+      "outCount": 2,
+      "grid": [
+        { "item": "IRON_BLOCK" }, { "item": "IRON_BLOCK" }, { "item": "IRON_BLOCK" },
+        { "item": "IRON_BLOCK" }, { "item": "LAVA_BUCKET" }, { "item": "IRON_BLOCK" },
+        { "item": "IRON_BLOCK" }, { "item": "IRON_BLOCK" }, { "item": "IRON_BLOCK" }
+      ]
+    },
+    {
+      "type": "ENHANCED_CRAFTING_TABLE",
+      "group": "horizons_structures",
+      "out": "HZ_CRUCIBLE_CONTROLLER",
+      "grid": [
+        { "sf": "HZ_CASING_T1" }, { "sf": "HZ_CASING_T1" }, { "sf": "HZ_CASING_T1" },
+        { "sf": "HZ_CASING_T1" }, { "item": "BLAST_FURNACE" }, { "sf": "HZ_CASING_T1" },
+        { "sf": "HZ_CASING_T1" }, { "sf": "HZ_CASING_T1" }, { "sf": "HZ_CASING_T1" }
+      ]
+    }
+  ],
+  "researches": [
+    { "key": "horizons_thornium_crucible", "id": 9001, "name": "Thornium Crucible", "cost": 0,
+      "items": ["HZ_CASING_T1", "HZ_CRUCIBLE_CONTROLLER"] }
+  ]
+}
