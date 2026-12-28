@@ -5353,6 +5353,28 @@ public final class SlimefunGameTest {
             sawIdle = !com.slimefun.fabric.horizons.CarrierState.isRunning(level, machinePos);
         }
         helper.assertTrue(sawIdle, "idle furnace must drop powered back to false");
+        // stacked carriers: flipping the lower machine must not re-sync the upper
+        // machine's note-block instrument to the block below (vanilla shape update)
+        String upperId = "ELECTRIC_FURNACE_2";
+        BlockPos upperPos = machinePos.above();
+        var upperCarrier = com.slimefun.fabric.Carriers.MAP.get(upperId);
+        level.setBlockAndUpdate(upperPos, Blocks.NOTE_BLOCK.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                        net.minecraft.world.level.block.state.properties.NoteBlockInstrument
+                                .valueOf(upperCarrier.instrument().toUpperCase()))
+                .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
+                        upperCarrier.note()));
+        st.putBlock(dim, upperPos.getX(), upperPos.getY(), upperPos.getZ(), upperId);
+        for (int i = 0; i < 4; i++) {
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, machinePos, i % 2 == 0);
+        }
+        var upperAfter = level.getBlockState(upperPos);
+        helper.assertTrue(upperAfter.getValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT)
+                        == net.minecraft.world.level.block.state.properties.NoteBlockInstrument
+                                .valueOf(upperCarrier.instrument().toUpperCase())
+                        && upperAfter.getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE)
+                        == upperCarrier.note(),
+                "running flip below must not repaint the machine above, got " + upperAfter);
         var player = helper.makeMockServerPlayerInLevel();
         player.setGameMode(GameType.SURVIVAL);
         helper.assertTrue(player.gameMode.destroyBlock(machinePos), "carrier machine must break");
