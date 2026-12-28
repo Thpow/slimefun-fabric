@@ -1821,6 +1821,469 @@
   }
  ]
 }
+ ,
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_STRIKER",
+ "outCount": 1,
+ "grid": [
+  null,
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_PILLAR",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_LOTUS_LAMP",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  {
+   "item": "LANTERN",
+   "count": 1
+  },
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_EAVE_CORNER",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "END_ROD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_TORII",
+ "outCount": 2,
+ "grid": [
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_MIRROR",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_VOID_LENS",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "END_CRYSTAL",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "BEACON",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_WIND_CHIME",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_SUTRA_SHELF",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_SILVER",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_VOID",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_BRONZE",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  }
+ ]
+}
  ],
  "researches": [
   {
