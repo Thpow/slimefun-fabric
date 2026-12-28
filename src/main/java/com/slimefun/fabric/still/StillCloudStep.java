@@ -119,8 +119,15 @@ public final class StillCloudStep {
             online.add(player.getUUID());
         }
         // logout cleanup: the client state vanishes with the connection, so
-        // only the server-side bookkeeping needs dropping
-        sessions.keySet().removeIf(id -> !online.contains(id));
+        // only the server-side bookkeeping needs dropping. The cosmetic pair
+        // is still a real server entity pair and must be discarded explicitly.
+        sessions.keySet().removeIf(id -> {
+            boolean offline = !online.contains(id);
+            if (offline) {
+                StillCloudVisuals.end(id);
+            }
+            return offline;
+        });
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             tickPlayer(player, storage);
         }
@@ -152,6 +159,7 @@ public final class StillCloudStep {
                     Session fresh = new Session(
                             level.dimension().identifier().toString(), feetY - 1);
                     sessions.put(id, fresh);
+                    StillCloudVisuals.begin(player, level);
                     if (!Boolean.getBoolean("slimefun.gametest")) {
                         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                                 "§8A cloud gathers beneath your step."), true);
@@ -214,6 +222,7 @@ public final class StillCloudStep {
                         pos, Blocks.BARRIER.defaultBlockState()));
             }
         }
+        StillCloudVisuals.tick(player, level, MAX_TICKS - session.ticksLeft);
     }
 
     /** the foothold set: the plane row under the keeper's current position and
@@ -255,6 +264,7 @@ public final class StillCloudStep {
         }
         session.ghosts.clear();
         sessions.remove(player.getUUID());
+        StillCloudVisuals.end(player.getUUID());
         if (timedOut && !Boolean.getBoolean("slimefun.gametest")) {
             player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                     "§8The cloud thins and is gone."), true);
@@ -349,6 +359,7 @@ public final class StillCloudStep {
      *  already reaps offline sessions, this only clears the edge trackers. */
     public static void drop(UUID player) {
         sessions.remove(player);
+        StillCloudVisuals.end(player);
         lastEndReason.remove(player);
         wasSupported.remove(player);
         lastSupportY.remove(player);
@@ -374,6 +385,7 @@ public final class StillCloudStep {
 
     /** test hook: wipe all state so tests are independent of poll history. */
     public static void resetForTests() {
+        StillCloudVisuals.resetForTests();
         sessions.clear();
         lastEndReason.clear();
         wasSupported.clear();

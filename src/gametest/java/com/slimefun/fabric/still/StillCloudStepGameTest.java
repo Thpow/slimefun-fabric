@@ -91,6 +91,23 @@ public final class StillCloudStepGameTest {
             helper.fail("an active step should paint foothold ghosts");
             return;
         }
+        var activeRibbons = StillCloudVisuals.ribbonsForTest(player.getUUID());
+        if (activeRibbons.size() != 2) {
+            helper.fail("an active step should carry exactly two shoulder ribbons, got "
+                    + activeRibbons.size());
+            return;
+        }
+        for (var ribbon : activeRibbons) {
+            if (!ribbon.entityTags().contains(StillCloudVisuals.TAG)
+                    || !ribbon.entityTags().contains(StillCloudVisuals.OWNER_TAG + player.getUUID())) {
+                helper.fail("shoulder ribbons must be tagged with their owning keeper");
+                return;
+            }
+            if (ribbon.shouldBeSaved()) {
+                helper.fail("shoulder ribbons must never be written into the world save");
+                return;
+            }
+        }
         int planeY = base.getY(); // floor top surface is base+1, feet row base+1, plane row base
         for (BlockPos ghost : ghosts) {
             if (ghost.getY() != planeY) {
@@ -159,6 +176,11 @@ public final class StillCloudStepGameTest {
             helper.fail("step never started");
             return;
         }
+        var timeoutRibbons = StillCloudVisuals.ribbonsForTest(player.getUUID());
+        if (timeoutRibbons.size() != 2) {
+            helper.fail("step never carried ribbons");
+            return;
+        }
         poll(helper, StillCloudStep.MAX_TICKS + 5);
         if (StillCloudStep.isActive(player.getUUID())) {
             helper.fail("the step must end after six seconds");
@@ -166,6 +188,11 @@ public final class StillCloudStepGameTest {
         }
         if (StillCloudStep.ghostCount(player.getUUID()) != 0) {
             helper.fail("timeout must restore every ghost");
+            return;
+        }
+        if (StillCloudVisuals.ribbonCount(player.getUUID()) != 0
+                || timeoutRibbons.stream().anyMatch(net.minecraft.world.entity.Entity::isAlive)) {
+            helper.fail("timeout must discard both shoulder ribbons");
             return;
         }
         helper.succeed();
@@ -188,6 +215,11 @@ public final class StillCloudStepGameTest {
             helper.fail("step never started");
             return;
         }
+        var cancelRibbons = StillCloudVisuals.ribbonsForTest(player.getUUID());
+        if (cancelRibbons.size() != 2) {
+            helper.fail("step never carried ribbons");
+            return;
+        }
         player.setShiftKeyDown(true);
         poll(helper, 1);
         player.setShiftKeyDown(false);
@@ -206,6 +238,11 @@ public final class StillCloudStepGameTest {
         }
         if (StillCloudStep.ghostCount(player.getUUID()) != 0) {
             helper.fail("cancel must restore every ghost");
+            return;
+        }
+        if (StillCloudVisuals.ribbonCount(player.getUUID()) != 0
+                || cancelRibbons.stream().anyMatch(net.minecraft.world.entity.Entity::isAlive)) {
+            helper.fail("double-sneak cancel must discard both shoulder ribbons");
             return;
         }
         helper.succeed();
@@ -410,4 +447,133 @@ public final class StillCloudStepGameTest {
         }
         helper.succeed();
     }
+
+    /** ribbons belong to the stepping keeper: a nearby non-eligible player gets
+     *  none, and the pair tracks the owner's shoulders rather than leaking onto
+     *  or following the bystander */
+    @GameTest(maxTicks = 80)
+    public void cloudStepRibbonsFollowOwnerNotOtherPlayers(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillCloudStep.resetForTests();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer keeper = survivalPlayer(helper);
+        ServerPlayer bystander = survivalPlayer(helper);
+        rank(storage, keeper, 7);
+        rank(storage, bystander, 6);
+        BlockPos base = floor(helper, 1, 10, 1);
+        standOn(keeper, base);
+        standOn(bystander, base);
+        poll(helper, 1);
+        stepOff(keeper, base);
+        poll(helper, 3);
+        if (!StillCloudStep.isActive(keeper.getUUID())) {
+            helper.fail("step never started");
+            return;
+        }
+        if (StillCloudVisuals.ribbonCount(bystander.getUUID()) != 0) {
+            helper.fail("a non-stepping bystander must never receive ribbons");
+            return;
+        }
+        var ribbons = StillCloudVisuals.ribbonsForTest(keeper.getUUID());
+        if (ribbons.size() != 2) {
+            helper.fail("the stepping keeper should carry two ribbons");
+            return;
+        }
+        for (var ribbon : ribbons) {
+            if (!ribbon.entityTags().contains(StillCloudVisuals.OWNER_TAG + keeper.getUUID())) {
+                helper.fail("ribbon ownership tag does not match the stepping keeper");
+                return;
+            }
+            double ownerDistance = ribbon.position().distanceTo(keeper.position());
+            double bystanderDistance = ribbon.position().distanceTo(bystander.position());
+            if (ownerDistance > 1.9 || ownerDistance >= bystanderDistance) {
+                helper.fail("ribbon follows the wrong player: owner=" + ownerDistance
+                        + " bystander=" + bystanderDistance);
+                return;
+            }
+        }
+        helper.succeed();
+    }
+
+    /** logout-equivalent removal: once the player leaves the online list the
+     *  same poll reap that drops the session also discards the real cosmetic
+     *  entities, not just their bookkeeping references */
+    @GameTest(maxTicks = 80)
+    public void cloudStepLogoutReapsRibbons(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillCloudStep.resetForTests();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer player = survivalPlayer(helper);
+        rank(storage, player, 7);
+        BlockPos base = floor(helper, 1, 10, 1);
+        standOn(player, base);
+        poll(helper, 1);
+        stepOff(player, base);
+        poll(helper, 2);
+        if (!StillCloudStep.isActive(player.getUUID())) {
+            helper.fail("step never started");
+            return;
+        }
+        var ribbons = StillCloudVisuals.ribbonsForTest(player.getUUID());
+        if (ribbons.size() != 2) {
+            helper.fail("step never carried ribbons");
+            return;
+        }
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        poll(helper, 1);
+        if (StillCloudStep.isActive(player.getUUID())) {
+            helper.fail("logout must end the cloud-step session");
+            return;
+        }
+        if (StillCloudVisuals.ribbonCount(player.getUUID()) != 0
+                || ribbons.stream().anyMatch(net.minecraft.world.entity.Entity::isAlive)) {
+            helper.fail("logout must discard both real shoulder-ribbon entities");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** a dimension change ends the session in the new dimension and discards
+     *  the ribbon entities left in the departure dimension - no cross-world leak */
+    @GameTest(maxTicks = 80)
+    public void cloudStepDimensionChangeReapsRibbons(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillCloudStep.resetForTests();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer player = survivalPlayer(helper);
+        rank(storage, player, 7);
+        BlockPos base = floor(helper, 1, 10, 1);
+        standOn(player, base);
+        poll(helper, 1);
+        stepOff(player, base);
+        poll(helper, 2);
+        if (!StillCloudStep.isActive(player.getUUID())) {
+            helper.fail("step never started");
+            return;
+        }
+        var ribbons = StillCloudVisuals.ribbonsForTest(player.getUUID());
+        if (ribbons.size() != 2) {
+            helper.fail("step never carried ribbons");
+            return;
+        }
+        var nether = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.NETHER);
+        if (nether == null) {
+            helper.fail("test server has no nether dimension");
+            return;
+        }
+        player.teleportTo(nether, player.getX(), player.getY(), player.getZ(),
+                java.util.Set.of(), player.getYRot(), player.getXRot(), false);
+        poll(helper, 1);
+        if (StillCloudStep.isActive(player.getUUID())) {
+            helper.fail("dimension change must end the cloud-step session");
+            return;
+        }
+        if (StillCloudVisuals.ribbonCount(player.getUUID()) != 0
+                || ribbons.stream().anyMatch(net.minecraft.world.entity.Entity::isAlive)) {
+            helper.fail("dimension change must discard both shoulder-ribbon entities");
+            return;
+        }
+        helper.succeed();
+    }
+
 }
