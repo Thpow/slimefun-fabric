@@ -32,7 +32,7 @@ public final class SfcalcMechanics {
 
     public static void register() {
         for (GridRecipe recipe : SlimefunRecipes.allGrid()) {
-            if (recipe.out().sfId() != null && !"BUCKETING".equals(recipe.type())) {
+            if (recipe.out().sfId() != null && !"BUCKETING".equals(recipe.type()) && !recipe.guideOnly()) {
                 RECIPES.putIfAbsent(recipe.out().sfId(), recipe);
             }
         }
