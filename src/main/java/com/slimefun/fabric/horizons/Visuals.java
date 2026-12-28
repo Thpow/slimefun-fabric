@@ -132,6 +132,23 @@ public final class Visuals {
                 }
             }
         }
+        if (vis.has("defaultTier")) {
+            int tier = vis.get("defaultTier").getAsInt();
+            if (tier < 0 || tier >= tiers) {
+                issues.add("defaultTier: tier " + tier + " outside 0-" + (tiers - 1));
+            }
+        }
+        if (vis.has("defaultFamily") && !FAMILIES.contains(vis.get("defaultFamily").getAsString())) {
+            issues.add("defaultFamily: unknown casing family " + vis.get("defaultFamily").getAsString());
+        }
+        if (vis.has("familyOverrides")) {
+            for (Map.Entry<String, JsonElement> e : vis.getAsJsonObject("familyOverrides").entrySet()) {
+                if (!FAMILIES.contains(e.getValue().getAsString())) {
+                    issues.add("familyOverrides." + e.getKey() + ": unknown casing family "
+                            + e.getValue().getAsString());
+                }
+            }
+        }
         if (vis.has("snhCasings")) {
             JsonObject casings = vis.getAsJsonObject("snhCasings");
             for (JsonElement id : casings.getAsJsonArray("ids")) {

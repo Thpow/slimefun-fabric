@@ -133,6 +133,8 @@ def resolve_all(vis, machine_ids, repo):
         if mid in casings.get("ids", []):
             look["tier"] = int(mid.rsplit("_T", 1)[1])
             look["family"] = casings.get("family", "horizon")
+        elif "family" in look:
+            pass  # explicit per-machine override wins
         elif mid.endswith("CAPACITOR") or "CAPACITOR" in mid:
             look["family"] = vis.get("familyOverrides", {}).get("capacitors", "storage")
         else:
