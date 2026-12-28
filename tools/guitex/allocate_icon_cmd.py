@@ -22,11 +22,23 @@ RESERVED_LO, RESERVED_HI = 2400000, 2409999
 
 
 def load_flat(path):
+    """Parse the flat one-key-per-line file. Refuses anything else: silently
+    skipping entries the regex misses would erase them on rewrite and free
+    their numbers for reuse."""
     entries = []
     for line in path.read_text().splitlines():
+        stripped = line.strip()
+        if stripped in ("{", "}", ""):
+            continue
         m = re.match(r'^\s*"([^"]+)"\s*:\s*(\d+)\s*,?\s*$', line)
-        if m:
-            entries.append((m.group(1), int(m.group(2))))
+        if not m:
+            raise SystemExit(
+                "%s: line not in flat one-key-per-line format, refusing to rewrite: %r"
+                % (path, line.strip()[:80]))
+        entries.append((m.group(1), int(m.group(2))))
+    keys = [k for k, _ in entries]
+    if len(keys) != len(set(keys)):
+        raise SystemExit("%s: duplicate keys present, refusing to rewrite" % path)
     return entries
 
 
