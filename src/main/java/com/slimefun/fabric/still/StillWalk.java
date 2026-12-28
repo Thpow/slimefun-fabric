@@ -29,8 +29,10 @@ public final class StillWalk implements StillPath.Practice {
     private int tick;
     BlockPos target; // package-visible for GameTest driving
     private int legStart;
-    private int hits;
-    private int legs;
+    int hits; // package-visible for GameTest diagnostics
+    int legs;
+    int violations;
+    int timeouts;
     private Vec3 lastPos;
     private boolean airborne;
 
@@ -56,7 +58,7 @@ public final class StillWalk implements StillPath.Practice {
         return out;
     }
 
-    private void nextLeg(int now) {
+    private void nextLeg(int now, Vec3 from) {
         legs++;
         BlockPos previous = target;
         if (lanterns.size() == 1) {
@@ -67,7 +69,12 @@ public final class StillWalk implements StillPath.Practice {
             } while (target.equals(previous));
         }
         legStart = now;
+        // the window scales with the leg: a walker at 2 blocks/s with half again
+        // for turning and pauses — fixed windows make spread gardens unwalkable
+        double dist = horizontalDist(from, target);
+        legWindow = Math.max(WINDOW_TICKS, (int) (dist / 2.0 * 20.0 * 1.5));
     }
+    private int legWindow = WINDOW_TICKS;
 
     @Override
     public void tick(ServerPlayer player, StillPath.Session session) {
@@ -77,7 +84,7 @@ public final class StillWalk implements StillPath.Practice {
         tick++;
         Vec3 pos = player.position();
         if (target == null) {
-            nextLeg(tick);
+            nextLeg(tick, pos);
             lastPos = pos;
             return;
         }
@@ -86,15 +93,17 @@ public final class StillWalk implements StillPath.Practice {
         boolean jumped = !player.onGround() && airborne && pos.y > lastPos.y + 0.05;
         airborne = !player.onGround();
         if (speed > MAX_SPEED || player.isSprinting() || jumped) {
+            violations++;
             record(2000.0, false);
-            nextLeg(tick);
+            nextLeg(tick, pos);
         } else if (horizontalDist(pos, target) <= ARRIVE_DIST) {
             record((tick - legStart) * 50.0, true);
             hits++;
-            nextLeg(tick);
-        } else if (tick - legStart > WINDOW_TICKS) {
+            nextLeg(tick, pos);
+        } else if (tick - legStart > legWindow) {
+            timeouts++;
             record(2000.0, false);
-            nextLeg(tick);
+            nextLeg(tick, pos);
         }
         lastPos = pos;
         // lantern highlight: a small flame column over the target

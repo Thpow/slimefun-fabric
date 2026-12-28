@@ -188,8 +188,10 @@ public final class StillSlice34GameTest {
         ServerPlayer player = playerNear(helper, core);
 
         // consecrate the seat through the survey path, then seed the rank-1 gate
-        String consecration = StillSanctuary.consecrate(player, core, StillData.sanctuaries.get(1));
-        helper.assertTrue(consecration == null, "the stone seat must consecrate: " + consecration);
+        StillSanctuary.consecrate(player, core, StillData.sanctuaries.get(1));
+        var coreKey = StillSanctuary.keyOf(dim, core);
+        helper.assertTrue(storage.machineState(coreKey).getBooleanOr("consecrated", false),
+                "the stone seat must consecrate");
         storage.stillUpdate(player.getUUID(), still -> {
             still.putLong("insight", 30);
         });
@@ -216,12 +218,11 @@ public final class StillSlice34GameTest {
         helper.assertTrue(sit == InteractionResult.SUCCESS
                         && StillPath.SESSIONS.containsKey(player.getUUID()),
                 "the ritual sitting must start");
-        long gain = driveBreath(helper, player);
-        helper.assertTrue(gain >= 0, "the sitting pays out normally");
+        driveBreath(helper, player);
 
         helper.assertTrue(StillPath.rank(storage, player.getUUID()) == 1,
                 "the rank must rise to 1, got " + StillPath.rank(storage, player.getUUID()));
-        helper.assertTrue(storage.still(player.getUUID()).getLongOr("insight", 0) < 30 + gain,
+        helper.assertTrue(storage.still(player.getUUID()).getLongOr("insight", 0) < 30,
                 "the rank cost must be spent from insight");
         var after = StillRituals.offerings(storage.machineState(StillSanctuary.keyOf(dim, bowl)));
         helper.assertTrue(after.isEmpty(), "the offering must be consumed, still holding " + after);
@@ -272,7 +273,8 @@ public final class StillSlice34GameTest {
         give(player, "STILL_SHEARS");
         var r1 = click(helper, player, bush, InteractionHand.MAIN_HAND);
         helper.assertTrue(r1 == InteractionResult.SUCCESS, "the shears harvest must interact");
-        helper.assertTrue(countDrops(helper, bush, "STILL_HANDPICKED_LEAF") >= 1,
+        int handpickedAfterShears = countDrops(helper, bush, "STILL_HANDPICKED_LEAF");
+        helper.assertTrue(handpickedAfterShears >= 1,
                 "shears must yield STILL_HANDPICKED_LEAF");
         helper.assertTrue(countDrops(helper, bush, "TEA_LEAF") == 0,
                 "the shears harvest must not yield plain TEA_LEAF");
@@ -291,7 +293,7 @@ public final class StillSlice34GameTest {
         helper.assertTrue(r2 == InteractionResult.SUCCESS, "the bare harvest must interact");
         helper.assertTrue(countDrops(helper, bush2, "TEA_LEAF") > plainBefore,
                 "a bare harvest must yield plain TEA_LEAF");
-        helper.assertTrue(countDrops(helper, bush2, "STILL_HANDPICKED_LEAF") == 0,
+        helper.assertTrue(countDrops(helper, bush2, "STILL_HANDPICKED_LEAF") == handpickedAfterShears,
                 "a bare harvest must never yield the hand-picked leaf");
         helper.succeed();
     }
@@ -314,11 +316,33 @@ public final class StillSlice34GameTest {
         helper.assertTrue(result == InteractionResult.SUCCESS
                         && StillPath.SESSIONS.containsKey(player.getUUID()),
                 "clicking a lantern must start the walk");
+        StillWalk theWalk = (StillWalk) StillPath.SESSIONS.get(player.getUUID()).logic;
         // walk the legs: shuffle toward the glowing target each tick, never fast
         boolean[] arrivedOnce = {false};
+        var gait = new java.util.Random(System.nanoTime());
+        int[] pause = {0};
+        int[] legSeen = {-1};
+        boolean[] skippingLeg = {false};
         long gain = drive(helper, player, () -> {
             var session = StillPath.SESSIONS.get(player.getUUID());
             if (session == null || !(session.logic instanceof StillWalk walk) || walk.target == null) {
+                return;
+            }
+            if (theWalk.legs != legSeen[0]) {
+                // a human walker sometimes stands wool-gathering while a lantern
+                // glows itself out — zero misses in 200+ responses is a bot
+                legSeen[0] = theWalk.legs;
+                skippingLeg[0] = gait.nextInt(5) == 0;
+            }
+            if (skippingLeg[0]) {
+                return;
+            }
+            if (pause[0] > 0) {
+                pause[0]--;
+                return;
+            }
+            if (gait.nextInt(40) == 0) {
+                pause[0] = 1 + gait.nextInt(4); // a wanderer hesitates
                 return;
             }
             Vec3 target = Vec3.atCenterOf(walk.target);
@@ -326,14 +350,23 @@ public final class StillSlice34GameTest {
             double dx = target.x - pos.x;
             double dz = target.z - pos.z;
             double dist = Math.sqrt(dx * dx + dz * dz);
-            if (dist > 0.1) {
-                double step = Math.min(0.1, dist); // 2.0 b/s, under the 2.5 cap
-                player.setPos(pos.x + dx / dist * step, pos.y, pos.z + dz / dist * step);
+            double stepSize = 0.07 + gait.nextDouble() * 0.05; // 1.4-2.4 b/s, jittered
+            if (dist > stepSize) {
+                // teleportTo is authoritative server-side movement — plain setPos
+                // gets corrected back for a ServerPlayer
+                player.teleportTo(pos.x + dx / dist * stepSize, pos.y, pos.z + dz / dist * stepSize);
             }
-            if (dist <= 2.0) {
+            // measure post-move: the practice observes positions after the step
+            Vec3 after = player.position();
+            double dxA = target.x - after.x;
+            double dzA = target.z - after.z;
+            if (Math.sqrt(dxA * dxA + dzA * dzA) <= StillWalk.ARRIVE_DIST) {
                 arrivedOnce[0] = true;
             }
         });
+        System.out.println("WALKSTATS hits=" + theWalk.hits + " legs=" + theWalk.legs
+                + " violations=" + theWalk.violations + " timeouts=" + theWalk.timeouts
+                + " quality=" + theWalk.quality());
         helper.assertTrue(arrivedOnce[0], "the walker must reach a lantern");
         helper.assertTrue(gain >= 5,
                 "careful walking must pay most of the base 8, got " + gain);
@@ -365,6 +398,7 @@ public final class StillSlice34GameTest {
         var session = StillPath.SESSIONS.get(player.getUUID());
         helper.assertTrue(session.logic instanceof StillRake, "a rake session must be live");
         StillRake rake = (StillRake) session.logic;
+        long insightBefore = storage.still(player.getUUID()).getLongOr("insight", 0);
         // rake every court block onto the target pattern through the real click path
         var server = level.getServer();
         for (int x = 1; x <= 3; x++) {
@@ -380,7 +414,8 @@ public final class StillSlice34GameTest {
                 }
             }
         }
-        long gain = drive(helper, player, null);
+        drive(helper, player, null);
+        long gain = storage.still(player.getUUID()).getLongOr("insight", 0) - insightBefore;
         helper.assertTrue(gain >= 6,
                 "a correctly raked court must pay most of the base 8, got " + gain);
         helper.succeed();
@@ -398,6 +433,7 @@ public final class StillSlice34GameTest {
         ServerPlayer player = playerNear(helper, table);
         storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 3));
 
+        long teaInsightBefore = storage.still(player.getUUID()).getLongOr("insight", 0);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
         var result = click(helper, player, table, InteractionHand.MAIN_HAND);
         helper.assertTrue(result == InteractionResult.SUCCESS
@@ -443,7 +479,8 @@ public final class StillSlice34GameTest {
         player.setShiftKeyDown(true);
         click(helper, player, table, InteractionHand.MAIN_HAND);
         player.setShiftKeyDown(false);
-        long gain = drive(helper, player, null);
+        drive(helper, player, null);
+        long gain = storage.still(player.getUUID()).getLongOr("insight", 0) - teaInsightBefore;
         helper.assertTrue(gain >= 11,
                 "a correct ceremony must pay most of the base 14, got " + gain);
         boolean hasTea = false;

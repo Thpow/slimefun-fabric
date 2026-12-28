@@ -397,8 +397,10 @@ public final class StillPath implements ModInitializer {
                 it.remove();
                 continue;
             }
+            // the leash is garden-scale for court practices, tight for the cushion
+            double leashSqr = "breath".equals(session.practiceId) ? 9 : 400;
             if (!player.level().dimension().identifier().toString().equals(session.dim)
-                    || player.blockPosition().distSqr(session.seat) > 9) {
+                    || player.blockPosition().distSqr(session.seat) > leashSqr) {
                 endSession(player, session, it, "§8The practice is broken.");
                 continue;
             }
