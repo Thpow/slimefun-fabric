@@ -213,7 +213,7 @@ public final class TinkerSmelteryMenu extends AbstractContainerMenu {
 
         private static ItemStack chromeDeco(int slot) {
             if (slot == 4) {
-                return com.slimefun.fabric.ComputerGui.titleChip("Tinker Smeltery");
+                return com.slimefun.fabric.ComputerGui.titleChip("Smeltery");
             }
             int col = slot % 9;
             boolean edge = slot < 9 || slot >= 45 || col == 0 || col == 8;

@@ -1,6 +1,6 @@
 {
  "id": "souljars",
- "name": "SoulJars",
+ "name": "Soul Jars",
  "description": "Capture mob souls in jars and craft typed broken spawners at the Ancient Altar. Each matching player kill adds one soul to a matching jar; 128 fill it. Filled jars use the upstream altar recipes whose visible output is the mob-specific broken-spawner display item but whose actual result is Slimefun's typed core Broken Spawner.",
  "soul_jar_progression": {
   "souls_per_kill": 1,

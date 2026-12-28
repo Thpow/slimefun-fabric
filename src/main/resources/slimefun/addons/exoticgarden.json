@@ -1,7 +1,7 @@
 {
  "id": "exoticgarden",
- "name": "ExoticGarden",
- "description": "Exotic Garden: berries, plants, fruit trees, juices, food and magical resource plants. Right-click the Kitchen's iron trapdoor with your main hand, standing or sneaking, to cook matching dispenser ingredients into the furnace output slot. The Kitchen also makes Sweetened Tea, Hot Chocolate and Pinacolada. Crops ripen on sapling growth or their configured timer. In this port, berries that use plain leaves upstream instead show a textured fruit head when ripe.",
+ "name": "Exotic Horticulture",
+ "description": "berries, plants, fruit trees, juices, food and magical resource plants. Right-click the Kitchen's iron trapdoor with your main hand, standing or sneaking, to cook matching dispenser ingredients into the furnace output slot. The Kitchen also makes Sweetened Tea, Hot Chocolate and Pinacolada. Crops ripen on sapling growth or their configured timer. In this port, berries that use plain leaves upstream instead show a textured fruit head when ripe.",
  "items": {
   "KITCHEN": {
    "base": "CAULDRON",
@@ -8196,7 +8196,7 @@
   "exotic_plants": {
    "key": "exotic_plants",
    "name": {
-    "text": "Exotic Garden - Plants and Fruits",
+    "text": "Plants and Fruits",
     "color": 5635925
    },
    "icon": {
@@ -8206,7 +8206,7 @@
   "exotic_misc": {
    "key": "exotic_misc",
    "name": {
-    "text": "Exotic Garden - Ingredients and Tools",
+    "text": "Ingredients and Tools",
     "color": 5635925
    },
    "icon": {
@@ -8216,7 +8216,7 @@
   "exotic_food": {
    "key": "exotic_food",
    "name": {
-    "text": "Exotic Garden - Food",
+    "text": "Food",
     "color": 5635925
    },
    "icon": {
@@ -8226,7 +8226,7 @@
   "exotic_drinks": {
    "key": "exotic_drinks",
    "name": {
-    "text": "Exotic Garden - Drinks",
+    "text": "Drinks",
     "color": 5635925
    },
    "icon": {
@@ -8236,7 +8236,7 @@
   "exotic_magical": {
    "key": "exotic_magical",
    "name": {
-    "text": "Exotic Garden - Magical Plants",
+    "text": "Magical Plants",
     "color": 11141290
    },
    "icon": {

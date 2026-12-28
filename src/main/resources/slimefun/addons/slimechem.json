@@ -1,6 +1,6 @@
 {
  "id": "slimechem",
- "name": "SlimeChem",
+ "name": "Matter Chemistry",
  "description": "Slimefun-Addon-Community's SlimeChem (Mooy1/Seggan, WIP): all 120 elements (including custom Mooyium/Segganesson), 2977 non-main isotope items plus the 120 main-isotope elements, 28 molecules and subatomic particles. The Chemical Dissolver implements upstream's weighted randomized dissolution loop (up to 16 input items per machine tick); the Chemical Combiner completes upstream's explicitly unfinished machine using its exact stoichiometric display recipes; the Cyclotron dynamically fuses every upstream-valid isotope/element pair; and both RTGs use upstream's radiation-dependent power, duration, decay products and (RTG-2 only) captured decay particles. Caffeine can be right-clicked on yourself or a living entity for Speed II (600 ticks), consuming one item outside Creative. Machines ship with no crafting recipe upstream (WIP addon) and are shown via INTERACT display entries. Deviations/incompleteness: the combiner's exact-count one-craft-per-tick loop is a port completion because upstream left that class as a TODO; the shared chest GUI exposes the same functional slots but not upstream's decorative borders; nuclear-furnace fuel-item smelting is still wired as an electric furnace; periodic-table GUI absent.",
  "items": {
   "ELEMENT_HYDROGEN": {

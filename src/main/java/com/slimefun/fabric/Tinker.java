@@ -94,37 +94,37 @@ public final class Tinker {
                 TinkerSmelteryMenu.open(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Smeltery");
+                        "Smeltery");
                 return InteractionResult.SUCCESS;
             case "TINKERS_TABLE":
                 TinkerTableMenu.openTool(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Tool Table");
+                        "Tool Assembly Table");
                 return InteractionResult.SUCCESS;
             case "TINKERS_ARMOUR_TABLE":
                 TinkerTableMenu.openArmour(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Armour Table");
+                        "Armour Assembly Table");
                 return InteractionResult.SUCCESS;
             case "TINKERS_MOD_STATION":
                 TinkerModificationMenu.open(sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Modification Station");
+                        "Modification Station");
                 return InteractionResult.SUCCESS;
             case "TINKERS_REPAIR_BENCH":
                 TinkerStationMenu.open(TinkerStationMenu.Kind.REPAIR, sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Repair Bench");
+                        "Repair Bench");
                 return InteractionResult.SUCCESS;
             case "TINKERS_SWAPPING_STATION":
                 TinkerStationMenu.open(TinkerStationMenu.Kind.SWAP, sp,
                         com.slimefun.fabric.electric.Electric.posKey(
                                 level.dimension().identifier().toString(), hit.getBlockPos()),
-                        "Tinker's Swapping Station");
+                        "Part Swapping Station");
                 return InteractionResult.SUCCESS;
             default:
                 return InteractionResult.PASS;

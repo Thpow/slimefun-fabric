@@ -1,6 +1,6 @@
 {
  "id": "villagerutil",
- "name": "VillagerUtil",
+ "name": "Villager Utils",
  "description": "Wands and charms for transporting loaded villagers to safe spots in the same dimension, resetting trades, curing zombified villagers and de-nitwit-ifying nitwits. Locked trades require confirmation. Wand use costs Villager Tokens outside Creative. Missing or invalid links refund a token if inventory has room; rejected destinations leave the charm intact.",
  "items": {
   "VU_ESSENCE": {

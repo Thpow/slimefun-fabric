@@ -110,7 +110,7 @@ public final class TinkerMods {
         boolean tool = TinkerProgression.isTool(input);
         boolean armour = TinkerProgression.isArmour(input);
         if (!tool && !armour) {
-            return error("The item in the first slot isn't a Tinker's tool/armour piece.");
+            return error("The item in the first slot isn't an assembled tool or armour piece.");
         }
         ModDefinition definition = definitionOf(modInput);
         if (definition == null || (tool && !definition.tool()) || (armour && !definition.armour())) {
