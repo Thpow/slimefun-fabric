@@ -2327,6 +2327,980 @@
    "count": 1
   }
  ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ALMS_BOWL",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_INCENSE_BURNER",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "COAL",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_TEA_TABLE",
+ "outCount": 1,
+ "grid": [
+   {
+   "item": "OAK_SLAB",
+   "count": 1
+   },
+   {
+   "item": "WHITE_WOOL",
+   "count": 1
+   },
+   {
+   "item": "OAK_SLAB",
+   "count": 1
+   },
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   null,
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   null,
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_SAND_COURT",
+ "outCount": 4,
+ "grid": [
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_STONE",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_FINIAL",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "GOLD_INGOT",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_RAKE",
+ "outCount": 1,
+ "grid": [
+   null,
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_WHISK",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "STRING",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_SHEARS",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "IRON_INGOT",
+   "count": 1
+   },
+   null,
+   {
+   "item": "IRON_INGOT",
+   "count": 1
+   },
+   {
+   "item": "SHEARS",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE",
+ "outCount": 4,
+ "grid": [
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "STONE",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_BLUE",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "LAPIS_LAZULI",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_RED",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "RED_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_GREEN",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "GREEN_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_GOLD",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "YELLOW_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_1",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_2",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_3",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_4",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_5",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_6",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_7",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_8",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_JASMINE",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "WHITE_TULIP",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_LAVENDER",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "ALLIUM",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_MINT",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "FERN",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_VOID",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "ENDER_PEARL",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
 }
  ],
  "researches": [

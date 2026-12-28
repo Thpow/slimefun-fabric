@@ -72,14 +72,23 @@ public final class PacingReport {
     }
 
     private record Config(double minStepRatio, double maxStepRatio, List<String> milestones,
-            List<String> observed) {}
+            List<String> observed, double stillDailyInsight, double stillMinStep,
+            double stillMaxStep, Set<String> stillRecipeExempt) {}
 
     /** One report row. {@code progressionCost} includes reusable seal acquisition;
      *  {@code rawUnits} also includes those seals' flattened raw inputs. */
     public record Row(String id, double progressionCost, double rawUnits, Double stepRatio,
             int depth, double machineSeconds, double energy, Map<String, Double> rawInputs) {}
 
-    public record Report(List<Row> rows, List<Row> observedRows, List<String> violations, String markdown) {}
+    /** One Still Path ladder row: a rank or a sanctuary tier. {@code insightDays} is
+     *  the rank's Insight cost over the daily base budget (zero for sanctuary rows);
+     *  {@code materialCost} flattens the renunciation set plus the seat seal (ranks) or
+     *  the core, seal and fixtures (sanctuaries). */
+    public record StillRow(String id, String kind, double materialCost, double insightDays,
+            Double materialStep, Double insightStep, List<String> uncraftable) {}
+
+    public record Report(List<Row> rows, List<Row> observedRows, List<String> violations,
+            String markdown, List<StillRow> stillRows) {}
 
     private record Extraction(List<Edge> edges, Map<String, String> leafKinds) {
         Map<String, List<Edge>> producers() {
@@ -149,6 +158,108 @@ public final class PacingReport {
             sealEstimates.put(milestone, progression);
         }
 
+        // ---- Still Path ladder: Insight days and material cost per rank and
+        // sanctuary tier, plus the survival-craftability sweep that would have
+        // caught the Empty Seat gap ----
+        List<StillRow> stillRows = new ArrayList<>();
+        com.slimefun.fabric.still.StillData.load();
+        double prevRankMat = -1;
+        double prevInsightDays = -1;
+        for (com.slimefun.fabric.still.StillData.RankDef rank
+                : com.slimefun.fabric.still.StillData.ranks) {
+            double mat = 0;
+            boolean finite = true;
+            List<String> unc = new ArrayList<>();
+            for (com.slimefun.fabric.still.StillData.RenounceItem cost : rank.renunciation()) {
+                double c = stillComponentCost(cost.sfId(), cost.count(), graph, sealEstimates);
+                if (c >= INFINITE / 2) {
+                    finite = false;
+                    unc.add(cost.sfId());
+                } else {
+                    mat += c;
+                }
+            }
+            var seatDef = com.slimefun.fabric.still.StillData.sanctuaries.get(rank.seat());
+            if (seatDef != null) {
+                double c = stillComponentCost("STILL_SEAL_" + seatDef.tier(), 1, graph, sealEstimates);
+                if (c >= INFINITE / 2) {
+                    finite = false;
+                    unc.add("STILL_SEAL_" + seatDef.tier());
+                } else {
+                    mat += c;
+                }
+            }
+            double days = rank.cost() / config.stillDailyInsight();
+            Double matStep = prevRankMat > 0 && finite ? mat / prevRankMat : null;
+            Double dayStep = prevInsightDays > 0 ? days / prevInsightDays : null;
+            stillRows.add(new StillRow("rank " + rank.rank() + " " + rank.name(), "rank",
+                    finite ? mat : INFINITE, days, matStep, dayStep, List.copyOf(unc)));
+            if (finite) {
+                prevRankMat = mat;
+            }
+            prevInsightDays = days;
+        }
+        double prevSancMat = -1;
+        for (com.slimefun.fabric.still.StillData.SanctuaryDef def
+                : com.slimefun.fabric.still.StillData.sanctuaries.values()) {
+            double mat = 0;
+            boolean finite = true;
+            List<String> unc = new ArrayList<>();
+            double core = stillComponentCost(def.core(), 1, graph, sealEstimates);
+            if (core >= INFINITE / 2) {
+                finite = false;
+                unc.add(def.core());
+            } else {
+                mat += core;
+            }
+            double seal = stillComponentCost("STILL_SEAL_" + def.tier(), 1, graph, sealEstimates);
+            if (seal >= INFINITE / 2) {
+                finite = false;
+                unc.add("STILL_SEAL_" + def.tier());
+            } else {
+                mat += seal;
+            }
+            for (com.slimefun.fabric.still.StillData.SkeletonRule rule : def.skeleton()) {
+                int count = rule.count() > 0 ? rule.count() : rule.minCount();
+                if (rule.fixture().equals(def.core())) {
+                    continue; // the core is already counted once
+                }
+                double c = stillComponentCost(rule.fixture(), count, graph, sealEstimates);
+                if (c >= INFINITE / 2) {
+                    finite = false;
+                    unc.add(rule.fixture());
+                } else {
+                    mat += c;
+                }
+            }
+            Double matStep = prevSancMat > 0 && finite ? mat / prevSancMat : null;
+            stillRows.add(new StillRow("tier " + def.tier() + " " + def.id(), "sanctuary",
+                    finite ? mat : INFINITE, 0, matStep, null, List.copyOf(unc)));
+            if (finite) {
+                prevSancMat = mat;
+            }
+        }
+        // every stillpath addon item must be survival-craftable unless exempt —
+        // the sweep that would have caught the Empty Seat gap
+        List<String> stillUncraftableItems = new ArrayList<>();
+        try (var in = PacingReport.class.getResourceAsStream("/slimefun/addons/stillpath.json")) {
+            if (in != null) {
+                JsonObject addon = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+                for (String itemId : addon.getAsJsonObject("items").keySet()) {
+                    if (config.stillRecipeExempt().contains(itemId)) {
+                        continue;
+                    }
+                    double c = stillComponentCost(itemId, 1, graph, sealEstimates);
+                    if (c >= INFINITE / 2) {
+                        stillUncraftableItems.add(itemId);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            stillUncraftableItems.add("(addon unreadable: " + e.getMessage() + ")");
+        }
+
         List<String> violations = new ArrayList<>();
         for (int i = 0; i < rows.size(); i++) {
             Row row = rows.get(i);
@@ -174,9 +285,41 @@ public final class PacingReport {
                         + format(config.maxStepRatio()) + "x] after " + prior.id());
             }
         }
-        Report report = new Report(rows, List.copyOf(observedRows), List.copyOf(violations), null);
+        for (int i = 0; i < stillRows.size(); i++) {
+            StillRow row = stillRows.get(i);
+            if (!row.uncraftable().isEmpty()) {
+                violations.add(row.id() + ": not survival-craftable: "
+                        + String.join(", ", row.uncraftable()));
+                continue;
+            }
+            if (row.materialCost() >= INFINITE / 2) {
+                violations.add(row.id() + ": no finite cheapest recipe path");
+                continue;
+            }
+            if ("rank".equals(row.kind())) {
+                if (row.insightStep() != null
+                        && (row.insightStep() < config.stillMinStep()
+                                || row.insightStep() > config.stillMaxStep())) {
+                    violations.add(row.id() + ": insight step " + format(row.insightStep())
+                            + "x is outside [" + format(config.stillMinStep()) + "x, "
+                            + format(config.stillMaxStep()) + "x]");
+                }
+                if (row.insightStep() != null && row.insightStep() <= 1.0) {
+                    violations.add(row.id() + ": insight cost does not steepen");
+                }
+            }
+            if (row.materialStep() != null && row.materialStep() <= 1.0) {
+                violations.add(row.id() + ": material cost does not steepen ("
+                        + format(row.materialStep()) + "x)");
+            }
+        }
+        for (String itemId : stillUncraftableItems) {
+            violations.add("stillpath item " + itemId + " is not survival-craftable");
+        }
+        Report report = new Report(rows, List.copyOf(observedRows), List.copyOf(violations), null,
+                List.copyOf(stillRows));
         return new Report(rows, List.copyOf(observedRows), List.copyOf(violations),
-                markdown(report, config, graph));
+                markdown(report, config, graph), List.copyOf(stillRows));
     }
 
     /** Writes the markdown report below the Gradle build directory and returns its path. */
@@ -245,6 +388,28 @@ public final class PacingReport {
                 }
             }
         }
+        if (root.has("still")) {
+            if (!root.get("still").isJsonObject()) {
+                errors.add("still must be an object");
+            } else {
+                JsonObject still = root.getAsJsonObject("still");
+                if (still.has("recipeExempt")) {
+                    if (!still.get("recipeExempt").isJsonArray()) {
+                        errors.add("still.recipeExempt must be an array");
+                    } else {
+                        for (JsonElement el : still.getAsJsonArray("recipeExempt")) {
+                            if (!el.isJsonPrimitive() || !SlimefunData.items.has(el.getAsString())) {
+                                errors.add("still.recipeExempt names unknown item '"
+                                        + (el.isJsonPrimitive() ? el.getAsString() : el) + "'");
+                            }
+                        }
+                    }
+                }
+                if (still.has("dailyInsight") && still.get("dailyInsight").getAsDouble() <= 0) {
+                    errors.add("still.dailyInsight must be positive");
+                }
+            }
+        }
         requireCoverage(errors, milestones, "INFINITE_INGOT");
         for (String id : SlimefunData.items.keySet()) {
             if (((id.startsWith("HZ_SEAL_") && Ingredient.sealTier(id) >= 0)
@@ -294,8 +459,30 @@ public final class PacingReport {
                 observed.add(el.getAsString());
             }
         }
+        double stillDaily = 60;
+        double stillMin = root.get("minStepRatio").getAsDouble();
+        double stillMax = root.get("maxStepRatio").getAsDouble();
+        Set<String> stillExempt = new HashSet<>();
+        if (root.has("still") && root.get("still").isJsonObject()) {
+            JsonObject still = root.getAsJsonObject("still");
+            if (still.has("dailyInsight")) {
+                stillDaily = still.get("dailyInsight").getAsDouble();
+            }
+            if (still.has("minStepRatio")) {
+                stillMin = still.get("minStepRatio").getAsDouble();
+            }
+            if (still.has("maxStepRatio")) {
+                stillMax = still.get("maxStepRatio").getAsDouble();
+            }
+            if (still.has("recipeExempt") && still.get("recipeExempt").isJsonArray()) {
+                for (JsonElement el : still.getAsJsonArray("recipeExempt")) {
+                    stillExempt.add(el.getAsString());
+                }
+            }
+        }
         return new Config(root.get("minStepRatio").getAsDouble(),
-                root.get("maxStepRatio").getAsDouble(), List.copyOf(milestones), List.copyOf(observed));
+                root.get("maxStepRatio").getAsDouble(), List.copyOf(milestones), List.copyOf(observed),
+                stillDaily, stillMin, stillMax, Set.copyOf(stillExempt));
     }
 
     private static JsonObject configJson(List<String> errors) {
@@ -413,6 +600,22 @@ public final class PacingReport {
         }
         return Math.abs(candidate.energy() - existing.energy()) <= 1.0e-9
                 && candidate.depth() < existing.depth();
+    }
+
+    /** flattened progression cost of {@code count} of one sf or vanilla item */
+    private static double stillComponentCost(String sfId, int count, Graph graph,
+            Map<String, Double> sealEstimates) {
+        String ref = canonicalLooseRef(sfId);
+        Cost cost = graph.cost(ref);
+        double scalar = acquisitionScalar(cost, sealEstimates);
+        if (scalar >= INFINITE / 2) {
+            return INFINITE;
+        }
+        // vanilla refs are axioms at one raw unit each
+        if (ref.startsWith("mc:")) {
+            return count;
+        }
+        return scalar * count;
     }
 
     private static double acquisitionScalar(Cost cost, Map<String, Double> estimates) {
@@ -1125,6 +1328,24 @@ public final class PacingReport {
                 out.append("- ").append(violation).append('\n');
             }
         }
+        out.append("\n## The Still Path\n\n");
+        out.append("Insight days are the rank's Insight cost over the daily base budget of ");
+        out.append(format(config.stillDailyInsight()));
+        out.append(" — a floor measure, since sanctuary multipliers shorten the real time. ");
+        out.append("Material cost flattens the renunciation set plus the seat seal for ranks, ");
+        out.append("or core, seal and fixtures for sanctuaries. Steps must steepen and stay inside [");
+        out.append(format(config.stillMinStep())).append("x, ").append(format(config.stillMaxStep())).append("x].\n\n");
+        out.append("| Ladder step | Kind | Material cost | Insight days | Material step | Insight step | Uncraftable |\n");
+        out.append("|---|---|---:|---:|---:|---:|---|\n");
+        for (StillRow row : report.stillRows()) {
+            out.append("| ").append(row.id()).append(" | ").append(row.kind()).append(" | ")
+                    .append(row.materialCost() >= 1.0e90 ? "—" : format(row.materialCost())).append(" | ")
+                    .append(row.insightDays() > 0 ? format(row.insightDays()) : "—").append(" | ")
+                    .append(row.materialStep() == null ? "—" : format(row.materialStep()) + "x").append(" | ")
+                    .append(row.insightStep() == null ? "—" : format(row.insightStep()) + "x").append(" | ")
+                    .append(row.uncraftable().isEmpty() ? "—" : String.join(", ", row.uncraftable())).append(" |\n");
+        }
+        out.append('\n');
         out.append("\n## Direct input acquisition costs\n\n");
         Map<String, Aggregate> directMemo = new HashMap<>();
         for (Row row : report.rows()) {
