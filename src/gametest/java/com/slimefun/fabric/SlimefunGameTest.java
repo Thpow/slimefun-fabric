@@ -24341,8 +24341,8 @@ public final class SlimefunGameTest {
         }
         int budget = com.slimefun.fabric.horizons.AmbientFx.chunkBudget();
         boolean sawEmission = false;
-        // scan controller positions for cadence-aligned hashes; interval 3
-        // aligns roughly a third of them, so a handful of attempts suffices
+        // emission is a 1/interval random chance per offer; two dozen
+        // controllers offered twice makes a silent run astronomically unlikely
         for (int x = 1; x <= 24; x++) {
             BlockPos controller = helper.absolutePos(new BlockPos(x, 3, 3));
             com.slimefun.fabric.horizons.AmbientFx.offerStructureShimmer(
@@ -24352,7 +24352,16 @@ public final class SlimefunGameTest {
                     "shimmer chunk emissions " + peak + " exceed the per-chunk budget " + budget);
             sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
         }
-        helper.assertTrue(sawEmission, "some cadence-aligned controller must emit shimmer");
+        for (int x = 1; x <= 24; x++) {
+            BlockPos controller = helper.absolutePos(new BlockPos(x, 3, 3));
+            com.slimefun.fabric.horizons.AmbientFx.offerStructureShimmer(
+                    level, controller, casings, 0xFFD9A0);
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "shimmer chunk emissions " + peak + " exceed the per-chunk budget " + budget);
+            sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
+        }
+        helper.assertTrue(sawEmission, "offered controllers must emit shimmer");
         helper.succeed();
     }
 
