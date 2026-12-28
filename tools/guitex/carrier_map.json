@@ -1,0 +1,318 @@
+{
+ "ARMOR_AUTO_CRAFTER": [
+  "harp",
+  1
+ ],
+ "AUTO_ANVIL": [
+  "basedrum",
+  1
+ ],
+ "AUTO_ANVIL_2": [
+  "snare",
+  1
+ ],
+ "AUTO_BREWER": [
+  "hat",
+  1
+ ],
+ "AUTO_DISENCHANTER": [
+  "bass",
+  1
+ ],
+ "AUTO_DISENCHANTER_2": [
+  "flute",
+  1
+ ],
+ "AUTO_DRIER": [
+  "bell",
+  1
+ ],
+ "AUTO_ENCHANTER": [
+  "guitar",
+  1
+ ],
+ "AUTO_ENCHANTER_2": [
+  "chime",
+  1
+ ],
+ "BIG_CAPACITOR": [
+  "xylophone",
+  1
+ ],
+ "BIO_REACTOR": [
+  "iron_xylophone",
+  1
+ ],
+ "BOOK_BINDER": [
+  "cow_bell",
+  1
+ ],
+ "CARBONADO_EDGED_CAPACITOR": [
+  "didgeridoo",
+  1
+ ],
+ "CARBON_PRESS": [
+  "bit",
+  1
+ ],
+ "CARBON_PRESS_2": [
+  "banjo",
+  1
+ ],
+ "CARBON_PRESS_3": [
+  "pling",
+  1
+ ],
+ "CHARGING_BENCH": [
+  "harp",
+  2
+ ],
+ "COAL_GENERATOR": [
+  "basedrum",
+  2
+ ],
+ "COAL_GENERATOR_2": [
+  "snare",
+  2
+ ],
+ "COMBUSTION_REACTOR": [
+  "hat",
+  2
+ ],
+ "CROP_GROWTH_ACCELERATOR": [
+  "bass",
+  2
+ ],
+ "CROP_GROWTH_ACCELERATOR_2": [
+  "flute",
+  2
+ ],
+ "ELECTRIC_DUST_WASHER": [
+  "bell",
+  2
+ ],
+ "ELECTRIC_DUST_WASHER_2": [
+  "guitar",
+  2
+ ],
+ "ELECTRIC_DUST_WASHER_3": [
+  "chime",
+  2
+ ],
+ "ELECTRIC_FURNACE": [
+  "xylophone",
+  2
+ ],
+ "ELECTRIC_FURNACE_2": [
+  "iron_xylophone",
+  2
+ ],
+ "ELECTRIC_FURNACE_3": [
+  "cow_bell",
+  2
+ ],
+ "ELECTRIC_GOLD_PAN": [
+  "didgeridoo",
+  2
+ ],
+ "ELECTRIC_GOLD_PAN_2": [
+  "bit",
+  2
+ ],
+ "ELECTRIC_GOLD_PAN_3": [
+  "banjo",
+  2
+ ],
+ "ELECTRIC_INGOT_FACTORY": [
+  "pling",
+  2
+ ],
+ "ELECTRIC_INGOT_FACTORY_2": [
+  "harp",
+  3
+ ],
+ "ELECTRIC_INGOT_FACTORY_3": [
+  "basedrum",
+  3
+ ],
+ "ELECTRIC_INGOT_PULVERIZER": [
+  "snare",
+  3
+ ],
+ "ELECTRIC_ORE_GRINDER": [
+  "hat",
+  3
+ ],
+ "ELECTRIC_ORE_GRINDER_2": [
+  "bass",
+  3
+ ],
+ "ELECTRIC_ORE_GRINDER_3": [
+  "flute",
+  3
+ ],
+ "ELECTRIC_PRESS": [
+  "bell",
+  3
+ ],
+ "ELECTRIC_PRESS_2": [
+  "guitar",
+  3
+ ],
+ "ELECTRIC_SMELTERY": [
+  "chime",
+  3
+ ],
+ "ELECTRIC_SMELTERY_2": [
+  "xylophone",
+  3
+ ],
+ "ELECTRIFIED_CRUCIBLE": [
+  "iron_xylophone",
+  3
+ ],
+ "ELECTRIFIED_CRUCIBLE_2": [
+  "cow_bell",
+  3
+ ],
+ "ELECTRIFIED_CRUCIBLE_3": [
+  "didgeridoo",
+  3
+ ],
+ "ENERGIZED_CAPACITOR": [
+  "bit",
+  3
+ ],
+ "ENHANCED_AUTO_CRAFTER": [
+  "banjo",
+  3
+ ],
+ "FOOD_COMPOSTER": [
+  "pling",
+  3
+ ],
+ "FOOD_COMPOSTER_2": [
+  "harp",
+  4
+ ],
+ "FOOD_FABRICATOR": [
+  "basedrum",
+  4
+ ],
+ "FOOD_FABRICATOR_2": [
+  "snare",
+  4
+ ],
+ "FREEZER": [
+  "hat",
+  4
+ ],
+ "FREEZER_2": [
+  "bass",
+  4
+ ],
+ "FREEZER_3": [
+  "flute",
+  4
+ ],
+ "GEO_MINER": [
+  "bell",
+  4
+ ],
+ "GPS_TRANSMITTER": [
+  "guitar",
+  4
+ ],
+ "GPS_TRANSMITTER_2": [
+  "chime",
+  4
+ ],
+ "GPS_TRANSMITTER_3": [
+  "xylophone",
+  4
+ ],
+ "GPS_TRANSMITTER_4": [
+  "iron_xylophone",
+  4
+ ],
+ "HEATED_PRESSURE_CHAMBER": [
+  "cow_bell",
+  4
+ ],
+ "HEATED_PRESSURE_CHAMBER_2": [
+  "didgeridoo",
+  4
+ ],
+ "IRON_GOLEM_ASSEMBLER": [
+  "bit",
+  4
+ ],
+ "LARGE_CAPACITOR": [
+  "banjo",
+  4
+ ],
+ "LAVA_GENERATOR": [
+  "pling",
+  4
+ ],
+ "LAVA_GENERATOR_2": [
+  "harp",
+  5
+ ],
+ "MAGNESIUM_GENERATOR": [
+  "basedrum",
+  5
+ ],
+ "MEDIUM_CAPACITOR": [
+  "snare",
+  5
+ ],
+ "NETHERSTAR_REACTOR": [
+  "hat",
+  5
+ ],
+ "NUCLEAR_REACTOR": [
+  "bass",
+  5
+ ],
+ "OIL_PUMP": [
+  "flute",
+  5
+ ],
+ "PRODUCE_COLLECTOR": [
+  "bell",
+  5
+ ],
+ "REFINERY": [
+  "guitar",
+  5
+ ],
+ "SMALL_CAPACITOR": [
+  "chime",
+  5
+ ],
+ "SOLAR_GENERATOR": [
+  "xylophone",
+  5
+ ],
+ "SOLAR_GENERATOR_2": [
+  "iron_xylophone",
+  5
+ ],
+ "SOLAR_GENERATOR_3": [
+  "cow_bell",
+  5
+ ],
+ "SOLAR_GENERATOR_4": [
+  "didgeridoo",
+  5
+ ],
+ "VANILLA_AUTO_CRAFTER": [
+  "bit",
+  5
+ ],
+ "WITHER_ASSEMBLER": [
+  "banjo",
+  5
+ ]
+}
