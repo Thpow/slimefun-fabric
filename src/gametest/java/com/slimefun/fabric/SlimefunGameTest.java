@@ -336,14 +336,14 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.horizons.MushroomCarrierGuard.expect(level, absPos, bits);
 
         // a same-type neighbour corrupts the east face through the real vanilla
-        // update path — proves the test is not vacuous
+        // update path — proves the test is not vacuous. Check it immediately:
+        // the guard's four-tick scan may legitimately restore the bits before a
+        // later assertion runs, which made a delayed corruption check racy.
         helper.setBlock(pos.east(), Blocks.BROWN_MUSHROOM_BLOCK);
-        helper.runAfterDelay(2, () -> {
-            int corrupted = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
-                    level.getBlockState(absPos));
-            helper.assertTrue((corrupted & 2) == 0,
-                    "expected vanilla corruption to drop the east face toward the same-type neighbour");
-        });
+        int corrupted = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
+                level.getBlockState(absPos));
+        helper.assertTrue((corrupted & 2) == 0,
+                "expected vanilla corruption to drop the east face toward the same-type neighbour");
         // the guard scans every 4th server tick: within a few ticks the allocated
         // bits must be restored exactly, and stay stable afterwards
         helper.runAfterDelay(12, () -> {
