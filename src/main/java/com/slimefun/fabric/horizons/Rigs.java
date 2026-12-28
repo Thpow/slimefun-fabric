@@ -171,6 +171,29 @@ public final class Rigs implements ModInitializer {
     }
 
     /**
+     * Swaps a placed block's rig for another one in place — used when a block
+     * changes visual state after placement (sanctuary consecration retargets
+     * the core to the tier-composite rig). Existing parts are discarded, the
+     * new rig is recorded under KEY so reattach, sweep and break cleanup all
+     * keep working unchanged.
+     */
+    public static void retarget(ServerLevel level, BlockPos pos, String rigName) {
+        if (data().getAsJsonObject(rigName) == null) {
+            return;
+        }
+        registerOnce();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String key = key(level, pos);
+        CompoundTag state = storage.machineState(key);
+        discardParts(level, state);
+        CONTROLLERS.remove(key);
+        state.putString(KEY, rigName);
+        state.remove(PARTS_KEY);
+        storage.touchMachines();
+        attach(level, pos, key, rigName);
+    }
+
+    /**
      * Break hook: discards every part entity and clears the rig keys. Must run
      * before machine state is wiped, exactly like {@code Holograms.clear}.
      */
@@ -512,7 +535,9 @@ public final class Rigs implements ModInitializer {
                 state.putString(KEY, rigName);
                 storage.touchMachines();
             }
-            attach(level, pos, key, rigName);
+            // a retargeted rig (sanctuary consecration) is the one to rebuild —
+            // the item's placement-time rig would resurrect the wrong parts
+            attach(level, pos, key, state.getStringOr(KEY, rigName));
         }
     }
 
