@@ -7530,7 +7530,7 @@ public final class SlimefunGameTest {
         String bench = networksPlace(helper, 1, 1, "NTW_QUANTUM_WORKBENCH");
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
         int[] slots = {10, 11, 12, 19, 20, 21, 28, 29, 30};
-        String[] ids = {"NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS",
+        String[] ids = {"CRY_AMALGAMATE_INGOT_COMMON", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS",
                 "NTW_OPTIC_CABLE", "CARGO_MOTOR", "NTW_OPTIC_CABLE",
                 "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS"};
         for (int i = 0; i < 9; i++) {
@@ -23715,6 +23715,110 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(motorGated, "bridge overlay should add HZ_SEAL_FORGE to the ELECTRIC_MOTOR grid");
         helper.assertTrue(forgeGated, "bridge overlay should add HZ_SEAL_VOID to the INFINITY_FORGE grid");
+        helper.succeed();
+    }
+
+    // ---------------- Horizons cross-discipline material bridges (B1-B14) ----------------
+
+    /** Fills the dispenser of a real Enhanced Crafting Table with {@code gridIds}
+     *  (null = empty cell), interacts once as a research-unlocked survival player,
+     *  and returns true when {@code outId} was crafted into the dispenser. */
+    private static boolean ectCrafts(GameTestHelper helper, String[] gridIds, String outId) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), ect.center(absTable), ect),
+                "dispenser-below-table should be an Enhanced Crafting Table");
+        for (int i = 0; i < 9; i++) {
+            if (gridIds[i] != null) {
+                dispenser.setItem(i, SlimefunItems.stack(gridIds[i]));
+            }
+        }
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (outId.equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** B1: MACHINE_CIRCUIT needs GF_REDSTONE_CIRCUIT; the old SILICON grid fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachineCircuitNeedsRedstoneCircuit(GameTestHelper helper) {
+        String[] oldGrid = {
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT",
+                "COPPER_INGOT", "SILICON", "COPPER_INGOT",
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_CIRCUIT"),
+                "pre-bridge silicon grid must no longer craft MACHINE_CIRCUIT");
+        String[] newGrid = {
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT",
+                "COPPER_INGOT", "GF_REDSTONE_CIRCUIT", "COPPER_INGOT",
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_CIRCUIT"),
+                "bridge grid with GF_REDSTONE_CIRCUIT should craft MACHINE_CIRCUIT");
+        helper.succeed();
+    }
+
+    /** B2: MACHINE_PLATE needs OSMIUM_SUPERALLOY; the all-reinforced-plate grid fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachinePlateNeedsOsmium(GameTestHelper helper) {
+        String[] oldGrid = {
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT",
+                "MAGSTEEL_PLATE", "TITANIUM", "MAGSTEEL_PLATE",
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_PLATE"),
+                "pre-bridge reinforced-plate grid must no longer craft MACHINE_PLATE");
+        String[] newGrid = {
+                "REINFORCED_ALLOY_INGOT", "OSMIUM_SUPERALLOY", "REINFORCED_ALLOY_INGOT",
+                "MAGSTEEL_PLATE", "TITANIUM", "MAGSTEEL_PLATE",
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_PLATE"),
+                "bridge grid with OSMIUM_SUPERALLOY should craft MACHINE_PLATE");
+        helper.succeed();
+    }
+
+    /** B3: MACHINE_CORE centres on NTW_AI_CORE; the MACHINE_PLATE centre fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachineCoreNeedsAiCore(GameTestHelper helper) {
+        String[] oldGrid = {
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM",
+                "MACHINE_CIRCUIT", "MACHINE_PLATE", "MACHINE_CIRCUIT",
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_CORE"),
+                "pre-bridge machine-plate centre must no longer craft MACHINE_CORE");
+        String[] newGrid = {
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM",
+                "MACHINE_CIRCUIT", "NTW_AI_CORE", "MACHINE_CIRCUIT",
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_CORE"),
+                "bridge grid with NTW_AI_CORE should craft MACHINE_CORE");
+        helper.succeed();
+    }
+
+    /** B6: EMPTY_DATA_CARD centres on FILLED_COW_SOUL_JAR; the synthetic diamond centre fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeDataCardNeedsFilledSoulJar(GameTestHelper helper) {
+        String[] oldGrid = {
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT",
+                "SYNTHETIC_SAPPHIRE", "SYNTHETIC_DIAMOND", "SYNTHETIC_EMERALD",
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "EMPTY_DATA_CARD"),
+                "pre-bridge synthetic-diamond centre must no longer craft EMPTY_DATA_CARD");
+        String[] newGrid = {
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT",
+                "SYNTHETIC_SAPPHIRE", "FILLED_COW_SOUL_JAR", "SYNTHETIC_EMERALD",
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "EMPTY_DATA_CARD"),
+                "bridge grid with FILLED_COW_SOUL_JAR should craft EMPTY_DATA_CARD");
         helper.succeed();
     }
 
