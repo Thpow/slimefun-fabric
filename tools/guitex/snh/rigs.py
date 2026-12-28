@@ -152,6 +152,19 @@ def write_rigs(out):
         "penrose_shell": (palette.TIERS[11]["body"], palette.TIERS[11]["frame"],
                           palette.DISCIPLINES["dawn"]["accent"], palette.TIERS[11]["glow"]),
     })
+    # spine tiers 7-9 capstone controllers (art ladder saturated at T9-T11,
+    # identity carried by the accent): genesis green, loom violet, omega white-gold
+    shells.update({
+        # HZ_WORLD_ENGINE: a world held in a frame — deep blue body, verdant seams
+        "world_engine_shell": (palette.TIERS[9]["body"], palette.TIERS[9]["frame"],
+                               palette.DISCIPLINES["verdant"]["accent"], palette.TIERS[9]["glow"]),
+        # HZ_LOOM_CONTROLLER: starlight weaver — continuum silver, resonance-violet seams
+        "loom_shell": (palette.TIERS[10]["body"], palette.TIERS[10]["frame"],
+                       "#D7A6FF", palette.TIERS[10]["glow"]),
+        # HZ_OMEGA_CONTROLLER: the last machine — horizon black, white-hot crown seams
+        "omega_shell": (palette.TIERS[11]["body"], palette.TIERS[11]["frame"],
+                        "#F2F6FF", palette.TIERS[11]["glow"]),
+    })
     for name, (body, frame, accent, glow) in shells.items():
         rig_texture(body, frame, accent, glow).save(
             out + "/assets/slimefun/textures/block/rig/%s.png" % name)
@@ -170,5 +183,8 @@ def write_rigs(out):
     write_model(out, "uplink_ring", ring_model(), "uplink_shell")
     write_model(out, "synchrotron_ring", ring_model(zone="accent"), "synchrotron_shell")
     write_model(out, "penrose_ring", ring_model(radius=6.0), "penrose_shell")
-    count += 3
+    write_model(out, "world_engine_ring", ring_model(radius=6.0, zone="accent"), "world_engine_shell")
+    write_model(out, "loom_ring", ring_model(zone="accent"), "loom_shell")
+    write_model(out, "omega_ring", ring_model(), "omega_shell")
+    count += 6
     return count

@@ -46,7 +46,7 @@ public final class AmbientFx implements ModInitializer {
     private static long roundTick = Long.MIN_VALUE;
     private static long offerRound;
     private static long accountingTick = Long.MIN_VALUE;
-    private static final Map<Long, Integer> chunkCounts = new HashMap<>();
+    private static final Map<String, Integer> chunkCounts = new HashMap<>();
     private static int lastTickEmissions;
     private static int lastTickOffers;
 
@@ -126,7 +126,9 @@ public final class AmbientFx implements ModInitializer {
         }
         lastTickOffers++;
         int count = variant.has("count") ? variant.get("count").getAsInt() : 1;
-        long chunkKey = ((long) pos.getX() >> 4) << 32 | ((long) pos.getZ() >> 4) & 0xFFFFFFFFL;
+        // dimension is part of the key: chunks in different worlds budget separately
+        String chunkKey = level.dimension().identifier() + ":"
+                + (pos.getX() >> 4) + ":" + (pos.getZ() >> 4);
         int used = chunkCounts.getOrDefault(chunkKey, 0);
         if (used + count > chunkBudget) {
             return; // dense machine walls degrade to fewer emitters, never a flood
