@@ -55,6 +55,13 @@ public final class StillPath implements ModInitializer {
         default double bonusBase() {
             return 0;
         }
+        /** true when 20 s without any input change ends the session unpaid —
+         *  only the breath sitting uses this: doing nothing there matches the
+         *  exhale half of every cycle, so the no-input timeout is its anti-AFK
+         *  lever. Court practices self-grade AFK to zero and end at length. */
+        default boolean idleEnds() {
+            return false;
+        }
     }
 
     /** Adapter keeping the pure-logic breath ring behind the practice interface. */
@@ -63,6 +70,11 @@ public final class StillPath implements ModInitializer {
 
         BreathPractice(StillPractice.Breath breath) {
             this.breath = breath;
+        }
+
+        @Override
+        public boolean idleEnds() {
+            return true;
         }
 
         @Override
@@ -567,6 +579,10 @@ public final class StillPath implements ModInitializer {
                 session.lastPos = pos;
             } else {
                 session.idleTicks++;
+            }
+            if (session.idleTicks > 400 && session.logic.idleEnds()) {
+                endSession(player, session, it, "§8The mind wanders. The practice ends.");
+                continue;
             }
             session.logic.tick(player, session);
             session.bar.setProgress((float) session.logic.progress());
