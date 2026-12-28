@@ -12728,6 +12728,7 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
         var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var mount = rider.getVehicle();
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
         clearInvulnerability(player);
@@ -12756,7 +12757,7 @@ public final class SlimefunGameTest {
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(Math.abs(player.getHealth() - (20 - 12.4f - 1.72f)) < 0.01f,
                     "the delayed strikes must miss after horizontal X movement but hit after Z-only movement");
-            rider.getVehicle().discard();
+            if (mount != null) mount.discard();
             rider.discard();
             helper.succeed();
         });
