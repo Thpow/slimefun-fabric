@@ -3,6 +3,7 @@ package com.slimefun.fabric.still;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -47,6 +48,10 @@ public final class StillPath implements ModInitializer {
         double quality();
         void tick(ServerPlayer player, Session session);
         String title();
+        /** flat extra base units (offer: the destroyed offering's value) */
+        default double bonusBase() {
+            return 0;
+        }
     }
 
     /** Adapter keeping the pure-logic breath ring behind the practice interface. */
@@ -155,6 +160,23 @@ public final class StillPath implements ModInitializer {
                         return InteractionResult.SUCCESS;
                     }
                 }
+                if (active.logic instanceof StillOffer offer) {
+                    if ("STILL_INCENSE_BURNER".equals(id)
+                            && offer.onIncense(sp, player.getItemInHand(hand))) {
+                        active.idleTicks = 0;
+                        return InteractionResult.SUCCESS;
+                    }
+                    if ("STILL_ALMS_BOWL".equals(id)
+                            && offer.onOffering(sp, player.getItemInHand(hand))) {
+                        active.idleTicks = 0;
+                        return InteractionResult.SUCCESS;
+                    }
+                }
+                if (active.logic instanceof StillChant chant && id != null && id.startsWith("STILL_BELL_")) {
+                    chant.onBellStrike(sp, pos);
+                    active.idleTicks = 0;
+                    return InteractionResult.SUCCESS;
+                }
             }
 
             if (id == null) {
@@ -171,8 +193,21 @@ public final class StillPath implements ModInitializer {
                     return InteractionResult.SUCCESS;
                 }
                 case "STILL_STONE_LANTERN" -> {
-                    tryWalk(sp, pos);
+                    if (sp.isShiftKeyDown()) {
+                        tryGaze(sp, pos);
+                    } else {
+                        tryWalk(sp, pos);
+                    }
                     return InteractionResult.SUCCESS;
+                }
+                case "STILL_INCENSE_BURNER" -> {
+                    String heldIncense = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if (heldIncense != null && heldIncense.startsWith("STILL_INCENSE_")
+                            && !"STILL_INCENSE_BURNER".equals(heldIncense)) {
+                        tryOffer(sp, pos);
+                        return InteractionResult.SUCCESS;
+                    }
+                    return InteractionResult.PASS;
                 }
                 case "STILL_SAND_COURT" -> {
                     String held = SlimefunItems.idOf(player.getItemInHand(hand));
@@ -182,6 +217,10 @@ public final class StillPath implements ModInitializer {
                     }
                     return InteractionResult.PASS;
                 }
+                case "STILL_MIRROR" -> {
+                    tryStill(sp, pos);
+                    return InteractionResult.SUCCESS;
+                }
                 case "STILL_TEA_TABLE" -> {
                     tryTea(sp, pos);
                     return InteractionResult.SUCCESS;
@@ -190,20 +229,25 @@ public final class StillPath implements ModInitializer {
                     var heldStack = player.getItemInHand(hand);
                     if (heldStack.isEmpty()) {
                         StillRituals.insertOffering(sp, pos, heldStack); // reports contents only
-                    } else if (SlimefunItems.idOf(heldStack) != null
-                            && "STILL_SURVEY_SCROLL".equals(SlimefunItems.idOf(heldStack))) {
+                    } else if ("STILL_SURVEY_SCROLL".equals(SlimefunItems.idOf(heldStack))) {
                         StillHarmony.surveyOnUse(sp, pos, id);
+                    } else if (StillRituals.tryRelease(sp, pos, heldStack)) {
+                        // a soul jar or captured mob was freed at the bowl
                     } else {
                         StillRituals.insertOffering(sp, pos, heldStack);
                     }
                     return InteractionResult.SUCCESS;
                 }
                 case "STILL_BELL_BRONZE", "STILL_BELL_SILVER", "STILL_BELL_VOID" -> {
-                    // survey scroll on a sanctuary core runs the harmony survey;
-                    // anything else opens the vow menu
+                    // survey scroll surveys; striker starts the bell round; a sneaking
+                    // ringer attempts the Toll; anything else opens the vow menu
                     var held = SlimefunItems.idOf(player.getItemInHand(hand));
                     if ("STILL_SURVEY_SCROLL".equals(held)) {
                         StillHarmony.surveyOnUse(sp, pos, id);
+                    } else if ("STILL_STRIKER".equals(held)) {
+                        tryChant(sp, pos);
+                    } else if (sp.isShiftKeyDown() && StillSiddhi.tryToll(sp, pos)) {
+                        // the Toll took the ring
                     } else {
                         StillMenu.openVows(sp);
                     }
@@ -384,6 +428,110 @@ public final class StillPath implements ModInitializer {
         return session != null;
     }
 
+    /** Incense at the burner begins the offering practice (rank 4). The nearest
+     *  alms bowl within 8 blocks is the practice's bowl. */
+    public static boolean tryOffer(ServerPlayer player, BlockPos burner) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("offer");
+        if (def == null || !(player.level() instanceof ServerLevel sl)) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = sl.dimension().identifier().toString();
+        BlockPos bowl = null;
+        for (String key : storage.keysWithId("STILL_ALMS_BOWL")) {
+            BlockPos pos = StillSanctuary.parseKey(key, dim);
+            if (pos != null && pos.distSqr(burner) <= 64) {
+                bowl = pos;
+                break;
+            }
+        }
+        if (bowl == null) {
+            player.sendSystemMessage(Component.literal("§8The offering needs an alms bowl nearby."), true);
+            return false;
+        }
+        long seed = player.level().getRandom().nextLong();
+        StillOffer offer = new StillOffer(burner, bowl, seed, def.lengthTicks(),
+                statsListener(player, storage));
+        Session session = begin(player, "offer", burner, offer, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8Light the incense, then make your offering."), true);
+        }
+        return session != null;
+    }
+
+    /** Sneak-clicking a stone lantern begins the mote gaze (rank 6). */
+    public static boolean tryGaze(ServerPlayer player, BlockPos lantern) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("gaze");
+        if (def == null) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        long seed = player.level().getRandom().nextLong();
+        net.minecraft.world.phys.Vec3 centre = net.minecraft.world.phys.Vec3.atCenterOf(lantern);
+        StillGaze gaze = new StillGaze(centre, 7.0, seed, def.lengthTicks(),
+                statsListener(player, storage));
+        Session session = begin(player, "gaze", lantern, gaze, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8A mote drifts. Hold it in your gaze."), true);
+        }
+        return session != null;
+    }
+
+    /** Striking a sanctuary bell with the striker begins the bell round (rank 8).
+     *  Needs at least three tracked bells within 16 blocks. */
+    public static boolean tryChant(ServerPlayer player, BlockPos bell) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("chant");
+        if (def == null || !(player.level() instanceof ServerLevel sl)) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = sl.dimension().identifier().toString();
+        List<BlockPos> bells = new ArrayList<>();
+        for (String bellId : new String[]{"STILL_BELL_BRONZE", "STILL_BELL_SILVER", "STILL_BELL_VOID"}) {
+            for (String key : storage.keysWithId(bellId)) {
+                BlockPos pos = StillSanctuary.parseKey(key, dim);
+                if (pos != null && pos.distSqr(bell) <= 256 && !bells.contains(pos)) {
+                    bells.add(pos);
+                }
+            }
+        }
+        if (bells.size() < 3) {
+            player.sendSystemMessage(Component.literal("§8The round needs at least three bells."), true);
+            return false;
+        }
+        long seed = player.level().getRandom().nextLong();
+        StillChant chant = new StillChant(bells, seed, def.lengthTicks(),
+                statsListener(player, storage));
+        Session session = begin(player, "chant", bell, chant, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8The bells speak. Answer them."), true);
+        }
+        return session != null;
+    }
+
+    /** Right-clicking the court mirror begins the emptiness practice (rank 10).
+     *  The mirror is the tier-5 centre fixture — emptiness is a mirror-mind
+     *  practice, documented starter choice since the design leaves it open. */
+    public static boolean tryStill(ServerPlayer player, BlockPos mirror) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("still");
+        if (def == null) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        long seed = player.level().getRandom().nextLong();
+        StillEmptiness emptiness = new StillEmptiness(seed, def.lengthTicks(),
+                statsListener(player, storage));
+        Session session = begin(player, "still", mirror, emptiness, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8The opening bell sounds. Do nothing."), true);
+        }
+        return session != null;
+    }
+
     /** One server tick of every active session. Public so GameTests can drive the
      *  real payout path without waiting real minutes. */
     public static void tickSessions(net.minecraft.server.MinecraftServer server) {
@@ -428,6 +576,9 @@ public final class StillPath implements ModInitializer {
             }
             if (session.logic.finished()) {
                 completeSession(player, session, it);
+                if ("breath".equals(session.practiceId)) {
+                    StillSiddhi.completeGaze(player);
+                }
             }
         }
     }
@@ -477,7 +628,7 @@ public final class StillPath implements ModInitializer {
             double budgetFactor = StillBudget.budgetFactor(still);
             double noveltyFactor = StillBudget.noveltyFactor(still, session.practiceId);
             double multiplier = multiplier(player, still, storage);
-            double gain = def.base() * quality * budgetFactor * noveltyFactor * multiplier;
+            double gain = (def.base() + session.logic.bonusBase()) * quality * budgetFactor * noveltyFactor * multiplier;
             long rounded = Math.round(gain);
             if (rounded > 0) {
                 still.putLong("insight", still.getLongOr("insight", 0) + rounded);
@@ -516,6 +667,13 @@ public final class StillPath implements ModInitializer {
         }
         int tier = state.getIntOr("tier", 1);
         int score = StillHarmony.effectiveHarmony(state);
+        // a tier only holds while the garden keeps its minimum harmony; below
+        // it the sanctuary pays as a stone seat until the next survey recovers
+        StillData.load();
+        var tierDef = StillData.sanctuaries.get(tier);
+        if (tierDef != null && tierDef.minHarmony() > 0 && score < tierDef.minHarmony()) {
+            tier = 1;
+        }
         double harmony = 0.25 + 0.75 * score / 1000.0;
         // guests practise at half the host's harmony (owner decision 4)
         String owner = storage.blockOwner(

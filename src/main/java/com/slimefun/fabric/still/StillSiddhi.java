@@ -51,14 +51,28 @@ public final class StillSiddhi {
             if (!heldItem.isEmpty() || com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            return tend(sp, sl, hit.getBlockPos()) ? net.minecraft.world.InteractionResult.SUCCESS
-                    : net.minecraft.world.InteractionResult.PASS;
+            if (tend(sp, sl, hit.getBlockPos())) {
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            if (sp.isShiftKeyDown() && tryGazeMark(sp, hit.getBlockPos())) {
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
+            return net.minecraft.world.InteractionResult.PASS;
         });
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (source.getEntity() instanceof ServerPlayer sp) {
                 StillVows.onPlayerKill(sp);
+                lastCombat.put(sp.getUUID(), System.currentTimeMillis());
+                dropCalm(sp.getUUID(), 10);
             }
         });
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register(
+                (entity, source, base, taken, blocked) -> {
+                    if (entity instanceof ServerPlayer sp && taken > 0) {
+                        lastCombat.put(sp.getUUID(), System.currentTimeMillis());
+                        dropCalm(sp.getUUID(), 15);
+                    }
+                });
     }
 
     /** The rank-4 tea multiplier: 2x buff duration for a keeper of the tea. */
@@ -87,6 +101,12 @@ public final class StillSiddhi {
                 && bn.isValidBonemealTarget(level, pos, state, net.minecraft.world.level.block.BonemealSource.INTERACTION);
         if (!exoticPlant && !bonemealable) {
             return false;
+        }
+        // rank 9 Bloom: sneaking turns the tend click into a bloom ring —
+        // 12-block growth aura for 60 seconds, once per hour, only while the
+        // player stands inside it
+        if (player.isShiftKeyDown() && StillPath.rank(storage, player.getUUID()) >= 9) {
+            return tryBloom(player, level, pos);
         }
         boolean[] allowed = {false};
         storage.stillUpdate(player.getUUID(), still -> {
@@ -131,6 +151,326 @@ public final class StillSiddhi {
         return true;
     }
 
+    // ---- calm (design 9.1): in-memory 0-100, auras need calm above 50 ----
+    private static final Map<UUID, Integer> calm = new HashMap<>();
+    private static final Map<UUID, Long> lastCombat = new HashMap<>();
+
+    /** Current calm 0-100; players start at 60 so auras are on until disturbed. */
+    public static int calm(UUID player) {
+        return calm.getOrDefault(player, 60);
+    }
+
+    /** test hook: set calm directly */
+    public static void setCalm(UUID player, int value) {
+        calm.put(player, Math.max(0, Math.min(100, value)));
+    }
+
+    private static void dropCalm(UUID player, int amount) {
+        calm.put(player, Math.max(0, calm(player) - amount));
+    }
+
+    // ---- rank 9 Bloom ----
+    private static final Map<UUID, long[]> bloomCooldown = new HashMap<>(); // last activation ms
+    private static final Map<UUID, BloomRing> activeBlooms = new HashMap<>();
+
+    private record BloomRing(String dim, net.minecraft.core.BlockPos centre, long expiresAt) {}
+
+    static boolean tryBloom(ServerPlayer player, net.minecraft.server.level.ServerLevel level,
+            net.minecraft.core.BlockPos pos) {
+        long now = System.currentTimeMillis();
+        long last = bloomCooldown.getOrDefault(player.getUUID(), new long[]{0L})[0];
+        if (now - last < 3_600_000L) {
+            return false; // on cooldown: fall through to a normal tend
+        }
+        bloomCooldown.put(player.getUUID(), new long[]{now});
+        activeBlooms.put(player.getUUID(), new BloomRing(
+                level.dimension().identifier().toString(), pos.immutable(), now + 60_000L));
+        player.sendSystemMessage(net.minecraft.network.chat.Component
+                .literal("§aThe garden blooms around you."), true);
+        return true;
+    }
+
+    private static void tickBloom(ServerPlayer player, net.minecraft.server.level.ServerLevel level) {
+        BloomRing ring = activeBlooms.get(player.getUUID());
+        if (ring == null) {
+            return;
+        }
+        if (System.currentTimeMillis() > ring.expiresAt()
+                || !level.dimension().identifier().toString().equals(ring.dim())
+                || player.blockPosition().distSqr(ring.centre()) > 144) {
+            activeBlooms.remove(player.getUUID());
+            return;
+        }
+        // a few growth ticks per second across the circle — real random ticks,
+        // never item creation
+        var rng = level.getRandom();
+        for (int i = 0; i < 6; i++) {
+            int dx = rng.nextInt(25) - 12;
+            int dz = rng.nextInt(25) - 12;
+            int dy = rng.nextInt(7) - 3;
+            var pos = ring.centre().offset(dx, dy, dz);
+            var state = level.getBlockState(pos);
+            if (state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock bn
+                    && bn.isValidBonemealTarget(level, pos, state,
+                            net.minecraft.world.level.block.BonemealSource.INTERACTION)) {
+                bn.performBonemeal(level, rng, pos, state,
+                        net.minecraft.world.level.block.BonemealSource.INTERACTION);
+            } else if (state.isRandomlyTicking()) {
+                state.randomTick(level, pos, rng);
+            }
+        }
+    }
+
+    // ---- rank 11 Gaze: mark a block within 64, teleport after a sitting ----
+    private static final Map<UUID, long[]> gazeCooldown = new HashMap<>();
+    private static final Map<UUID, GazeMark> gazeMarks = new HashMap<>();
+
+    private record GazeMark(String dim, net.minecraft.core.BlockPos pos, long markedAt) {}
+
+    /** sneak + empty-hand click marks the block for the next completed sitting. */
+    public static boolean tryGazeMark(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        if (StillPath.rank(storage, player.getUUID()) < 11) {
+            return false;
+        }
+        if (!player.getInventory().getItem(player.getInventory().getSelectedSlot()).isEmpty()) {
+            return false;
+        }
+        if (pos.distSqr(player.blockPosition()) > 64.0 * 64.0) {
+            return false;
+        }
+        gazeMarks.put(player.getUUID(), new GazeMark(
+                player.level().dimension().identifier().toString(), pos.immutable(),
+                System.currentTimeMillis()));
+        player.sendSystemMessage(net.minecraft.network.chat.Component
+                .literal("§8The gaze holds the place. Finish a sitting to go there."), true);
+        return true;
+    }
+
+    /** called from practice completion: a fresh mark sends the player to it,
+     *  subject to the 5-minute cooldown. Returns true when a teleport happened. */
+    public static boolean completeGaze(ServerPlayer player) {
+        GazeMark mark = gazeMarks.remove(player.getUUID());
+        if (mark == null) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        if (now - mark.markedAt() > 300_000L
+                || now - gazeCooldown.getOrDefault(player.getUUID(), new long[]{0L})[0] < 300_000L) {
+            return false;
+        }
+        if (!player.level().dimension().identifier().toString().equals(mark.dim())) {
+            return false;
+        }
+        var pos = mark.pos();
+        gazeCooldown.put(player.getUUID(), new long[]{now});
+        player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+        player.sendSystemMessage(net.minecraft.network.chat.Component
+                .literal("§8The gaze arrives."), true);
+        return true;
+    }
+
+    /** rank 6 Toll: sneak-ringing a bell clears negative effects within 16
+     *  blocks, once per hour per player. Returns true when the ring was a toll. */
+    public static boolean tryToll(ServerPlayer player, net.minecraft.core.BlockPos bell) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        if (StillPath.rank(storage, player.getUUID()) < 6) {
+            return false;
+        }
+        long now = System.currentTimeMillis();
+        long last = tollCooldown.getOrDefault(player.getUUID(), 0L);
+        if (now - last < 3_600_000L) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component
+                    .literal("§8The bell is still silent from the last toll."), true);
+            return true;
+        }
+        tollCooldown.put(player.getUUID(), now);
+        int cleared = 0;
+        for (ServerPlayer other : player.level().players()) {
+            if (other.blockPosition().distSqr(bell) <= 256) {
+                var negatives = other.getActiveEffects().stream()
+                        .filter(e -> !e.getEffect().value().isBeneficial())
+                        .map(e -> e.getEffect())
+                        .toList();
+                for (var effect : negatives) {
+                    other.removeEffect(effect);
+                    cleared++;
+                }
+            }
+        }
+        player.sendSystemMessage(net.minecraft.network.chat.Component
+                .literal("§6The toll carries. " + cleared + " afflictions lifted."), true);
+        return true;
+    }
+
+    private static final Map<UUID, Long> tollCooldown = new HashMap<>();
+
+    private static final Identifier SAFE_FALL_MOD =
+            Identifier.fromNamespaceAndPath("slimefun", "still_safe_fall");
+    private static final Identifier STEP_MOD =
+            Identifier.fromNamespaceAndPath("slimefun", "still_step_height");
+    private static final Identifier GRAVITY_MOD =
+            Identifier.fromNamespaceAndPath("slimefun", "still_gravity");
+
+    private static void attribute(ServerPlayer player,
+            net.minecraft.core.Holder<net.minecraft.world.entity.ai.attributes.Attribute> attribute,
+            Identifier id, double amount, AttributeModifier.Operation op, boolean active) {
+        var instance = player.getAttribute(attribute);
+        if (instance == null) {
+            return;
+        }
+        boolean has = instance.getModifier(id) != null;
+        if (active && !has) {
+            instance.addTransientModifier(new AttributeModifier(id, amount, op));
+        } else if (!active && has) {
+            instance.removeModifier(id);
+        }
+    }
+
+    /** test-visible wrapper for the calm/aura pass */
+    public static void tickCalmAndAurasPublic(ServerPlayer player, SlimefunStorage storage, int rank) {
+        tickCalmAndAuras(player, storage, rank);
+    }
+
+    /** one calm + aura pass per second per player */
+    private static void tickCalmAndAuras(ServerPlayer player, SlimefunStorage storage, int rank) {
+        UUID id = player.getUUID();
+        long now = System.currentTimeMillis();
+        boolean inCombat = now - lastCombat.getOrDefault(id, 0L) < 5000;
+        int c = calm(id);
+        if (player.isSprinting()) {
+            c = Math.max(0, c - 2);
+        } else if (!inCombat) {
+            c = Math.min(100, c + 4);
+        }
+        calm.put(id, c);
+
+        boolean calmAura = c > 50;
+        // rank 5 Lantern: nearby hostile mobs lose aggro on the calm player
+        if (rank >= 5 && calmAura) {
+            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(8);
+            for (var mob : player.level().getEntitiesOfClass(
+                    net.minecraft.world.entity.Mob.class, box)) {
+                if (mob.getTarget() == player) {
+                    mob.setTarget(null);
+                }
+            }
+        }
+        // rank 6 attributes: safe fall +8, step height 1 (additive to the default 0.6)
+        boolean r6 = rank >= 6;
+        attribute(player, Attributes.SAFE_FALL_DISTANCE, SAFE_FALL_MOD, 8.0,
+                AttributeModifier.Operation.ADD_VALUE, r6);
+        attribute(player, Attributes.STEP_HEIGHT, STEP_MOD, 0.4,
+                AttributeModifier.Operation.ADD_VALUE, r6);
+        // rank 7: gravity x0.6 while calm (cloud-step proper — walking on air —
+        // is deferred; documented deviation in the pack description)
+        attribute(player, Attributes.GRAVITY, GRAVITY_MOD, -0.4,
+                AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL, rank >= 7 && calmAura);
+        // rank 9: regeneration in water and rain; water walking while calm
+        if (rank >= 9) {
+            if ((player.isInWaterOrRain()) && player.getHealth() < player.getMaxHealth()
+                    && player.tickCount % 40 == 0) {
+                player.heal(1.0f);
+            }
+            if (calmAura && player.isInWater() && !player.isUnderWater()) {
+                // buoyancy: walking on water while calm — hold the surface
+                var pos = player.blockPosition();
+                var below = player.level().getBlockState(pos.below());
+                if (below.getFluidState().isSource() || player.level().getBlockState(pos)
+                        .getFluidState().isSource()) {
+                    player.setDeltaMovement(player.getDeltaMovement().x,
+                            Math.max(player.getDeltaMovement().y, 0.0),
+                            player.getDeltaMovement().z);
+                    player.resetFallDistance();
+                }
+            }
+        }
+        // rank 10: creative-style flight inside any consecrated sanctuary radius
+        boolean inSanctuary = rank >= 10 && insideSanctuary(player, storage);
+        var abilities = player.getAbilities();
+        if (inSanctuary && !abilities.mayfly) {
+            abilities.mayfly = true;
+            player.onUpdateAbilities();
+            flightGranted.add(id);
+        } else if (!inSanctuary && flightGranted.remove(id)) {
+            abilities.mayfly = false;
+            abilities.flying = false;
+            player.onUpdateAbilities();
+        }
+        // rank 10 slow fall everywhere: soft gravity override while airborne and falling fast
+        if (rank >= 10 && !player.onGround() && player.getDeltaMovement().y < -0.4
+                && !abilities.flying) {
+            player.setDeltaMovement(player.getDeltaMovement().x, -0.4,
+                    player.getDeltaMovement().z);
+            player.resetFallDistance();
+        }
+        // rank 10 Sky-seat: sneaking while airborne holds the player in place —
+        // seated in mid-air. The personal-sky packet layer (dawn for the seated
+        // player only) is a documented deferral to the polish slice.
+        if (rank >= 10 && player.isShiftKeyDown() && !player.onGround() && !abilities.flying
+                && player.getDeltaMovement().y < 0) {
+            player.setDeltaMovement(player.getDeltaMovement().x, 0.0,
+                    player.getDeltaMovement().z);
+            player.resetFallDistance();
+        }
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            tickBloom(player, sl);
+        }
+    }
+
+    private static final java.util.Set<UUID> flightGranted = new java.util.HashSet<>();
+
+    /** true while inside the radius of a consecrated sanctuary (any tier). */
+    public static boolean insideSanctuary(ServerPlayer player, SlimefunStorage storage) {
+        String dim = player.level().dimension().identifier().toString();
+        for (String key : sanctuaryCoreKeys(storage)) {
+            BlockPosCore pos = BlockPosCore.parse(key, dim);
+            if (pos == null) {
+                continue;
+            }
+            var state = storage.machineStateOrNull(key);
+            if (state == null || !state.getBooleanOr("consecrated", false)) {
+                continue;
+            }
+            int tier = state.getIntOr("tier", 1);
+            StillData.load();
+            var def = StillData.sanctuaries.get(tier);
+            double radius = def != null ? def.radius() : 8;
+            if (pos.pos().distSqr(player.blockPosition()) <= radius * radius) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static java.util.List<String> sanctuaryCoreKeys(SlimefunStorage storage) {
+        var out = new java.util.ArrayList<String>();
+        for (String id : new String[]{"STILL_BELL_BRONZE", "STILL_BELL_SILVER",
+                "STILL_BELL_VOID", "STILL_CUSHION"}) {
+            for (String key : storage.keysWithId(id)) {
+                out.add(key);
+            }
+        }
+        return out;
+    }
+
+    /** small core-position parser (dimension-prefixed keys) */
+    private record BlockPosCore(net.minecraft.core.BlockPos pos) {
+        static BlockPosCore parse(String key, String dim) {
+            String[] parts = key.split(";");
+            if (parts.length != 4 || !parts[0].equals(dim)) {
+                return null;
+            }
+            try {
+                return new BlockPosCore(new net.minecraft.core.BlockPos(
+                        Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+                        Integer.parseInt(parts[3])));
+            } catch (NumberFormatException e) {
+                return null;
+            }
+        }
+    }
+
     public static void tickPassives(MinecraftServer server) {
         if (++tick % 20 != 0) {
             return;
@@ -138,6 +478,7 @@ public final class StillSiddhi {
         SlimefunStorage storage = SlimefunStorage.get(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             int rank = StillPath.rank(storage, player.getUUID());
+            tickCalmAndAuras(player, storage, rank);
             if (rank >= 1) {
                 hungerPassive(player);
             }

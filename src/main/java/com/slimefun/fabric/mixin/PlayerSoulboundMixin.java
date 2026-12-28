@@ -26,10 +26,14 @@ public abstract class PlayerSoulboundMixin {
             return;
         }
         Inventory inv = self.getInventory();
+        // rank 12 (Unbound): death keeps the whole inventory — everything is
+        // pulled out before the drop, exactly like soulbound pieces
+        boolean keepAll = com.slimefun.fabric.still.StillPath.rank(
+                com.slimefun.fabric.SlimefunStorage.get(self.level().getServer()), self.getUUID()) >= 12;
         List<ItemStack> kept = new ArrayList<>();
         for (int i = 0; i < inv.getContainerSize(); i++) {
             ItemStack stack = inv.getItem(i);
-            if (SoulboundKeep.isSoulbound(stack)) {
+            if (keepAll && !stack.isEmpty() || SoulboundKeep.isSoulbound(stack)) {
                 kept.add(stack.copy());
                 inv.setItem(i, ItemStack.EMPTY);
             }
