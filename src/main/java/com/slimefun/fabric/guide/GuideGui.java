@@ -164,7 +164,9 @@ public final class GuideGui {
             actions.put(slot, () -> visit(player, cheat, new Chapter(chapter.id())));
         }
 
-        int step = 28;
+        // 15 chapters spill one slot into row three; the age rail shifts right
+        // by the overflow so chapter and age badges never collide.
+        int step = 28 + Math.max(0, index - 14);
         for (var age : GuideIndex.AGES) {
             var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
                     .filter(java.util.Objects::nonNull).distinct().toList();

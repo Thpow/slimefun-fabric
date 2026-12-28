@@ -70,6 +70,9 @@ public final class DataLint {
         for (String issue : com.slimefun.fabric.horizons.Megastructures.validateData()) {
             error("structures", "horizons", issue);
         }
+        for (String issue : com.slimefun.fabric.still.StillLint.validate()) {
+            error("still_path", "stillpath", issue);
+        }
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;

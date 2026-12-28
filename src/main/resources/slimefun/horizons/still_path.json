@@ -1,0 +1,481 @@
+{
+ "budget": {
+  "base": 60,
+  "halfRate": 60,
+  "restedCapDays": 3,
+  "diminishedFactor": 0.1,
+  "halfFactor": 0.5
+ },
+ "novelty": {
+  "repeat2": 0.6,
+  "repeat3": 0.3,
+  "memory": 4
+ },
+ "practices": [
+  {
+   "id": "breath",
+   "unlockRank": 0,
+   "lengthTicks": 4800,
+   "base": 10
+  },
+  {
+   "id": "walk",
+   "unlockRank": 1,
+   "lengthTicks": 3600,
+   "base": 8
+  },
+  {
+   "id": "rake",
+   "unlockRank": 2,
+   "lengthTicks": 3600,
+   "base": 8
+  },
+  {
+   "id": "tea",
+   "unlockRank": 3,
+   "lengthTicks": 6000,
+   "base": 14
+  },
+  {
+   "id": "offer",
+   "unlockRank": 4,
+   "lengthTicks": 2400,
+   "base": 6
+  },
+  {
+   "id": "gaze",
+   "unlockRank": 6,
+   "lengthTicks": 4800,
+   "base": 12
+  },
+  {
+   "id": "chant",
+   "unlockRank": 8,
+   "lengthTicks": 4800,
+   "base": 14
+  },
+  {
+   "id": "still",
+   "unlockRank": 10,
+   "lengthTicks": 7200,
+   "base": 20
+  }
+ ],
+ "ranks": [
+  {
+   "rank": 1,
+   "name": "Listener",
+   "cost": 30,
+   "seat": 1,
+   "renunciation": [
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 2,
+   "name": "Sweeper",
+   "cost": 120,
+   "seat": 1,
+   "renunciation": [
+    {
+     "sf": "GOLD_24K",
+     "count": 8
+    }
+   ]
+  },
+  {
+   "rank": 3,
+   "name": "Gardener",
+   "cost": 500,
+   "seat": 2,
+   "renunciation": [
+    {
+     "sf": "ANCIENT_RUNE_RAINBOW",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 4,
+   "name": "Tea-Keeper",
+   "cost": 1300,
+   "seat": 2,
+   "renunciation": [
+    {
+     "sf": "ESSENCE_OF_AFTERLIFE",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "rank": 5,
+   "name": "Lantern-Bearer",
+   "cost": 4400,
+   "seat": 3,
+   "renunciation": [
+    {
+     "sf": "CRY_CRYSTAL_EPIC_PHILOSOPHICAL",
+     "count": 1
+    },
+    {
+     "sf": "AV_GOOD_ESSENCE",
+     "count": 16
+    }
+   ]
+  },
+  {
+   "rank": 6,
+   "name": "Bell-Ringer",
+   "cost": 12000,
+   "seat": 3,
+   "renunciation": [
+    {
+     "sf": "CARBONADO",
+     "count": 16
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 16
+    }
+   ]
+  },
+  {
+   "rank": 7,
+   "name": "Cloud-Walker",
+   "cost": 40000,
+   "seat": 4,
+   "renunciation": [
+    {
+     "sf": "DYNATECH_ANGEL_GEM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 8,
+   "name": "Mirror-Mind",
+   "cost": 100000,
+   "seat": 4,
+   "renunciation": [
+    {
+     "sf": "VOID_INGOT",
+     "count": 8
+    },
+    {
+     "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 9,
+   "name": "Lotus-Born",
+   "cost": 330000,
+   "seat": 5,
+   "renunciation": [
+    {
+     "sf": "MAGIC_SINGULARITY",
+     "count": 1
+    },
+    {
+     "sf": "EARTH_SINGULARITY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 10,
+   "name": "Sky-Sitter",
+   "cost": 840000,
+   "seat": 5,
+   "renunciation": [
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 4
+    }
+   ]
+  },
+  {
+   "rank": 11,
+   "name": "Void-Gazer",
+   "cost": 2700000,
+   "seat": 6,
+   "renunciation": [
+    {
+     "sf": "INFINITY_CHESTPLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 12,
+   "name": "Unbound",
+   "cost": 6500000,
+   "seat": 6,
+   "renunciation": [
+    {
+     "sf": "STABLEBLOCK",
+     "count": 1
+    },
+    {
+     "sf": "INFINITY_SINGULARITY",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "rank": 13,
+   "name": "The Quiet Sun",
+   "cost": 21000000,
+   "seat": 7,
+   "renunciation": [
+    {
+     "sf": "INFINITY_SINGULARITY",
+     "count": 1
+    },
+    {
+     "sf": "STABLEBLOCK",
+     "count": 1
+    },
+    {
+     "sf": "ZOT_OVERLOADER",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    }
+   ],
+   "renunciationNote": "Owner decision 3: a chosen offering set of comparable value, not the whole inventory."
+  }
+ ],
+ "kalpa": {
+  "baseCost": 21000000,
+  "factor": 8
+ },
+ "vows": [
+  {
+   "id": "quiet_hands"
+  },
+  {
+   "id": "non_harm"
+  },
+  {
+   "id": "open_hand"
+  },
+  {
+   "id": "bare"
+  },
+  {
+   "id": "tending"
+  },
+  {
+   "id": "one_bowl"
+  },
+  {
+   "id": "no_flight"
+  }
+ ],
+ "sanctuaries": [
+  {
+   "id": "stone_seat",
+   "tier": 1,
+   "core": "STILL_CUSHION",
+   "radius": 8,
+   "skeleton": [
+    {
+     "fixture": "STILL_CUSHION",
+     "count": 1,
+     "within": 1
+    },
+    {
+     "fixture": "STILL_STANDING_STONE",
+     "count": 4,
+     "shape": "square",
+     "minSide": 3,
+     "sameY": true
+    },
+    {
+     "fixture": "STILL_STONE_LANTERN",
+     "count": 1,
+     "within": 5
+    }
+   ],
+   "minHarmony": 0
+  },
+  {
+   "id": "tea_court",
+   "tier": 2,
+   "core": "STILL_BELL_BRONZE",
+   "radius": 12,
+   "skeleton": [
+    {
+     "fixture": "STILL_PILLAR",
+     "count": 4,
+     "shape": "square",
+     "minSide": 7,
+     "sameY": true
+    },
+    {
+     "fixture": "STILL_ROOF_FINIAL",
+     "count": 1,
+     "above": "centroid",
+     "minDy": 4
+    },
+    {
+     "fixture": "STILL_TEA_TABLE",
+     "count": 1,
+     "within": 3
+    },
+    {
+     "fixture": "STILL_SAND_COURT",
+     "minCount": 25,
+     "connected": true
+    }
+   ],
+   "minHarmony": 300
+  },
+  {
+   "id": "lotus_water",
+   "tier": 3,
+   "core": "STILL_BELL_BRONZE",
+   "radius": 16,
+   "skeleton": [
+    {
+     "fixture": "STILL_PILLAR",
+     "count": 8,
+     "shape": "ring"
+    },
+    {
+     "fixture": "STILL_LOTUS_LAMP",
+     "count": 5
+    },
+    {
+     "fixture": "STILL_ALMS_BOWL",
+     "count": 1,
+     "within": 4
+    },
+    {
+     "fixture": "STILL_INCENSE_BURNER",
+     "count": 1,
+     "within": 4
+    },
+    {
+     "fixture": "STILL_CUSHION",
+     "count": 1,
+     "within": 6
+    }
+   ],
+   "minHarmony": 400
+  },
+  {
+   "id": "bell_pagoda",
+   "tier": 4,
+   "core": "STILL_BELL_BRONZE",
+   "radius": 24,
+   "skeleton": [
+    {
+     "fixture": "STILL_EAVE_CORNER",
+     "count": 20
+    },
+    {
+     "fixture": "STILL_BELL_BRONZE",
+     "count": 1,
+     "above": "centroid",
+     "minDy": 8
+    },
+    {
+     "fixture": "STILL_WIND_CHIME",
+     "count": 8,
+     "shape": "ring"
+    }
+   ],
+   "minHarmony": 500
+  },
+  {
+   "id": "mandala_court",
+   "tier": 5,
+   "core": "STILL_BELL_SILVER",
+   "radius": 32,
+   "skeleton": [
+    {
+     "fixture": "STILL_TORII",
+     "count": 4
+    },
+    {
+     "fixture": "STILL_MANDALA_TILE_1",
+     "minCount": 8
+    },
+    {
+     "fixture": "STILL_MIRROR",
+     "count": 1,
+     "within": 2
+    }
+   ],
+   "minHarmony": 600
+  },
+  {
+   "id": "sky_hermitage",
+   "tier": 6,
+   "core": "STILL_BELL_VOID",
+   "radius": 40,
+   "skeleton": [
+    {
+     "fixture": "STILL_PILLAR",
+     "count": 12,
+     "shape": "ring"
+    },
+    {
+     "fixture": "STILL_VOID_LENS",
+     "count": 1,
+     "within": 2
+    }
+   ],
+   "minHarmony": 700
+  },
+  {
+   "id": "empty_seat",
+   "tier": 7,
+   "core": "STILL_EMPTY_SEAT",
+   "radius": 48,
+   "skeleton": [
+    {
+     "fixture": "STILL_PILLAR",
+     "count": 24,
+     "shape": "ring"
+    }
+   ],
+   "minHarmony": 800
+  }
+ ],
+ "siddhi": [
+  {
+   "rank": 1,
+   "passive": "hunger_drain_20"
+  },
+  {
+   "rank": 2,
+   "passive": "sneak_speed_50_no_trample"
+  }
+ ],
+ "multipliers": {
+  "tiers": [
+   1,
+   4,
+   16,
+   64,
+   256,
+   1024,
+   4096
+  ],
+  "guestHarmony": 0.5,
+  "clarityPerRank": 0.1,
+  "vowBonus": 0.15,
+  "maxVows": 5,
+  "sanghaPerPlayer": 0.1,
+  "sanghaCap": 0.3
+ }
+}

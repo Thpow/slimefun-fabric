@@ -1,0 +1,1659 @@
+{
+ "id": "stillpath",
+ "name": "The Still Path",
+ "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-2: rank-up is a chosen offering set consumed from the inventory at the path menu (the alms-bowl ritual arrives in slice 4); rank abilities (Listen, raking) are not yet implemented, only the rank 1-2 passives; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; STILL_SAND_COURT uses a note-block carrier per owner decision; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.",
+ "items": {
+  "STILL_CUSHION": {
+   "base": "MOSS_CARPET",
+   "name": {
+    "text": "Meditation Cushion",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Meditation Cushion",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-click to sit and practise.",
+     "color": 11184810
+    },
+    {
+     "text": "Nothing here is automated.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_RAKE": {
+   "base": "STICK",
+   "name": {
+    "text": "Garden Rake",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Garden Rake",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Rake the sand court by hand.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_SHEARS": {
+   "base": "SHEARS",
+   "name": {
+    "text": "Tea Shears",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Tea Shears",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Hand-pick tea leaves.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_WHISK": {
+   "base": "BAMBOO",
+   "name": {
+    "text": "Tea Whisk",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Tea Whisk",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Whisk the ceremonial tea.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_STRIKER": {
+   "base": "STICK",
+   "name": {
+    "text": "Bell Striker",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Bell Striker",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Strike bells in order.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_SURVEY_SCROLL": {
+   "base": "PAPER",
+   "name": {
+    "text": "Surveyor's Scroll",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Surveyor's Scroll",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on a sanctuary core to survey",
+     "color": 11184810
+    },
+    {
+     "text": "the garden's harmony.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_HANDPICKED_LEAF": {
+   "base": "OAK_LEAVES",
+   "name": {
+    "text": "Hand-Picked Tea Leaf",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Hand-Picked Tea Leaf",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Picked by hand, never machine.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_CEREMONIAL_TEA": {
+   "base": "POTION",
+   "name": {
+    "text": "Ceremonial Tea",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Ceremonial Tea",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Steamed, whisked, shared.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_JASMINE": {
+   "base": "STICK",
+   "name": {
+    "text": "Jasmine Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Jasmine Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_LAVENDER": {
+   "base": "STICK",
+   "name": {
+    "text": "Lavender Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Lavender Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_MINT": {
+   "base": "STICK",
+   "name": {
+    "text": "Mint Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Mint Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_VOID": {
+   "base": "STICK",
+   "name": {
+    "text": "Void Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Void Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_ALMS_BOWL": {
+   "base": "DECORATED_POT",
+   "name": {
+    "text": "Alms Bowl",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Alms Bowl",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Offerings placed here are given away.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_BURNER": {
+   "base": "CANDLE",
+   "name": {
+    "text": "Incense Burner",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Incense Burner",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stick count shows time left.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_STANDING_STONE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Standing Stone",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Standing Stone",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "One of four, in a square.",
+     "color": 11184810
+    }
+   ],
+   "texture": "8e140dc30e7bd57d0c5ff71a6818500434692f492479a5426aa231d7ad994d8a",
+   "group": "still_fixtures"
+  },
+  "STILL_STONE_LANTERN": {
+   "base": "STONE_BRICK_WALL",
+   "name": {
+    "text": "Stone Lantern",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stone Lantern",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Lit by hand each evening.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_PILLAR": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Sanctuary Pillar",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Sanctuary Pillar",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A pillar of the tea court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_RED": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Red Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Red Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_GREEN": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Green Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Green Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_BLUE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Blue Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Blue Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_GOLD": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Gold Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Gold Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_FINIAL": {
+   "base": "LIGHTNING_ROD",
+   "name": {
+    "text": "Roof Finial",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Roof Finial",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_EAVE_CORNER": {
+   "base": "END_ROD",
+   "name": {
+    "text": "Eave Corner",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Eave Corner",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_TORII": {
+   "base": "OAK_FENCE",
+   "name": {
+    "text": "Garden Gate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Garden Gate",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_TEA_TABLE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Tea Table",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Tea Table",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ceremony station.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BELL_BRONZE": {
+   "base": "BELL",
+   "name": {
+    "text": "Bronze Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Bronze Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Tea Court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_BELL_SILVER": {
+   "base": "BELL",
+   "name": {
+    "text": "Silver Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Silver Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Mandala Court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_BELL_VOID": {
+   "base": "BELL",
+   "name": {
+    "text": "Void Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Void Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Sky Hermitage.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_SHELF": {
+   "base": "CHISELED_BOOKSHELF",
+   "name": {
+    "text": "Sutra Shelf",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra Shelf",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "One book per two ranks.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SAND_COURT": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Raked Sand",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Raked Sand",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Rake it by hand.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_LOTUS_LAMP": {
+   "base": "LILY_PAD",
+   "name": {
+    "text": "Lotus Lamp",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lotus Lamp",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens at dawn.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MIRROR": {
+   "base": "GLASS_PANE",
+   "name": {
+    "text": "Centre Mirror",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Centre Mirror",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_1": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 1",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 1",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_2": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 2",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 2",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_3": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 3",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 3",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_4": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 4",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 4",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_5": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 5",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 5",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_6": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 6",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 6",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_7": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 7",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 7",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_8": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 8",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 8",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_VOID_LENS": {
+   "base": "BEACON",
+   "name": {
+    "text": "Void Lens",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Void Lens",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Sky Hermitage.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_EMPTY_SEAT": {
+   "base": "GLASS",
+   "name": {
+    "text": "The Empty Seat",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "The Empty Seat",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A frame around nothing.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_WIND_CHIME": {
+   "base": "IRON_CHAIN",
+   "name": {
+    "text": "Wind Chime",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Wind Chime",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_SEAL_1": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 1",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 1",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 1 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_2": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 2",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 2",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 2 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_3": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 3",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 3",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 3 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_4": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 4",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 4",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 4 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_5": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 5",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 5",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 5 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_6": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 6",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 6",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 6 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_7": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 7",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 7",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 7 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_1": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 1",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 1",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_2": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 2",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 2",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_3": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 3",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 3",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_4": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 4",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 4",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_5": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 5",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 5",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_6": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 6",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 6",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_7": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 7",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 7",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_8": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 8",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 8",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_9": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 9",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 9",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_10": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 10",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 10",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_11": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 11",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 11",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_12": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 12",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 12",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_13": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 13",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 13",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  }
+ },
+ "groups": {
+  "still_practice": {
+   "key": "still_practice",
+   "name": {
+    "text": "The Still Path",
+    "color": 43690
+   },
+   "icon": {
+    "item": "MOSS_CARPET"
+   }
+  },
+  "still_offerings": {
+   "key": "still_offerings",
+   "name": {
+    "text": "Offerings",
+    "color": 43690
+   },
+   "icon": {
+    "item": "DECORATED_POT"
+   }
+  },
+  "still_fixtures": {
+   "key": "still_fixtures",
+   "name": {
+    "text": "Garden Fixtures",
+    "color": 43690
+   },
+   "icon": {
+    "item": "STONE_BRICK_WALL"
+   }
+  },
+  "still_sanctuaries": {
+   "key": "still_sanctuaries",
+   "name": {
+    "text": "Sanctuaries",
+    "color": 43690
+   },
+   "icon": {
+    "item": "BELL"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_practice",
+   "out": "STILL_CUSHION",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MOSS_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "MOSS_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_fixtures",
+   "out": "STILL_STANDING_STONE",
+   "outCount": 2,
+   "grid": [
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_fixtures",
+   "out": "STILL_STONE_LANTERN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "GLOWSTONE",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICK_WALL",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_practice",
+   "out": "STILL_SURVEY_SCROLL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    null,
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "still_sanctuaries",
+   "out": "STILL_SEAL_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "still_first_breath",
+   "id": 9000,
+   "name": "The First Breath",
+   "cost": 8,
+   "items": [
+    "STILL_CUSHION",
+    "STILL_STANDING_STONE",
+    "STILL_STONE_LANTERN"
+   ]
+  },
+  {
+   "key": "still_raking",
+   "id": 9001,
+   "name": "Raking",
+   "cost": 12,
+   "items": [
+    "STILL_RAKE",
+    "STILL_SAND_COURT"
+   ]
+  },
+  {
+   "key": "still_tea",
+   "id": 9002,
+   "name": "The Tea Ceremony",
+   "cost": 20,
+   "items": [
+    "STILL_SHEARS",
+    "STILL_WHISK",
+    "STILL_TEA_TABLE",
+    "STILL_CEREMONIAL_TEA"
+   ]
+  },
+  {
+   "key": "still_offerings",
+   "id": 9003,
+   "name": "Offerings",
+   "cost": 30,
+   "items": [
+    "STILL_ALMS_BOWL",
+    "STILL_INCENSE_BURNER",
+    "STILL_INCENSE_JASMINE",
+    "STILL_INCENSE_LAVENDER",
+    "STILL_INCENSE_MINT",
+    "STILL_INCENSE_VOID"
+   ]
+  },
+  {
+   "key": "still_bells",
+   "id": 9004,
+   "name": "The Bells",
+   "cost": 45,
+   "items": [
+    "STILL_BELL_BRONZE",
+    "STILL_BELL_SILVER",
+    "STILL_BELL_VOID",
+    "STILL_STRIKER",
+    "STILL_WIND_CHIME"
+   ]
+  },
+  {
+   "key": "still_architecture",
+   "id": 9005,
+   "name": "Sanctuary Architecture",
+   "cost": 45,
+   "items": [
+    "STILL_PILLAR",
+    "STILL_ROOF_TILE",
+    "STILL_ROOF_FINIAL",
+    "STILL_EAVE_CORNER",
+    "STILL_TORII"
+   ]
+  },
+  {
+   "key": "still_mandala",
+   "id": 9006,
+   "name": "The Mandala",
+   "cost": 80,
+   "items": [
+    "STILL_MANDALA_TILE_1",
+    "STILL_MIRROR"
+   ]
+  },
+  {
+   "key": "still_sky",
+   "id": 9007,
+   "name": "The Sky Seat",
+   "cost": 120,
+   "items": [
+    "STILL_VOID_LENS"
+   ]
+  },
+  {
+   "key": "still_empty_seat",
+   "id": 9008,
+   "name": "The Empty Seat",
+   "cost": 150,
+   "items": [
+    "STILL_EMPTY_SEAT"
+   ]
+  }
+ ]
+}

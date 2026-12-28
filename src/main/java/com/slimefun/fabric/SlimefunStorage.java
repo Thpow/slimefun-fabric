@@ -185,6 +185,23 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
+    // ---------------- The Still Path ----------------
+
+    /** Read-only view of the player's Still Path state (empty compound when new). */
+    public CompoundTag still(UUID player) {
+        return data.getCompoundOrEmpty("still").getCompoundOrEmpty(player.toString());
+    }
+
+    /** Mutates the player's Still Path state in place and marks the save dirty. */
+    public void stillUpdate(UUID player, java.util.function.Consumer<CompoundTag> edit) {
+        CompoundTag all = data.getCompoundOrEmpty("still");
+        CompoundTag mine = all.getCompoundOrEmpty(player.toString());
+        edit.accept(mine);
+        all.put(player.toString(), mine);
+        data.put("still", all);
+        setDirty();
+    }
+
     // ---------------- Cultivation ----------------
 
     boolean hasCultivationDiscovery(UUID player, String child) {
