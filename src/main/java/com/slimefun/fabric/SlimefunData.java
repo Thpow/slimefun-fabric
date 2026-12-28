@@ -24,6 +24,7 @@ public final class SlimefunData {
     public static JsonObject backpacks;
     public static JsonObject electric;
     public static JsonObject talismans;
+    public static JsonObject singularities;
 
     /** Upstream Rechargeable capacity lookup: {@code charge_capacity} item field. */
     public static float chargeCapacity(String itemId) {
@@ -47,6 +48,7 @@ public final class SlimefunData {
         backpacks = loadObject("backpacks.json");
         electric = loadObject("electric.json");
         talismans = loadObject("talismans.json");
+        singularities = new JsonObject();
 
         // The index partitions the source data for maintenance. Every part is
         // required, since a recipe in any one can depend on items from another.
@@ -94,12 +96,17 @@ public final class SlimefunData {
                     bridgeErrors.add(out + "/" + type + ": replace entry needs a 9-cell grid");
                     continue;
                 }
+                String matchContains = rep.has("matchContains")
+                        ? rep.get("matchContains").getAsString() : null;
                 List<JsonObject> matches = new ArrayList<>();
                 for (JsonElement r : recipes) {
                     JsonObject recipe = r.getAsJsonObject();
                     if (recipe.has("out") && recipe.get("out").isJsonPrimitive()
                             && out.equals(recipe.get("out").getAsString())
                             && type.equals(recipe.get("type").getAsString())) {
+                        if (matchContains != null && !gridContains(recipe, matchContains)) {
+                            continue;
+                        }
                         matches.add(recipe);
                     }
                 }
@@ -138,6 +145,20 @@ public final class SlimefunData {
                 }
             }
         }
+    }
+
+    /** True when the recipe's grid has at least one cell referencing sf item {@code sfId}. */
+    private static boolean gridContains(JsonObject recipe, String sfId) {
+        if (!recipe.has("grid") || !recipe.get("grid").isJsonArray()) {
+            return false;
+        }
+        for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+            if (cell.isJsonObject() && cell.getAsJsonObject().has("sf")
+                    && sfId.equals(cell.getAsJsonObject().get("sf").getAsString())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Import additional data from servers running the original Fabric port. */
@@ -191,6 +212,7 @@ public final class SlimefunData {
         mergeObject(machines, addon, "machines");
         mergeObject(backpacks, addon, "backpacks");
         mergeObject(talismans, addon, "talismans");
+        mergeObject(singularities, addon, "singularities");
         // "electric" is itself a table of sections (machineConfig, generators,
         // capacitors, machineRecipes, fuels, classes, gadgets) — merge each
         // sub-section by key so addon machines become real powered devices.

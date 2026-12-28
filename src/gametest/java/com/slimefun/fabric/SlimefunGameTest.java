@@ -3548,6 +3548,89 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons visual resolution: the committed visual.json must lint clean,
+     *  the resolved table must cover the carrier machines, and the lint must
+     *  reject an unknown id, a tier outside the ladder and an unknown discipline. */
+    @GameTest(maxTicks = 20)
+    public void horizonsVisualsResolveAndLint(GameTestHelper helper) {
+        helper.assertTrue(com.slimefun.fabric.horizons.Palette.tierCount() == 12,
+                "palette must carry the 12-step tier ladder");
+        helper.assertTrue(com.slimefun.fabric.horizons.Visuals.size() >= 79,
+                "visual_resolved.json must cover every carrier machine, got "
+                        + com.slimefun.fabric.horizons.Visuals.size());
+        var look = com.slimefun.fabric.horizons.Visuals.of("ELECTRIC_FURNACE");
+        helper.assertTrue(look != null && look.tier() >= 0 && look.tier() < 12
+                && look.family() != null, "ELECTRIC_FURNACE must resolve a look");
+        for (int t = 0; t < 12; t++) {
+            helper.assertTrue(com.slimefun.fabric.horizons.Visuals.of("SNH_CASING_T" + t) != null,
+                    "SNH_CASING_T" + t + " must resolve a look");
+        }
+        com.google.gson.JsonObject bad = com.google.gson.JsonParser.parseString("""
+                {"ageTier": {"Infinity": 12},
+                 "chapterDiscipline": {"power": "not-a-discipline"},
+                 "overrides": {"NOT_A_REAL_ITEM": {"tier": 5}}}
+                """).getAsJsonObject();
+        java.util.List<String> issues = com.slimefun.fabric.horizons.Visuals.validateJson(bad);
+        helper.assertTrue(issues.size() == 3,
+                "expected 3 lint issues for synthetic bad data, got " + issues);
+        helper.succeed();
+    }
+
+    /** Horizons J4: INFINITE_INGOT is reachable only while END_ESSENCE retains
+     *  a production source. The suppressed-resource run is the negative control:
+     *  it is exactly the graph DataLint would see if the GEO entry disappeared. */
+    @GameTest(maxTicks = 20)
+    public void reachabilityRequiresEndEssenceSource(GameTestHelper helper) {
+        var report = com.slimefun.fabric.ReachabilityLint.analyze();
+        helper.assertTrue(report.missingTargets().isEmpty(),
+                "configured reachability targets should be reachable: " + report.missingTargets());
+        helper.assertTrue(report.reachableItem("END_ESSENCE"), "END_ESSENCE should be GEO-reachable");
+        helper.assertTrue(report.reachableItem("INFINITE_INGOT"), "INFINITE_INGOT should be reachable");
+
+        var withoutEndEssence = com.slimefun.fabric.ReachabilityLint.analyze(java.util.Set.of("END_ESSENCE"));
+        helper.assertFalse(withoutEndEssence.reachableItem("END_ESSENCE"),
+                "negative control must remove END_ESSENCE");
+        helper.assertTrue(withoutEndEssence.missingTargets().containsKey("INFINITE_INGOT"),
+                "removing the END_ESSENCE source must make INFINITE_INGOT unreachable");
+        helper.succeed();
+    }
+
+    /** Horizons J6: singularity costs and input identity come from addon data,
+     *  the constructor completes at the data cost, and guide cards show that
+     *  true count rather than the legacy x64 display approximation. */
+    @GameTest(maxTicks = 40)
+    public void singularityCostsAreDataDrivenAndGuideAccurate(GameTestHelper helper) {
+        var materials = InfinityExpansionMechanics.singularityMaterials();
+        helper.assertTrue(materials.size() == 17, "expected 17 data-driven singularity materials");
+        helper.assertTrue(materials.get("minecraft:iron_ingot").cost() == 2000,
+                "iron singularity cost must remain 2000");
+        helper.assertTrue(materials.get("COPPER_INGOT").cost() == 3000,
+                "copper singularity cost must remain 3000 and use the Slimefun copper ingot");
+        helper.assertTrue(materials.get("minecraft:netherite_ingot").cost() == 200,
+                "netherite singularity cost must remain 200");
+        helper.assertTrue(materials.get("INFINITE_INGOT").cost() == 100,
+                "infinity singularity cost must remain 100");
+
+        for (var recipe : com.slimefun.fabric.crafting.SlimefunRecipes.gridRecipes("SINGULARITY_CONSTRUCTOR")) {
+            var material = InfinityExpansionMechanics.singularityMaterialForOutput(recipe.out().sfId());
+            helper.assertTrue(material != null, "constructor guide output has no data material: " + recipe.out().sfId());
+            var input = recipe.grid()[0];
+            helper.assertTrue(input != null && input.count() == material.cost(),
+                    recipe.out().sfId() + " guide count must be " + material.cost());
+        }
+
+        var state = new net.minecraft.nbt.CompoundTag();
+        state.putString("material", "minecraft:iron_ingot");
+        state.putInt("built", 1999);
+        InfinityExpansionMechanics.write(state, "in", 0, new ItemStack(Items.IRON_INGOT, 1));
+        helper.assertTrue(InfinityExpansionMechanics.tick(helper.getLevel(), "SINGULARITY_CONSTRUCTOR", state, 1),
+                "constructor should consume the final data-driven iron input");
+        helper.assertTrue("IRON_SINGULARITY".equals(SlimefunItems.idOf(
+                InfinityExpansionMechanics.read(state, "out", 0))),
+                "constructor should complete exactly at the data cost");
+        helper.succeed();
+    }
+
     /** Juicer: real multiblock craft — grapes must become GRAPE_JUICE, never a
      *  fallback item (regression for "juicer makes slimeballs"). */
     @GameTest(maxTicks = 40)
@@ -7475,7 +7558,7 @@ public final class SlimefunGameTest {
         String bench = networksPlace(helper, 1, 1, "NTW_QUANTUM_WORKBENCH");
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
         int[] slots = {10, 11, 12, 19, 20, 21, 28, 29, 30};
-        String[] ids = {"NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS",
+        String[] ids = {"CRY_AMALGAMATE_INGOT_COMMON", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS",
                 "NTW_OPTIC_CABLE", "CARGO_MOTOR", "NTW_OPTIC_CABLE",
                 "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS", "NTW_OPTIC_GLASS"};
         for (int i = 0; i < 9; i++) {
@@ -14504,7 +14587,7 @@ public final class SlimefunGameTest {
         var grid = helper.getBlockEntity(bottom, DispenserBlockEntity.class);
         String[] cores = {"STONE", "GRANITE", "DIORITE", "ANDESITE", "GRAVEL", "SAND", "ENDSTONE", "CLAY", "SNOW"};
         for (int i = 0; i < 9; i++) {
-            grid.setItem(i, SlimefunItems.stack("SUPREME_CORE_" + cores[i]));
+            grid.setItem(i, SlimefunItems.stack("SUPREME_CORE_" + cores[i], 64));
         }
         helper.assertTrue(rig.run("SUPREME_ELECTRIC_MAGICAL_II", 4) == 3 && grid.isEmpty()
                 && "SUPREME_CORE_OF_BLOCK".equals(SlimefunItems.idOf(rig.inv.removeItem(2, 1))), "magical recipe failed");
@@ -23663,6 +23746,110 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // ---------------- Horizons cross-discipline material bridges (B1-B14) ----------------
+
+    /** Fills the dispenser of a real Enhanced Crafting Table with {@code gridIds}
+     *  (null = empty cell), interacts once as a research-unlocked survival player,
+     *  and returns true when {@code outId} was crafted into the dispenser. */
+    private static boolean ectCrafts(GameTestHelper helper, String[] gridIds, String outId) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), ect.center(absTable), ect),
+                "dispenser-below-table should be an Enhanced Crafting Table");
+        for (int i = 0; i < 9; i++) {
+            if (gridIds[i] != null) {
+                dispenser.setItem(i, SlimefunItems.stack(gridIds[i]));
+            }
+        }
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if (outId.equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** B1: MACHINE_CIRCUIT needs GF_REDSTONE_CIRCUIT; the old SILICON grid fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachineCircuitNeedsRedstoneCircuit(GameTestHelper helper) {
+        String[] oldGrid = {
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT",
+                "COPPER_INGOT", "SILICON", "COPPER_INGOT",
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_CIRCUIT"),
+                "pre-bridge silicon grid must no longer craft MACHINE_CIRCUIT");
+        String[] newGrid = {
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT",
+                "COPPER_INGOT", "GF_REDSTONE_CIRCUIT", "COPPER_INGOT",
+                "COPPER_INGOT", "ELECTRO_MAGNET", "COPPER_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_CIRCUIT"),
+                "bridge grid with GF_REDSTONE_CIRCUIT should craft MACHINE_CIRCUIT");
+        helper.succeed();
+    }
+
+    /** B2: MACHINE_PLATE needs OSMIUM_SUPERALLOY; the all-reinforced-plate grid fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachinePlateNeedsOsmium(GameTestHelper helper) {
+        String[] oldGrid = {
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT",
+                "MAGSTEEL_PLATE", "TITANIUM", "MAGSTEEL_PLATE",
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_PLATE"),
+                "pre-bridge reinforced-plate grid must no longer craft MACHINE_PLATE");
+        String[] newGrid = {
+                "REINFORCED_ALLOY_INGOT", "OSMIUM_SUPERALLOY", "REINFORCED_ALLOY_INGOT",
+                "MAGSTEEL_PLATE", "TITANIUM", "MAGSTEEL_PLATE",
+                "REINFORCED_ALLOY_INGOT", "REINFORCED_PLATE", "REINFORCED_ALLOY_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_PLATE"),
+                "bridge grid with OSMIUM_SUPERALLOY should craft MACHINE_PLATE");
+        helper.succeed();
+    }
+
+    /** B3: MACHINE_CORE centres on NTW_AI_CORE; the MACHINE_PLATE centre fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeMachineCoreNeedsAiCore(GameTestHelper helper) {
+        String[] oldGrid = {
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM",
+                "MACHINE_CIRCUIT", "MACHINE_PLATE", "MACHINE_CIRCUIT",
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "MACHINE_CORE"),
+                "pre-bridge machine-plate centre must no longer craft MACHINE_CORE");
+        String[] newGrid = {
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM",
+                "MACHINE_CIRCUIT", "NTW_AI_CORE", "MACHINE_CIRCUIT",
+                "TITANIUM", "MACHINE_CIRCUIT", "TITANIUM"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "MACHINE_CORE"),
+                "bridge grid with NTW_AI_CORE should craft MACHINE_CORE");
+        helper.succeed();
+    }
+
+    /** B6: EMPTY_DATA_CARD centres on FILLED_COW_SOUL_JAR; the synthetic diamond centre fails. */
+    @GameTest(maxTicks = 40)
+    public void bridgeDataCardNeedsFilledSoulJar(GameTestHelper helper) {
+        String[] oldGrid = {
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT",
+                "SYNTHETIC_SAPPHIRE", "SYNTHETIC_DIAMOND", "SYNTHETIC_EMERALD",
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT"};
+        helper.assertFalse(ectCrafts(helper, oldGrid, "EMPTY_DATA_CARD"),
+                "pre-bridge synthetic-diamond centre must no longer craft EMPTY_DATA_CARD");
+        String[] newGrid = {
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT",
+                "SYNTHETIC_SAPPHIRE", "FILLED_COW_SOUL_JAR", "SYNTHETIC_EMERALD",
+                "MAGNESIUM_INGOT", "MACHINE_CIRCUIT", "MAGNESIUM_INGOT"};
+        helper.assertTrue(ectCrafts(helper, newGrid, "EMPTY_DATA_CARD"),
+                "bridge grid with FILLED_COW_SOUL_JAR should craft EMPTY_DATA_CARD");
+        helper.succeed();
+    }
+
     // ---------------- Horizons megastructure engine (slice J9) ----------------
 
     /** Builds the Thornium Crucible around {@code controller} (absolute pos).
@@ -23890,6 +24077,158 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Seal ladder: a gateway craft naming HZ_SEAL_FORGE accepts the higher-tier
+     *  HZ_SEAL_CURRENT, and the higher seal is still not consumed. */
+    @GameTest(maxTicks = 40)
+    public void horizonsSealLadderCraftsWithHigherSeal(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        dispenser.setItem(0, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(1, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(2, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(3, SlimefunItems.stack("HZ_SEAL_CURRENT"));
+        dispenser.setItem(4, SlimefunItems.stack("ELECTRO_MAGNET"));
+        dispenser.setItem(6, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(7, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(8, SlimefunItems.stack("COPPER_WIRE"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "a higher-tier seal must satisfy the gateway recipe");
+        helper.assertTrue("HZ_SEAL_CURRENT".equals(SlimefunItems.idOf(dispenser.getItem(3))),
+                "the higher seal must not be consumed");
+        helper.succeed();
+    }
+
+    /** Auto Enhanced Crafting Table: the seal catalyzes automated gateway crafts
+     *  without being consumed, and the machine refuses to craft without it. */
+    @GameTest(maxTicks = 40)
+    public void horizonsAutoCrafterTreatsSealAsCatalyst(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "AUTO_ENHANCED_CRAFTING_TABLE");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("AUTO_ENHANCED_CRAFTING_TABLE");
+        helper.assertTrue(cfg != null, "AUTO_ENHANCED_CRAFTING_TABLE should resolve in machineConfig");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+
+        java.util.function.Supplier<net.minecraft.nbt.ListTag> loadGrid = () -> {
+            var inv = new net.minecraft.nbt.ListTag();
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 1, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 2, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 4, SlimefunItems.stack("ELECTRO_MAGNET").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 6, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 7, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 8, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            return inv;
+        };
+
+        // no seal in slot 3: the machine must not craft
+        state.put("in", loadGrid.get());
+        com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, "AUTO_ENHANCED_CRAFTING_TABLE", cfg, state);
+        helper.assertTrue(fluffySlot(state, "out", 0).isEmpty(),
+                "the auto crafter must refuse the gateway recipe without a seal");
+
+        // higher-tier seal in slot 3: crafts once, keeps the seal and the template items
+        var inv2 = loadGrid.get();
+        com.slimefun.fabric.electric.Electric.writeSlot(inv2, 3, SlimefunItems.stack("HZ_SEAL_CURRENT"));
+        state.put("in", inv2);
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, key, "AUTO_ENHANCED_CRAFTING_TABLE", cfg, state);
+        helper.assertTrue(worked, "the auto crafter should craft with a high-enough seal present");
+        helper.assertTrue("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0))),
+                "the motor should be crafted");
+        helper.assertTrue("HZ_SEAL_CURRENT".equals(SlimefunItems.idOf(fluffySlot(state, "in", 3)))
+                && fluffySlot(state, "in", 3).getCount() == 1,
+                "the seal must not be consumed by the auto crafter");
+        helper.assertTrue(fluffySlot(state, "in", 4).getCount() == 1,
+                "ordinary ingredients are still consumed one per craft");
+        helper.succeed();
+    }
+
+    /** Smart Factory: seal-gated targets need a high-enough seal present as a
+     *  non-consumed catalyst on top of the raw materials. */
+    @GameTest(maxTicks = 60)
+    public void horizonsSmartFactoryRequiresSealCatalyst(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "SMART_FACTORY");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("SMART_FACTORY");
+        helper.assertTrue(cfg != null, "SMART_FACTORY should resolve in machineConfig");
+        var state = storage.machineState(key);
+        state.putString("recipe", "ELECTRIC_MOTOR");
+
+        // supply generous amounts of every decomposed raw material
+        var materials = com.slimefun.fabric.electric.MachineSpecials.smartRecipes()
+                .get("ELECTRIC_MOTOR").get(0);
+        helper.assertTrue(!materials.isEmpty(), "ELECTRIC_MOTOR should have a factory decomposition");
+        var inv = new net.minecraft.nbt.ListTag();
+        int slot = 3;
+        for (var e : materials.entrySet()) {
+            ItemStack supply;
+            if (e.getKey().startsWith("sf:")) {
+                supply = SlimefunItems.stack(e.getKey().substring(3)).copyWithCount(e.getValue() + 1);
+            } else {
+                Item vanillaItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(
+                                e.getKey().substring(3).toLowerCase(java.util.Locale.ROOT)));
+                supply = new ItemStack(vanillaItem, e.getValue() + 1);
+            }
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, slot++, supply);
+        }
+
+        java.util.function.IntConsumer runTicks = ticks -> {
+            for (int t = 0; t < ticks; t++) {
+                com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, "SMART_FACTORY", cfg, state);
+            }
+        };
+        java.util.function.Supplier<Integer> motors = () -> {
+            int count = 0;
+            for (var out0 : state.getListOrEmpty("out")) {
+                ItemStack outStack = com.slimefun.fabric.electric.Electric.decodeStack(
+                        (net.minecraft.nbt.CompoundTag) out0);
+                if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(outStack))) {
+                    count += outStack.getCount();
+                }
+            }
+            return count;
+        };
+
+        // without any seal the factory must not produce, however long it runs
+        state.put("in", inv.copy());
+        runTicks.accept(14);
+        helper.assertTrue(motors.get() == 0, "the factory must not craft a seal-gated target without a seal");
+        helper.assertTrue(state.getIntOr("progress", 0) == 0, "progress must not even start without the seal");
+
+        // a high-tier seal in a free input slot catalyzes the craft and is kept
+        int sealSlot = slot;
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, sealSlot, SlimefunItems.stack("HZ_SEAL_VOID"));
+        state.put("in", inv.copy());
+        runTicks.accept(14);
+        helper.assertTrue(motors.get() == 1, "exactly one motor should be produced, got " + motors.get());
+        ItemStack sealAfter = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(sealSlot));
+        helper.assertTrue("HZ_SEAL_VOID".equals(SlimefunItems.idOf(sealAfter))
+                && sealAfter.getCount() == 1, "the catalyst seal must not be consumed");
+        helper.succeed();
+    }
 
     // ---------------- post-Infinity tiers 1–3 ----------------
 
@@ -24175,6 +24514,36 @@ public final class SlimefunGameTest {
         helper.assertTrue(st.charge(machine) > 0,
                 "tier-1 Supreme generator should run on a tier-1 regulator");
         removeFromColumn(helper, reg, generator, machine);
+        helper.succeed();
+    }
+
+
+    /** Doc overclock rule: a tier-0 machine one network tier up runs at 2x
+     *  progress speed and pays 4x energy per worked tick. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTier1NetworkOverclocksTier0Machine(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T1");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T1");
+        String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        st.setCharge(cap, 512);
+        new com.slimefun.fabric.electric.MachineContainer(st, machine)
+                .setItem(0, new ItemStack(Blocks.IRON_ORE));
+        com.slimefun.fabric.electric.Electric.tick(server); // starts the smelt
+        for (int i = 0; i < 5; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+        }
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        boolean smelted = false;
+        for (int slot = 2; slot < 8; slot++) {
+            smelted |= container.getItem(slot).is(net.minecraft.world.item.Items.IRON_INGOT);
+        }
+        helper.assertTrue(smelted,
+                "one tier above should halve the furnace operation time");
+        helper.assertValueEqual(st.charge(machine), 248L,
+                "4x energy cost against the overclocked 4x buffer");
+        removeFromColumn(helper, reg, cap, machine);
         helper.succeed();
     }
 

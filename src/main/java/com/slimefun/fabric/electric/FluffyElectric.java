@@ -329,7 +329,13 @@ public final class FluffyElectric {
     }
 
     private static void consumeGrid(SlimefunStorage st, CompoundTag state, ItemStack[] grid) {
-        for (ItemStack item : grid) {
+        for (int i = 0; i < grid.length; i++) {
+            ItemStack item = grid[i];
+            // Horizons seals catalyze without being consumed — except in the
+            // altar's catalyst slot, where the previous seal is genuinely spent.
+            if (i != 4 && com.slimefun.fabric.crafting.Ingredient.isSeal(SlimefunItems.idOf(item))) {
+                continue;
+            }
             if (!item.isEmpty()) {
                 item.shrink(1);
             }
@@ -450,7 +456,8 @@ public final class FluffyElectric {
         }
         for (int i = 0; i < 9; i++) {
             var need = i < recipe.grid().length ? recipe.grid()[i] : null;
-            if (need != null && grid[i].getMaxStackSize() != 1 && grid[i].getCount() <= need.count()) {
+            if (need != null && !com.slimefun.fabric.crafting.Ingredient.isSeal(need.sfId())
+                    && grid[i].getMaxStackSize() != 1 && grid[i].getCount() <= need.count()) {
                 return false;
             }
         }
@@ -459,7 +466,9 @@ public final class FluffyElectric {
         }
         for (int i = 0; i < 9; i++) {
             var need = i < recipe.grid().length ? recipe.grid()[i] : null;
-            if (need != null && !grid[i].isEmpty()) {
+            // Horizons seals catalyze the craft without being consumed by it.
+            if (need != null && !grid[i].isEmpty()
+                    && !com.slimefun.fabric.crafting.Ingredient.isSeal(need.sfId())) {
                 grid[i].shrink(need.count());
             }
         }
@@ -477,8 +486,12 @@ public final class FluffyElectric {
             st.touchMachines();
         }
         ItemStack[] grid = slots(state, "in", 9);
-        for (ItemStack item : grid) {
-            if (item.isEmpty() || !once && item.getCount() == 1 && item.getMaxStackSize() != 1) {
+        for (int i = 0; i < grid.length; i++) {
+            ItemStack item = grid[i];
+            // ring seals are never consumed, so a lone one is enough — the
+            // keep-one-template rule only applies to ingredients the rite eats.
+            boolean ringSeal = i != 4 && com.slimefun.fabric.crafting.Ingredient.isSeal(SlimefunItems.idOf(item));
+            if (item.isEmpty() || !once && !ringSeal && item.getCount() == 1 && item.getMaxStackSize() != 1) {
                 return false;
             }
         }
@@ -556,6 +569,11 @@ public final class FluffyElectric {
                     break;
                 }
             }
+            // Horizons: seal-gated recipes need a high-enough seal present in the
+            // factory as a catalyst; it is never consumed.
+            if (consume != null && !factorySealsPresent(target, in)) {
+                consume = null;
+            }
         }
         CompoundTag staged = new CompoundTag();
         staged.put("out", state.getListOrEmpty("out").copy());
@@ -580,6 +598,27 @@ public final class FluffyElectric {
         state.putInt("progress", 0);
         save(st, state, "in", in);
         return false;
+    }
+
+    /** Every seal the target's recipe tree requires is present at an equal-or-higher tier. */
+    private static boolean factorySealsPresent(String target, ItemStack[] in) {
+        for (String required : MachineSpecials.smartSealsFor(target)) {
+            boolean found = false;
+            for (ItemStack stack : in) {
+                String id = SlimefunItems.idOf(stack);
+                if (com.slimefun.fabric.crafting.Ingredient.isSeal(id)
+                        && com.slimefun.fabric.crafting.Ingredient.sealTier(id) >= 0
+                        && com.slimefun.fabric.crafting.Ingredient.sealTier(id)
+                                >= com.slimefun.fabric.crafting.Ingredient.sealTier(required)) {
+                    found = true;
+                    break;
+                }
+            }
+            if (!found) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Slot to amount; every stack except coal keeps one template item behind. */

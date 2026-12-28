@@ -64,8 +64,7 @@
       { "in": "MAGNESIUM_INGOT", "cost": 750, "out": "MAGNESIUM_SINGULARITY" },
       { "in": "LEAD_INGOT", "cost": 750, "out": "LEAD_SINGULARITY" }
     ]
-  }
-,
+  },
   "HZ_UPLINK": {
     "name": "Dyson Swarm Uplink",
     "controller": "HZ_UPLINK_CONTROLLER",
