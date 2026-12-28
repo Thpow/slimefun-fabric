@@ -176,14 +176,14 @@ public final class StillPolishGameTest {
             helper.fail("ranks 12 and 13 must exist in still data");
             return;
         }
-        // consecrated tier-6 seat with an alms bowl beside it
+        // consecrated tier-7 Empty Seat with an alms bowl beside it
         BlockPos seat = helper.absolutePos(new BlockPos(2, 2, 2));
         BlockPos bowl = helper.absolutePos(new BlockPos(4, 2, 2));
         String seatKey = placePhysical(helper, storage, dim, 2, 2, 2, "STILL_STONE_SEAT");
         String bowlKey = placePhysical(helper, storage, dim, 4, 2, 2, "STILL_ALMS_BOWL");
         var seatState = storage.machineState(seatKey);
         seatState.putBoolean("consecrated", true);
-        seatState.putInt("tier", 6);
+        seatState.putInt("tier", 7);
         storage.stillUpdate(player.getUUID(), still -> {
             still.putInt("rank", 12);
             still.putLong("insight", StillData.rank(13).cost());
