@@ -300,14 +300,27 @@ public final class Rigs implements ModInitializer {
 
     @SuppressWarnings("unchecked")
     private static Display.ItemDisplay spawnPart(ServerLevel level, BlockPos pos, JsonObject part) {
-        var itemType = BuiltInRegistries.ITEM.getValue(Identifier.parse(part.get("item").getAsString()));
-        if (itemType == null) {
+        String partItem = part.get("item").getAsString();
+        ItemStack partStack = null;
+        if (partItem.startsWith("slimefun:")) {
+            // pack item_model id: a paper holder carries the model reference;
+            // without the pack the part renders as a small paper sheet
+            partStack = new ItemStack(net.minecraft.world.item.Items.PAPER);
+            partStack.set(net.minecraft.core.component.DataComponents.ITEM_MODEL,
+                    Identifier.parse(partItem));
+        } else {
+            var itemType = BuiltInRegistries.ITEM.getValue(Identifier.parse(partItem));
+            if (itemType != null) {
+                partStack = new ItemStack(itemType);
+            }
+        }
+        if (partStack == null) {
             return null;
         }
         EntityType<Display.ItemDisplay> type = (EntityType<Display.ItemDisplay>) (EntityType<?>)
                 BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("item_display"));
         Display.ItemDisplay display = new Display.ItemDisplay(type, level);
-        display.getSlot(0).set(new ItemStack(itemType));
+        display.getSlot(0).set(partStack);
         double[] offset = offset(part);
         display.snapTo(pos.getX() + 0.5 + offset[0], pos.getY() + offset[1], pos.getZ() + 0.5 + offset[2]);
         display.setNoGravity(true);

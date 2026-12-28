@@ -62,6 +62,7 @@ public final class DataLint {
         lintGeoResources();
         lintHorizonsFx();
         lintHorizonsRigs();
+        lintHorizonsMaterials();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
         }
@@ -873,6 +874,65 @@ public final class DataLint {
             }
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
+        }
+    }
+
+    /** Horizons materials.json (art direction 2.5): every icon assignment is a
+     *  real item whose base matches, form/tier/discipline stay in the art
+     *  vocabulary, and the item carries reserved-range custom model data. */
+    private static void lintHorizonsMaterials() {
+        java.util.Set<String> forms = java.util.Set.of(
+                "ingot", "dust", "shard", "crystal", "core", "cell", "plate", "circuit", "wire");
+        try {
+            JsonObject root;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/horizons/materials.json")) {
+                if (in == null) {
+                    return;
+                }
+                root = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            JsonObject modelData;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                modelData = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            var paletteDisciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+            for (var e : root.getAsJsonObject("items").entrySet()) {
+                String id = e.getKey();
+                var spec = e.getValue().getAsJsonObject();
+                if (!SlimefunData.items.has(id)) {
+                    error("materials/" + id, "horizons", "unknown item id");
+                    continue;
+                }
+                if (!forms.contains(spec.get("form").getAsString())) {
+                    error("materials/" + id, "horizons", "unknown form '" + spec.get("form").getAsString() + "'");
+                }
+                int tier = spec.get("tier").getAsInt();
+                if (tier < 0 || tier > 11) {
+                    error("materials/" + id, "horizons", "tier " + tier + " outside 0-11");
+                }
+                if (spec.has("discipline") && !paletteDisciplines.containsKey(spec.get("discipline").getAsString())) {
+                    error("materials/" + id, "horizons", "unknown discipline '" + spec.get("discipline").getAsString() + "'");
+                }
+                String realBase = SlimefunData.items.getAsJsonObject(id).get("base").getAsString().toLowerCase();
+                if (!realBase.equals(spec.get("base").getAsString())) {
+                    error("materials/" + id, "horizons",
+                            "base '" + spec.get("base").getAsString() + "' != item base '" + realBase + "'");
+                }
+                if (!modelData.has(id)) {
+                    error("materials/" + id, "horizons", "no custom model data entry in model_data.json");
+                } else {
+                    int cmd = modelData.get(id).getAsInt();
+                    if (cmd < 2400000 || cmd > 2409999) {
+                        error("materials/" + id, "horizons", "custom model data outside the SNH reserved range");
+                    }
+                }
+            }
+        } catch (RuntimeException | java.io.IOException ex) {
+            error("materials", "horizons", "could not validate materials.json: " + ex.getMessage());
         }
     }
 

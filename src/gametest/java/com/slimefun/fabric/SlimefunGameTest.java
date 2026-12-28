@@ -202,6 +202,28 @@ import net.minecraft.world.phys.Vec3;
 public final class SlimefunGameTest {
 
     @GameTest
+    public void rigShellRecordedOnPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        int x = 1;
+        for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER"}) {
+            String key = placePhysical(helper, st, dim, x, 3, id);
+            x += 2;
+            com.slimefun.fabric.horizons.Rigs.onPlaced(
+                    level, com.slimefun.fabric.electric.Electric.blockPos(key), id);
+            var state = st.machineState(key);
+            helper.assertTrue(state.contains(com.slimefun.fabric.horizons.Rigs.KEY),
+                    id + " must record its rig shell in machine state");
+            helper.assertTrue(state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("").contains("shell"),
+                    id + " rig record names a shell rig, got "
+                            + state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("<none>"));
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void guideSearchUsesPrivateSignInput(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {
