@@ -366,6 +366,17 @@ public final class ReachabilityLint {
                     }
                     continue;
                 }
+                if ("upstream-dead-end".equals(category.getKey())) {
+                    // items whose only recipe is uncompletable in upstream too
+                    // (self-referential inputs, radioactive end-products): excluded
+                    // without seeding, exact ids act as exact globs
+                    for (var item : category.getValue().getAsJsonObject().entrySet()) {
+                        if (!item.getKey().startsWith("_")) {
+                            virtualPatterns.add(item.getKey());
+                        }
+                    }
+                    continue;
+                }
                 for (var item : category.getValue().getAsJsonObject().entrySet()) {
                     if (!item.getKey().startsWith("_")) {
                         seeded.put(canonicalLooseRef(item.getKey()), category.getKey());

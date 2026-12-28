@@ -5048,6 +5048,592 @@
     null
    ],
    "out": "CT_SPACESUIT_OXYGEN_TANK"
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_MOTOR_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_SILICON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ENGINE_SHELL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_FUEL_TANK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_MAGIC_CLAY",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ENGINE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_MOTOR_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_MOTOR_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ANTENNA",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_CPU",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ANTENNA",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ANTENNA",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_CONTROL_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_CPU",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_FUEL_TANK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_GLASS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_STEEL_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_MIXED_ROCKET_FUEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ROCKET_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_CONTROL_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ELECTRIC_MOTOR_8",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
   }
  ],
  "researches": [
