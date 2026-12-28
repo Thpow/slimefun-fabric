@@ -26848,6 +26848,74 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Late-game onboarding: seals 7-9 (ORBIT, VOID, INFINITY) plus the post-Infinity
+     *  entry — the T1 casing and the Thornium Crucible controller. Same walk contract
+     *  as the mid-game seals, extended with infinity-workbench book resolution. */
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal7OrbitPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_ORBIT", "HZ_SEAL_MATTER");
+        assertGridCraftable(helper, "GF_ASSEMBLY_TABLE", "GF_ROCKET_TIER_ONE");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal8VoidPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_VOID", "HZ_SEAL_ORBIT");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "VOID_INGOT");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal9InfinityPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_INFINITY", "HZ_SEAL_VOID");
+        assertGridCraftable(helper, "SMELTERY", "INFINITE_INGOT");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsT1CasingEntryWalkable(GameTestHelper helper) {
+        walkItemChain(helper, "HZ_CASING_T1");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "HZ_CASING_T1");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsCrucibleEntryWalkable(GameTestHelper helper) {
+        walkItemChain(helper, "HZ_CRUCIBLE_CONTROLLER");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "HZ_CRUCIBLE_CONTROLLER");
+        // the megastructure definition itself must resolve: controller, casing and
+        // attunement seal are all real items — a typo here strands the whole tier
+        try (var in = SlimefunGameTest.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+            com.google.gson.JsonObject structures = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            com.google.gson.JsonObject crucible = structures.getAsJsonObject("HZ_CRUCIBLE");
+            helper.assertTrue(crucible != null, "HZ_CRUCIBLE structure must exist");
+            for (String field : new String[] {"controller", "casing"}) {
+                String id = crucible.get(field).getAsString();
+                helper.assertTrue(SlimefunItems.get(id) != null,
+                        "crucible " + field + " must be a real item: " + id);
+            }
+            for (com.google.gson.JsonElement seal : crucible.getAsJsonArray("attunement")) {
+                helper.assertTrue(SlimefunItems.get(seal.getAsString()) != null,
+                        "crucible attunement seal must be a real item: " + seal.getAsString());
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+        helper.succeed();
+    }
+
+    /** Walk the production closure of any craftable item — every sf ingredient must
+     *  resolve through real recipe/machine lookups or lint-proven mechanics. */
+    private static void walkItemChain(GameTestHelper helper, String sfId) {
+        ReachabilityLint.Report report = ReachabilityLint.analyze();
+        Set<String> visited = new HashSet<>();
+        List<String> deadEnds = new ArrayList<>();
+        walkMidGameIngredient(sfId, visited, deadEnds, 0, report);
+        helper.assertTrue(deadEnds.isEmpty(),
+                sfId + " chain dead ends (no recipe anywhere, lint-unproven): " + deadEnds);
+    }
+
     private static void walkMidGameSeal(GameTestHelper helper, String sealId, String prevSealId) {
         // ---- behavioral: the seal matches at the Ancient Altar through the real
         // rotated-ring call, and the ladder holds: the catalyst is the previous seal ----
@@ -26917,6 +26985,30 @@ public final class SlimefunGameTest {
                 if (in != null && in.sfId() != null) ids.add(in.sfId());
             }
             return ids;
+        }
+        // infinity workbench / assembly books key their recipes on the station item
+        if (SlimefunData.items != null) {
+            for (var item : SlimefunData.items.entrySet()) {
+                if (!item.getValue().isJsonObject()) continue;
+                com.google.gson.JsonObject def = item.getValue().getAsJsonObject();
+                for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                    if (!def.has(field) || !def.get(field).isJsonObject()) continue;
+                    com.google.gson.JsonObject book = def.getAsJsonObject(field);
+                    if (!book.has("key") || !book.has("recipes")) continue;
+                    com.google.gson.JsonObject recipes = book.getAsJsonObject("recipes");
+                    if (!recipes.has(sfId)) continue;
+                    com.google.gson.JsonObject key = book.getAsJsonObject("key");
+                    List<String> ids = new ArrayList<>();
+                    for (char ch : recipes.get(sfId).getAsString().toCharArray()) {
+                        var ref = key.get(String.valueOf(ch));
+                        if (ref != null && SlimefunItems.get(ref.getAsString()) != null
+                                && !ids.contains(ref.getAsString())) {
+                            ids.add(ref.getAsString());
+                        }
+                    }
+                    return ids;
+                }
+            }
         }
         if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
             for (var table : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
