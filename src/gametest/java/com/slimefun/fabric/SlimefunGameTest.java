@@ -26258,8 +26258,17 @@ public final class SlimefunGameTest {
         }
 
         buildHorizonsStructure(helper, st, dim, controller, "HZ_WORLD_ENGINE", false);
+        BlockPos inputBus = controller.offset(-2, -4, -1);
+        BlockPos outputBus = controller.offset(2, -4, 1);
+        placeHorizonsBlock(helper, st, dim, inputBus, "HZ_INPUT_BUS");
+        placeHorizonsBlock(helper, st, dim, outputBus, "HZ_OUTPUT_BUS");
+        String inputBusKey = Electric.posKey(dim, inputBus);
+        String outputBusKey = Electric.posKey(dim, outputBus);
+        var busInput = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(busInput, 0, SlimefunItems.stack("HZ_COSMIC_WEAVE"));
+        st.machineState(inputBusKey).put("in", busInput);
         helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
-                "complete World Engine should form");
+                "complete World Engine should form with bus casing substitutions");
         com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
                 InteractionHand.MAIN_HAND);
         helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
@@ -26267,6 +26276,7 @@ public final class SlimefunGameTest {
         for (int i = 0; i < seals.length; i++) {
             player.getInventory().setItem(10 + i, SlimefunItems.stack(seals[i]));
         }
+        player.getMainHandItem().setCount(1);
         com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
                 InteractionHand.MAIN_HAND);
         helper.assertTrue(player.getMainHandItem().isEmpty(),
@@ -26282,6 +26292,8 @@ public final class SlimefunGameTest {
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         String key = Electric.posKey(dim, controller);
+        helper.assertValueEqual(countMachineList(st, inputBusKey, "in", "HZ_COSMIC_WEAVE"), 0,
+                "the World Engine input bus must drain its cosmic weave into hz_buffer");
         helper.assertValueEqual(
                 com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller),
                 72_000, "the accepted offering should start the one-hour Genesis countdown");
@@ -26318,8 +26330,10 @@ public final class SlimefunGameTest {
                     .reduce("", (a, b) -> a + " " + b);
             helper.assertTrue(stillFormed,
                     "World Engine must still be formed immediately before reward accounting");
-            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                    "completion should drop one Genesis Seed (entities=" + entityDebug + ")");
+            helper.assertValueEqual(countMachineList(st, outputBusKey, "out", "HZ_GENESIS_SEED"), 1,
+                    "completion should insert one Genesis Seed into the output bus");
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 0,
+                    "a World Engine with an output bus must not drop its Genesis Seed (entities=" + entityDebug + ")");
             helper.assertValueEqual((int) droppedCount(level, controller, "HZ_CREATIVE_CAPACITOR"), 1,
                     "completion should award the one-time Creative Capacitor");
             helper.assertValueEqual((int) droppedCount(level, controller, "HZ_ATLAS_CROWN"), 1,

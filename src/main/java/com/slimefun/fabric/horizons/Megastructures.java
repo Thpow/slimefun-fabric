@@ -1173,7 +1173,7 @@ public final class Megastructures implements ModInitializer {
     private static void processRecipes(ServerLevel level, BlockPos pos, Structure s,
             CompoundTag state, SlimefunStorage st, int parallels, Scan scan) {
         if (WORLD_ENGINE.equals(s.key())) {
-            processWorldEngineRecipes(level, pos, s, state, st);
+            processWorldEngineRecipes(level, pos, s, state, st, scan);
             return;
         }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
@@ -1306,11 +1306,13 @@ public final class Megastructures implements ModInitializer {
      *  the Genesis ceremony. While formed, the network must supply the 8 G J/t
      *  ceremony draw or the countdown pauses (see Electric.tickNet). */
     private static void processWorldEngineRecipes(ServerLevel level, BlockPos pos, Structure s,
-            CompoundTag state, SlimefunStorage st) {
+            CompoundTag state, SlimefunStorage st, Scan scan) {
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        state.put("hz_buffer", buffer);
+        drainInputBuses(level, s, st, scan.inputBuses, buffer);
         if (state.getIntOr("hz_ceremony_remaining", 0) > 0) {
             return;
         }
-        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         for (Recipe r : s.recipes()) {
             int stored = buffer.getIntOr(r.input(), 0);
             if (stored < r.cost()) {
@@ -1442,6 +1444,20 @@ public final class Megastructures implements ModInitializer {
     private static void completeGenesisCeremony(ServerLevel level, BlockPos pos,
             CompoundTag state, SlimefunStorage st) {
         String machineKey = key(level, pos);
+        Structure structure = BY_CONTROLLER.get(WORLD_ENGINE);
+        Scan scan = structure == null ? null : scan(level, pos, structure);
+        boolean seedToBus = false;
+        if (scan != null && !scan.outputBuses.isEmpty()) {
+            ItemStack seed = SlimefunItems.stack("HZ_GENESIS_SEED");
+            if (!insertIntoOutputBuses(level, st, scan.outputBuses, seed)) {
+                // Genesis ignition is already in progress, so backpressure holds
+                // the final tick instead of spilling or voiding its recipe product.
+                state.putInt("hz_ceremony_remaining", 1);
+                st.touchMachines();
+                return;
+            }
+            seedToBus = true;
+        }
         state.remove("hz_ceremony_remaining");
         state.remove("hz_ceremony_total");
         state.remove("hz_ceremony_tick");
@@ -1454,7 +1470,9 @@ public final class Megastructures implements ModInitializer {
         if (bar != null) {
             bar.removeAllPlayers();
         }
-        dropPrestige(level, pos, "HZ_GENESIS_SEED");
+        if (!seedToBus) {
+            dropPrestige(level, pos, "HZ_GENESIS_SEED");
+        }
         if (!owner.isEmpty()) {
             try {
                 java.util.UUID uuid = java.util.UUID.fromString(owner);
