@@ -9,6 +9,7 @@ import com.slimefun.fabric.SlimefunStorage;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.crafting.Ingredient;
+import com.slimefun.fabric.crafting.Machines;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
 import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayDeque;
@@ -562,8 +563,9 @@ public final class GuideGui {
                 }
             }
             String type = recipe.type();
-            addDetailStack(player, cheat, itemId, c, actions, 10, SlimefunItems.get(type) != null
-                    ? SlimefunItems.stack(type) : namedVanilla(Items.CRAFTING_TABLE, type));
+            String stationId = recipeStationId(type);
+            addDetailStack(player, cheat, itemId, c, actions, 10, stationId != null
+                    ? SlimefunItems.stack(stationId) : namedVanilla(Items.CRAFTING_TABLE, type));
             if (recipes.size() > 1) {
                 c.setItem(31, navItem(Items.BOOK, "Recipe " + (recipeIdx + 1) + "/" + recipes.size()));
                 if (recipeIdx > 0) {
@@ -594,6 +596,8 @@ public final class GuideGui {
     private static void showDisplayRecipes(ServerPlayer player, boolean cheat, Recipe entry,
             SimpleContainer c, Map<Integer, Runnable> actions) {
         String itemId = entry.itemId();
+        Machines.MachineDef machine = Machines.get(multiblockName(itemId));
+        String recipeType = machine != null ? machine.recipeType() : itemId;
         Set<DisplayRecipe> recipes = new LinkedHashSet<>();
         Set<DisplayRecipe> electricBaseRecipes = new LinkedHashSet<>();
         for (Electric.MRecipe recipe : Electric.recipesFor(itemId)) {
@@ -602,14 +606,14 @@ public final class GuideGui {
                 electricBaseRecipes.add(new DisplayRecipe(recipe.in(), List.of(recipe.out().getFirst()), 100));
             }
         }
-        for (SlimefunRecipes.SingleRecipe recipe : SlimefunRecipes.singleRecipes(itemId)) {
+        for (SlimefunRecipes.SingleRecipe recipe : SlimefunRecipes.singleRecipes(recipeType)) {
             DisplayRecipe pair = new DisplayRecipe(List.of(recipe.in()), List.of(recipe.out()), 100);
             if (!electricBaseRecipes.contains(pair)) {
                 recipes.add(pair);
             }
         }
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.allGrid()) {
-            if (itemId.equals(recipe.type())) {
+            if (itemId.equals(recipe.type()) || recipeType.equals(recipe.type())) {
                 List<Ingredient> inputs = new ArrayList<>();
                 for (Ingredient ingredient : recipe.grid()) {
                     if (ingredient != null) {
@@ -819,6 +823,12 @@ public final class GuideGui {
     /** machines.json multiblock structure for an item id (ENHANCED_CRAFTING_TABLE
      * -> EnhancedCraftingTable), or null when the item is not a multiblock. */
     private static JsonObject multiblockStructure(String itemId) {
+        com.google.gson.JsonElement e = SlimefunData.machines.get(multiblockName(itemId));
+        return e != null && e.isJsonObject() && e.getAsJsonObject().has("grid")
+                ? e.getAsJsonObject() : null;
+    }
+
+    private static String multiblockName(String itemId) {
         StringBuilder sb = new StringBuilder();
         for (String part : itemId.split("_")) {
             if (part.isEmpty()) {
@@ -827,9 +837,23 @@ public final class GuideGui {
             sb.append(Character.toUpperCase(part.charAt(0)))
                     .append(part.substring(1).toLowerCase(java.util.Locale.ROOT));
         }
-        com.google.gson.JsonElement e = SlimefunData.machines.get(sb.toString());
-        return e != null && e.isJsonObject() && e.getAsJsonObject().has("grid")
-                ? e.getAsJsonObject() : null;
+        return sb.toString();
+    }
+
+    private static String recipeStationId(String type) {
+        if (SlimefunItems.get(type) != null) {
+            return type;
+        }
+        for (Machines.MachineDef machine : Machines.all()) {
+            if (type.equals(machine.recipeType())) {
+                String id = machine.name().replaceAll("([a-z0-9])([A-Z])", "$1_$2")
+                        .toUpperCase(java.util.Locale.ROOT);
+                if (SlimefunItems.get(id) != null) {
+                    return id;
+                }
+            }
+        }
+        return null;
     }
 
     /** LockedItemGroup: every researched item of the parent group unlocked. */

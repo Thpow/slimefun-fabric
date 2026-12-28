@@ -448,6 +448,24 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void guideLinksRefinedSmelteryByItsRegisteredRecipeType(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "REFINED_SMELTERY");
+        var screen = guideScreen(helper, player);
+        helper.assertTrue(screen.getItem(36).is(Items.IRON_INGOT), "refined smeltery lists its iron ingot input");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(45)), "REFINED_IRON", "matching refined iron output");
+        clickGuideSlot(helper, player, 45);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(10)), "REFINED_SMELTERY",
+                "the inverse recipe type resolves to the refined smeltery station item");
+        clickGuideSlot(helper, player, 10);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "REFINED_SMELTERY",
+                "clicking the station opens its detail");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @GameTest
     public void guideShowsFullMachineQuantityAboveStackLimit(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
