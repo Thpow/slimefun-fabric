@@ -1101,7 +1101,8 @@ public final class PacingReport {
                 }
                 Aggregate aggregate = aggregate(input.ref(), graph, memo, new HashSet<>());
                 parts.add(displayRef(input.ref()) + (input.count() > 1 ? "x" + input.count() : "")
-                        + "=" + format(aggregate.resource()));
+                        + "=" + format(graph.cost(input.ref()).resource())
+                        + "/" + format(aggregate.resource()));
             }
             return String.join(", ", parts);
         }
