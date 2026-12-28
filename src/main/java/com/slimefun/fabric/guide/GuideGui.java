@@ -674,6 +674,10 @@ public final class GuideGui {
             for (Ingredient ingredient : ingredients) {
                 details.add(guideLore(ingredient.count() + "× ", ChatFormatting.GRAY).append(ingredient.display()));
             }
+        } else if (ingredients.getFirst().count() > stack.getMaxStackSize()) {
+            Ingredient ingredient = ingredients.getFirst();
+            details.add(guideLore(label + ": " + ingredient.count() + "× ", ChatFormatting.GRAY)
+                    .append(ingredient.display()));
         }
         if (chance < 100) {
             details.add(guideLore("Success chance: " + chance + "%", ChatFormatting.GRAY));

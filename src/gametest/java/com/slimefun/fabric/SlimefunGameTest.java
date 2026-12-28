@@ -447,6 +447,21 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest
+    public void guideShowsFullMachineQuantityAboveStackLimit(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "SUPREME_ELECTRIC_CORE_I");
+        var input = guideScreen(helper, player).getItem(36);
+        helper.assertTrue(input.is(Items.COBBLESTONE) && input.getCount() == input.getMaxStackSize(),
+                "the 192-cobblestone recipe uses a stack capped to the client limit");
+        helper.assertTrue(input.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                .anyMatch(line -> line.getString().startsWith("Required inputs: 192× ")),
+                "the tooltip shows the full recipe quantity");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
     private static void openGuideDetail(GameTestHelper helper, ServerPlayer player, String id) {
         GuideGui.openSearch(player, id, 0, false);
         clickGuideSlot(helper, player, stack -> id.equals(SlimefunItems.idOf(stack)), id + " search result");
