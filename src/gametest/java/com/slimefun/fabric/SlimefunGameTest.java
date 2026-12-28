@@ -1774,8 +1774,8 @@ public final class SlimefunGameTest {
         Electric.tickMachine(storage, level, key, "ELECTRIC_SMELTERY", Electric.machine("ELECTRIC_SMELTERY"));
         helper.assertTrue(state.getIntOr("active", -1) == starsteelIndex,
                 "starsteel job should start at its current recipe index");
-        helper.assertTrue(!state.getStringOr("recipe_fingerprint", "").isEmpty(),
-                "started jobs must record their recipe identity");
+        helper.assertTrue(!state.getListOrEmpty("job_outputs").isEmpty(),
+                "started jobs must snapshot their original outputs");
 
         state.putInt("active", 0);
         state.putInt("progress", recipe.seconds() * 2 - 1);
