@@ -1411,7 +1411,7 @@ public final class GalactifunSpace {
                     total += tier * 2;
                     continue;
                 }
-                int charge = storage.charge(key);
+                long charge = storage.charge(key);
                 if (charge >= perTickEnergy) {
                     storage.setCharge(key, charge - perTickEnergy);
                     state.putLong("gf_prot_paid", now);
@@ -1458,7 +1458,7 @@ public final class GalactifunSpace {
             var state = storage.machineState(key);
             long now = server.getTickCount();
             if (state.getLongOr("gf_prot_paid", -1L) == now) return true;
-            int charge = storage.charge(key);
+            long charge = storage.charge(key);
             if (charge >= 64) {
                 storage.setCharge(key, charge - 64);
                 state.putLong("gf_prot_paid", now);

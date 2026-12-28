@@ -81,11 +81,11 @@ public final class ComputerGui {
     }
 
     /** Energy gauge pane for the bottom strip: green filled or dark empty. */
-    public static ItemStack energyCell(boolean filled, int pct, int charge, int capacity) {
+    public static ItemStack energyCell(boolean filled, int pct, long charge, long capacity) {
         ItemStack pane = new ItemStack(filled
                 ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray());
         pane.set(DataComponents.CUSTOM_NAME, Component.literal(
-                "§e⚡ " + pct + "% §7(" + charge + " / " + capacity + " J)"));
+                "§e⚡ " + pct + "% §7(" + EnergyFormat.format(charge) + " / " + EnergyFormat.format(capacity) + " J)"));
         return pane;
     }
 

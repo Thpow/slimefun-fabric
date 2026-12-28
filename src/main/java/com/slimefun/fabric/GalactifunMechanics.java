@@ -333,7 +333,7 @@ public final class GalactifunMechanics implements ModInitializer {
                     if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
                 var state = storage.machineState(key);
                 if (!state.getBooleanOr("ff_active", false)) continue;
-                int charge = storage.charge(key);
+                long charge = storage.charge(key);
                 if (charge < 64) {
                     String[] p = key.split(";");
                     var lvl = server.getLevel(net.minecraft.resources.ResourceKey.create(

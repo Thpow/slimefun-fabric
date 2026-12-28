@@ -33,7 +33,7 @@ public final class KitchenMechanics {
     }
 
     public static boolean charge(SlimefunStorage storage, String key, Electric.MachineCfg cfg) {
-        int stored = storage.charge(key);
+        long stored = storage.charge(key);
         if (stored + cfg.energy() > cfg.capacity()) return false;
         storage.setCharge(key, stored + cfg.energy());
         return true;
