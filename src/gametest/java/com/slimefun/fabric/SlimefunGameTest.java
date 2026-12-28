@@ -11542,6 +11542,138 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    private static BlockPos plantExoticCrop(GameTestHelper helper, String plantId) {
+        var level = helper.getLevel();
+        BlockPos root = helper.absolutePos(new BlockPos(2, 2, 1));
+        level.setBlockAndUpdate(root.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        level.removeBlock(root.above(), false);
+        SlimefunBlocks.recordPlacement(level, root, plantId, null);
+        return root;
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidAdvancedFarmerHarvestsRipeExoticPlant(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_2_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_EXOTIC_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos root = plantExoticCrop(helper, "COAL_PLANT");
+        BlockPos top = root.above();
+        helper.assertTrue(com.slimefun.fabric.ExoticGardenPlants.mature(level, root, "COAL_PLANT"),
+                "the double plant should ripen");
+        Androids.tick(storage, level.getServer(), key, id);
+        ItemStack result = androidSlot(state, "out");
+        helper.assertTrue("COAL_ESSENCE".equals(SlimefunItems.idOf(result)) && result.getCount() == 1,
+                "the ripe coal plant's produce must land in the android output");
+        helper.assertTrue(level.getBlockState(root).is(Blocks.OAK_SAPLING),
+                "a harvested plant resets to an oak sapling for regrowth");
+        helper.assertTrue("COAL_PLANT".equals(SlimefunBlocks.idAt(level, root)),
+                "the plant's block tracking must survive the harvest");
+        helper.assertTrue(SlimefunBlocks.idAt(level, top) == null && level.getBlockState(top).isAir(),
+                "the double plant's upper half must be cleaned up");
+        helper.assertTrue(!storage.machineState(com.slimefun.fabric.ExoticGardenPlants.plantKey(level, root))
+                        .getBooleanOr("ripe", false),
+                "the reset plant must no longer be ripe");
+        helper.assertTrue(level.getEntities(net.minecraft.world.level.entity.EntityTypeTest
+                        .forClass(net.minecraft.world.entity.item.ItemEntity.class),
+                new net.minecraft.world.phys.AABB(root).inflate(2), e -> true).isEmpty(),
+                "an android harvest must not drop items on the ground");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidOrdinaryFarmerDoesNotExoticHarvest(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_FARMER";
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        for (String script : new String[] {"START-FARM_FORWARD-REPEAT", "START-FARM_EXOTIC_FORWARD-REPEAT"}) {
+            String key = placeParityAndroid(helper, id, script, 10);
+            var state = storage.machineState(key);
+            BlockPos root = plantExoticCrop(helper, "COAL_PLANT");
+            helper.assertTrue(com.slimefun.fabric.ExoticGardenPlants.mature(level, root, "COAL_PLANT"),
+                    "the plant should ripen");
+            Androids.tick(storage, level.getServer(), key, id);
+            helper.assertTrue(androidSlot(state, "out").isEmpty()
+                            && storage.machineState(com.slimefun.fabric.ExoticGardenPlants.plantKey(level, root))
+                            .getBooleanOr("ripe", false),
+                    "an ordinary farmer must never harvest exotic plants (" + script + ")");
+            com.slimefun.fabric.ExoticGardenPlants.removeTrackedPlantBlock(level, root);
+            if ("COAL_PLANT".equals(SlimefunBlocks.idAt(level, root.above()))) {
+                com.slimefun.fabric.ExoticGardenPlants.removeTrackedPlantBlock(level, root.above());
+            }
+        }
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidAdvancedFarmerIgnoresUnripeExoticPlant(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_2_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_EXOTIC_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos root = plantExoticCrop(helper, "COAL_PLANT");
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(androidSlot(state, "out").isEmpty()
+                        && level.getBlockState(root).is(Blocks.OAK_SAPLING)
+                        && "COAL_PLANT".equals(SlimefunBlocks.idAt(level, root)),
+                "an unripe exotic plant must be left untouched");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidAdvancedFarmerNeedsOutputSpaceForExoticHarvest(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_2_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_EXOTIC_FORWARD-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        BlockPos root = plantExoticCrop(helper, "COAL_PLANT");
+        BlockPos top = root.above();
+        helper.assertTrue(com.slimefun.fabric.ExoticGardenPlants.mature(level, root, "COAL_PLANT"),
+                "the plant should ripen");
+        var full = new ItemStack(Items.COBBLESTONE, 64);
+        setAndroidSlots(state, "out", full, full, full, full, full, full);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue(level.getBlockState(root).is(Blocks.OAK_LEAVES)
+                        && level.getBlockState(top).is(Blocks.PLAYER_HEAD)
+                        && storage.machineState(com.slimefun.fabric.ExoticGardenPlants.plantKey(level, root))
+                        .getBooleanOr("ripe", false),
+                "a full output must leave the ripe plant completely untouched");
+        helper.assertTrue(SlimefunItems.idOf(androidSlot(state, "out")) == null,
+                "no produce may be collected when it does not fit");
+        state.remove("out");
+        state.putInt("index", 0);
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue("COAL_ESSENCE".equals(SlimefunItems.idOf(androidSlot(state, "out")))
+                        && level.getBlockState(root).is(Blocks.OAK_SAPLING),
+                "the same plant must harvest once the output has room");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void androidAdvancedFarmerHarvestsSingleHeightBush(GameTestHelper helper) {
+        String id = "PROGRAMMABLE_ANDROID_2_FARMER";
+        String key = placeParityAndroid(helper, id, "START-FARM_EXOTIC_DOWN-REPEAT", 10);
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        var state = storage.machineState(key);
+        // FARM_EXOTIC_DOWN targets below the android; place a strawberry bush there.
+        BlockPos root = helper.absolutePos(new BlockPos(1, 1, 1));
+        level.setBlockAndUpdate(root.below(), Blocks.DIRT.defaultBlockState());
+        level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
+        SlimefunBlocks.recordPlacement(level, root, "STRAWBERRY_BUSH", null);
+        helper.assertTrue(com.slimefun.fabric.ExoticGardenPlants.mature(level, root, "STRAWBERRY_BUSH"),
+                "the bush should ripen");
+        Androids.tick(storage, level.getServer(), key, id);
+        helper.assertTrue("STRAWBERRY".equals(SlimefunItems.idOf(androidSlot(state, "out")))
+                        && level.getBlockState(root).is(Blocks.OAK_SAPLING),
+                "a ripe single-height bush below the android must harvest into the output");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 20)
     public void androidFishermanUsesWaterBelowAndOwnLootTable(GameTestHelper helper) {
         String id = "PROGRAMMABLE_ANDROID_3_FISHERMAN";
