@@ -30,20 +30,28 @@ def _load_json(repo, rel):
         return json.load(f)
 
 
+def _out_id(recipe):
+    out = recipe.get("out")
+    if isinstance(out, str):
+        return out
+    if isinstance(out, dict):
+        return out.get("sf") or out.get("item")
+    return None
+
+
 def item_groups(repo):
     """item id -> recipe group, first recipe that outputs the item wins."""
     groups = {}
     recipes = _load_json(repo, "src/main/resources/slimefun/recipes.json")
     for recipe in recipes:
-        out = recipe.get("out")
+        out = _out_id(recipe)
         if out and out not in groups:
             groups[out] = recipe.get("group")
-    addons_dir = os.path.join(repo, "src/main/resources/slimefun/addons")
     index = _load_json(repo, "src/main/resources/slimefun/addons/index.json")
     for addon in index:
         data = _load_json(repo, "src/main/resources/slimefun/addons/%s.json" % addon)
         for recipe in data.get("recipes", []):
-            out = recipe.get("out")
+            out = _out_id(recipe)
             if out and out not in groups:
                 groups[out] = recipe.get("group")
     return groups
@@ -63,6 +71,36 @@ def chapter_tables(repo):
 def extra_carrier_ids(items_map):
     return sorted(mid for mid, data in items_map.items()
                   if mid.startswith("SNH_CASING_T") and data.get("base") == "NOTE_BLOCK")
+
+
+# Port of ComputerGui.familyFor: what the machine functionally IS. Mapped onto
+# the SNH disciplines per the art direction table (forge replaces furnace,
+# route replaces crafter, arcana replaces magic, grid replaces energy).
+FUNCTIONAL = [
+    (("FURNACE", "SMELT", "OVEN", "FORGE", "KILN", "HEATER", "FREEZER", "FOUNDRY",
+      "CRUCIBLE", "DRIER", "COMPOSTER", "FABRICATOR", "BREWER", "PRESS", "INGOT_FACTORY"),
+     ("forge", "thermal")),
+    (("ENCHANT", "MAGIC", "ALTAR", "RITUAL", "SPELL", "ARCANE", "INFUSER", "WAND",
+      "STAVE", "BINDER", "QUIRP", "OSCILLATOR"),
+     ("arcana", "arcane")),
+    (("GENERATOR", "SOLAR", "REACTOR", "CAPACITOR", "BATTERY", "TURBINE", "POWER",
+      "ENERGY", "CHARGING", "TRANSMITTER", "PUMP"),
+     ("grid", "power")),
+    (("CRAFT", "ASSEMBL", "CONSTRUCT", "WORKBENCH", "BUILDER", "GEO_MINER",
+      "COLLECTOR", "GROWTH", "PAN", "WASHER"),
+     ("route", "logistics")),
+    (("GRIND", "CRUSH", "MILL", "PULVER", "PRESS", "COMPACT", "EXTRACT", "QUARRY",
+      "MINER", "DRILL", "SAW", "PRESS", "ANVIL"),
+     ("works", "industry")),
+]
+
+
+def functional_look(machine_id):
+    upper = machine_id.upper()
+    for needles, look in FUNCTIONAL:
+        if any(needle in upper for needle in needles):
+            return look
+    return None, None
 
 
 def resolve_all(vis, machine_ids, repo):
@@ -89,8 +127,9 @@ def resolve_all(vis, machine_ids, repo):
                 look["tier"] = chapter_tier.get(chapter, vis["defaultTier"])
             else:
                 look["tier"] = vis["defaultTier"]
+        func_disc, func_family = functional_look(mid)
         if "discipline" not in look:
-            look["discipline"] = chapter_disc.get(chapter) if chapter else None
+            look["discipline"] = func_disc or (chapter_disc.get(chapter) if chapter else None)
         if mid in casings.get("ids", []):
             look["tier"] = int(mid.rsplit("_T", 1)[1])
             look["family"] = casings.get("family", "horizon")

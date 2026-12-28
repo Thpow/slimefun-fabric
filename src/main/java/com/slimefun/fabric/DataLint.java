@@ -50,6 +50,9 @@ public final class DataLint {
         }
         lintCrystamae();
         lintGeoResources();
+        for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
+            error("visual", "horizons", issue);
+        }
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;

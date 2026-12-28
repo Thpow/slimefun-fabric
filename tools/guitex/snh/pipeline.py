@@ -48,10 +48,25 @@ def write_legacy_casings(out, machine_ids):
 
 
 def write_reskin_casings(out, machine_ids, resolved):
-    from . import vendor_casings
+    write_casing = None
+    # Prefer a live sibling checkout of the pack repo (canonical casings.py);
+    # fall back to the vendored copy.
+    sibling = os.path.join(os.path.dirname(REPO), "slimefun-fabric-resourcepack")
+    candidate = os.path.join(sibling, "tools/casings.py")
+    if os.path.exists(candidate):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("snh_live_casings", candidate)
+        live = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(live)
+        write_casing = live.write_casing
+        print("casings: using live sibling checkout at", candidate)
+    else:
+        from . import vendor_casings
+        write_casing = vendor_casings.write_casing
+        print("casings: using vendored copy")
     for mid in machine_ids:
         look = resolved[mid]
-        vendor_casings.write_casing(out, mid, look["family"], look["tier"] + 1)
+        write_casing(out, mid, look["family"], look["tier"] + 1)
 
 
 def write_pips(out):
@@ -64,12 +79,10 @@ def write_pips(out):
         glow = palette.TIERS[tier]["glow"]
         dots = tier % 4 + 1
         bars = tier // 4
-        for i in range(dots):
-            d.point((i * 2, 0), fill=glow)
-            if i * 2 + 1 < 7 and dots > 1:
-                pass
         for b in range(bars):
             d.line((0, 2 - b, 6, 2 - b), fill=palette.shade(glow, -60))
+        for i in range(dots):
+            d.point((i * 2, 0), fill=glow)
         img.save(out + "/assets/slimefun/textures/gui/pip_t%d.png" % tier)
 
 
@@ -91,6 +104,7 @@ def main():
         machine_ids = sorted(set(machine_ids) | set(extra))
 
     carrier_map = carriers.allocate(machine_ids)
+    carriers.write_carriers_java(carrier_map, REPO)
 
     if vis is None:
         write_legacy_casings(OUT, machine_ids)
@@ -105,6 +119,8 @@ def main():
         with open(REPO + "/src/main/resources/slimefun/horizons/palette.json", "w") as f:
             json.dump(visual.palette_json(), f, indent=1)
         with open(OUT + "/visual_resolved.json", "w") as f:
+            json.dump(resolved, f, indent=1)
+        with open(REPO + "/src/main/resources/slimefun/horizons/visual_resolved.json", "w") as f:
             json.dump(resolved, f, indent=1)
 
     with open(OUT + "/carrier_map.json", "w") as f:

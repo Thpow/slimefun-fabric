@@ -314,5 +314,53 @@
  "WITHER_ASSEMBLER": [
   "banjo",
   5
+ ],
+ "SNH_CASING_T0": [
+  "pling",
+  5
+ ],
+ "SNH_CASING_T1": [
+  "harp",
+  6
+ ],
+ "SNH_CASING_T10": [
+  "basedrum",
+  6
+ ],
+ "SNH_CASING_T11": [
+  "snare",
+  6
+ ],
+ "SNH_CASING_T2": [
+  "hat",
+  6
+ ],
+ "SNH_CASING_T3": [
+  "bass",
+  6
+ ],
+ "SNH_CASING_T4": [
+  "flute",
+  6
+ ],
+ "SNH_CASING_T5": [
+  "bell",
+  6
+ ],
+ "SNH_CASING_T6": [
+  "guitar",
+  6
+ ],
+ "SNH_CASING_T7": [
+  "chime",
+  6
+ ],
+ "SNH_CASING_T8": [
+  "xylophone",
+  6
+ ],
+ "SNH_CASING_T9": [
+  "iron_xylophone",
+  6
  ]
 }
