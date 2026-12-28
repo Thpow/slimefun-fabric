@@ -1054,7 +1054,7 @@ public final class Megastructures implements ModInitializer {
                 frontier += ", void mass " + state.getIntOr("hz_void_mass", 0);
             }
             if (WORLD_ENGINE.equals(s.key())) {
-                retryBlockedGenesisCompletion(level, pos, state, st, scan);
+                retryBlockedGenesisCompletion(level, pos, state, st);
             }
             int remaining = state.getIntOr("hz_ceremony_remaining", 0);
             boolean ceremonyActive = WORLD_ENGINE.equals(s.key()) && remaining > 0;
@@ -1336,17 +1336,14 @@ public final class Megastructures implements ModInitializer {
      *  ceremony is already active state, and a full bus must not become a
      *  permanent power sink if later attunement data is missing. */
     private static void retryBlockedGenesisCompletion(ServerLevel level, BlockPos pos,
-            CompoundTag state, SlimefunStorage st, Scan scan) {
+            CompoundTag state, SlimefunStorage st) {
         if (!state.getBooleanOr("hz_ceremony_output_blocked", false)) {
             return;
         }
-        if (scan.outputBuses.isEmpty()) {
-            // Replacing the bus with an ordinary casing restores hatch-free
-            // behavior, so the final ceremony tick may complete as a drop.
-            state.remove("hz_ceremony_output_blocked");
-            st.touchMachines();
-            return;
-        }
+        // Replacing the bus with an ordinary casing restores hatch-free drop
+        // behavior. Complete immediately in either case: the final 8 G J pulse
+        // was already consumed to reach this tick, so merely clearing the flag
+        // would make the network pay that same pulse a second time.
         completeGenesisCeremony(level, pos, state, st);
     }
 

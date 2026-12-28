@@ -26891,6 +26891,34 @@ public final class SlimefunGameTest {
                 "validation should retry and complete once output bus space exists");
         helper.assertValueEqual(countMachineList(st, outputKey, "out", "HZ_GENESIS_SEED"), 1,
                 "the retried completion should insert the Genesis Seed into the output bus");
+
+        // Replacing the blocked bus with casing completes the already-paid final
+        // tick as a hatch-free drop; it must not clear the flag and buy the same
+        // tick with a second 8G J pulse.
+        var fullAgain = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < 9; slot++) {
+            Electric.writeSlot(fullAgain, slot, SlimefunItems.stack("HZ_GENESIS_SEED", 64));
+        }
+        st.machineState(outputKey).put("out", fullAgain);
+        st.machineState(controllerKey).putInt("hz_ceremony_remaining", 1);
+        st.machineState(controllerKey).putInt("hz_ceremony_total", 72_000);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(capKey), 4_000_000_000L,
+                "the second attempted final tick may draw its one ceremony pulse");
+        com.slimefun.fabric.horizons.Megastructures.tickGenesisCeremoniesForTest(server);
+        helper.assertTrue(st.machineState(controllerKey)
+                        .getBooleanOr("hz_ceremony_output_blocked", false),
+                "the second final tick should be output-blocked");
+        st.clearMachineState(outputKey);
+        placeHorizonsBlock(helper, st, dim, outputBus, "HZ_CASING_T7");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller), 0,
+                "replacing the bus with casing should complete the pending final tick as a drop");
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                "the hatch-free completed final tick should drop one Genesis Seed");
+        helper.assertValueEqual(st.charge(capKey), 4_000_000_000L,
+                "completing the already-paid final tick must not draw a second pulse");
         helper.succeed();
     }
 
