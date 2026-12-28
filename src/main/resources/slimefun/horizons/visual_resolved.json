@@ -444,6 +444,106 @@
   "discipline": "grid",
   "family": "power"
  },
+ "STILL_MANDALA_TILE_1": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_2": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_3": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_4": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_5": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_6": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_7": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_MANDALA_TILE_8": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_PILLAR": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_ROOF_TILE": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_ROOF_TILE_BLUE": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_ROOF_TILE_GOLD": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_ROOF_TILE_GREEN": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_ROOF_TILE_RED": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_SAND_COURT": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_SAND_COURT_LINES_1": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_SAND_COURT_LINES_2": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_SAND_COURT_LINES_3": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_SAND_COURT_LINES_4": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
+ "STILL_TEA_TABLE": {
+  "tier": 2,
+  "discipline": null,
+  "family": "industry"
+ },
  "VANILLA_AUTO_CRAFTER": {
   "tier": 3,
   "discipline": "route",

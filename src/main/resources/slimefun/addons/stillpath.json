@@ -1,7 +1,7 @@
 {
  "id": "stillpath",
  "name": "The Still Path",
- "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-2: rank-up is a chosen offering set consumed from the inventory at the path menu (the alms-bowl ritual arrives in slice 4); rank abilities (Listen, raking) are not yet implemented, only the rank 1-2 passives; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; STILL_SAND_COURT uses a note-block carrier per owner decision; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.",
+ "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); rank abilities Listen/raking are not yet implemented, only the rank passives plus the practices themselves; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.",
  "items": {
   "STILL_CUSHION": {
    "base": "MOSS_CARPET",
@@ -159,7 +159,11 @@
    "group": "still_offerings"
   },
   "STILL_CEREMONIAL_TEA": {
-   "base": "POTION",
+   "base": "HONEY_BOTTLE",
+   "effects": [
+    {"effect": "regeneration", "duration": 600, "level": 1},
+    {"effect": "speed", "duration": 1200, "level": 1}
+   ],
    "name": {
     "text": "Ceremonial Tea",
     "color": 43690

@@ -337,6 +337,71 @@
           "speed": 0.05
         }
       ]
+    },
+    "still_renunciation": {
+      "duration": 30,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "column",
+          "particle": "dust_color_transition",
+          "count": 6,
+          "r": 0.3,
+          "h": 2.0,
+          "y": 0.4
+        },
+        {
+          "at": 10,
+          "shape": "helix",
+          "particle": "soul",
+          "count": 10,
+          "r": 0.5,
+          "h": 1.8,
+          "y": 0.4
+        },
+        {
+          "at": 20,
+          "shape": "burst",
+          "particle": "end_rod",
+          "count": 12,
+          "y": 2.2,
+          "spread": 0.2,
+          "speed": 0.02
+        },
+        {
+          "at": 20,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.8
+        }
+      ]
+    },
+    "still_rank_up": {
+      "duration": 20,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 16,
+          "r": 1.2,
+          "y": 0.2
+        },
+        {
+          "at": 5,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 16,
+          "r": 0.8,
+          "y": 1.0
+        },
+        {
+          "at": 5,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.9,
+          "pitch": 1.0
+        }
+      ]
     }
   }
 }

@@ -75,14 +75,14 @@ public final class ExoticGardenPlants implements ModInitializer {
                     || player.isShiftKeyDown() || player.getItemInHand(hand).is(Items.BONE_MEAL)) {
                 return InteractionResult.PASS;
             }
-            return harvest(serverLevel, hit.getBlockPos())
+            return harvest(serverLevel, hit.getBlockPos(), player)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
             if (!(level instanceof ServerLevel serverLevel)) {
                 return true;
             }
-            if (harvest(serverLevel, pos)) {
+            if (harvest(serverLevel, pos, player)) {
                 return false;
             }
             String id = SlimefunBlocks.idAt(level, pos);
@@ -192,6 +192,11 @@ public final class ExoticGardenPlants implements ModInitializer {
     }
 
     private static boolean harvest(ServerLevel level, BlockPos clicked) {
+        return harvest(level, clicked, null);
+    }
+
+    private static boolean harvest(ServerLevel level, BlockPos clicked,
+            net.minecraft.world.entity.player.Player player) {
         String id = SlimefunBlocks.idAt(level, clicked);
         Crop crop = id == null ? null : CROPS.get(id);
         if (crop == null) {
@@ -221,7 +226,12 @@ public final class ExoticGardenPlants implements ModInitializer {
         } else {
             removeTrackedPlantBlock(level, root);
         }
-        Block.popResource(level, clicked, SlimefunItems.stack(crop.produce(), crop.count()));
+        String produce = crop.produce();
+        if ("TEA_LEAF".equals(produce) && player != null
+                && "STILL_SHEARS".equals(SlimefunItems.idOf(player.getMainHandItem()))) {
+            produce = "STILL_HANDPICKED_LEAF";
+        }
+        Block.popResource(level, clicked, SlimefunItems.stack(produce, crop.count()));
         return true;
     }
 
@@ -234,12 +244,12 @@ public final class ExoticGardenPlants implements ModInitializer {
         level.removeBlock(pos, false);
     }
 
-    static String plantKey(ServerLevel level, BlockPos pos) {
+    public static String plantKey(ServerLevel level, BlockPos pos) {
         return "plant:" + level.dimension().identifier() + ";"
                 + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
     }
 
-    private static CompoundTag plantState(ServerLevel level, BlockPos pos) {
+    public static CompoundTag plantState(ServerLevel level, BlockPos pos) {
         return SlimefunStorage.get(level.getServer()).machineState(plantKey(level, pos));
     }
 }

@@ -2,10 +2,10 @@ package com.slimefun.fabric.still;
 
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
-import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.SlimefunStorage;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.fabricmc.api.ModInitializer;
@@ -27,32 +27,84 @@ import net.minecraft.world.level.Level;
  * payout path and the per-player boss bar. Nothing here accrues with time —
  * Insight is granted only when a practice completes.
  *
+ * <p>Practice starters are contextual (design 4.3): the cushion starts
+ * {@code breath}, a stone lantern starts {@code walk}, raking a sand court
+ * block with {@code STILL_RAKE} starts {@code rake}, the tea table starts
+ * {@code tea}. While a session is live, related clicks route into it.
+ *
  * Wiring (reported to the integrator, per AGENTS.md rule 5): one line in
  * {@code SlimefunMod.onInitialize}: {@code new com.slimefun.fabric.still.StillPath().onInitialize();}
  */
 public final class StillPath implements ModInitializer {
 
-    /** Live sittings; a restart ends them with no payout, which is the safe direction. */
+    /** Live sessions; a restart ends them with no payout, which is the safe direction. */
     public static final Map<UUID, Session> SESSIONS = new HashMap<>();
+
+    /** A practice in progress: world-aware tick logic with its own prompt state. */
+    public interface Practice {
+        boolean finished();
+        double progress();
+        double quality();
+        void tick(ServerPlayer player, Session session);
+        String title();
+    }
+
+    /** Adapter keeping the pure-logic breath ring behind the practice interface. */
+    private static final class BreathPractice implements Practice {
+        private final StillPractice.Breath breath;
+
+        BreathPractice(StillPractice.Breath breath) {
+            this.breath = breath;
+        }
+
+        @Override
+        public boolean finished() {
+            return breath.finished();
+        }
+
+        @Override
+        public double progress() {
+            return breath.progress();
+        }
+
+        @Override
+        public double quality() {
+            return breath.quality();
+        }
+
+        @Override
+        public void tick(ServerPlayer player, Session session) {
+            breath.advance(player.isShiftKeyDown());
+        }
+
+        @Override
+        public String title() {
+            return "Sitting";
+        }
+    }
 
     public static final class Session {
         public final UUID playerId;
         public final String practiceId;
         public final String dim;
         public final BlockPos seat;
+        /** non-null for breath sittings (the GameTest drives the ring through it) */
         public final StillPractice.Breath breath;
+        public final Practice logic;
         public final ServerBossEvent bar;
         public boolean lastSneak;
         public int idleTicks;
         public long seed;
+        public BlockPos lastPos;
 
         Session(UUID playerId, String practiceId, String dim, BlockPos seat,
-                StillPractice.Breath breath, ServerBossEvent bar) {
+                StillPractice.Breath breath, Practice logic, ServerBossEvent bar) {
             this.playerId = playerId;
             this.practiceId = practiceId;
             this.dim = dim;
             this.seat = seat;
             this.breath = breath;
+            this.logic = logic;
             this.bar = bar;
         }
     }
@@ -72,6 +124,7 @@ public final class StillPath implements ModInitializer {
         }
         initialized = true;
         StillData.load();
+        StillSiddhi.registerEvents();
 
         UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide()) {
@@ -80,18 +133,88 @@ public final class StillPath implements ModInitializer {
             if (SlimefunBlocks.bypassesInteraction(player, hand)) {
                 return InteractionResult.PASS;
             }
-            String id = SlimefunBlocks.idAt(level, hit.getBlockPos());
+            if (!(player instanceof ServerPlayer sp)) {
+                return InteractionResult.PASS;
+            }
+            BlockPos pos = hit.getBlockPos();
+            String id = SlimefunBlocks.idAt(level, pos);
+
+            // clicks inside a live session route into it first
+            Session active = SESSIONS.get(sp.getUUID());
+            if (active != null && id != null) {
+                if (active.logic instanceof StillRake rake && "STILL_SAND_COURT".equals(id)) {
+                    String held = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if ("STILL_RAKE".equals(held) && rake.onRakeClick(sp, pos)) {
+                        active.idleTicks = 0;
+                        return InteractionResult.SUCCESS;
+                    }
+                }
+                if (active.logic instanceof StillTea tea && "STILL_TEA_TABLE".equals(id)) {
+                    if (tea.onTableUse(sp, player.getItemInHand(hand))) {
+                        active.idleTicks = 0;
+                        return InteractionResult.SUCCESS;
+                    }
+                }
+            }
+
             if (id == null) {
                 return InteractionResult.PASS;
             }
-            if ("STILL_CUSHION".equals(id) && player instanceof ServerPlayer sp) {
-                trySit(sp, hit.getBlockPos());
-                return InteractionResult.SUCCESS;
+            switch (id) {
+                case "STILL_CUSHION" -> {
+                    // the cushion is the tier-1 core: a survey scroll surveys, anything else sits
+                    if ("STILL_SURVEY_SCROLL".equals(SlimefunItems.idOf(player.getItemInHand(hand)))) {
+                        StillHarmony.surveyOnUse(sp, pos, id);
+                    } else {
+                        trySit(sp, pos);
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+                case "STILL_STONE_LANTERN" -> {
+                    tryWalk(sp, pos);
+                    return InteractionResult.SUCCESS;
+                }
+                case "STILL_SAND_COURT" -> {
+                    String held = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if ("STILL_RAKE".equals(held)) {
+                        tryRake(sp, pos);
+                        return InteractionResult.SUCCESS;
+                    }
+                    return InteractionResult.PASS;
+                }
+                case "STILL_TEA_TABLE" -> {
+                    tryTea(sp, pos);
+                    return InteractionResult.SUCCESS;
+                }
+                case "STILL_ALMS_BOWL" -> {
+                    var heldStack = player.getItemInHand(hand);
+                    if (heldStack.isEmpty()) {
+                        StillRituals.insertOffering(sp, pos, heldStack); // reports contents only
+                    } else if (SlimefunItems.idOf(heldStack) != null
+                            && "STILL_SURVEY_SCROLL".equals(SlimefunItems.idOf(heldStack))) {
+                        StillHarmony.surveyOnUse(sp, pos, id);
+                    } else {
+                        StillRituals.insertOffering(sp, pos, heldStack);
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+                case "STILL_BELL_BRONZE", "STILL_BELL_SILVER", "STILL_BELL_VOID" -> {
+                    // survey scroll on a sanctuary core runs the harmony survey;
+                    // anything else opens the vow menu
+                    var held = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if ("STILL_SURVEY_SCROLL".equals(held)) {
+                        StillHarmony.surveyOnUse(sp, pos, id);
+                    } else {
+                        StillMenu.openVows(sp);
+                    }
+                    return InteractionResult.SUCCESS;
+                }
+                default -> {
+                }
             }
-            // survey scroll on a sanctuary core runs the harmony survey
             var held = SlimefunItems.idOf(player.getItemInHand(hand));
-            if ("STILL_SURVEY_SCROLL".equals(held) && player instanceof ServerPlayer sp2) {
-                StillHarmony.surveyOnUse(sp2, hit.getBlockPos(), id);
+            if ("STILL_SURVEY_SCROLL".equals(held)) {
+                StillHarmony.surveyOnUse(sp, pos, id);
                 return InteractionResult.SUCCESS;
             }
             return InteractionResult.PASS;
@@ -120,54 +243,148 @@ public final class StillPath implements ModInitializer {
         return (int) (level.getOverworldClockTime() / 24000L);
     }
 
-    /** Right-clicking a cushion begins a sitting. Returns true when a session started. */
-    public static boolean trySit(ServerPlayer player, BlockPos cushion) {
+    /** Shared session start: rank gate, budget rollover, disturbance guard, vows check. */
+    private static Session begin(ServerPlayer player, String practiceId, BlockPos anchor,
+            Practice logic, StillPractice.Breath breath) {
         if (SESSIONS.containsKey(player.getUUID())) {
             player.sendSystemMessage(Component.literal("§7You are already practising."), true);
-            return false;
+            return null;
         }
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get(practiceId);
+        if (def == null) {
+            return null;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        int rank = storage.still(player.getUUID()).getIntOr("rank", 0);
+        if (rank < def.unlockRank()) {
+            player.sendSystemMessage(Component.literal("§8This practice asks for rank "
+                    + def.unlockRank() + " first."), true);
+            return null;
+        }
+        if (logic == null) {
+            return null; // practice refused its own preconditions (lanterns, court, ...)
+        }
+        storage.stillUpdate(player.getUUID(),
+                still -> StillBudget.rollover(still, dayOf(player.level())));
+        if (player.level() instanceof ServerLevel sl) {
+            String key = StillSanctuary.keyOf(sl.dimension().identifier().toString(), anchor);
+            StillHarmony.checkDisturbed(sl, anchor, key, storage);
+        }
+        StillVows.checkAtPracticeStart(player, storage);
+        ServerBossEvent bar = new ServerBossEvent(
+                java.util.UUID.randomUUID(),
+                Component.literal(logic.title()), BossEvent.BossBarColor.WHITE,
+                BossEvent.BossBarOverlay.PROGRESS);
+        bar.addPlayer(player);
+        Session session = new Session(player.getUUID(), practiceId,
+                player.level().dimension().identifier().toString(), anchor.immutable(),
+                breath, logic, bar);
+        session.lastSneak = player.isShiftKeyDown();
+        session.lastPos = player.blockPosition();
+        SESSIONS.put(player.getUUID(), session);
+        return session;
+    }
+
+    /** Rolling response-time listener shared by every practice. */
+    private static StillPractice.Breath.Listener statsListener(ServerPlayer player,
+            SlimefunStorage storage) {
+        return new StillPractice.Breath.Listener() {
+            @Override
+            public void onResponse(double millis, boolean correct) {
+                storage.stillUpdate(player.getUUID(),
+                        still -> StillBudget.recordResponse(still, millis, correct));
+            }
+
+            @Override
+            public void onPhase(boolean swelling, int phaseTicks) {
+            }
+        };
+    }
+
+    /** Right-clicking a cushion begins a sitting. Returns true when a session started. */
+    public static boolean trySit(ServerPlayer player, BlockPos cushion) {
         StillData.load();
         StillData.PracticeDef def = StillData.practices.get("breath");
         if (def == null) {
             return false;
         }
         SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
-        storage.stillUpdate(player.getUUID(),
-                still -> StillBudget.rollover(still, dayOf(player.level())));
-        // staleness guard: a disturbed sanctuary drops to the harmony floor
-        if (player.level() instanceof ServerLevel sl) {
-            String key = StillSanctuary.keyOf(sl.dimension().identifier().toString(), cushion);
-            StillHarmony.checkDisturbed(sl, cushion, key, storage);
-        }
         long seed = player.level().getRandom().nextLong();
-        Session[] box = new Session[1];
-        ServerBossEvent bar = new ServerBossEvent(
-                java.util.UUID.randomUUID(),
-                Component.literal("Sitting"), BossEvent.BossBarColor.WHITE,
-                BossEvent.BossBarOverlay.PROGRESS);
-        bar.addPlayer(player);
         StillPractice.Breath breath = new StillPractice.Breath(seed, def.lengthTicks(),
-                new StillPractice.Breath.Listener() {
-                    @Override
-                    public void onResponse(double millis, boolean correct) {
-                        storage.stillUpdate(player.getUUID(),
-                                still -> StillBudget.recordResponse(still, millis, correct));
-                    }
-
-                    @Override
-                    public void onPhase(boolean swelling, int phaseTicks) {
-                    }
-                });
-        Session session = new Session(player.getUUID(), "breath",
-                player.level().dimension().identifier().toString(), cushion.immutable(), breath, bar);
-        session.lastSneak = player.isShiftKeyDown();
-        box[0] = session;
-        SESSIONS.put(player.getUUID(), session);
-        player.sendSystemMessage(Component.literal("§8The ring swells. Breathe with it."), true);
-        return true;
+                statsListener(player, storage));
+        Session session = begin(player, "breath", cushion, new BreathPractice(breath), breath);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8The ring swells. Breathe with it."), true);
+        }
+        return session != null;
     }
 
-    /** One server tick of every active sitting. Public so GameTests can drive the
+    /** Right-clicking a stone lantern begins the walking meditation. */
+    public static boolean tryWalk(ServerPlayer player, BlockPos lantern) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("walk");
+        if (def == null || !(player.level() instanceof ServerLevel sl)) {
+            return false;
+        }
+        List<BlockPos> lanterns = StillWalk.lanternsNear(sl, lantern, 16);
+        if (lanterns.size() < StillWalk.MIN_LANTERNS) {
+            player.sendSystemMessage(Component.literal("§8The walk needs at least "
+                    + StillWalk.MIN_LANTERNS + " stone lanterns in the garden."), true);
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        long seed = player.level().getRandom().nextLong();
+        StillWalk walk = new StillWalk(lanterns, seed, def.lengthTicks(),
+                statsListener(player, storage));
+        Session session = begin(player, "walk", lantern, walk, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8The first lantern glows. Walk to it."), true);
+        }
+        return session != null;
+    }
+
+    /** Raking a court block with the garden rake begins the raking practice. */
+    public static boolean tryRake(ServerPlayer player, BlockPos court) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("rake");
+        if (def == null || !(player.level() instanceof ServerLevel sl)) {
+            return false;
+        }
+        List<BlockPos> blocks = StillRake.courtNear(sl, court, 8);
+        if (blocks.size() < 4) {
+            player.sendSystemMessage(Component.literal("§8The court is too small to rake."), true);
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        long seed = player.level().getRandom().nextLong();
+        StillRake rake = new StillRake(blocks, sl.dimension().identifier().toString(),
+                seed, def.lengthTicks(), statsListener(player, storage));
+        Session session = begin(player, "rake", court, rake, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8Lines appear in the sand. Follow them."), true);
+        }
+        return session != null;
+    }
+
+    /** Right-clicking the tea table begins the ceremony. */
+    public static boolean tryTea(ServerPlayer player, BlockPos table) {
+        StillData.load();
+        StillData.PracticeDef def = StillData.practices.get("tea");
+        if (def == null) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        long seed = player.level().getRandom().nextLong();
+        StillTea tea = new StillTea(table, seed, def.lengthTicks(), statsListener(player, storage));
+        Session session = begin(player, "tea", table, tea, null);
+        if (session != null) {
+            player.sendSystemMessage(Component.literal("§8The table is set. Place the leaf."), true);
+        }
+        return session != null;
+    }
+
+    /** One server tick of every active session. Public so GameTests can drive the
      *  real payout path without waiting real minutes. */
     public static void tickSessions(net.minecraft.server.MinecraftServer server) {
         Iterator<Map.Entry<UUID, Session>> it = SESSIONS.entrySet().iterator();
@@ -180,31 +397,36 @@ public final class StillPath implements ModInitializer {
                 it.remove();
                 continue;
             }
+            // the leash is garden-scale for court practices, tight for the cushion
+            double leashSqr = "breath".equals(session.practiceId) ? 9 : 400;
             if (!player.level().dimension().identifier().toString().equals(session.dim)
-                    || player.blockPosition().distSqr(session.seat) > 9) {
-                endSession(player, session, it, "§8The sitting is broken.");
+                    || player.blockPosition().distSqr(session.seat) > leashSqr) {
+                endSession(player, session, it, "§8The practice is broken.");
                 continue;
             }
             boolean sneak = player.isShiftKeyDown();
-            if (sneak != session.lastSneak) {
+            BlockPos pos = player.blockPosition();
+            if (sneak != session.lastSneak || !pos.equals(session.lastPos)) {
                 session.idleTicks = 0;
                 session.lastSneak = sneak;
+                session.lastPos = pos;
             } else {
                 session.idleTicks++;
             }
             if (session.idleTicks > 400) {
-                endSession(player, session, it, "§8The mind wanders. The sitting ends.");
+                endSession(player, session, it, "§8The mind wanders. The practice ends.");
                 continue;
             }
-            session.breath.advance(sneak);
-            session.bar.setProgress((float) session.breath.progress());
-            double quality = session.breath.quality();
+            session.logic.tick(player, session);
+            session.bar.setProgress((float) session.logic.progress());
+            double quality = session.logic.quality();
             session.bar.setColor(quality >= 0.6 ? BossEvent.BossBarColor.YELLOW
                     : BossEvent.BossBarColor.WHITE);
-            if ((session.breath.tick() % 10) == 0 && player.level() instanceof ServerLevel sl) {
+            if (session.breath != null && (session.breath.tick() % 10) == 0
+                    && player.level() instanceof ServerLevel sl) {
                 ringFx(sl, session);
             }
-            if (session.breath.finished()) {
+            if (session.logic.finished()) {
                 completeSession(player, session, it);
             }
         }
@@ -244,7 +466,7 @@ public final class StillPath implements ModInitializer {
         if (def == null) {
             return;
         }
-        final double baseQuality = session.breath.quality();
+        final double baseQuality = session.logic.quality();
         storage.stillUpdate(player.getUUID(), still -> {
             StillBudget.rollover(still, dayOf(player.level()));
             double quality = baseQuality;
@@ -262,30 +484,35 @@ public final class StillPath implements ModInitializer {
                 still.putLong("insightTotal", still.getLongOr("insightTotal", 0) + rounded);
             }
             StillBudget.recordPractice(still, session.practiceId, def.base() * quality);
-            player.sendSystemMessage(Component.literal("§7The sitting ends. §f" + rounded
+            player.sendSystemMessage(Component.literal("§7The practice ends. §f" + rounded
                     + " Insight §7(quality " + (int) (quality * 100) + "%)"), true);
         });
+        // a completed sitting may resolve a renunciation waiting in the alms bowl
+        if ("breath".equals(session.practiceId)) {
+            StillRituals.tryRenunciation(player, session.seat);
+        }
     }
 
     /**
      * sanctuaryTier x harmony x clarity x vows x sangha. Without a consecrated seat
-     * in range the multiplier is a flat 1.0 (documented interpretation for slice 1).
+     * in range the multiplier is clarity x vows alone.
      */
     public static double multiplier(ServerPlayer player, net.minecraft.nbt.CompoundTag still,
             SlimefunStorage storage) {
         int rank = still.getIntOr("rank", 0);
         double clarity = 1.0 + StillData.clarityPerRank * rank;
+        double vows = StillVows.vowFactor(player, still, storage);
         String seatKey = still.getStringOr("seat", "");
         if (seatKey.isEmpty()) {
-            return clarity;
+            return clarity * vows;
         }
         BlockPos core = StillSanctuary.parseKey(seatKey, player.level().dimension().identifier().toString());
         if (core == null) {
-            return clarity;
+            return clarity * vows;
         }
         var state = storage.machineStateOrNull(seatKey);
         if (state == null || !state.getBooleanOr("consecrated", false)) {
-            return clarity;
+            return clarity * vows;
         }
         int tier = state.getIntOr("tier", 1);
         int score = StillHarmony.effectiveHarmony(state);
@@ -307,9 +534,9 @@ public final class StillPath implements ModInitializer {
         }
         sangha = Math.min(sangha, StillData.sanghaCap);
         if (player.blockPosition().distSqr(core) > 48.0 * 48.0) {
-            return clarity; // practising away from the seat: no sanctuary multiplier
+            return clarity * vows; // practising away from the seat: no sanctuary multiplier
         }
-        return StillData.tierMultiplier(tier) * harmony * clarity * (1.0 + sangha);
+        return StillData.tierMultiplier(tier) * harmony * clarity * vows * (1.0 + sangha);
     }
 
     /** Insight balance helpers for menu and tests. */
@@ -320,73 +547,4 @@ public final class StillPath implements ModInitializer {
     public static int rank(SlimefunStorage storage, UUID player) {
         return storage.still(player).getIntOr("rank", 0);
     }
-
-    /**
-     * Rank-up through the path menu: spends Insight and consumes the renunciation
-     * offering set from the inventory (owner decision 3 — a chosen set of comparable
-     * value). Returns null on success, or a player-facing reason.
-     */
-    public static String tryAscend(ServerPlayer player) {
-        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
-        var view = storage.still(player.getUUID());
-        int current = view.getIntOr("rank", 0);
-        StillData.RankDef next = StillData.rank(current + 1);
-        if (next == null) {
-            return "The path ends here for now.";
-        }
-        if (view.getLongOr("insight", 0) < next.cost()) {
-            return "Not enough Insight — " + next.cost() + " needed.";
-        }
-        // seat requirement: a consecrated sanctuary of the required tier
-        String seatKey = view.getStringOr("seat", "");
-        var state = seatKey.isEmpty() ? null : storage.machineStateOrNull(seatKey);
-        int seatTier = state != null && state.getBooleanOr("consecrated", false)
-                ? state.getIntOr("tier", 0) : 0;
-        if (seatTier < next.seat()) {
-            return "This rank needs a consecrated tier " + next.seat() + " sanctuary.";
-        }
-        for (StillData.RenounceItem cost : next.renunciation()) {
-            if (countInInventory(player, cost.sfId()) < cost.count()) {
-                var def = SlimefunItems.get(cost.sfId());
-                return "The offering is incomplete: " + cost.count() + "x "
-                        + (def != null ? def.name().getString() : cost.sfId()) + ".";
-            }
-        }
-        for (StillData.RenounceItem cost : next.renunciation()) {
-            removeFromInventory(player, cost.sfId(), cost.count());
-        }
-        storage.stillUpdate(player.getUUID(), still -> {
-            still.putLong("insight", still.getLongOr("insight", 0) - next.cost());
-            still.putInt("rank", current + 1);
-        });
-        player.sendSystemMessage(Component.literal("§6The offering is gone. §fYou are now "
-                + next.name() + "§6, rank " + next.rank() + "."));
-        return null;
-    }
-
-    private static int countInInventory(ServerPlayer player, String sfId) {
-        int count = 0;
-        var inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize(); i++) {
-            var stack = inv.getItem(i);
-            if (sfId.equals(SlimefunItems.idOf(stack))) {
-                count += stack.getCount();
-            }
-        }
-        return count;
-    }
-
-    private static void removeFromInventory(ServerPlayer player, String sfId, int count) {
-        var inv = player.getInventory();
-        for (int i = 0; i < inv.getContainerSize() && count > 0; i++) {
-            var stack = inv.getItem(i);
-            if (sfId.equals(SlimefunItems.idOf(stack))) {
-                int take = Math.min(stack.getCount(), count);
-                stack.shrink(take);
-                count -= take;
-                inv.setItem(i, stack);
-            }
-        }
-    }
-
 }
