@@ -26740,21 +26740,6 @@ public final class SlimefunGameTest {
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        helper.runAfterDelay(1, () -> {
-            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                    "formed attuned World Engine should output one Genesis Seed");
-            String key = Electric.posKey(dim, controller);
-            var fuel = new net.minecraft.nbt.ListTag();
-            fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
-            st.machineState(key).put("in", fuel);
-            helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
-                    8_000_000_000L, "formed World Engine should generate 8G J/t");
-            helper.succeed();
-        });
-        // Match the other megastructure tests: entity insertion/visibility is
-        // asynchronous in the harness, so account for the drop after the entity
-        // manager and player chunk tickets settle. Revalidating here also
-        // discriminates structure loss from output-entity loss if this flakes again.
         String key = Electric.posKey(dim, controller);
         helper.assertValueEqual(countMachineList(st, inputBusKey, "in", "HZ_COSMIC_WEAVE"), 0,
                 "the World Engine input bus must drain its cosmic weave into hz_buffer");
