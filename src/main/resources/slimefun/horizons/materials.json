@@ -294,6 +294,34 @@
    "tier": 11,
    "discipline": "dawn",
    "base": "golden_helmet"
+  },
+  "HZ_CONTINUUM_INGOT": {
+   "form": "ingot",
+   "material": "#5AE6B4",
+   "tier": 10,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_CAUSALITY_CORE": {
+   "form": "core",
+   "material": "#5A8CE6",
+   "tier": 10,
+   "discipline": "dawn",
+   "base": "echo_shard"
+  },
+  "HZ_HORIZONIUM_INGOT": {
+   "form": "ingot",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_AXIOM_CRYSTAL": {
+   "form": "crystal",
+   "material": "#E6E65A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "amethyst_shard"
   }
  }
 }
