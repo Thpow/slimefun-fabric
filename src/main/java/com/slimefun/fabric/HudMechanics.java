@@ -32,7 +32,8 @@ public class HudMechanics implements ModInitializer {
     private static int tick = 0;
     private static final Map<ServerPlayer, CachedLook> LOOKS = new WeakHashMap<>();
 
-    private record CachedLook(String dim, Vec3 eye, Vec3 look, double range, BlockPos hit) {
+    private record CachedLook(String dim, Vec3 eye, Vec3 look, double range, int playerTick,
+            BlockPos hit) {
     }
 
     @Override
@@ -66,10 +67,12 @@ public class HudMechanics implements ModInitializer {
         CachedLook cached = LOOKS.get(player);
         BlockPos pos;
         if (cached != null && cached.dim().equals(dim) && cached.eye().equals(eye)
-                && cached.look().equals(look) && cached.range() == range) {
+                && cached.look().equals(look) && cached.range() == range
+                && player.tickCount - cached.playerTick() < 50) {
             // most players — and every leaked finished-test player — do not move
             // or turn between HUD passes. The raycast is the expensive part;
-            // charge/progress below is re-read every pass so the HUD stays live.
+            // charge/progress below is re-read every pass so the HUD stays live;
+            // after fifty ticks the raycast is refreshed in case the world changed.
             if (cached.hit() == null) {
                 return;
             }
@@ -81,7 +84,7 @@ public class HudMechanics implements ModInitializer {
             pos = hit.getType() == HitResult.Type.BLOCK
                     ? ((net.minecraft.world.phys.BlockHitResult) hit).getBlockPos()
                     : null;
-            LOOKS.put(player, new CachedLook(dim, eye, look, range, pos));
+            LOOKS.put(player, new CachedLook(dim, eye, look, range, player.tickCount, pos));
             if (pos == null) {
                 return;
             }
