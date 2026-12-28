@@ -899,6 +899,9 @@ public final class DataLint {
             error(missing.getKey(), "horizons", "unreachable from vanilla items through recipes,"
                     + " machine recipes, GEO resources and drops");
         }
+        if (!report.exemptedByCategory().isEmpty()) {
+            SlimefunMod.LOGGER.info("DataLint reachability: exempted by category {}", report.exemptedByCategory());
+        }
         if (!report.unreachableCraftables().isEmpty()) {
             SlimefunMod.LOGGER.warn("DataLint reachability: {} unreachable craftable item(s): {}",
                     report.unreachableCraftables().size(), report.unreachableCraftables());

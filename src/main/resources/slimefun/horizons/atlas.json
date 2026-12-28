@@ -10,7 +10,7 @@
       "Workshop Fixtures": ["usefulItems", "fl_misc", "sound_muffler"],
       "Toolboxes": ["dyed_backpacks"],
       "Clay & Ceramics": ["ct_basics", "ct_makings"],
-      "Miniature Workshop": ["miniblocks_machines", "miniblocks_synthetic"],
+      "Miniature Workshop": ["miniblocks_machines"],
       "Architectural Models": ["miniblocks_blocks"],
       "Curios & Trophies": ["extra_heads", "ct_decorates", "lucky_blocks"],
       "Seasonal Crafts": ["christmas", "birthday", "easter", "valentinesDay", "halloween"],
@@ -90,7 +90,7 @@
     "icon": "wheat",
     "hint": "Breed crops and cultivate useful essences.",
     "shelves": {
-      "Propagation": ["cultivation_tools", "cultivation_crafting"],
+      "Propagation": ["cultivation_tools"],
       "Greenhouses": ["cultivation_machines"],
       "Wild Seeds": ["exotic_plants"],
       "Crossbreeding": ["cultivation_plants"],

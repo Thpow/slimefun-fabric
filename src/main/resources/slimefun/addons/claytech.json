@@ -970,6 +970,7 @@
   },
   "CT_CLAY_COFFEE": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Clay Coffee",
     "color": 16777045
@@ -1001,6 +1002,7 @@
   },
   "CT_LEMON_POWDER_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Lemon Juice",
     "color": 16777045
@@ -1032,6 +1034,7 @@
   },
   "CT_TEA_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Tea",
     "color": 16777045
@@ -1063,6 +1066,7 @@
   },
   "CT_LEMON_TEA_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Lemon Tea",
     "color": 16777045

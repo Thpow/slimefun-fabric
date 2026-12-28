@@ -32,7 +32,7 @@ public final class ReachabilityLint {
     private record Edge(String type, List<String> inputs, List<String> outputs, boolean craftable) {}
 
     public record Report(Set<String> reachable, Set<String> unreachableCraftables,
-            Map<String, String> missingTargets) {
+            Map<String, String> missingTargets, Map<String, Integer> exemptedByCategory) {
         public boolean reachableItem(String id) {
             return reachable.contains(canonicalLooseRef(id));
         }
@@ -53,10 +53,32 @@ public final class ReachabilityLint {
         addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
         addGeoResources(edges, suppressedGeoItems);
+        addChemistryDecay(edges);
 
         Set<String> reachable = new LinkedHashSet<>();
         for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
             reachable.add("mc:" + id);
+        }
+
+        // acquisition leaves: items produced by mechanics the item-flow graph
+        // cannot model (capturing mobs, kill drops, generator-oscillator output,
+        // collector machines, breeding interactions). Seeding them lets the
+        // recipes that consume them cascade; the leaf list is explicit in
+        // horizons/reachability_leaves.json with a reason per item.
+        Map<String, Integer> exemptedByCategory = new LinkedHashMap<>();
+        Leaves leaves = loadLeaves();
+        for (var entry : leaves.seeded().entrySet()) {
+            reachable.add(entry.getKey());
+            exemptedByCategory.merge(entry.getValue(), 1, Integer::sum);
+        }
+        // filled soul jars are filled by the capture mechanic — every jar that
+        // exists in the catalog is a capture-mechanic leaf
+        if (SlimefunData.items != null) {
+            for (String id : SlimefunData.items.keySet()) {
+                if (id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
+                    reachable.add(canonicalLooseRef(id));
+                }
+            }
         }
 
         Map<String, List<Edge>> waiting = new LinkedHashMap<>();
@@ -94,7 +116,8 @@ public final class ReachabilityLint {
                 continue;
             }
             for (String output : edge.outputs()) {
-                if (output.startsWith("sf:") && !reachable.contains(output)) {
+                if (output.startsWith("sf:") && !reachable.contains(output)
+                        && !leaves.isVirtual(output.substring(3))) {
                     unreachableCraftables.add(output.substring(3));
                 }
             }
@@ -107,7 +130,8 @@ public final class ReachabilityLint {
                 missingTargets.put(target, canonical);
             }
         }
-        return new Report(Set.copyOf(reachable), Set.copyOf(unreachableCraftables), missingTargets);
+        return new Report(Set.copyOf(reachable), Set.copyOf(unreachableCraftables), missingTargets,
+                Map.copyOf(exemptedByCategory));
     }
 
     public static List<String> targets() {
@@ -290,6 +314,103 @@ public final class ReachabilityLint {
                     edges.add(new Edge(field, inputs, List.of(output), true));
                 }
             }
+        }
+    }
+
+    /** Leaves from horizons/reachability_leaves.json: seeded acquisition items
+     *  per category, plus virtual items that never enter an inventory. */
+    private record Leaves(Map<String, String> seeded, List<String> virtualPatterns) {
+        boolean isVirtual(String sfId) {
+            for (String pattern : virtualPatterns) {
+                if (globMatches(pattern, sfId)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
+    private static boolean globMatches(String pattern, String value) {
+        StringBuilder regex = new StringBuilder();
+        for (char c : pattern.toCharArray()) {
+            if (c == '*') {
+                regex.append(".*");
+            } else {
+                regex.append(java.util.regex.Pattern.quote(String.valueOf(c)));
+            }
+        }
+        return value.matches(regex.toString());
+    }
+
+    private static Leaves loadLeaves() {
+        Map<String, String> seeded = new LinkedHashMap<>();
+        List<String> virtualPatterns = new ArrayList<>();
+        try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/horizons/reachability_leaves.json")) {
+            if (in == null) {
+                return new Leaves(seeded, virtualPatterns);
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (var category : root.entrySet()) {
+                if (category.getKey().startsWith("_") || !category.getValue().isJsonObject()) {
+                    continue;
+                }
+                if ("virtual".equals(category.getKey())) {
+                    // virtual items never enter an inventory: excluded from the
+                    // report without being seeded, so they cannot falsely cascade
+                    if (category.getValue().getAsJsonObject().has("_patterns")) {
+                        for (JsonElement pattern
+                                : category.getValue().getAsJsonObject().getAsJsonArray("_patterns")) {
+                            virtualPatterns.add(pattern.getAsString());
+                        }
+                    }
+                    continue;
+                }
+                for (var item : category.getValue().getAsJsonObject().entrySet()) {
+                    if (!item.getKey().startsWith("_")) {
+                        seeded.put(canonicalLooseRef(item.getKey()), category.getKey());
+                    }
+                }
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Reachability lint could not read reachability_leaves.json", e);
+        }
+        return new Leaves(seeded, virtualPatterns);
+    }
+
+    /** SlimeChem RTGs convert one radioactive isotope into its data-driven decay
+     *  product; RTG_2 also captures the decay particles. Mirrors the pacing
+     *  report's chemistry edges so decay products are not false positives. */
+    private static void addChemistryDecay(List<Edge> edges) {
+        try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/addons/slimechem.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!root.has("chemistry") || !root.getAsJsonObject("chemistry").has("isotopes")) {
+                return;
+            }
+            for (var entry : root.getAsJsonObject("chemistry").getAsJsonObject("isotopes").entrySet()) {
+                JsonObject isotope = entry.getValue().getAsJsonObject();
+                if (!isotope.has("product")) {
+                    continue;
+                }
+                List<String> outputs = new ArrayList<>();
+                outputs.add(canonicalLooseRef(isotope.get("product").getAsString()));
+                if (isotope.has("particles")) {
+                    for (JsonElement particle : isotope.getAsJsonArray("particles")) {
+                        String ref = "sf:" + particle.getAsJsonObject().get("sf").getAsString();
+                        if (!outputs.contains(ref)) {
+                            outputs.add(ref);
+                        }
+                    }
+                }
+                edges.add(new Edge("rtg-decay",
+                        List.of(canonicalLooseRef(entry.getKey())), List.copyOf(outputs), true));
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Reachability lint could not read SlimeChem decay data", e);
         }
     }
 
