@@ -25292,6 +25292,41 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Shift-click merging into a nonempty input bus stack must persist the
+     *  merged count in machine state rather than voiding the player items. */
+    @GameTest(maxTicks = 50)
+    public void megastructureInputBusShiftClickMergePersists(GameTestHelper helper) {
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos bus = helper.absolutePos(new BlockPos(2, 2, 2));
+        placeHorizonsBlock(helper, st, dim, bus, "HZ_INPUT_BUS");
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, bus);
+        var inv = new net.minecraft.nbt.ListTag();
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, SlimefunItems.stack("ISOTOPE_HELIUM_3", 3));
+        st.machineState(key).put("in", inv);
+
+        var player = survivalPlayerInLevel(helper);
+        player.getInventory().setItem(0, SlimefunItems.stack("ISOTOPE_HELIUM_3", 5));
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "Input Bus");
+        var menu = player.containerMenu;
+        int playerSlot = -1;
+        for (int i = 54; i < menu.slots.size(); i++) {
+            if ("ISOTOPE_HELIUM_3".equals(SlimefunItems.idOf(menu.getSlot(i).getItem()))) {
+                playerSlot = i;
+                break;
+            }
+        }
+        helper.assertTrue(playerSlot >= 0, "the helium stack should be visible in the player inventory");
+        menu.quickMoveStack(player, playerSlot);
+        helper.assertValueEqual(countMachineList(st, key, "in", "ISOTOPE_HELIUM_3"), 8,
+                "shift-click must merge all five helium into the existing bus stack");
+        helper.assertTrue(player.getInventory().getItem(0).isEmpty(),
+                "merged helium must be removed from the player inventory");
+        player.closeContainer();
+        helper.succeed();
+    }
+
     /** A full output bus pauses processing without consuming inputs or dropping
      *  products; the ground-drop fallback is only for hatch-free structures. */
     @GameTest(maxTicks = 90)

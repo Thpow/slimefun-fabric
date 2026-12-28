@@ -265,16 +265,18 @@ public final class MachineMenu extends AbstractContainerMenu {
                 return ItemStack.EMPTY;
             }
         } else {
-            boolean moved = false;
-            for (int input : layout.inputs()) {
-                if (moveItemStackTo(stack, input, input + 1, false)) {
-                    moved = true;
-                    break;
-                }
-            }
-            if (!moved) {
+            if (layout.inputs().length == 0
+                    || !(slots.getFirst().container instanceof MachineContainer machine)) {
                 return ItemStack.EMPTY;
             }
+            int before = stack.getCount();
+            ItemStack remaining = Electric.insertIntoMachineList(machine.state(), "in",
+                    stack.copy(), layout.inputs().length);
+            int moved = before - remaining.getCount();
+            if (moved <= 0) {
+                return ItemStack.EMPTY;
+            }
+            stack.shrink(moved);
         }
         if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
