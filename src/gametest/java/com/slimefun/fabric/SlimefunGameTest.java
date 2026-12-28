@@ -22481,6 +22481,11 @@ public final class SlimefunGameTest {
 
             BlockPos first = base.offset(-3, 0, 0);
             spawned.snapTo(first.getX() + 0.5, first.getY(), first.getZ() + 0.5);
+            // parallel tests can leave a freshly spawned blaze inside its brief
+            // post-damage invulnerability window; the behavior under test is the
+            // killing blow/drop suppression, not whether random combat collateral
+            // happened to start that window
+            clearInvulnerability(spawned);
             spawned.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
             check(spawned.isDeadOrDying(), "spawner blaze must die");
             check(relicDropsNear(nether, first, relic) == 0, "spawner mob must not drop");
@@ -22490,6 +22495,7 @@ public final class SlimefunGameTest {
                     net.minecraft.world.entity.EntityTypes.BLAZE, nether);
             natural.snapTo(second.getX() + 0.5, second.getY(), second.getZ() + 0.5);
             nether.addFreshEntity(natural);
+            clearInvulnerability(natural);
             natural.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
             check(relicDropsNear(nether, second, relic) == 1, "natural mob must drop");
             natural.discard();
