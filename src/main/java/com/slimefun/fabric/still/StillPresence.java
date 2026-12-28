@@ -124,6 +124,16 @@ public final class StillPresence {
         var type = ((net.minecraft.world.entity.Entity) projectile).getType();
         var copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
         if (copy != null) {
+            // clone the original's NBT so a thrown trident keeps its item,
+            // enchantments and name — the default instance carries nothing
+            var nbt = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                    net.minecraft.util.ProblemReporter.DISCARDING,
+                    ((net.minecraft.world.entity.Entity) projectile).registryAccess());
+            ((net.minecraft.world.entity.Entity) projectile).saveWithoutId(nbt);
+            var tag = nbt.buildResult();
+            tag.remove("UUID");
+            copy.load(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, copy.registryAccess(), tag));
             copy.snapTo(((net.minecraft.world.entity.Entity) projectile).getX(),
                     ((net.minecraft.world.entity.Entity) projectile).getY(),
                     ((net.minecraft.world.entity.Entity) projectile).getZ());
