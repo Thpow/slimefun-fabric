@@ -245,6 +245,22 @@ public final class StillRituals {
             }
             state.remove("offerings");
             storage.touchMachines();
+            if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
+                // the final ascension is a ten-breath ceremony, not a moment:
+                // the offering and the Insight are spent now, the rank is
+                // granted only when the player stays with it to the end
+                storage.stillUpdate(player.getUUID(), still ->
+                        still.putLong("insight", still.getLongOr("insight", 0) - costInsight));
+                ceremonies.put(player.getUUID(), new Ceremony(
+                        player.tickCount + 200, seat.immutable(), bowl.immutable(), next));
+                if (player.level() instanceof ServerLevel sl) {
+                    FxTimeline.start(sl, Vec3.atCenterOf(seat), "still_ascension");
+                    FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
+                }
+                player.sendSystemMessage(Component.literal(
+                        "§6The offering rises. §fStay with it — ten breaths."));
+                return true;
+            }
             storage.stillUpdate(player.getUUID(), still -> {
                 still.putLong("insight", still.getLongOr("insight", 0) - costInsight);
                 still.putInt("rank", current + 1);
@@ -281,5 +297,52 @@ public final class StillRituals {
             return true;
         }
         return false;
+    }
+
+    private record Ceremony(int endTick, BlockPos seat, BlockPos bowl, StillData.RankDef next) {}
+
+    private static final Map<java.util.UUID, Ceremony> ceremonies = new HashMap<>();
+
+    /**
+     * Once-per-second driver for the final ascension ceremony. The rank is
+     * granted when the player is still near the seat at the end; stepping
+     * away abandons the ceremony — the offering is already spent either way.
+     */
+    public static void tickCeremony(ServerPlayer player) {
+        Ceremony c = ceremonies.get(player.getUUID());
+        if (c == null) {
+            return;
+        }
+        boolean near = player.blockPosition().distSqr(c.seat()) <= 16.0 * 16.0;
+        if (!near) {
+            ceremonies.remove(player.getUUID());
+            player.sendSystemMessage(Component.literal(
+                    "§8You rose before the end. The offering does not return."), true);
+            return;
+        }
+        if (player.level() instanceof ServerLevel sl && player.tickCount % 40 == 0) {
+            FxTimeline.start(sl, Vec3.atCenterOf(c.bowl()), "still_rank_up");
+        }
+        if (player.tickCount >= c.endTick()) {
+            ceremonies.remove(player.getUUID());
+            storage0(player).stillUpdate(player.getUUID(), still -> still.putInt("rank", 13));
+            if (player.level() instanceof ServerLevel sl) {
+                FxTimeline.start(sl, Vec3.atCenterOf(c.seat()), "still_rank_up");
+                FxTimeline.start(sl, Vec3.atCenterOf(c.seat()), "still_renunciation");
+            }
+            player.sendSystemMessage(Component.literal(
+                    "§6It is finished. §fYou are now " + c.next().name() + "§6, rank 13."));
+            // the whole sanctuary sees it
+            for (ServerPlayer other : player.level().players()) {
+                if (other != player && other.blockPosition().distSqr(c.seat()) <= 48.0 * 48.0) {
+                    other.sendSystemMessage(Component.literal("§6" + player.getName().getString()
+                            + " has become " + c.next().name() + "."));
+                }
+            }
+        }
+    }
+
+    private static SlimefunStorage storage0(ServerPlayer player) {
+        return SlimefunStorage.get(player.level().getServer());
     }
 }
