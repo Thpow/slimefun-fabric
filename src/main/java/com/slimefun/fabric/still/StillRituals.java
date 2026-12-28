@@ -31,7 +31,8 @@ import net.minecraft.world.phys.Vec3;
  *
  * <p>Deviation from the design: the rising item display and the walking
  * consecration ring are slice-5 rig work; the dissolution is an FxTimeline
- * burst at the bowl. The sutra shelf record is deferred with it.
+ * burst at the bowl. The sutra shelf's visible ledger projection lives in
+ * {@link StillLedger}.
  */
 public final class StillRituals {
 
@@ -299,8 +300,7 @@ public final class StillRituals {
                 still.putInt("rank", current + 1);
             });
             // the sutra shelf gains a book — recorded on the nearest shelf's
-            // machine state (the visible slot-state projection is a documented
-            // deferral; the ledger entry carries rank and date as data)
+            // machine state and projected into the world by StillLedger
             String shelfKey = null;
             for (String shelfScan : storage.keysWithId("STILL_SUTRA_SHELF")) {
                 net.minecraft.core.BlockPos shelfPos = StillSanctuary.parseKey(shelfScan,
@@ -320,6 +320,11 @@ public final class StillRituals {
                 sutras.add(entry);
                 shelfState.put("sutras", sutras);
                 storage.touchMachines();
+                net.minecraft.core.BlockPos shelfPos = StillSanctuary.parseKey(shelfKey,
+                        player.level().dimension().identifier().toString());
+                if (shelfPos != null && player.level() instanceof ServerLevel shelfLevel) {
+                    StillLedger.refresh(shelfLevel, shelfPos);
+                }
             }
             if (player.level() instanceof ServerLevel sl) {
                 FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
