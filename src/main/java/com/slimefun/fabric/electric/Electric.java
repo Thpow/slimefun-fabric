@@ -1319,7 +1319,7 @@ public final class Electric {
             return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
         }
         if (SupremeMechanics.isQuarry(id)) {
-            return SupremeMechanics.tick(storage, level, pos, id);
+            return SupremeMechanics.tick(storage, level, pos, id, cfg.speed());
         }
         if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
             return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)

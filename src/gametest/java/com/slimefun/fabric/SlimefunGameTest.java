@@ -24879,5 +24879,37 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Special-machine overclocking is real too: a tier-1 network speeds up a
+     *  Supreme quarry instead of only raising its energy price. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTier1NetworkOverclocksSupremeQuarry(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T1");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T1");
+        String quarry = placeInColumn(helper, 0, 7, "SUPREME_STONE_QUARRY");
+        BlockPos quarryPos = com.slimefun.fabric.electric.Electric.blockPos(quarry);
+        level.setBlockAndUpdate(quarryPos.below(), Blocks.BARREL.defaultBlockState());
+        var barrel = (net.minecraft.world.level.block.entity.BarrelBlockEntity)
+                level.getBlockEntity(quarryPos.below());
+        st.setCharge(cap, 1_000);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(barrel.isEmpty(),
+                "2x quarry progress must not complete the three-step operation in one tick");
+        com.slimefun.fabric.electric.Electric.tick(server);
+        boolean produced = false;
+        for (int i = 0; i < barrel.getContainerSize(); i++) {
+            produced |= barrel.getItem(i).is(Items.COBBLESTONE) || barrel.getItem(i).is(Items.STONE);
+        }
+        helper.assertTrue(produced,
+                "2x quarry progress should complete the three-step operation on the second tick");
+
+        level.setBlockAndUpdate(quarryPos.below(), Blocks.AIR.defaultBlockState());
+        removeFromColumn(helper, reg, cap, quarry);
+        helper.succeed();
+    }
+
 
 }
