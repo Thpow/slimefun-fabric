@@ -67,6 +67,18 @@ public final class Visuals {
         return map.get(chapterId).getAsString();
     }
 
+    /** Worn-armor equipment asset id for a gear piece (visual.json
+     *  equipmentAsset), or null when the piece keeps its base equippable.
+     *  The pack ships the matching assets/<ns>/equipment/<id>.json. */
+    public static String equipmentAsset(String id) {
+        init();
+        if (!visualJson.has("equipmentAsset")) {
+            return null;
+        }
+        JsonObject map = visualJson.getAsJsonObject("equipmentAsset");
+        return map.has(id) ? map.get(id).getAsString() : null;
+    }
+
     /** The art look for a machine id, or null when the id has no carrier look. */
     public static Look of(String id) {
         init();
@@ -107,6 +119,18 @@ public final class Visuals {
                 if (!Palette.isDiscipline(e.getValue().getAsString())) {
                     issues.add("chapterDiscipline." + e.getKey() + ": unknown discipline "
                             + e.getValue().getAsString());
+                }
+            }
+        }
+        if (vis.has("equipmentAsset")) {
+            for (Map.Entry<String, JsonElement> e : vis.getAsJsonObject("equipmentAsset").entrySet()) {
+                if (e.getKey().startsWith("_")) continue;
+                if (!e.getValue().getAsString().matches("[a-z0-9_]+:[a-z0-9_/.]+")) {
+                    issues.add("equipmentAsset." + e.getKey() + ": bad asset id "
+                            + e.getValue().getAsString());
+                }
+                if (com.slimefun.fabric.SlimefunItems.get(e.getKey()) == null) {
+                    issues.add("equipmentAsset." + e.getKey() + ": unknown item");
                 }
             }
         }

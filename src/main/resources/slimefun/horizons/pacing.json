@@ -2,6 +2,29 @@
   "comment": "Progression pacing curve for the Horizons ladder seals and post-Infinity structure casings. Post-Infinity capstone seals are World Engine offering keys rather than ladder gates; they are measured in the report observed section but excluded from step-ratio enforcement. Costs are flattened acquisition costs over real recipes; ratios compare consecutive milestones. Seals are reusable catalysts in gated crafts, so their acquisition cost is counted once rather than as a consumed input.",
   "minStepRatio": 1.5,
   "maxStepRatio": 30.0,
+  "still": {
+    "comment": "Still Path ladder pacing. Insight days are rank cost divided by the daily base budget (60) — a floor measure, since sanctuary multipliers shorten real time. Material cost is the flattened progression cost of the rank's renunciation set plus its seat tier's seal; sanctuary rows add core and fixture costs. Steps must steepen (monotonic) and stay inside the ratio bounds. everyStillItemCraftable: every item in the stillpath addon must have a finite survival recipe path — the check that would have caught the Empty Seat gap.",
+    "dailyInsight": 60,
+    "minStepRatio": 1.5,
+    "maxStepRatio": 30.0,
+    "recipeExempt": [
+      "STILL_CEREMONIAL_TEA",
+      "STILL_HANDPICKED_LEAF",
+      "STILL_SUTRA_1",
+      "STILL_SUTRA_2",
+      "STILL_SUTRA_3",
+      "STILL_SUTRA_4",
+      "STILL_SUTRA_5",
+      "STILL_SUTRA_6",
+      "STILL_SUTRA_7",
+      "STILL_SUTRA_8",
+      "STILL_SUTRA_9",
+      "STILL_SUTRA_10",
+      "STILL_SUTRA_11",
+      "STILL_SUTRA_12",
+      "STILL_SUTRA_13"
+    ]
+  },
   "milestones": [
     "HZ_SEAL_FORGE",
     "HZ_SEAL_CURRENT",

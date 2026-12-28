@@ -3,6 +3,8 @@ package com.slimefun.fabric.still;
 import com.slimefun.fabric.SlimefunStorage;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -67,15 +69,23 @@ public final class StillSanctuary {
             StillData.SanctuaryDef def) {
         StillData.load();
         List<String> problems = new ArrayList<>();
+        // the centroid of the sanctuary is the centre of mass of every fixture in
+        // the scan — a lone finial or bell cannot be its own reference point
+        List<BlockPos> all = new ArrayList<>();
+        Map<String, List<BlockPos>> byType = new HashMap<>();
         for (StillData.SkeletonRule rule : def.skeleton()) {
             List<BlockPos> fixtures = fixturesInRange(storage, dim, core, def.radius(), rule.fixture());
-            checkRule(core, rule, fixtures, problems);
+            byType.computeIfAbsent(rule.fixture(), k -> new ArrayList<>()).addAll(fixtures);
+            all.addAll(fixtures);
+        }
+        for (StillData.SkeletonRule rule : def.skeleton()) {
+            checkRule(core, rule, byType.getOrDefault(rule.fixture(), List.of()), all, problems);
         }
         return new Validation(problems.isEmpty(), List.copyOf(problems));
     }
 
     static void checkRule(BlockPos core, StillData.SkeletonRule rule,
-            List<BlockPos> fixtures, List<String> problems) {
+            List<BlockPos> fixtures, List<BlockPos> allFixtures, List<String> problems) {
         String label = rule.fixture();
         if (rule.connected()) {
             if (fixtures.size() < rule.minCount()) {
@@ -122,7 +132,7 @@ public final class StillSanctuary {
             return;
         }
         if ("centroid".equals(rule.above())) {
-            if (!aboveCentroid(pool, fixtures, core, rule)) {
+            if (!aboveCentroid(pool, allFixtures, core, rule)) {
                 problems.add(label + ": must sit at least " + rule.minDy() + " above the centre");
             }
             return;
@@ -366,6 +376,10 @@ public final class StillSanctuary {
         state.putLong("consecratedAt", System.currentTimeMillis());
         storage.touchMachines();
         storage.stillUpdate(player.getUUID(), still -> still.putString("seat", key));
+        // spectacle: the consecrated core retargets its display rig to the
+        // tier-composite — halo rings in the tier palette spinning overhead
+        com.slimefun.fabric.horizons.Rigs.retarget(
+                player.level(), corePos, "sanctuary_t" + def.tier());
         return "§6The seat is consecrated. Tier " + def.tier() + " — " + def.id() + ".";
     }
 

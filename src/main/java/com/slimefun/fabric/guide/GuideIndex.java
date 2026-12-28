@@ -39,8 +39,11 @@ public final class GuideIndex {
                     new Project("COMPRESSOR", "Compress coal into carbon."),
                     new Project("STEEL_PLATE", "Press steel for advanced machinery."),
                     new Project("DAMASCUS_STEEL_INGOT", "Alloy steel for energy regulators."),
+                    new Project("MAGIC_LUMP_1", "Grind nether wart at the grind stone; combine four lumps at the workbench."),
                     new Project("MAGIC_WORKBENCH", "Use gold and magic lumps to build the altar."),
                     new Project("ANCIENT_ALTAR", "Set eight pedestals around the altar."),
+                    new Project("BLANK_RUNE", "Crafted at the altar from stone, obsidian and magic lumps."),
+                    new Project("HZ_SEAL_FORGE", "Your first seal — the altar's catalyst. It opens the age of current."),
                     new Project("TINKERS_SMELTERY_CORE", "Cast liquid metal into interchangeable parts."))),
             new Age("Current", Items.REDSTONE_TORCH, "Build a working electrical grid.", List.of(
                     new Project("BASIC_CIRCUIT_BOARD", "Recover electronics or make a circuit board."),

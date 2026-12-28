@@ -105,6 +105,18 @@ public final class StillRituals {
     public static boolean tryRelease(ServerPlayer player, net.minecraft.core.BlockPos bowl,
             net.minecraft.world.item.ItemStack held) {
         String id = com.slimefun.fabric.SlimefunItems.idOf(held);
+        // the bowl honors the same release gates as the normal Mob Capturer
+        // path — a disabled or research-locked egg must not hatch anywhere
+        if (id != null && id.startsWith("MOB_EGG_")
+                && player.level() instanceof ServerLevel level0
+                && (com.slimefun.fabric.SlimefunItems.disabledFor(level0.getServer(), id)
+                        || !com.slimefun.fabric.Researches.isUnlocked(player, id))) {
+            // the egg stays in hand — returning true here keeps it out of the
+            // offering slot, where it would be destroyed with its captured mob
+            player.sendSystemMessage(Component.literal(
+                    "§8The bowl will not take this creature."), true);
+            return true;
+        }
         String mobId = null;
         boolean jar = false;
         if (id != null && id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
@@ -243,6 +255,20 @@ public final class StillRituals {
                                 + next.seat() + " sanctuary."), true);
                 return false;
             }
+            if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
+                // the ascension must begin at the consecrated seat — a sitting
+                // finished elsewhere neither starts the ceremony nor spends the
+                // offering, or a keeper who never moved would forfeit everything
+                var seatPos0 = seatKey.isEmpty() ? null
+                        : StillSanctuary.parseKey(seatKey,
+                                player.level().dimension().identifier().toString());
+                BlockPos anchor0 = seatPos0 != null ? seatPos0 : seat;
+                if (player.blockPosition().distSqr(anchor0) > 16.0 * 16.0) {
+                    player.sendSystemMessage(Component.literal(
+                            "§8The final ascension must be taken at the consecrated seat."), true);
+                    return false;
+                }
+            }
             state.remove("offerings");
             storage.touchMachines();
             if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
@@ -251,8 +277,15 @@ public final class StillRituals {
                 // granted only when the player stays with it to the end
                 storage.stillUpdate(player.getUUID(), still ->
                         still.putLong("insight", still.getLongOr("insight", 0) - costInsight));
+                BlockPos anchor = seat;
+                var seatPos = seatKey.isEmpty() ? null
+                        : StillSanctuary.parseKey(seatKey,
+                                player.level().dimension().identifier().toString());
+                if (seatPos != null) {
+                    anchor = seatPos;
+                }
                 ceremonies.put(player.getUUID(), new Ceremony(
-                        player.tickCount + 200, seat.immutable(), bowl.immutable(), next));
+                        player.tickCount + 200, anchor.immutable(), bowl.immutable(), next));
                 if (player.level() instanceof ServerLevel sl) {
                     FxTimeline.start(sl, Vec3.atCenterOf(seat), "still_ascension");
                     FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");

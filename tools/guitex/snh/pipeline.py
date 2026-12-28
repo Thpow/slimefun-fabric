@@ -180,6 +180,13 @@ def main():
         from . import rigs as rigsmod
         nr = rigsmod.write_rigs(OUT)
         print("rigs: %d shell models" % nr)
+        print("sanctuary halos: %d tier ring models" % rigsmod.write_sanctuary_halos(OUT))
+        print("multiblock sigils: %d discipline ring models" % rigsmod.write_multiblock_sigils(OUT))
+        from . import equipment as equipmod
+        print("equipment: %d armor layers + gear icons" % equipmod.write_equipment(OUT))
+        from . import material_families as fammod
+        famspec = json.loads(open(fammod.data_path(REPO)).read())["items"]
+        print("material families: %d unified icons" % fammod.write_family_icons(OUT, famspec))
         from . import chapters as chaptermod
         chapter_ids = chaptermod.load_chapter_order(REPO)
         chapter_disc = chaptermod.load_chapter_accents(REPO)

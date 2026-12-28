@@ -140,12 +140,88 @@ def item_dispatches(pack, carrier_map, model_data):
             nseals += 1
         print("seal dispatches:", nseals)
 
+    # SNH gear icons (visual.json equipmentAsset + INFINITY_SHIELD): re-point
+    # each piece's custom-model-data dispatch on its vanilla armor base to
+    # the generated palette-matched icon (art direction 2.4).
+    gear_ids = ["INFINITY_CROWN", "INFINITY_CHESTPLATE", "INFINITY_LEGGINGS",
+                "INFINITY_BOOTS", "INFINITY_SHIELD"]
+    infinity_path = ROOT / "src/main/resources/slimefun/addons/infinityexpansion.json"
+    if infinity_path.exists():
+        infinity_items = json.loads(infinity_path.read_text()).get("items", {})
+        ngear = 0
+        for gear_id in gear_ids:
+            spec = infinity_items.get(gear_id)
+            if spec is None or gear_id not in model_data:
+                print("WARNING: gear", gear_id, "missing item def or custom model data")
+                continue
+            set_target(dispatch(spec.get("base", "netherite_chestplate").lower()),
+                       model_data[gear_id], "slimefun:item/gear/%s" % gear_id.lower())
+            ngear += 1
+        print("gear dispatches:", ngear)
+
+    # unified material families (horizons/material_families.json): re-point
+    # each dust/ingot/plate/gem/ore-material dispatch at the SAME custom-model-
+    # data value to the generated form x hue icon — ids and CMDs untouched.
+    fam_path = ROOT / "src/main/resources/slimefun/horizons/material_families.json"
+    if fam_path.exists():
+        fam_data = json.loads(fam_path.read_text())
+        fam_items = fam_data["items"]
+        nfam = 0
+        for fam_id, spec in sorted(fam_items.items()):
+            if fam_id not in model_data:
+                print("WARNING: material", fam_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(spec["base"]), model_data[fam_id],
+                       "slimefun:item/fam/%s" % fam_id.lower())
+            nfam += 1
+        print("material family dispatches:", nfam)
+        # ids that left the scan must not keep dangling references to deleted
+        # icons: restore the pre-family upstream target recorded in 'retired',
+        # or drop the entry (vanilla fallback) when none is known
+        retired = fam_data.get("retired", {})
+        restored = 0
+        # walk EVERY dispatch doc, not only the ones this round already
+        # touched: an id can leave the scan in a later round when its doc
+        # is otherwise untouched
+        for path, doc in sorted(item_docs.items()):
+            if doc.get("model", {}).get("type") != "range_dispatch":
+                continue
+            dirty = False
+            for entry in list(entries(doc)):
+                ref = entry.get("model", {}).get("model") or ""
+                if "item/fam/" not in ref:
+                    continue
+                fid = ref.rsplit("/", 1)[-1].upper()
+                if fid in fam_items:
+                    continue
+                ret = retired.get(fid)
+                if ret is not None:
+                    entry["model"] = model(ret["upstream"])
+                    restored += 1
+                    dirty = True
+                else:
+                    entries(doc).remove(entry)
+                    print("WARNING: dropped dangling family dispatch", fid, "in", path)
+                    dirty = True
+            if dirty and path not in changed:
+                changed[path] = doc
+        if restored:
+            print("family dispatches restored to upstream art:", restored)
+
     print("note_block dispatch:", len(entries(note_block)), "entries,",
           sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),
           "upstream-art")
     for doc in changed.values():
         entries(doc).sort(key=lambda entry: entry["threshold"])
     return {path: json.dumps(doc) for path, doc in changed.items()}
+
+
+# prefixes the generator owns wholesale: files dropped from the output must
+# not survive in the zip from an earlier injection round
+MANAGED_PREFIXES = (
+    "assets/slimefun/textures/item/fam/",
+    "assets/slimefun/models/item/fam/",
+)
 
 
 def main():
@@ -162,7 +238,8 @@ def main():
             for path, doc in dispatches.items():
                 pack.writestr(path, doc)
             for entry in source.infolist():
-                if entry.filename not in generated and entry.filename not in dispatches:
+                if entry.filename not in generated and entry.filename not in dispatches \
+                        and not entry.filename.startswith(MANAGED_PREFIXES):
                     pack.writestr(entry, source.read(entry.filename))
     tmp.replace(PACK)
     print("injected", len(generated.keys() | dispatches.keys()), "files")

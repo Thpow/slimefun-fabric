@@ -171,6 +171,29 @@ public final class Rigs implements ModInitializer {
     }
 
     /**
+     * Swaps a placed block's rig for another one in place — used when a block
+     * changes visual state after placement (sanctuary consecration retargets
+     * the core to the tier-composite rig). Existing parts are discarded, the
+     * new rig is recorded under KEY so reattach, sweep and break cleanup all
+     * keep working unchanged.
+     */
+    public static void retarget(ServerLevel level, BlockPos pos, String rigName) {
+        if (data().getAsJsonObject(rigName) == null) {
+            return;
+        }
+        registerOnce();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String key = key(level, pos);
+        CompoundTag state = storage.machineState(key);
+        discardParts(level, state);
+        CONTROLLERS.remove(key);
+        state.putString(KEY, rigName);
+        state.remove(PARTS_KEY);
+        storage.touchMachines();
+        attach(level, pos, key, rigName);
+    }
+
+    /**
      * Break hook: discards every part entity and clears the rig keys. Must run
      * before machine state is wiped, exactly like {@code Holograms.clear}.
      */
@@ -481,11 +504,25 @@ public final class Rigs implements ModInitializer {
             }
             BlockPos owner = parseKey(level, ownerKey);
             String sfId = owner != null ? SlimefunBlocks.idAt(level, owner) : null;
-            if (owner == null || sfId == null || rigFor(sfId) == null) {
+            CompoundTag state = owner != null ? storage.machineStateOrNull(key(level, owner)) : null;
+            // a retargeted rig (consecrated sanctuary) is legitimate even when
+            // the core item carries no placement-time rig of its own
+            boolean hasRecordedRig = state != null && state.contains(KEY);
+            boolean orphan;
+            if (owner == null) {
+                orphan = true;
+            } else if (sfId == null) {
+                // non-sf core (multiblock dressing): legitimate only while the
+                // core block the rig declares is still standing — an exploded
+                // or piston-moved dispenser must not keep its accents
+                orphan = !hasRecordedRig || !coreBlockMatches(level, owner, state);
+            } else {
+                orphan = rigFor(sfId) == null && !hasRecordedRig;
+            }
+            if (orphan) {
                 display.discard();
                 continue;
             }
-            CompoundTag state = storage.machineStateOrNull(key(level, owner));
             if (state == null || !state.getStringOr(PARTS_KEY, "").contains(display.getUUID().toString())) {
                 display.discard();
             }
@@ -501,19 +538,105 @@ public final class Rigs implements ModInitializer {
             if ((x >> 4) != chunkX || (z >> 4) != chunkZ) {
                 continue;
             }
-            String rigName = rigFor(entry.getValue());
-            if (rigName == null) {
-                continue;
-            }
             BlockPos pos = new BlockPos(x, Integer.parseInt(parts[2]), z);
             String key = key(level, pos);
-            CompoundTag state = storage.machineState(key);
-            if (!state.contains(KEY)) {
+            String rigName = rigFor(entry.getValue());
+            // read-only first: creating state for every decorative block in a
+            // loading chunk would bloat the machine save with empty entries
+            CompoundTag state = storage.machineStateOrNull(key);
+            // migration: sanctuaries consecrated before the halo pass, and
+            // retargeted cores generally, are driven by the recorded state —
+            // the tier composite is derived, never stored, so upgrades apply
+            // it without spending another seal
+            if (state != null && state.getBooleanOr("consecrated", false)) {
+                int tier = state.getIntOr("tier", 0);
+                String composite = "sanctuary_t" + tier;
+                if (tier >= 1 && data().getAsJsonObject(composite) != null
+                        && !composite.equals(state.getStringOr(KEY, ""))) {
+                    discardParts(level, state);
+                    state.putString(KEY, composite);
+                    state.remove(PARTS_KEY);
+                    storage.touchMachines();
+                }
+            }
+            String recorded = state != null ? state.getStringOr(KEY, "") : "";
+            if (rigName == null && recorded.isEmpty()) {
+                continue;
+            }
+            if (state == null) {
+                // automated placement records the block without state; the
+                // sweep is the path that attaches its rig on first chunk load
+                state = storage.machineState(key);
+            }
+            if (recorded.isEmpty()) {
                 state.putString(KEY, rigName);
                 storage.touchMachines();
+                recorded = rigName;
             }
-            attach(level, pos, key, rigName);
+            // a retargeted rig (sanctuary consecration) is the one to rebuild —
+            // the item's placement-time rig would resurrect the wrong parts
+            attach(level, pos, key, recorded);
         }
+        // multiblock cores are vanilla blocks: they never enter the block map,
+        // so their rigs reattach from the machine-state index instead. A core
+        // whose block no longer matches the rig's declared coreBlock was broken
+        // without a break event (explosion, piston) — retire the rig record.
+        for (String mkey : storage.machineStateKeys()) {
+            String[] mparts = mkey.split(";");
+            if (mparts.length != 4 || !mparts[0].equals(level.dimension().identifier().toString())) {
+                continue;
+            }
+            int mx;
+            int mz;
+            try {
+                mx = Integer.parseInt(mparts[1]);
+                mz = Integer.parseInt(mparts[3]);
+            } catch (NumberFormatException e) {
+                continue;
+            }
+            if ((mx >> 4) != chunkX || (mz >> 4) != chunkZ || storage.blockMap().containsKey(mkey)) {
+                continue;
+            }
+            CompoundTag mstate = storage.machineStateOrNull(mkey);
+            if (mstate == null) {
+                continue;
+            }
+            String mrecorded = mstate.getStringOr(KEY, "");
+            if (mrecorded.isEmpty()) {
+                continue;
+            }
+            BlockPos mpos = new BlockPos(mx, Integer.parseInt(mparts[2]), mz);
+            if (!coreBlockMatches(level, mpos, mstate)) {
+                discardParts(level, mstate);
+                mstate.remove(KEY);
+                mstate.remove(PARTS_KEY);
+                CONTROLLERS.remove(mkey);
+                storage.touchMachines();
+                continue;
+            }
+            attach(level, mpos, mkey, mrecorded);
+        }
+    }
+
+    /**
+     * Rigs attached to non-sf cores declare the vanilla block they dress
+     * ({@code coreBlock}); the accent is legitimate only while that block
+     * stands. Rigs without the declaration answer true — sf-block cores are
+     * governed by the block map instead.
+     */
+    private static boolean coreBlockMatches(ServerLevel level, BlockPos pos, CompoundTag state) {
+        String rigName = state.getStringOr(KEY, "");
+        JsonObject rig = rigName.isEmpty() ? null : data().getAsJsonObject(rigName);
+        if (rig == null || !rig.has("coreBlock")) {
+            return true;
+        }
+        var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(rig.get("coreBlock").getAsString()));
+        // unknown ids resolve to the registry's air default: accepting it
+        // would match the hole left by a destroyed core, so air never matches
+        if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) {
+            return false;
+        }
+        return level.getBlockState(pos).is(block);
     }
 
     private static int countRigEntities(ServerLevel level, int chunkX, int chunkZ) {

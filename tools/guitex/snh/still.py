@@ -84,6 +84,17 @@ def tex_pillar(seed=1):
     for y0, xs in ((0, (5, 11)), (4, (2, 9)), (9, (6, 13))):
         for x in xs:
             d.line((x, y0, x, min(y0 + 3, 15)), fill=shade(hx("#CFC8B8"), -16))
+    # refinement: capital molding — a proud collar near the top so the column
+    # reads as architecture rather than masonry wall
+    d.line((0, 1, 15, 1), fill=shade(hx("#CFC8B8"), 24))
+    d.line((0, 2, 15, 2), fill=shade(hx("#CFC8B8"), -30))
+    # refinement: moss creeping up the foot — the garden claims the stone
+    import random as _r
+    moss = _r.Random(seed * 7 + 1)
+    for _ in range(14):
+        x = moss.randrange(16)
+        y = 15 - moss.randrange(4)
+        side.putpixel((x, y), hx("#7E9E6E") if moss.random() < 0.7 else hx("#5A704E"))
     top = Image.new("RGB", (16, 16), hx("#D8D2C4"))
     noise_into(top, hx("#D8D2C4"), 5, seed + 4)
     dt = ImageDraw.Draw(top)
@@ -109,6 +120,10 @@ def tex_roof(color_hex):
     # horizontal tile course lines every 4 rows
     for y in (3, 7, 11, 15):
         d.line((0, y, 15, y), fill=shade(base, -30))
+    # refinement: bright ridge cap along the top edge, deep eave shadow below
+    for x in range(16):
+        img.putpixel((x, 0), shade(base, 42))
+        img.putpixel((x, 15), shade(base, -42))
     return img
 
 
@@ -133,6 +148,9 @@ def tex_tea_table(seed=3):
     dt.line((2, 13, 13, 2), fill=hx("#4E3F2B"))
     dt.line((3, 14, 14, 3), fill=hx("#453723"))
     dt.rectangle((0, 0, 15, 15), outline=hx("#241B10"))
+    # refinement: brass inlay ring centre-top where the bowl sits
+    dt.rectangle((6, 6, 9, 9), outline=hx("#8C6E3C"))
+    dt.point((7, 7), fill=hx("#A8844C"))
     return side, top
 
 

@@ -1,0 +1,64 @@
+{
+ "profiles": {
+  "verdant": {
+   "name": "Verdant Cradle",
+   "icon": "minecraft:grass_block",
+   "surface": "minecraft:grass_block",
+   "filler": "minecraft:dirt",
+   "core": "minecraft:stone",
+   "accent": "minecraft:oak_log",
+   "resources": {
+    "iron_ore_chunk": 48,
+    "copper_ore_chunk": 48,
+    "tin_ore_chunk": 40,
+    "zinc_ore_chunk": 36,
+    "oil": 24
+   }
+  },
+  "frozen": {
+   "name": "Frozen Crown",
+   "icon": "minecraft:blue_ice",
+   "surface": "minecraft:snow_block",
+   "filler": "minecraft:packed_ice",
+   "core": "minecraft:blue_ice",
+   "accent": "minecraft:ice",
+   "resources": {
+    "salt": 40,
+    "nether_ice": 32,
+    "uranium": 16,
+    "silver_ore_chunk": 32,
+    "magnesium_ore_chunk": 32
+   }
+  },
+  "metallic": {
+   "name": "Metallic Core",
+   "icon": "minecraft:deepslate",
+   "surface": "minecraft:deepslate",
+   "filler": "minecraft:stone",
+   "core": "minecraft:deepslate",
+   "accent": "minecraft:iron_block",
+   "resources": {
+    "aluminum_ore_chunk": 48,
+    "lead_ore_chunk": 40,
+    "nickel_ore_chunk": 36,
+    "cobalt_ore_chunk": 32,
+    "uranium": 20
+   }
+  },
+  "ender": {
+   "name": "Ender Garden",
+   "icon": "minecraft:end_stone",
+   "surface": "minecraft:end_stone",
+   "filler": "minecraft:end_stone",
+   "core": "minecraft:purpur_block",
+   "accent": "minecraft:obsidian",
+   "resources": {
+    "ender_essence": 20,
+    "stardust_meteor": 28,
+    "thorium": 16,
+    "gold_ore_chunk": 32,
+    "oil": 20
+   }
+  }
+ }
+}

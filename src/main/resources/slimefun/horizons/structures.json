@@ -441,7 +441,7 @@
       "parallelPerCasing": 4,
       "maxParallels": 7,
       "ticks": 512,
-      "displayName": "World Engine",
+      "name": "World Engine",
       "attunement": ["HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT", "HZ_SEAL_INDUSTRY", "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT", "HZ_SEAL_VOID", "HZ_SEAL_INFINITY", "HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION", "HZ_SEAL_CRYO", "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE", "HZ_SEAL_GENESIS"],
       "consumeAttunement": true,
       "anchor": {"layer": 4, "row": 2, "col": 2},
@@ -470,9 +470,13 @@
       "parallelPerCasing": 4,
       "maxParallels": 4,
       "ticks": 512,
-      "displayName": "Celestial Loom",
+      "name": "Celestial Loom",
       "attunement": ["HZ_CASING_T7", "HZ_SEAL_INFINITY"],
       "dimension": "minecraft:the_end",
+      "minRadius": 1000,
+      "resonanceEntity": "minecraft:end_crystal",
+      "resonanceCount": 4,
+      "resonanceRange": 32,
       "anchor": {"layer": 2, "row": 3, "col": 3},
       "layers": [
             ["C~~~~~C", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "C~~~~~C"],
@@ -497,10 +501,11 @@
       "parallelPerCasing": 4,
       "maxParallels": 8,
       "ticks": 512,
-      "displayName": "Omega Spire",
+      "name": "Omega Spire",
       "attunement": ["HZ_CASING_T8", "HZ_SEAL_INFINITY"],
       "dimension": "minecraft:the_end",
       "maxY": 0,
+      "voidAnchor": true,
       "anchor": {"layer": 0, "row": 2, "col": 2},
       "layers": [
             ["ccccc", "c~~~c", "c~X~c", "c~~~c", "ccccc"],
@@ -519,7 +524,7 @@
             "~": {"any": true}
       },
       "skin": {"block": "minecraft:sculk", "scale": 0.9, "height": 2.1},
-      "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD"}]
+      "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD", "voidMass": 4}]
 }
 
 }

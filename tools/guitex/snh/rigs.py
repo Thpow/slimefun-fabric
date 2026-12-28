@@ -165,6 +165,18 @@ def write_rigs(out):
         "omega_shell": (palette.TIERS[11]["body"], palette.TIERS[11]["frame"],
                         "#F2F6FF", palette.TIERS[11]["glow"]),
     })
+    # logistics refresh: cargo + network nodes read as one universe —
+    # route-blue for item logistics, aether-silver for networks. Both share
+    # the connector-frame silhouette so a logistics line reads as piping.
+    shells.update({
+        # cargo connector: modest tech-tier frame, route-blue seams
+        "cargo_connector_shell": (palette.TIERS[3]["body"], palette.TIERS[3]["frame"],
+                                  route, palette.TIERS[3]["glow"]),
+        # network connector: deep-space frame, aether-silver seams
+        "network_connector_shell": (palette.TIERS[4]["body"], palette.TIERS[4]["frame"],
+                                    palette.DISCIPLINES["aether"]["accent"],
+                                    palette.TIERS[4]["glow"]),
+    })
     for name, (body, frame, accent, glow) in shells.items():
         rig_texture(body, frame, accent, glow).save(
             out + "/assets/slimefun/textures/block/rig/%s.png" % name)
@@ -187,4 +199,70 @@ def write_rigs(out):
     write_model(out, "loom_ring", ring_model(zone="accent"), "loom_shell")
     write_model(out, "omega_ring", ring_model(), "omega_shell")
     count += 6
+    write_model(out, "cargo_connector_ring", ring_model(radius=6.0, zone="accent"),
+                "cargo_connector_shell")
+    write_model(out, "network_connector_ring", ring_model(zone="accent"),
+                "network_connector_shell")
+    count += 2
+    return count
+
+
+# --- sanctuary halos (still path spectacle pass) -------------------------
+# Each consecrated sanctuary tier reads as a distinct surreal architecture:
+# a wide slow outer halo in the tier's body hue, a tight fast inner halo in
+# its glow, floating high above the core so the whole garden sits inside the
+# ring. Palettes walk the ascension: sage -> tea amber -> lotus -> bronze ->
+# mandala indigo -> void violet -> empty white-gold.
+SANCTUARY_TIERS = {
+    1: ("sage",    "#7E9E6E", "#5A704E", "#C8E8B0", "#EAF7DC"),
+    2: ("tea",     "#A8804E", "#6E5638", "#E0B96E", "#F7E2B0"),
+    3: ("lotus",   "#A87E92", "#6E5460", "#E8A8C8", "#FBE0F0"),
+    4: ("bronze",  "#96804E", "#5E5238", "#D8C060", "#F8F0C0"),
+    5: ("mandala", "#6E7E9E", "#485268", "#90A8E8", "#D8E4FC"),
+    6: ("void",    "#6A6A9E", "#44446A", "#9E8EE8", "#DCD8FC"),
+    7: ("empty",   "#9E9682", "#6A6456", "#F0E6CC", "#FFFFFF"),
+}
+
+
+def write_sanctuary_halos(out):
+    """Tier halo textures + two ring models per tier (outer accent ring,
+    inner glow ring). Returns the number of models written."""
+    count = 0
+    for tier, (name, body, frame, accent, glow) in SANCTUARY_TIERS.items():
+        texname = "sanctuary_halo_t%d" % tier
+        rig_texture(body, frame, accent, glow).save(
+            out + "/assets/slimefun/textures/block/rig/%s.png" % texname)
+        # outer ring: slow, accent zone — the architecture's silhouette
+        write_model(out, "sanctuary_ring_t%d" % tier,
+                    ring_model(radius=7.5, thickness=0.8, zone="accent"), texname)
+        # inner ring: tight, glow zone — the lamp of the rank
+        write_model(out, "sanctuary_inner_t%d" % tier,
+                    ring_model(radius=4.5, thickness=0.6, zone="glow"), texname)
+        count += 2
+    return count
+
+
+# --- multiblock sigils (classic multiblock dressing) ----------------------
+# Legacy multiblocks are vanilla structures with no carrier art of their own;
+# a small slow-spinning sigil ring in the machine's discipline accent floats
+# over the dispenser core once the machine has been used, so a working
+# smeltery or crafting table reads as part of the same universe. One sigil
+# per discipline, shared by every machine of that discipline.
+SIGIL_DISCIPLINES = ("works", "forge", "arcana", "arms", "verdant")
+
+
+def write_multiblock_sigils(out):
+    """Per-discipline sigil ring textures + models for multiblock dressing."""
+    count = 0
+    def shade_hex(hexstr, delta):
+        return "#%02X%02X%02X" % palette.shade(_hex(hexstr), delta)
+
+    for discipline in SIGIL_DISCIPLINES:
+        spec = palette.DISCIPLINES[discipline]
+        accent = spec["accent"]
+        texname = "mb_sigil_%s" % discipline
+        rig_texture(shade_hex(accent, -40), accent, accent, shade_hex(accent, 60)).save(
+            out + "/assets/slimefun/textures/block/rig/%s.png" % texname)
+        write_model(out, texname, ring_model(radius=5.0, thickness=0.7, zone="glow"), texname)
+        count += 1
     return count

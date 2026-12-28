@@ -283,6 +283,31 @@ public final class SlimefunItems {
         if (def.texture() != null && def.base() == Items.PLAYER_HEAD) {
             stack.set(DataComponents.PROFILE, headProfile(def.texture()));
         }
+        // SNH worn armor (art direction 2.4): gear pieces listed in visual.json
+        // equipmentAsset re-point their equippable component's asset to a
+        // pack-shipped equipment asset, keeping slot/sound/flags of the base.
+        String equipAsset = com.slimefun.fabric.horizons.Visuals.equipmentAsset(id);
+        if (equipAsset != null) {
+            net.minecraft.world.item.equipment.Equippable baseEquippable =
+                    stack.get(DataComponents.EQUIPPABLE);
+            if (baseEquippable != null) {
+                net.minecraft.resources.Identifier assetId =
+                        net.minecraft.resources.Identifier.parse(equipAsset);
+                net.minecraft.world.item.equipment.Equippable rebuilt =
+                        net.minecraft.world.item.equipment.Equippable.builder(baseEquippable.slot())
+                        .setEquipSound(baseEquippable.equipSound())
+                        .setAsset(net.minecraft.resources.ResourceKey.create(
+                                net.minecraft.world.item.equipment.EquipmentAssets.ROOT_ID, assetId))
+                        .setDispensable(baseEquippable.dispensable())
+                        .setSwappable(baseEquippable.swappable())
+                        .setDamageOnHurt(baseEquippable.damageOnHurt())
+                        .setEquipOnInteract(baseEquippable.equipOnInteract())
+                        .setCanBeSheared(baseEquippable.canBeSheared())
+                        .setShearingSound(baseEquippable.shearingSound())
+                        .build();
+                stack.set(DataComponents.EQUIPPABLE, rebuilt);
+            }
+        }
         if (def.unbreakable()) {
             stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);
         }

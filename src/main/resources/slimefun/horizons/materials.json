@@ -280,6 +280,20 @@
    "tier": 11,
    "discipline": "dawn",
    "base": "prismarine_shard"
+  },
+  "HZ_CREATIVE_CAPACITOR": {
+   "form": "core",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "grid",
+   "base": "player_head"
+  },
+  "HZ_ATLAS_CROWN": {
+   "form": "crystal",
+   "material": "#E6C85A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "golden_helmet"
   }
  }
 }

@@ -63,6 +63,7 @@ public final class DataLint {
         lintHorizonsFx();
         lintHorizonsRigs();
         lintHorizonsMaterials();
+        lintMaterialFamilies();
         lintModelData();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
@@ -1017,6 +1018,51 @@ public final class DataLint {
                     }
                 }
             }
+            // multiblock dressing: machine names must be real multiblocks,
+            // disciplines in the palette vocabulary, rigs present in rigs.json,
+            // the shared timeline must exist
+            if (root.has("multiblock")) {
+                var mb = root.getAsJsonObject("multiblock");
+                if (!mb.has("cooldown") || mb.get("cooldown").getAsInt() < 1) {
+                    error("fx/multiblock", "horizons", "cooldown must be a positive integer");
+                }
+                String mbTimeline = mb.has("timeline") ? mb.get("timeline").getAsString() : "multiblock_craft";
+                if (!timelines.has(mbTimeline)) {
+                    error("fx/multiblock", "horizons", "timeline '" + mbTimeline + "' does not exist");
+                }
+                var disciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+                var rigsRoot = com.slimefun.fabric.horizons.Rigs.data();
+                java.util.Set<String> machineNames = new java.util.HashSet<>();
+                for (var me : SlimefunData.machines.entrySet()) {
+                    machineNames.add(me.getKey());
+                }
+                if (!mb.has("machines")) {
+                    error("fx/multiblock", "horizons", "no machines mapping");
+                } else {
+                    for (var me : mb.getAsJsonObject("machines").entrySet()) {
+                        if (!machineNames.contains(me.getKey())) {
+                            error("fx/multiblock/" + me.getKey(), "horizons", "not a multiblock machine");
+                            continue;
+                        }
+                        var entry = me.getValue().getAsJsonObject();
+                        if (!entry.has("discipline") || !disciplines.containsKey(entry.get("discipline").getAsString())) {
+                            error("fx/multiblock/" + me.getKey(), "horizons", "unknown discipline");
+                        }
+                        if (entry.has("rig")) {
+                            String rigName = entry.get("rig").getAsString();
+                            var rigDef = rigsRoot.has(rigName) ? rigsRoot.getAsJsonObject(rigName) : null;
+                            if (rigDef == null) {
+                                error("fx/multiblock/" + me.getKey(), "horizons",
+                                        "rig '" + rigName + "' not in rigs.json");
+                            } else if (!rigDef.has("coreBlock")) {
+                                error("fx/multiblock/" + me.getKey(), "horizons",
+                                        "rig '" + rigName + "' has no coreBlock — the sweep could not "
+                                                + "retire accents of broken multiblocks");
+                            }
+                        }
+                    }
+                }
+            }
             lintSealArt(root);
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
@@ -1217,6 +1263,62 @@ public final class DataLint {
         }
     }
 
+    /** Horizons material_families.json (unified material families): every entry
+     *  is a real item whose base matches, the form is in the icon vocabulary,
+     *  the material hue is a hex colour, and the item carries custom model data
+     *  (the dispatch re-point targets the same value — ids/CMDs append-only). */
+    private static void lintMaterialFamilies() {
+        java.util.Set<String> forms = java.util.Set.of(
+                "ingot", "dust", "shard", "crystal", "core", "cell", "plate", "circuit", "wire");
+        try {
+            JsonObject root;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/horizons/material_families.json")) {
+                if (in == null) {
+                    error("material_families", "horizons", "material_families.json missing");
+                    return;
+                }
+                root = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            JsonObject modelData;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                modelData = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            for (var e : root.getAsJsonObject("items").entrySet()) {
+                String id = e.getKey();
+                var spec = e.getValue().getAsJsonObject();
+                if (!SlimefunData.items.has(id)) {
+                    error("material_families/" + id, "horizons", "unknown item id");
+                    continue;
+                }
+                if (!forms.contains(spec.get("form").getAsString())) {
+                    error("material_families/" + id, "horizons",
+                            "unknown form '" + spec.get("form").getAsString() + "'");
+                }
+                String realBase = SlimefunData.items.getAsJsonObject(id).get("base").getAsString().toLowerCase();
+                if (!realBase.equals(spec.get("base").getAsString())) {
+                    error("material_families/" + id, "horizons",
+                            "base '" + spec.get("base").getAsString() + "' != item base '" + realBase + "'");
+                }
+                if (!spec.get("material").getAsString().matches("#[0-9A-Fa-f]{6}")) {
+                    error("material_families/" + id, "horizons",
+                            "material hue '" + spec.get("material").getAsString() + "' is not a hex colour");
+                }
+                if (!modelData.has(id)) {
+                    error("material_families/" + id, "horizons", "no custom model data entry in model_data.json");
+                }
+                if (id.startsWith("HZ_SEAL_") || id.startsWith("STILL_")) {
+                    error("material_families/" + id, "horizons", "seal/still-path items must not enter the material grid");
+                }
+            }
+        } catch (RuntimeException | java.io.IOException ex) {
+            error("material_families", "horizons", "could not validate material_families.json: " + ex.getMessage());
+        }
+    }
+
     /** Horizons rigs.json (art direction 4.2 / 6): assigned item ids must exist,
      *  part items must be vanilla items or pack item_model ids, part counts
      *  and bound variables stay inside the rig budget. */
@@ -1228,9 +1330,10 @@ public final class DataLint {
             for (var e : root.entrySet()) {
                 String rigName = e.getKey();
                 var rig = e.getValue().getAsJsonObject();
-                if (!rig.has("items") || rig.getAsJsonArray("items").isEmpty()) {
+                boolean retargetOnly = rig.has("retarget") && rig.get("retarget").getAsBoolean();
+                if ((!rig.has("items") || rig.getAsJsonArray("items").isEmpty()) && !retargetOnly) {
                     error("rigs/" + rigName, "horizons", "rig has no items");
-                } else {
+                } else if (!retargetOnly) {
                     for (var item : rig.getAsJsonArray("items")) {
                         String id = item.getAsString();
                         if (!SlimefunData.items.has(id)) {
@@ -1239,6 +1342,16 @@ public final class DataLint {
                         if (!assigned.add(id)) {
                             error("rigs/" + rigName, "horizons", "item '" + id + "' has more than one rig");
                         }
+                    }
+                }
+                if (rig.has("coreBlock")) {
+                    // the block registry answers unknown ids with its air
+                    // default rather than null — both mean "does not resolve"
+                    var core = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
+                            Identifier.parse(rig.get("coreBlock").getAsString()));
+                    if (core == null || core == net.minecraft.world.level.block.Blocks.AIR) {
+                        error("rigs/" + rigName, "horizons",
+                                "coreBlock '" + rig.get("coreBlock").getAsString() + "' does not resolve");
                     }
                 }
                 var parts = rig.getAsJsonArray("parts");

@@ -9,7 +9,7 @@ import net.minecraft.world.phys.HitResult;
 /** A gun's llama spit; vanilla clients see an ordinary one. */
 final class GunBullet extends LlamaSpit {
 
-    private final Shot shot;
+    final Shot shot;
 
     GunBullet(Level level, Shot shot) {
         super(EntityTypes.LLAMA_SPIT, level);

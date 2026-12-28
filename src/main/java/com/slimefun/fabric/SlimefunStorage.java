@@ -412,6 +412,93 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
+    // ---------------- Horizons prestige ----------------
+
+    /** Permanent Hall of Horizons entries, oldest first. */
+    public ListTag hallOfHorizons() {
+        return data.getListOrEmpty("hall_of_horizons");
+    }
+
+    public void addHallOfHorizons(UUID player, String name, long epochMillis) {
+        ListTag hall = hallOfHorizons().copy();
+        String id = player.toString();
+        for (Tag t : hall) {
+            if (t.asCompound().map(c -> id.equals(c.getStringOr("uuid", ""))).orElse(false)) {
+                return;
+            }
+        }
+        CompoundTag entry = new CompoundTag();
+        entry.putString("uuid", id);
+        entry.putString("name", name);
+        entry.putLong("at", epochMillis);
+        hall.add(entry);
+        data.put("hall_of_horizons", hall);
+        setDirty();
+    }
+
+    public boolean prestigeRewarded(UUID player, String reward) {
+        return data.getCompoundOrEmpty("horizons_prestige")
+                .getCompoundOrEmpty(player.toString()).getBooleanOr(reward, false);
+    }
+
+    public void setPrestigeRewarded(UUID player, String reward) {
+        CompoundTag prestige = data.getCompoundOrEmpty("horizons_prestige");
+        CompoundTag entry = prestige.getCompoundOrEmpty(player.toString());
+        entry.putBoolean(reward, true);
+        prestige.put(player.toString(), entry);
+        data.put("horizons_prestige", prestige);
+        setDirty();
+    }
+
+    /** @return the player's Genesis planet record, or null when uncreated. */
+    public CompoundTag genesisPlanet(UUID player) {
+        CompoundTag planets = data.getCompoundOrEmpty("genesis_planets");
+        return planets.contains(player.toString()) ? planets.getCompoundOrEmpty(player.toString()) : null;
+    }
+
+    public void setGenesisPlanet(UUID player, String dim, String profile, int x, int y, int z,
+            int radius) {
+        CompoundTag planets = data.getCompoundOrEmpty("genesis_planets");
+        CompoundTag planet = new CompoundTag();
+        planet.putString("dim", dim);
+        planet.putString("profile", profile);
+        planet.putInt("x", x);
+        planet.putInt("y", y);
+        planet.putInt("z", z);
+        planet.putInt("radius", radius);
+        planets.put(player.toString(), planet);
+        data.put("genesis_planets", planets);
+        setDirty();
+    }
+
+    /** Test/reset hook for planet creation paths. */
+    public void clearGenesisPlanet(UUID player) {
+        CompoundTag planets = data.getCompoundOrEmpty("genesis_planets");
+        if (planets.contains(player.toString())) {
+            planets.remove(player.toString());
+            data.put("genesis_planets", planets);
+            setDirty();
+        }
+    }
+
+    /** Profile id when this chunk lies inside any Genesis planet, otherwise null. */
+    public String genesisProfileAt(String dim, int chunkX, int chunkZ) {
+        CompoundTag planets = data.getCompoundOrEmpty("genesis_planets");
+        for (String owner : planets.keySet()) {
+            CompoundTag planet = planets.getCompoundOrEmpty(owner);
+            if (!dim.equals(planet.getStringOr("dim", ""))) {
+                continue;
+            }
+            int radius = planet.getIntOr("radius", 0) + 8;
+            double x = chunkX * 16.0 + 8.0 - planet.getIntOr("x", 0);
+            double z = chunkZ * 16.0 + 8.0 - planet.getIntOr("z", 0);
+            if (x * x + z * z <= radius * radius) {
+                return planet.getStringOr("profile", "");
+            }
+        }
+        return null;
+    }
+
     // ---------------- GPS waypoints ----------------
 
     public void addWaypoint(UUID player, String name, String dim, double x, double y, double z) {
