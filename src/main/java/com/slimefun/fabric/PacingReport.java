@@ -39,7 +39,12 @@ public final class PacingReport {
     private record Counted(String ref, int count) {}
 
     private record Edge(String type, List<Counted> inputs, List<Counted> outputs,
-            double machineSeconds, double machineEnergy, int chance) {}
+            double machineSeconds, double machineEnergy, int chance, List<Counted> catalysts) {
+        Edge(String type, List<Counted> inputs, List<Counted> outputs,
+                double machineSeconds, double machineEnergy, int chance) {
+            this(type, inputs, outputs, machineSeconds, machineEnergy, chance, List.of());
+        }
+    }
 
     private record Cost(double resource, double machineSeconds, double energy, int depth,
             Set<String> catalysts) {
@@ -96,7 +101,7 @@ public final class PacingReport {
         Extraction extraction = extract();
         Map<String, Double> sealEstimates = new LinkedHashMap<>();
         for (String milestone : config.milestones()) {
-            if (milestone.startsWith("HZ_SEAL_")) {
+            if (milestone.startsWith("HZ_SEAL_") || milestone.matches("HZ_CASING_T\\d+")) {
                 sealEstimates.put(milestone, INFINITE);
             }
         }
@@ -305,6 +310,15 @@ public final class PacingReport {
         double energy = edge.machineEnergy();
         int depth = 0;
         Set<String> catalysts = new HashSet<>();
+        for (Counted required : edge.catalysts()) {
+            Cost cost = graph.cost(required.ref());
+            if (!cost.finite()) {
+                return null;
+            }
+            depth = Math.max(depth, cost.depth());
+            catalysts.addAll(cost.catalysts());
+            catalysts.add(required.ref().substring(3));
+        }
         for (Counted input : edge.inputs()) {
             Cost cost = graph.cost(input.ref());
             if (!cost.finite()) {
@@ -427,6 +441,7 @@ public final class PacingReport {
             if (!expandedCatalysts.add(ref)) {
                 return;
             }
+            amount = 1;
         }
         Edge edge = graph.choices().get(ref);
         if (edge == null || !visiting.add(ref)) {
@@ -441,6 +456,11 @@ public final class PacingReport {
             }
         }
         double inputAmount = amount * (100.0 / Math.max(1, edge.chance())) / outputCount;
+        for (Counted catalyst : edge.catalysts()) {
+            if (expandedCatalysts.add(catalyst.ref())) {
+                expandRaw(catalyst.ref(), 1, graph, raw, expandedCatalysts, visiting);
+            }
+        }
         for (Counted input : edge.inputs()) {
             expandRaw(input.ref(), inputAmount * input.count(), graph, raw, expandedCatalysts, visiting);
         }
@@ -591,11 +611,16 @@ public final class PacingReport {
                     if (!recipe.has("in") || !recipe.has("out")) {
                         continue;
                     }
+                    List<Counted> catalysts = new ArrayList<>();
+                    if (structure.getValue().getAsJsonObject().has("casing")) {
+                        catalysts.add(new Counted(canonicalLooseRef(
+                                structure.getValue().getAsJsonObject().get("casing").getAsString()), 1));
+                    }
                     edges.add(new Edge("megastructure:" + structure.getKey(),
                             List.of(new Counted(canonicalLooseRef(recipe.get("in").getAsString()),
                                     Math.max(1, recipe.get("cost").getAsInt()))),
                             List.of(new Counted(canonicalLooseRef(recipe.get("out").getAsString()), 1)),
-                            0, 0, 100));
+                            0, 0, 100, List.copyOf(catalysts)));
                 }
             }
         } catch (Exception e) {
@@ -730,7 +755,7 @@ public final class PacingReport {
                 if (!isotope.has("product")) {
                     continue;
                 }
-                double seconds = Math.max(1, isotope.get("ticks").getAsInt()) / 20.0;
+                double seconds = Math.max(1, isotope.get("ticks").getAsInt()) * 0.5;
                 List<Counted> outputs = new ArrayList<>();
                 outputs.add(new Counted(canonicalLooseRef(isotope.get("product").getAsString()), 1));
                 // RTG_2 captures the upstream decay particles as by-products. They
@@ -831,8 +856,27 @@ public final class PacingReport {
                 easiest = highest;
             }
         }
-        return sawProducer && easiest != null
-                ? List.of(new Counted(canonicalLooseRef(easiest), 1)) : List.of();
+        if (sawProducer) {
+            return easiest != null ? List.of(new Counted(canonicalLooseRef(easiest), 1)) : List.of();
+        }
+        // Infinity/Assembly workbench products inherit the gate of the workbench
+        // itself (notably INFINITY_CONSTRUCTOR, which has no 3x3 recipe-table craft).
+        if (SlimefunData.items != null) {
+            for (var item : SlimefunData.items.entrySet()) {
+                if (!item.getValue().isJsonObject()) {
+                    continue;
+                }
+                JsonObject def = item.getValue().getAsJsonObject();
+                for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                    if (def.has(field) && def.get(field).isJsonObject()
+                            && def.getAsJsonObject(field).has("recipes")
+                            && def.getAsJsonObject(field).getAsJsonObject("recipes").has(machine)) {
+                        return progressionGateInputs(item.getKey());
+                    }
+                }
+            }
+        }
+        return List.of();
     }
 
     private static boolean isElectricMachine(String type) {
@@ -948,6 +992,12 @@ public final class PacingReport {
                 out.append("- ").append(violation).append('\n');
             }
         }
+        out.append("\n## Direct input acquisition costs\n\n");
+        Map<String, Aggregate> directMemo = new HashMap<>();
+        for (Row row : report.rows()) {
+            out.append("- `").append(row.id()).append("`: ")
+                    .append(directInputCosts(row.id(), graph, directMemo)).append('\n');
+        }
         out.append("\n## Resolution diagnostics\n\n");
         for (Row row : report.rows()) {
             if (row.progressionCost() < INFINITE / 2) {
@@ -1022,6 +1072,28 @@ public final class PacingReport {
             }
         }
         visiting.remove(ref);
+    }
+
+    private static String directInputCosts(String id, Graph graph, Map<String, Aggregate> memo) {
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            if (!recipe.has("out") || !recipe.get("out").isJsonPrimitive()
+                    || !id.equals(recipe.get("out").getAsString()) || !recipe.has("grid")) {
+                continue;
+            }
+            List<String> parts = new ArrayList<>();
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                Counted input = typedCounted(cell);
+                if (input == null) {
+                    continue;
+                }
+                Aggregate aggregate = aggregate(input.ref(), graph, memo, new HashSet<>());
+                parts.add(displayRef(input.ref()) + (input.count() > 1 ? "x" + input.count() : "")
+                        + "=" + format(aggregate.resource()));
+            }
+            return String.join(", ", parts);
+        }
+        return "no recipe-table grid";
     }
 
     private static String inputDiagnostics(String id, Graph graph) {
