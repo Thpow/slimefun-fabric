@@ -251,6 +251,20 @@ public final class StillRituals {
                                 + next.seat() + " sanctuary."), true);
                 return false;
             }
+            if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
+                // the ascension must begin at the consecrated seat — a sitting
+                // finished elsewhere neither starts the ceremony nor spends the
+                // offering, or a keeper who never moved would forfeit everything
+                var seatPos0 = seatKey.isEmpty() ? null
+                        : StillSanctuary.parseKey(seatKey,
+                                player.level().dimension().identifier().toString());
+                BlockPos anchor0 = seatPos0 != null ? seatPos0 : seat;
+                if (player.blockPosition().distSqr(anchor0) > 16.0 * 16.0) {
+                    player.sendSystemMessage(Component.literal(
+                            "§8The final ascension must be taken at the consecrated seat."), true);
+                    return false;
+                }
+            }
             state.remove("offerings");
             storage.touchMachines();
             if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
