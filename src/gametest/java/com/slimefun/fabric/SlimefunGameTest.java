@@ -25093,6 +25093,12 @@ public final class SlimefunGameTest {
                 "complete " + structureKey + " should form");
 
         var player = survivalPlayerInLevel(helper);
+        // Output drops are real entities. Keep the interacting player close
+        // enough that the controller chunk is entity-active; otherwise drop
+        // visibility depends on how the parallel GameTest batch aligns with
+        // chunk/ticket borders rather than on the mechanic being tested.
+        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
         ItemStack input = SlimefunItems.stack(inputId);
@@ -25116,8 +25122,19 @@ public final class SlimefunGameTest {
         // Item entities can be queued for a tick when validation runs from the
         // GameTest phase; assert the real drop after the entity manager flushes.
         helper.runAfterDelay(2, () -> {
+            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                    .validateAndUpdate(level, controller);
+            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            helper.assertTrue(stillFormed,
+                    structureKey + " must still be formed immediately before output accounting");
             helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
-                    "formed attuned " + structureKey + " should run one real recipe");
+                    "formed attuned " + structureKey + " should run one real recipe"
+                            + " (entities=" + entityDebug + ")");
             helper.succeed();
         });
     }
@@ -25662,6 +25679,8 @@ public final class SlimefunGameTest {
                 "complete World Engine should form");
 
         var player = survivalPlayerInLevel(helper);
+        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
+                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
         Researches.unlockAll(player);
         ItemStack input = SlimefunItems.stack("HZ_COSMIC_WEAVE");
@@ -25694,15 +25713,32 @@ public final class SlimefunGameTest {
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
-                "formed attuned World Engine should output one Genesis Seed");
+        // Match the other megastructure tests: entity insertion/visibility is
+        // asynchronous in the harness, so account for the drop after the entity
+        // manager and player chunk tickets settle. Revalidating here also
+        // discriminates structure loss from output-entity loss if this flakes again.
+        helper.runAfterDelay(2, () -> {
+            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                    .validateAndUpdate(level, controller);
+            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                    new AABB(controller).inflate(6, 6, 6))
+                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                            + "@" + e.blockPosition().toShortString())
+                    .reduce("", (a, b) -> a + " " + b);
+            helper.assertTrue(stillFormed,
+                    "World Engine must still be formed immediately before output accounting");
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                    "formed attuned World Engine should output one Genesis Seed"
+                            + " (entities=" + entityDebug + ")");
+            helper.succeed();
+        });
         String key = Electric.posKey(dim, controller);
         var fuel = new net.minecraft.nbt.ListTag();
         fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
         st.machineState(key).put("in", fuel);
         helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
                 8_000_000_000L, "formed World Engine should generate 8G J/t");
-        helper.succeed();
     }
 
     /** Shared End-dimension real-path megastructure check for tiers 8-9. */
