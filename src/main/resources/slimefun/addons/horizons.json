@@ -687,160 +687,6 @@
    ],
    "class": "SlimefunItem"
   },
-  "HZ_SEAL_THORNSTEEL": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Thornsteel Seal",
-    "color": 16755200
-   },
-   "name_en": {
-    "text": "Thornsteel Seal",
-    "color": 16755200
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_HELION": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Helion Seal",
-    "color": 16733525
-   },
-   "name_en": {
-    "text": "Helion Seal",
-    "color": 16733525
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_CRYO": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Cryo Seal",
-    "color": 5636095
-   },
-   "name_en": {
-    "text": "Cryo Seal",
-    "color": 5636095
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_ISLAND": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Island Seal",
-    "color": 11141290
-   },
-   "name_en": {
-    "text": "Island Seal",
-    "color": 11141290
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_ZOT": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Zot Seal",
-    "color": 16777045
-   },
-   "name_en": {
-    "text": "Zot Seal",
-    "color": 16777045
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_PENROSE": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Penrose Seal",
-    "color": 5592575
-   },
-   "name_en": {
-    "text": "Penrose Seal",
-    "color": 5592575
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
-  "HZ_SEAL_GENESIS": {
-   "base": "AMETHYST_CLUSTER",
-   "name": {
-    "text": "Genesis Seal",
-    "color": 11141375
-   },
-   "name_en": {
-    "text": "Genesis Seal",
-    "color": 11141375
-   },
-   "lore_en": [
-    {
-     "text": "Post-Infinity tier capstone seal.",
-     "color": 11184810
-    },
-    {
-     "text": "Consumed as part of the World Engine offering.",
-     "color": 43690
-    }
-   ],
-   "class": "SlimefunItem"
-  },
   "HZ_CASING_T1": {
    "base": "NOTE_BLOCK",
    "name": {
@@ -2394,6 +2240,160 @@
     },
     {
      "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_THORNSTEEL": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Thornsteel Seal",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thornsteel Seal",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_HELION": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Helion Seal",
+    "color": 16733525
+   },
+   "name_en": {
+    "text": "Helion Seal",
+    "color": 16733525
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_CRYO": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Cryo Seal",
+    "color": 5636095
+   },
+   "name_en": {
+    "text": "Cryo Seal",
+    "color": 5636095
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_ISLAND": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Island Seal",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Island Seal",
+    "color": 11141290
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_ZOT": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Zot Seal",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Zot Seal",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_PENROSE": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Penrose Seal",
+    "color": 5592575
+   },
+   "name_en": {
+    "text": "Penrose Seal",
+    "color": 5592575
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_GENESIS": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Genesis Seal",
+    "color": 11141375
+   },
+   "name_en": {
+    "text": "Genesis Seal",
+    "color": 11141375
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumed as part of the World Engine offering.",
      "color": 43690
     }
    ],
