@@ -79,6 +79,7 @@ public final class SlimefunBlocks {
                 // elevator floor name) + its hologram entity.
                 SlimefunStorage st = SlimefunStorage.get(level.getServer());
                 if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    com.slimefun.fabric.horizons.Rigs.onBroken(sl, pos);
                     Holograms.clear(sl, st.machineState(
                             dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ()));
                 }
@@ -227,6 +228,9 @@ public final class SlimefunBlocks {
                         get(level).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), sfId);
                         get(level).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
                                 owner.toString());
+                        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                            com.slimefun.fabric.horizons.Rigs.onPlaced(serverLevel, pos, sfId);
+                        }
                         if ("CARGO_NODE_INPUT".equals(sfId) || "CARGO_NODE_OUTPUT_ADVANCED".equals(sfId)) {
                             var cargo = get(level).machineState("cargo:" + key);
                             cargo.putString("filter_type", "whitelist");
