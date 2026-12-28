@@ -7955,142 +7955,6 @@
    "out": "DYNATECH_WIND_MILL_2"
   },
   {
-   "type": "MAGIC_WORKBENCH",
-   "group": "dynatech_generators",
-   "grid": [
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "DYNATECH_ENERGY_STORAGE_COMPONENT"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    }
-   ],
-   "out": "DYNATECH_EGG_MILL"
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "dynatech_generators",
-   "grid": [
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "DYNATECH_DEGRADED_EGG_MILL"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    }
-   ],
-   "out": "DYNATECH_EGG_MILL"
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "dynatech_generators",
-   "grid": [
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "DYNATECH_EGG_MILL"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    }
-   ],
-   "out": "DYNATECH_EGG_MILL_2"
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "dynatech_generators",
-   "grid": [
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "DYNATECH_DEGRADED_EGG_MILL_2"
-    },
-    {
-     "item": "DRAGON_EGG"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "sf": "ENDER_LUMP_3"
-    }
-   ],
-   "out": "DYNATECH_EGG_MILL_2"
-  },
-  {
    "type": "ENHANCED_CRAFTING_TABLE",
    "group": "dynatech_generators",
    "grid": [
@@ -8417,36 +8281,6 @@
    ],
    "out": "DYNATECH_VEX_GEM",
    "chance": 0.1
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "dynatech_materials",
-   "grid": [
-    null,
-    {
-     "sf": "SYNTHETIC_SAPPHIRE"
-    },
-    null,
-    {
-     "item": "PHANTOM_MEMBRANE"
-    },
-    {
-     "sf": "MAGIC_LUMP_3"
-    },
-    {
-     "item": "PHANTOM_MEMBRANE"
-    },
-    {
-     "sf": "DYNATECH_STAR_DUST"
-    },
-    {
-     "sf": "DYNATECH_STAR_DUST"
-    },
-    {
-     "sf": "DYNATECH_STAR_DUST"
-    }
-   ],
-   "out": "DYNATECH_VEX_GEM"
   },
   {
    "type": "MOB_DROP",
@@ -11786,6 +11620,178 @@
      "sf": "DYNATECH_MACHINE_SCRAP"
     }
    ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_WOOD_MACHINE_CORE",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_ENERGY_OUTPUT_COMPONENT",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_ENERGY_STORAGE_COMPONENT",
+     "count": 1
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_EGG_MILL",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_WOOD_MACHINE_CORE",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_EGG_MILL",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_EGG_MILL",
+     "count": 1
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL_2"
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "dynatech_generators",
+   "grid": [
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_DEGRADED_EGG_MILL_2",
+     "count": 1
+    },
+    {
+     "item": "CHORUS_FRUIT",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    },
+    {
+     "item": "END_STONE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_1",
+     "count": 1
+    }
+   ],
+   "out": "DYNATECH_EGG_MILL_2"
   }
  ],
  "researches": [
