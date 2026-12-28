@@ -25181,7 +25181,7 @@ public final class SlimefunGameTest {
                         BlockPos pos = controller.offset(rowIndex - anchorRow,
                                 layerIndex - anchorLayer, col - anchorCol);
                         if (cell.has("sf")) {
-                            placeHorizonsBlock(helper, st, dim, pos, cell.get("sf").getAsString());
+                            placeHorizonsBlockInLevel(buildLevel, st, dim, pos, cell.get("sf").getAsString());
                         } else if (cell.has("block")) {
                             var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                                     net.minecraft.resources.Identifier.parse(cell.get("block").getAsString()));
@@ -26108,6 +26108,19 @@ public final class SlimefunGameTest {
             BlockPos rescueLanding = BlockPos.containing(player.position());
             helper.assertValueEqual(SlimefunBlocks.idAt(end, rescueLanding.below()), "HZ_CASING_T9",
                     "the Omega rescue should deposit the player on the solid casing crown");
+            BlockPos coveredEastCrown = new BlockPos(controller.getX() + 2,
+                    controller.getY() + 6, controller.getZ());
+            end.setBlock(coveredEastCrown, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            player.teleportTo(end, controller.getX() + 2.5, controller.getY() + 0.5,
+                    controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
+            player.setDeltaMovement(0.0, -0.5, 0.0);
+            player.fallDistance = 2.0f;
+            com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+            helper.assertFalse(BlockPos.containing(player.position()).equals(coveredEastCrown),
+                    "the Omega rescue must not place the player inside a covered crown block");
+            helper.assertTrue(end.getBlockState(BlockPos.containing(player.position()).below())
+                            .isSolidRender(),
+                    "the Omega rescue should choose another solid landing when the east crown is covered");
             com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
             helper.assertTrue(player.getY() > controller.getY() + 5.0,
                     "a rescued player on the spire crown must not be trapped in a teleport loop, y="

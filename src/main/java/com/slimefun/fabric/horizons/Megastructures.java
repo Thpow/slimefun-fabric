@@ -838,6 +838,41 @@ public final class Megastructures implements ModInitializer {
         return count;
     }
 
+
+    private static Vec3 voidRescueLanding(ServerLevel level, BlockPos pos, Structure structure) {
+        int rimX = structure == null ? 2 : structure.cols() / 2;
+        int rimZ = structure == null ? 2 : structure.rows() / 2;
+        int height = structure == null ? 6 : structure.height();
+        int[][] offsets = {
+                {rimX, 0}, {-rimX, 0}, {0, rimZ}, {0, -rimZ},
+                {rimX, rimZ}, {rimX, -rimZ}, {-rimX, rimZ}, {-rimX, -rimZ}
+        };
+        for (int[] offset : offsets) {
+            BlockPos ground = new BlockPos(pos.getX() + offset[0], pos.getY() + height - 1,
+                    pos.getZ() + offset[1]);
+            BlockPos feet = ground.above();
+            if (level.getBlockState(ground).isSolidRender()
+                    && level.getBlockState(feet).isAir()
+                    && level.getBlockState(feet.above()).isAir()) {
+                return new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+            }
+        }
+        // Every normal crown cell is obstructed: choose the first vertical air
+        // column above a rim and let the player fall onto that obstruction.
+        for (int rise = 1; rise <= 8; rise++) {
+            for (int[] offset : offsets) {
+                BlockPos feet = new BlockPos(pos.getX() + offset[0], pos.getY() + height + rise,
+                        pos.getZ() + offset[1]);
+                if (level.getBlockState(feet).isAir()
+                        && level.getBlockState(feet.above()).isAir()) {
+                    return new Vec3(feet.getX() + 0.5, feet.getY(), feet.getZ() + 0.5);
+                }
+            }
+        }
+        return new Vec3(pos.getX() + rimX + 0.5, pos.getY() + height + 8.0,
+                pos.getZ() + 0.5);
+    }
+
     /** Omega frontier: collect matter falling through the void mouth below the
      *  spire and rescue players before they leave the entity-able world height.
      *  Catching at the lip is deliberate: entities first spawning below the End's
@@ -871,13 +906,11 @@ public final class Megastructures implements ModInitializer {
                 continue;
             }
             Structure structure = STRUCTURES.get(state.getStringOr("hz_structure", ""));
-            int rim = structure == null ? 2 : structure.cols() / 2;
-            int height = structure == null ? 6 : structure.height();
-            // Put the faller on the solid casing crown, not back into the hollow
-            // throat: an open-air rescue immediately below the cutoff can repeat
-            // forever under frequent validation.
-            player.teleportTo(level, pos.getX() + rim + 0.5, pos.getY() + height,
-                    pos.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+            Vec3 landing = voidRescueLanding(level, pos, structure);
+            // Put the faller on a clear solid casing crown, not back into the
+            // hollow throat or inside a platform a player built over the rim.
+            player.teleportTo(level, landing.x, landing.y, landing.z,
+                    java.util.Set.of(), player.getYRot(), player.getXRot(), true);
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0;
             player.sendSystemMessage(Component.literal(
