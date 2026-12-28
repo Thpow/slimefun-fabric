@@ -62,7 +62,8 @@ import net.minecraft.world.phys.Vec3;
  * to that player — packets, not entities, so nothing can linger.
  *
  * Server cost is bounded: controllers are revalidated round-robin, at most
- * {@link #VALIDATIONS_PER_TICK} per server tick, and each validation is a
+ * {@link #VALIDATIONS_PER_TICK} per server tick, with each controller normally
+ * due once every {@link #VALIDATION_INTERVAL_TICKS} ticks. Each validation is a
  * fixed-size box scan of at most {@code width*depth*height} block lookups.
  *
  * Wiring need: {@code new Megastructures().onInitialize();} in SlimefunMod
@@ -73,6 +74,7 @@ import net.minecraft.world.phys.Vec3;
 public final class Megastructures implements ModInitializer {
 
     private static final int VALIDATIONS_PER_TICK = 2;
+    private static final int VALIDATION_INTERVAL_TICKS = 20;
     private static final int GHOST_LIFETIME_TICKS = 100;
     private static final int MAX_GHOST_BLOCKS = 128;
     private static final String SKIN_TAG = "slimefun:hz_skin";
@@ -1749,8 +1751,18 @@ public final class Megastructures implements ModInitializer {
         }
         if (PENDING.isEmpty()) {
             SlimefunStorage st = SlimefunStorage.get(server);
+            long duePhase = Math.floorMod(serverTick, VALIDATION_INTERVAL_TICKS);
             for (String controllerId : BY_CONTROLLER.keySet()) {
-                PENDING.addAll(st.keysWithId(controllerId));
+                for (String key : st.keysWithId(controllerId)) {
+                    // A full multiblock scan is hundreds of block lookups. Running
+                    // two scans every tick made even a handful of endgame controllers
+                    // dominate the server thread; stagger controllers deterministically
+                    // so each is normally revalidated within one second while the
+                    // per-tick cap still bounds bursts.
+                    if (Math.floorMod(key.hashCode(), VALIDATION_INTERVAL_TICKS) == duePhase) {
+                        PENDING.add(key);
+                    }
+                }
             }
             if (PENDING.isEmpty()) {
                 return;

@@ -8,6 +8,7 @@
     "AbstractArrowAccessor",
     "GametestNoPlayerSaveMixin",
     "GametestNoAdvancementSaveMixin",
+    "GametestPlayerCleanupMixin",
     "FurnaceLitAccessor",
     "BrewingSlotGuardMixin",
     "BrewingStandGuardMixin",
