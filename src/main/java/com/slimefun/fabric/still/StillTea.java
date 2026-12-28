@@ -151,6 +151,11 @@ public final class StillTea implements StillPath.Practice {
                     record((tick - stepStart) * 50.0, true);
                     served = true;
                     step = Step.DONE;
+                    // audio identity: the closing breath of the ceremony — pure
+                    // flourish, pack-layered; timing-cue bells stay vanilla
+                    if (player.level() instanceof ServerLevel sl) {
+                        com.slimefun.fabric.horizons.SnhSounds.play(sl, table, "still_breath");
+                    }
                     if (quality() >= 0.99) {
                         player.getInventory().add(SlimefunItems.stack("STILL_CEREMONIAL_TEA", 1));
                         message(player, "§8A flawless ceremony. The tea is yours.");

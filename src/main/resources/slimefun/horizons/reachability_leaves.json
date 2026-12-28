@@ -1,0 +1,41 @@
+{
+ "_comment": "Items obtainable through mechanics the item-flow lint cannot model. Seeded as reachable so dependent recipes cascade. Each entry needs a reason; keep this list honest \u2014 if a mechanic gets modeled, remove the leaf.",
+ "capture-mechanic": {
+  "_reason": "filled soul jars are produced by capturing mobs with empty soul jars (Mechanics capture), not by any recipe"
+ },
+ "drop": {
+  "AV_CONDENSED_SOUL": "drops when using a soul-collector ritual kill (AlchimiaVitaeMechanics), not craftable"
+ },
+ "generated": {
+  "QUIRP_UP": "generated over time by the Quirp Oscillator machine",
+  "QUIRP_DOWN": "generated over time by the Quirp Oscillator machine",
+  "QUIRP_LEFT": "generated over time by the Quirp Oscillator machine",
+  "QUIRP_RIGHT": "generated over time by the Quirp Oscillator machine"
+ },
+ "mob-tech-collection": {
+  "SUPREME_SIMPLE_BEE_0": "produced by the mob-tech collector machine discarding caught bees (SupremeMobTechCards.tickCollector)",
+  "SUPREME_SIMPLE_GOLEM_0": "produced by the mob-tech collector machine discarding caught golems (SupremeMobTechCards.tickCollector)",
+  "SUPREME_SIMPLE_ZOMBIE_0": "produced by the mob-tech collector machine discarding caught zombies (SupremeMobTechCards.tickCollector)"
+ },
+ "interaction": {
+  "GCE_WATER_CHICKEN": "bred through the genetic chickengineering interaction chain",
+  "GCE_LAVA_CHICKEN": "bred through the genetic chickengineering interaction chain"
+ },
+ "upstream-dead-end": {
+  "_reason": "items whose only production recipe cannot be completed in upstream either; matching upstream exactly, excluded without seeding so nothing downstream can falsely cascade",
+  "CRY_GLASS_OF_MILK": "upstream CrystamaeHistoria Gadgets.java registers the glass-of-milk recipe with the glass of milk itself as the center ingredient (self-referential dead end in upstream; port matches)"
+ },
+ "_virtual_comment": "Items in 'virtual' are never meant to enter a player inventory (tinker trait displays, part dictionaries, dummy items). They are excluded from the unreachable report WITHOUT being seeded, so they cannot falsely cascade.",
+ "virtual": {
+  "_patterns": [
+   "*_TRAIT_PROP_*",
+   "PART_*_DISPLAY",
+   "TOOL_*_DUMMY",
+   "ARMOUR_*_DUMMY",
+   "PART_*_DUMMY",
+   "ARMOUR_INFO",
+   "PROP_*"
+  ],
+  "_reason": "slimetinker trait/part/dictionary display items: 'Doesn't do anything on its own' \u2014 documentation entries, never physical items"
+ }
+}

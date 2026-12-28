@@ -172,13 +172,28 @@ public final class FxTimeline implements ModInitializer {
                 continue;
             }
             if (cue.has("sound")) {
-                SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(
-                        Identifier.parse(cue.get("sound").getAsString()));
+                String soundId = cue.get("sound").getAsString();
+                SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId));
+                if (event == null && soundId.startsWith("slimefun:")) {
+                    // pack-layered custom key: unregistered direct event, resolved
+                    // client-side through the pack sounds.json; silent without the pack.
+                    // custom keys are ambience/flourish, so they consume the shared
+                    // per-chunk cue budget instead of bypassing it
+                    if (!SnhSounds.budgetAllows(a.level, net.minecraft.core.BlockPos.containing(a.origin))) {
+                        continue;
+                    }
+                    event = SnhSounds.eventFor(soundId);
+                }
                 if (event != null) {
                     float volume = (float) num(cue.get("volume"), tick, duration, a.params, 1.0);
                     float pitch = (float) num(cue.get("pitch"), tick, duration, a.params, 1.0);
-                    a.level.playSound(null, net.minecraft.core.BlockPos.containing(a.origin),
-                            event, SoundSource.BLOCKS, volume, pitch);
+                    var soundPos = net.minecraft.core.BlockPos.containing(a.origin);
+                    if (soundId.startsWith("slimefun:")) {
+                        SnhSounds.playLayered(a.level, soundPos, soundId,
+                                SnhSounds.layersFor(soundId), volume, pitch);
+                    } else {
+                        a.level.playSound(null, soundPos, event, SoundSource.BLOCKS, volume, pitch);
+                    }
                 }
                 continue;
             }
@@ -513,9 +528,12 @@ public final class FxTimeline implements ModInitializer {
                     errors.add(name + ": unknown " + extra + " particle '" + cue.get(extra).getAsString() + "'");
                 }
             }
-            if (cue.has("sound") && BuiltInRegistries.SOUND_EVENT.getValue(
-                    Identifier.parse(cue.get("sound").getAsString())) == null) {
-                errors.add(name + ": unknown sound '" + cue.get("sound").getAsString() + "'");
+            if (cue.has("sound")) {
+                String soundId = cue.get("sound").getAsString();
+                if (BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId)) == null
+                        && !com.slimefun.fabric.horizons.SnhSounds.knownSoundIds().contains(soundId)) {
+                    errors.add(name + ": unknown sound '" + soundId + "'");
+                }
             }
             if (cue.has("colour") && cue.get("colour").isJsonPrimitive() && colour(cue) == 0xFFFFFF
                     && !"white".equalsIgnoreCase(cue.get("colour").getAsString())
