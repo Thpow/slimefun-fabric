@@ -254,7 +254,15 @@
  ],
  "kalpa": {
   "baseCost": 21000000,
-  "factor": 8
+  "factor": 8,
+  "fullAuraBonusThrough": 10,
+  "diminishedDivisor": 2,
+  "renunciationPool": [
+   {"sf": "HZ_CASING_T11", "count": 2},
+   {"sf": "HZ_CAPACITOR_T11", "count": 1},
+   {"sf": "HZ_REGULATOR_T11", "count": 1},
+   {"sf": "HZ_HORIZON_CONTROLLER", "count": 1}
+  ]
  },
  "vows": [
   {

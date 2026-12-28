@@ -245,6 +245,113 @@ public final class StillPolishGameTest {
     }
 
 
+    /** post-rank-13 renunciation completes a Kalpa through the alms-bowl path */
+    @GameTest(maxTicks = 120)
+    public void stillKalpaRenunciationGrantsPrestigeAndHallEntry(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        int currentKalpa = 0;
+        var demand = StillData.kalpaRenunciation(player.getUUID(), currentKalpa);
+        if (demand == null) {
+            helper.fail("the Kalpa renunciation pool must not be empty");
+            return;
+        }
+        long cost = StillData.kalpaCost(currentKalpa);
+        BlockPos seat = helper.absolutePos(new BlockPos(2, 2, 2));
+        BlockPos bowl = helper.absolutePos(new BlockPos(4, 2, 2));
+        BlockPos wrongBowl = helper.absolutePos(new BlockPos(6, 2, 2));
+        String seatKey = placePhysical(helper, storage, dim, 2, 2, 2, "STILL_EMPTY_SEAT");
+        String bowlKey = placePhysical(helper, storage, dim, 4, 2, 2, "STILL_ALMS_BOWL");
+        placePhysical(helper, storage, dim, 6, 2, 2, "STILL_ALMS_BOWL");
+        var seatState = storage.machineState(seatKey);
+        seatState.putBoolean("consecrated", true);
+        seatState.putInt("tier", 7);
+        storage.stillUpdate(player.getUUID(), still -> {
+            still.putInt("rank", 13);
+            still.putLong("insight", cost);
+            still.putString("seat", seatKey);
+        });
+        player.setPos(seat.getX() + 0.5, seat.getY() + 1.0, seat.getZ() + 0.5);
+
+        // a non-matching exact offering must neither consume nor spend Insight
+        player.getInventory().setItem(player.getInventory().getSelectedSlot(),
+                SlimefunItems.stack("MAGIC_LUMP_3", 1));
+        click(helper, player, wrongBowl);
+        boolean wrongAccepted = StillRituals.tryRenunciation(player, seat);
+        if (wrongAccepted || storage.still(player.getUUID()).getIntOr("kalpa", 0) != 0
+                || storage.still(player.getUUID()).getLongOr("insight", 0) != cost) {
+            helper.fail("a non-matching offering must not complete a Kalpa");
+            return;
+        }
+
+        for (int i = 0; i < demand.count(); i++) {
+            player.getInventory().setItem(player.getInventory().getSelectedSlot(),
+                    SlimefunItems.stack(demand.sfId(), 1));
+            click(helper, player, bowl);
+        }
+        boolean completed = StillRituals.tryRenunciation(player, seat);
+        if (!completed) {
+            helper.fail("the exact high-tier renunciation should complete the first Kalpa");
+            return;
+        }
+        var after = storage.still(player.getUUID());
+        if (after.getIntOr("kalpa", 0) != 1 || after.getIntOr("wonderSlots", 0) != 1) {
+            helper.fail("Kalpa prestige and its wonder slot should be recorded: " + after);
+            return;
+        }
+        if (after.getLongOr("insight", 1) != 0) {
+            helper.fail("the first Kalpa should spend exactly its Insight cost");
+            return;
+        }
+        if (!StillRituals.offerings(storage.machineState(bowlKey)).isEmpty()) {
+            helper.fail("the Kalpa offering should be consumed");
+            return;
+        }
+        boolean inHall = StillHall.leaderboard(storage).stream()
+                .anyMatch(entry -> entry.kalpa() == 1
+                        && entry.name().equals(player.getName().getString()));
+        if (!inHall) {
+            helper.fail("the completed Kalpa should enter the Hall of Stillness");
+            return;
+        }
+        if (!StillHall.leaderboardText(storage).getString().contains("Kalpa 1")) {
+            helper.fail("the Hall hologram text should include the completed Kalpa");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** Kalpa cost escalation and diminishing aura/halo rewards stay data-driven */
+    @GameTest(maxTicks = 20)
+    public void stillKalpaEscalationAndDiminishingReturns(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        long first = StillData.kalpaCost(0);
+        long second = StillData.kalpaCost(1);
+        if (first != 21_000_000L || second != first * StillData.kalpa.factor()) {
+            helper.fail("Kalpa costs should start at 21,000,000 and multiply by the data factor");
+            return;
+        }
+        if (StillData.kalpaAuraBonus(0) != 0 || StillData.kalpaAuraBonus(10) != 10
+                || StillData.kalpaAuraBonus(11) != 10 || StillData.kalpaAuraBonus(12) != 11) {
+            helper.fail("Kalpa aura bonuses should be flat through 10 then half-rate");
+            return;
+        }
+        if (StillSiddhi.auraRadius(8, 13, 10) != 26
+                || StillSiddhi.auraRadius(8, 12, 10) != 8) {
+            helper.fail("Kalpa aura bonuses should apply only after rank 13 doubles the radius");
+            return;
+        }
+        if (StillPresence.haloRings(0) != 1 || StillPresence.haloRings(1) != 2
+                || StillPresence.haloRings(9) != 5) {
+            helper.fail("Kalpa halo motifs should add bounded rings");
+            return;
+        }
+        helper.succeed();
+    }
+
     /** rank 13 Quiet Sun: a real Empty Seat touch shares tier 1-9 passives only */
     @GameTest(maxTicks = 100)
     public void stillQuietSunSharesPassivesNotAbilities(GameTestHelper helper) {

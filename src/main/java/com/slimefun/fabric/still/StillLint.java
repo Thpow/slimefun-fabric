@@ -41,6 +41,27 @@ public final class StillLint {
             }
         }
 
+        // Kalpa data: positive escalating cost parameters, a non-empty
+        // renunciation pool whose every item resolves, and sane diminishing-return
+        // bounds (design 9.3)
+        if (StillData.kalpa.baseCost() <= 0 || StillData.kalpa.factor() <= 1) {
+            issues.add("kalpa: baseCost and factor must be positive escalating values");
+        }
+        if (StillData.kalpa.renunciationPool().isEmpty()) {
+            issues.add("kalpa: renunciationPool is empty");
+        }
+        for (StillData.RenounceItem cost : StillData.kalpa.renunciationPool()) {
+            if (cost.count() <= 0) {
+                issues.add("kalpa renunciation " + cost.sfId() + ": count must be positive");
+            }
+            if (SlimefunItems.get(cost.sfId()) == null) {
+                issues.add("kalpa renunciation: unknown item " + cost.sfId());
+            }
+        }
+        if (StillData.kalpa.fullAuraBonusThrough() < 1 || StillData.kalpa.diminishedDivisor() < 1) {
+            issues.add("kalpa: diminishing-return parameters must be positive");
+        }
+
         // sanctuary tiers contiguous 1..n; cores and skeleton fixtures resolve and
         // are placeable
         int expectedTier = 1;

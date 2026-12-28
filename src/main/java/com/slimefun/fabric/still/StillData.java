@@ -22,8 +22,11 @@ public final class StillData {
     public record SanctuaryDef(String id, int tier, String core, int radius,
             List<SkeletonRule> skeleton, int minHarmony) {}
     public record Budget(int base, int halfRate, int restedCapDays, double halfFactor, double diminishedFactor) {}
+    public record KalpaDef(long baseCost, int factor, int fullAuraBonusThrough,
+            int diminishedDivisor, List<RenounceItem> renunciationPool) {}
 
     public static Budget budget = new Budget(60, 60, 3, 0.5, 0.1);
+    public static KalpaDef kalpa = new KalpaDef(21_000_000L, 8, 10, 2, List.of());
     public static double noveltyRepeat2 = 0.6;
     public static double noveltyRepeat3 = 0.3;
     public static int noveltyMemory = 4;
@@ -94,6 +97,21 @@ public final class StillData {
             for (JsonElement el : root.getAsJsonArray("vows")) {
                 vowIds.add(el.getAsJsonObject().get("id").getAsString());
             }
+        }
+        if (root.has("kalpa")) {
+            JsonObject k = root.getAsJsonObject("kalpa");
+            List<RenounceItem> pool = new ArrayList<>();
+            if (k.has("renunciationPool")) {
+                for (JsonElement ri : k.getAsJsonArray("renunciationPool")) {
+                    JsonObject o = ri.getAsJsonObject();
+                    pool.add(new RenounceItem(o.get("sf").getAsString(),
+                            o.has("count") ? o.get("count").getAsInt() : 1));
+                }
+            }
+            kalpa = new KalpaDef(k.get("baseCost").getAsLong(), k.get("factor").getAsInt(),
+                    k.has("fullAuraBonusThrough") ? k.get("fullAuraBonusThrough").getAsInt() : 10,
+                    k.has("diminishedDivisor") ? k.get("diminishedDivisor").getAsInt() : 2,
+                    List.copyOf(pool));
         }
         for (JsonElement el : root.getAsJsonArray("ranks")) {
             JsonObject r = el.getAsJsonObject();
@@ -184,6 +202,45 @@ public final class StillData {
     public static int tierMultiplier(int tier) {
         if (tier < 1 || tier > tierMultipliers.length) return 1;
         return tierMultipliers[tier - 1];
+    }
+
+    /** Insight cost of the next Kalpa when {@code currentKalpa} have already
+     *  been completed. The first Kalpa uses k=0 (base cost), then x8 each. */
+    public static long kalpaCost(int currentKalpa) {
+        load();
+        long cost = kalpa.baseCost();
+        for (int i = 0; i < currentKalpa; i++) {
+            if (cost > Long.MAX_VALUE / kalpa.factor()) {
+                return Long.MAX_VALUE;
+            }
+            cost *= kalpa.factor();
+        }
+        return cost;
+    }
+
+    /** The server-chosen renunciation for the next Kalpa. Deterministic per
+     *  player and Kalpa so a logout or restart cannot reroll the demand. */
+    public static RenounceItem kalpaRenunciation(java.util.UUID player, int currentKalpa) {
+        load();
+        if (kalpa.renunciationPool().isEmpty()) {
+            return null;
+        }
+        int index = Math.floorMod(player.hashCode() + currentKalpa * 31,
+                kalpa.renunciationPool().size());
+        return kalpa.renunciationPool().get(index);
+    }
+
+    /** Flat +1 radius through Kalpa 10, then half-rate progression with floor
+     *  rounding (design 9.3's diminishing returns, made explicit in data). */
+    public static int kalpaAuraBonus(int kalpaCount) {
+        load();
+        if (kalpaCount <= 0) {
+            return 0;
+        }
+        int full = Math.min(kalpaCount, kalpa.fullAuraBonusThrough());
+        int extra = Math.max(0, kalpaCount - kalpa.fullAuraBonusThrough());
+        int divisor = Math.max(1, kalpa.diminishedDivisor());
+        return full + extra / divisor;
     }
 
     private static JsonObject loadResource(String path) {

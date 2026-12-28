@@ -41,9 +41,12 @@ public final class StillMenu {
         StillData.load();
         var rankName = rank == 0 ? "Unsworn" : StillData.rank(rank) != null
                 ? StillData.rank(rank).name() : "?";
+        int kalpa = view.getIntOr("kalpa", 0);
+        String kalpaLine = kalpa > 0 ? "§7Kalpa: §f" + kalpa : "§7Kalpa: §8none";
         c.setItem(19, named(Items.BOOK, "§f" + rankName + " §7— rank " + rank,
                 "§7Insight: §f" + insight,
-                "§7Lifetime: §f" + view.getLongOr("insightTotal", 0)));
+                "§7Lifetime: §f" + view.getLongOr("insightTotal", 0),
+                kalpaLine));
 
         int spent = view.getIntOr("spentToday", 0);
         int allowance = StillBudget.allowance(view.copy());
@@ -66,7 +69,20 @@ public final class StillMenu {
         }
 
         StillData.RankDef next = StillData.rank(rank + 1);
-        if (next != null) {
+        if (next == null && rank >= 13) {
+            var demand = StillData.kalpaRenunciation(player.getUUID(), kalpa);
+            long cost = StillData.kalpaCost(kalpa);
+            int auraBonus = StillData.kalpaAuraBonus(kalpa + 1);
+            if (demand != null) {
+                c.setItem(25, named(Items.NETHER_STAR, "§fNext: Kalpa " + (kalpa + 1),
+                        "§7Cost: §f" + cost + " Insight",
+                        "§7Offering: §f" + demand.count() + "x " + demand.sfId(),
+                        "§7Aura radius after completion: §f+" + auraBonus,
+                        "§7Garden wonder slots: §f" + (kalpa + 1),
+                        "§7Place the offering in the alms bowl,",
+                        "§7then complete one sitting."));
+            }
+        } else if (next != null) {
             var offering = new StringBuilder();
             for (int i = 0; i < next.renunciation().size(); i++) {
                 var cost = next.renunciation().get(i);

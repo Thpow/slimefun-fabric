@@ -346,13 +346,22 @@ public final class StillPresence {
         double cx = player.getX();
         double cy = player.getY() + 2.1;
         double cz = player.getZ();
-        // a slow-rotating halo: 6 motes on a ring, advancing a few degrees per second
+        // a slow-rotating halo: the first ring belongs to rank 10; every
+        // completed Kalpa adds another ring or counter-phase motif. The count
+        // is capped so a high-Kalpa keeper still costs only a few dozen
+        // particles per second (design 9.3).
         double angle0 = (haloTick % 360) * Math.PI / 180.0;
-        for (int i = 0; i < 6; i++) {
-            double a = angle0 + i * Math.PI / 3;
-            level.sendParticles(ParticleTypes.END_ROD,
-                    cx + Math.cos(a) * 0.5, cy, cz + Math.sin(a) * 0.5,
-                    1, 0, 0, 0, 0);
+        int kalpa = storage0(player).still(player.getUUID()).getIntOr("kalpa", 0);
+        int rings = haloRings(kalpa);
+        for (int ring = 0; ring < rings; ring++) {
+            double radius = 0.5 + ring * 0.11;
+            double offset = ring % 2 == 0 ? ring * 0.35 : -ring * 0.55;
+            for (int i = 0; i < 6; i++) {
+                double a = angle0 + offset + i * Math.PI / 3;
+                level.sendParticles(ring % 2 == 0 ? ParticleTypes.END_ROD : ParticleTypes.CHERRY_LEAVES,
+                        cx + Math.cos(a) * radius, cy + ring * 0.03, cz + Math.sin(a) * radius,
+                        1, 0, 0, 0, 0);
+            }
         }
         if (rank >= 13) {
             // quiet sun: cherry and gold motes drifting in a wide sphere
@@ -376,6 +385,12 @@ public final class StillPresence {
                 }
             }
         }
+    }
+
+    /** Halo ring/motif count visible to tests. One base ring plus one per
+     *  Kalpa, capped at five distinct rings before phase variation takes over. */
+    public static int haloRings(int kalpaCount) {
+        return Math.min(5, 1 + Math.max(0, kalpaCount));
     }
 
     private static SlimefunStorage storage0(ServerPlayer player) {
