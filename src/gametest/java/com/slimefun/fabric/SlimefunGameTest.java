@@ -3548,6 +3548,34 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons visual resolution: the committed visual.json must lint clean,
+     *  the resolved table must cover the carrier machines, and the lint must
+     *  reject an unknown id, a tier outside the ladder and an unknown discipline. */
+    @GameTest(maxTicks = 20)
+    public void horizonsVisualsResolveAndLint(GameTestHelper helper) {
+        helper.assertTrue(com.slimefun.fabric.horizons.Palette.tierCount() == 12,
+                "palette must carry the 12-step tier ladder");
+        helper.assertTrue(com.slimefun.fabric.horizons.Visuals.size() >= 79,
+                "visual_resolved.json must cover every carrier machine, got "
+                        + com.slimefun.fabric.horizons.Visuals.size());
+        var look = com.slimefun.fabric.horizons.Visuals.of("ELECTRIC_FURNACE");
+        helper.assertTrue(look != null && look.tier() >= 0 && look.tier() < 12
+                && look.family() != null, "ELECTRIC_FURNACE must resolve a look");
+        for (int t = 0; t < 12; t++) {
+            helper.assertTrue(com.slimefun.fabric.horizons.Visuals.of("SNH_CASING_T" + t) != null,
+                    "SNH_CASING_T" + t + " must resolve a look");
+        }
+        com.google.gson.JsonObject bad = com.google.gson.JsonParser.parseString("""
+                {"ageTier": {"Infinity": 12},
+                 "chapterDiscipline": {"power": "not-a-discipline"},
+                 "overrides": {"NOT_A_REAL_ITEM": {"tier": 5}}}
+                """).getAsJsonObject();
+        java.util.List<String> issues = com.slimefun.fabric.horizons.Visuals.validateJson(bad);
+        helper.assertTrue(issues.size() == 3,
+                "expected 3 lint issues for synthetic bad data, got " + issues);
+        helper.succeed();
+    }
+
     /** Horizons J4: INFINITE_INGOT is reachable only while END_ESSENCE retains
      *  a production source. The suppressed-resource run is the negative control:
      *  it is exactly the graph DataLint would see if the GEO entry disappeared. */

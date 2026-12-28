@@ -60,6 +60,9 @@ public final class DataLint {
         }
         lintCrystamae();
         lintGeoResources();
+        for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
+            error("visual", "horizons", issue);
+        }
         lintSingularities();
         lintReachability();
         for (String issue : com.slimefun.fabric.horizons.Megastructures.validateData()) {
