@@ -337,8 +337,9 @@ public final class Megastructures implements ModInitializer {
         if (id == null || !BY_CONTROLLER.containsKey(id)) {
             return InteractionResult.PASS;
         }
-        if (SlimefunBlocks.bypassesInteraction(player, hand)) {
-            return InteractionResult.PASS;
+        if (SlimefunBlocks.bypassesInteraction(player, hand)
+                || !Researches.isUnlocked(player, id)) {
+            return InteractionResult.PASS; // the original research gate still owns the denial
         }
         return useController(player, sl, pos, hand);
     }

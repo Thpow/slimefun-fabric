@@ -1585,7 +1585,7 @@ public final class Electric {
             lines.addAll(lore.lines());
         }
         net.minecraft.network.chat.Component line = net.minecraft.network.chat.Component.literal(
-                "Zero-point charge: " + remaining + " / " + ZPM_CHARGE_TICKS).withColor(0x55FFFF);
+                "Zero-point charge: " + remaining + " / " + ZPM_CHARGE_TICKS).withColor(0xAA00FF);
         boolean replaced = false;
         for (int i = 0; i < lines.size(); i++) {
             if (ZPM_LORE.matcher(lines.get(i).getString()).matches()) {
@@ -1605,7 +1605,9 @@ public final class Electric {
     public static net.minecraft.world.item.ItemStack decorateZeroPointDrop(
             net.minecraft.world.item.ItemStack drop, CompoundTag state) {
         int decay = state == null ? 0 : state.getIntOr("zpm_decay", 0);
-        writeZeroPointRemaining(drop, ZPM_CHARGE_TICKS - decay);
+        if (decay > 0) {
+            writeZeroPointRemaining(drop, ZPM_CHARGE_TICKS - decay);
+        }
         return drop;
     }
 

@@ -61,8 +61,11 @@ public final class SlimefunBlocks {
                     String droppedId = get(level).blockId(dim, pos.getX(), pos.getY(), pos.getZ());
                     var def = SlimefunItems.get(droppedId);
                     if (def != null) {
-                        var machineState = get(level).machineStateOrNull(
-                                dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+                        var machineState = BreakDropCapture.consumeState(level, pos);
+                        if (machineState == null) {
+                            machineState = get(level).machineStateOrNull(
+                                    dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+                        }
                         var drop = CultivationMechanics.blockDrop(droppedId, machineState);
                         if ("HZ_ZERO_POINT_MODULE".equals(droppedId)) {
                             drop = com.slimefun.fabric.electric.Electric.decorateZeroPointDrop(drop, machineState);
@@ -179,6 +182,17 @@ public final class SlimefunBlocks {
         return InteractionResult.PASS;
     }
 
+    /** Restores visible item-carried state after any placement path (player or block placer). */
+    public static void restorePlacedItemState(Level level, BlockPos pos, String sfId,
+            net.minecraft.world.item.ItemStack placedStack) {
+        if ("HZ_ZERO_POINT_MODULE".equals(sfId) && placedStack != null && get(level) != null) {
+            int remaining = com.slimefun.fabric.electric.Electric.zeroPointRemaining(placedStack);
+            get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
+                    + pos.getY() + ";" + pos.getZ()).putInt("zpm_decay",
+                    com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - remaining);
+        }
+    }
+
     /**
      * Exact placement registration, called from BlockItemPlaceMixin at the moment
      * vanilla placement succeeds — position, owner and timing are never guessed.
@@ -257,12 +271,7 @@ public final class SlimefunBlocks {
                             com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
                         }
                     }
-                    if ("HZ_ZERO_POINT_MODULE".equals(sfId) && placedStack != null) {
-                        int remaining = com.slimefun.fabric.electric.Electric.zeroPointRemaining(placedStack);
-                        get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
-                                + pos.getY() + ";" + pos.getZ()).putInt("zpm_decay",
-                                com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - remaining);
-                    }
+                    restorePlacedItemState(level, pos, sfId, placedStack);
                     if (storageContents != null) {
                         // placed a storage unit item carrying contents — restore them
                         var ms = get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"

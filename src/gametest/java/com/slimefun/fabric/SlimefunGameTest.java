@@ -25214,6 +25214,100 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** The early megastructure phase must not bypass the original research gate:
+     *  a locked player cannot use even a formed elevator controller. */
+    @GameTest(maxTicks = 40)
+    public void megastructureEventRespectsResearchGate(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(3, 4, 3));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_ELEVATOR_BASE");
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        player.setShiftKeyDown(true);
+        var before = player.position();
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(controller), net.minecraft.core.Direction.UP,
+                controller, false);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(result == InteractionResult.FAIL || result == InteractionResult.CONSUME,
+                "locked elevator use should be denied by the research gate, got " + result);
+        helper.assertTrue(player.position().distanceTo(before) < 0.01,
+                "locked player must not ride the elevator");
+        helper.succeed();
+    }
+
+    /** Block Placer placement goes through the same visible-lore restore path as a
+     *  player placement, so automation cannot recharge a spent Zero-Point Module. */
+    @GameTest(maxTicks = 40)
+    public void zeroPointDecaySurvivesBlockPlacer(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos dispenserPos = helper.absolutePos(new BlockPos(2, 3, 2));
+        var dispenserState = Blocks.DISPENSER.defaultBlockState().setValue(
+                net.minecraft.world.level.block.state.properties.BlockStateProperties.FACING,
+                net.minecraft.core.Direction.UP);
+        level.setBlockAndUpdate(dispenserPos, dispenserState);
+        st.putBlock(dim, dispenserPos.getX(), dispenserPos.getY(), dispenserPos.getZ(), "BLOCK_PLACER");
+        var dispenser = (net.minecraft.world.level.block.entity.DispenserBlockEntity)
+                level.getBlockEntity(dispenserPos);
+        ItemStack stack = SlimefunItems.stack("HZ_ZERO_POINT_MODULE");
+        com.slimefun.fabric.electric.Electric.writeZeroPointRemaining(stack, 1000);
+        dispenser.setItem(0, stack);
+
+        dispenserState.tick(level, dispenserPos, level.getRandom());
+        BlockPos target = dispenserPos.above();
+        helper.assertValueEqual(SlimefunBlocks.idAt(level, target), "HZ_ZERO_POINT_MODULE",
+                "Block Placer should place the ZPM as a slimefun block");
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, target);
+        helper.assertValueEqual(st.machineState(key).getIntOr("zpm_decay", 0),
+                com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - 1000,
+                "Block Placer must preserve visible charge as decay");
+        helper.succeed();
+    }
+
+    /** Creative cleanup ordering and unused-module stacking: creative breaks read the
+     *  pre-break capture, while an unused module keeps exactly its crafted components. */
+    @GameTest(maxTicks = 50)
+    public void zeroPointCreativeBreakPreservesDecayAndFullDropsStack(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        player.setGameMode(net.minecraft.world.level.GameType.CREATIVE);
+
+        BlockPos spentPos = helper.absolutePos(new BlockPos(2, 4, 2));
+        placeHorizonsBlock(helper, st, dim, spentPos, "HZ_ZERO_POINT_MODULE");
+        st.machineState(com.slimefun.fabric.electric.Electric.posKey(dim, spentPos))
+                .putInt("zpm_decay", com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - 77);
+        helper.assertTrue(player.gameMode.destroyBlock(spentPos), "creative ZPM break should run");
+        int remaining = -1;
+        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(spentPos).inflate(2))) {
+            if ("HZ_ZERO_POINT_MODULE".equals(SlimefunItems.idOf(entity.getItem()))) {
+                remaining = com.slimefun.fabric.electric.Electric.zeroPointRemaining(entity.getItem());
+            }
+        }
+        helper.assertValueEqual(remaining, 77, "creative break must preserve remaining charge");
+
+        BlockPos freshPos = helper.absolutePos(new BlockPos(4, 4, 2));
+        placeHorizonsBlock(helper, st, dim, freshPos, "HZ_ZERO_POINT_MODULE");
+        helper.assertTrue(player.gameMode.destroyBlock(freshPos), "fresh creative ZPM break should run");
+        ItemStack dropped = ItemStack.EMPTY;
+        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(freshPos).inflate(2))) {
+            if ("HZ_ZERO_POINT_MODULE".equals(SlimefunItems.idOf(entity.getItem()))) {
+                dropped = entity.getItem();
+            }
+        }
+        helper.assertTrue(ItemStack.isSameItemSameComponents(dropped, SlimefunItems.stack("HZ_ZERO_POINT_MODULE")),
+                "an unused ZPM drop must stack with a newly crafted module");
+        helper.succeed();
+    }
+
     /** ZPM decay is visible item lore: it is written on break and restored when the
      *  same item is placed again, so relocation cannot bypass the qubit rebuild. */
     @GameTest(maxTicks = 50)
