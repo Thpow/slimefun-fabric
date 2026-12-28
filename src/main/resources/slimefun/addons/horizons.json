@@ -1857,7 +1857,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_COSMIC_WEAVE": {
    "base": "PHANTOM_MEMBRANE",
@@ -1879,7 +1880,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_CASING_T7": {
    "base": "NOTE_BLOCK",
@@ -1901,7 +1903,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_WORLD_ENGINE": {
    "base": "NOTE_BLOCK",
@@ -1927,7 +1930,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
   },
   "HZ_REGULATOR_T7": {
    "base": "PLAYER_HEAD",
@@ -1949,7 +1953,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_CAPACITOR_T7": {
    "base": "PLAYER_HEAD",
@@ -1971,7 +1976,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_STARSTEEL_INGOT": {
    "base": "NETHERITE_INGOT",
@@ -1993,7 +1999,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_EON_CRYSTAL": {
    "base": "AMETHYST_SHARD",
@@ -2015,7 +2022,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_CASING_T8": {
    "base": "NOTE_BLOCK",
@@ -2037,7 +2045,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_LOOM_CONTROLLER": {
    "base": "NOTE_BLOCK",
@@ -2063,7 +2072,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
   },
   "HZ_REGULATOR_T8": {
    "base": "PLAYER_HEAD",
@@ -2085,7 +2095,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_CAPACITOR_T8": {
    "base": "PLAYER_HEAD",
@@ -2107,7 +2118,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_ETERNIUM_INGOT": {
    "base": "NETHERITE_SCRAP",
@@ -2129,7 +2141,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_REALITY_SHARD": {
    "base": "PRISMARINE_SHARD",
@@ -2151,7 +2164,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_CASING_T9": {
    "base": "NOTE_BLOCK",
@@ -2173,7 +2187,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_OMEGA_CONTROLLER": {
    "base": "NOTE_BLOCK",
@@ -2199,7 +2214,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
   },
   "HZ_REGULATOR_T9": {
    "base": "PLAYER_HEAD",
@@ -2221,7 +2237,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_CAPACITOR_T9": {
    "base": "PLAYER_HEAD",
@@ -2243,7 +2260,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons_power"
   },
   "HZ_SEAL_THORNSTEEL": {
    "base": "AMETHYST_CLUSTER",
@@ -2265,7 +2283,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_HELION": {
    "base": "AMETHYST_CLUSTER",
@@ -2287,7 +2306,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_CRYO": {
    "base": "AMETHYST_CLUSTER",
@@ -2309,7 +2329,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_ISLAND": {
    "base": "AMETHYST_CLUSTER",
@@ -2331,7 +2352,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_ZOT": {
    "base": "AMETHYST_CLUSTER",
@@ -2353,7 +2375,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_PENROSE": {
    "base": "AMETHYST_CLUSTER",
@@ -2375,7 +2398,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   },
   "HZ_SEAL_GENESIS": {
    "base": "AMETHYST_CLUSTER",
@@ -2397,7 +2421,8 @@
      "color": 43690
     }
    ],
-   "class": "SlimefunItem"
+   "class": "SlimefunItem",
+   "group": "horizons"
   }
  },
  "groups": {
