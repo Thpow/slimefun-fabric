@@ -117,6 +117,23 @@ def main():
             if covered != set(range(64)):
                 mismatches.append(f"{block}: enumeration covers {len(covered)}/64 combinations")
 
+        item_bases = {"brown": "brown_mushroom_block", "red": "red_mushroom_block",
+                      "stem": "mushroom_stem"}
+        for mid, mtype, _bits in mush_entries:
+            base = item_bases[mtype]
+            item_path = f"assets/minecraft/items/{base}.json"
+            if item_path not in files:
+                mismatches.append(f"{mid}: item dispatch {item_path} missing from pack")
+                continue
+            dispatch = json.loads(pack.read(item_path))["model"]
+            expected_target = f"slimefun:block/{mid.lower()}"
+            if dispatch.get("fallback", {}).get("model") != f"minecraft:block/{base}_inventory":
+                mismatches.append(f"{mid}: {base} fallback must remain the vanilla inventory model")
+            match = [entry for entry in dispatch.get("entries", [])
+                     if entry.get("threshold") == model_data.get(mid)]
+            if len(match) != 1 or match[0].get("model", {}).get("model") != expected_target:
+                mismatches.append(f"{mid}: item dispatch must point at {expected_target}")
+
     print(f"Embedded pack carriers: {len(carriers) - len(mismatches)}/{len(carriers)} matched")
     if mismatches:
         raise SystemExit("\n".join(mismatches[:5]))
