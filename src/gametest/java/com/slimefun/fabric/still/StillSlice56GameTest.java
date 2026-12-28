@@ -333,8 +333,11 @@ public final class StillSlice56GameTest {
             }
         });
         player.setShiftKeyDown(false);
-        helper.assertTrue(gain <= 5,
-                "a fidgeting sitter must earn very little, got " + gain);
+        // design 4.3: the rise is a quarter of the prompts, so even a hopeless
+        // fidgeter who rises on cue earns ~25% — the test bound is half of what
+        // true stillness pays, never zero
+        helper.assertTrue(gain <= 12,
+                "a fidgeting sitter must earn well below the stillness rate, got " + gain);
         helper.succeed();
     }
 

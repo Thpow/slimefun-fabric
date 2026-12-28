@@ -37,6 +37,9 @@ import net.minecraft.world.level.Level;
  * {@code SlimefunMod.onInitialize}: {@code new com.slimefun.fabric.still.StillPath().onInitialize();}
  */
 public final class StillPath implements ModInitializer {
+    /** early use-block phase, ordered before the fabric default phase */
+    public static final net.minecraft.resources.Identifier STILL_PHASE =
+            net.minecraft.resources.Identifier.parse("slimefun:still_use_block");
 
     /** Live sessions; a restart ends them with no payout, which is the safe direction. */
     public static final Map<UUID, Session> SESSIONS = new HashMap<>();
@@ -131,7 +134,11 @@ public final class StillPath implements ModInitializer {
         StillData.load();
         StillSiddhi.registerEvents();
 
-        UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
+        // still blocks are unknown to every other mechanic — routing the clicks
+        // here first stops generic FAIL guards (item-use defenses in other
+        // systems) from eating bowl/bell/lantern interactions before they arrive
+        UseBlockCallback.EVENT.addPhaseOrdering(STILL_PHASE, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        UseBlockCallback.EVENT.register(STILL_PHASE, (player, level, hand, hit) -> {
             if (level.isClientSide()) {
                 return InteractionResult.PASS;
             }

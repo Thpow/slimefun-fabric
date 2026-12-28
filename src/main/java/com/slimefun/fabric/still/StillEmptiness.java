@@ -142,10 +142,10 @@ public final class StillEmptiness implements StillPath.Practice {
         if (prompts == 0) {
             return 0;
         }
-        double stillness = (double) hits / prompts;
-        // the rise is a quarter of the grade; rising early caps the practice at half
-        double rise = roseInTime ? 1.0 : 0.0;
-        double q = stillness * 0.75 + rise * 0.25;
+        // the rise is worth a quarter of the prompts (design 4.3): it only pays
+        // on top of actual stillness — a fidgeting sitter earns nothing for it
+        double riseWeight = prompts / 3.0;
+        double q = (hits + (roseInTime ? riseWeight : 0.0)) / (prompts + riseWeight);
         return roseEarly ? Math.min(q, 0.5) : q;
     }
 

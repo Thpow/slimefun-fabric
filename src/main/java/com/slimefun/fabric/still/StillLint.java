@@ -113,8 +113,9 @@ public final class StillLint {
         }
         // story supplement: keys resolve to sf items; vectors only use known element indices
         for (var e : StillData.storySupplement.entrySet()) {
-            if (SlimefunItems.get(e.getKey()) == null) {
-                issues.add("storySupplement: unknown sf item " + e.getKey());
+            if (SlimefunItems.get(e.getKey()) == null
+                    && !BuiltInRegistries.BLOCK.containsKey(Identifier.parse(e.getKey().toLowerCase(java.util.Locale.ROOT)))) {
+                issues.add("storySupplement: unknown block or sf item " + e.getKey());
             }
             if (e.getValue().length == 0) {
                 issues.add("storySupplement " + e.getKey() + ": empty vector");
