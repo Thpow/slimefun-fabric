@@ -77,6 +77,9 @@ public final class Megastructures implements ModInitializer {
     private static final int MAX_GHOST_BLOCKS = 128;
     private static final String SKIN_TAG = "slimefun:hz_skin";
     private static final String RESOURCE = "/slimefun/horizons/structures.json";
+    public static final String INPUT_BUS = "HZ_INPUT_BUS";
+    public static final String OUTPUT_BUS = "HZ_OUTPUT_BUS";
+    public static final String ENERGY_HATCH = "HZ_ENERGY_HATCH";
     private static final String WORLD_ENGINE = "HZ_WORLD_ENGINE";
     private static final int GENESIS_CEREMONY_TICKS = 72_000;
     private static final Map<String, ServerBossEvent> CEREMONY_BARS = new HashMap<>();
@@ -311,6 +314,14 @@ public final class Megastructures implements ModInitializer {
                 }
             }
         }
+        for (String hatch : List.of(INPUT_BUS, OUTPUT_BUS, ENERGY_HATCH)) {
+            var def = SlimefunItems.get(hatch);
+            if (def == null) {
+                errors.add("hatch '" + hatch + "' is not a slimefun item");
+            } else if (def.base() != net.minecraft.world.item.Items.NOTE_BLOCK) {
+                errors.add("hatch '" + hatch + "' must use the NOTE_BLOCK casing base");
+            }
+        }
         return errors;
     }
 
@@ -377,7 +388,20 @@ public final class Megastructures implements ModInitializer {
         }
         BlockPos pos = hit.getBlockPos();
         String id = SlimefunBlocks.idAt(level, pos);
-        if (id == null || !BY_CONTROLLER.containsKey(id)) {
+        if (id == null) {
+            return InteractionResult.PASS;
+        }
+        if (INPUT_BUS.equals(id) || OUTPUT_BUS.equals(id)) {
+            if (SlimefunBlocks.bypassesInteraction(player, hand)
+                    || !Researches.isUnlocked(player, id)) {
+                return InteractionResult.PASS;
+            }
+            String key = level.dimension().identifier() + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+            com.slimefun.fabric.electric.MachineMenu.open(player, key,
+                    INPUT_BUS.equals(id) ? "Input Bus" : "Output Bus");
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        if (!BY_CONTROLLER.containsKey(id)) {
             return InteractionResult.PASS;
         }
         if (SlimefunBlocks.bypassesInteraction(player, hand)
@@ -722,6 +746,9 @@ public final class Megastructures implements ModInitializer {
         boolean valid = true;
         int casings = 0;
         final List<BlockPos> casingPositions = new ArrayList<>();
+        final List<BlockPos> inputBuses = new ArrayList<>();
+        final List<BlockPos> outputBuses = new ArrayList<>();
+        final List<BlockPos> energyHatches = new ArrayList<>();
         final List<Missing> missing = new ArrayList<>();
         Rotation rotation = Rotation.NONE;
     }
@@ -777,11 +804,25 @@ public final class Megastructures implements ModInitializer {
                     if (cell.controller()) {
                         continue; // the controller itself — we're anchored on it
                     }
-                    boolean matches = matches(level, pos, cell);
+                    boolean matches;
+                    String actualSfId = null;
+                    if (cell.sfId() != null && cell.sfId().equals(s.casing())) {
+                        actualSfId = SlimefunBlocks.idAt(level, pos);
+                        matches = cell.sfId().equals(actualSfId) || isHatch(actualSfId);
+                    } else {
+                        matches = matches(level, pos, cell);
+                    }
                     if (matches && cell.sfId() != null && cell.sfId().equals(s.casing())) {
                         scan.casings++;
                         if (scan.casingPositions.size() < 24) {
                             scan.casingPositions.add(pos.immutable());
+                        }
+                        if (INPUT_BUS.equals(actualSfId)) {
+                            scan.inputBuses.add(pos.immutable());
+                        } else if (OUTPUT_BUS.equals(actualSfId)) {
+                            scan.outputBuses.add(pos.immutable());
+                        } else if (ENERGY_HATCH.equals(actualSfId)) {
+                            scan.energyHatches.add(pos.immutable());
                         }
                     }
                     if (!matches && !cell.optional()) {
@@ -792,6 +833,10 @@ public final class Megastructures implements ModInitializer {
             }
         }
         return scan;
+    }
+
+    private static boolean isHatch(String id) {
+        return INPUT_BUS.equals(id) || OUTPUT_BUS.equals(id) || ENERGY_HATCH.equals(id);
     }
 
     private static boolean matches(ServerLevel level, BlockPos pos, Cell cell) {
@@ -948,6 +993,12 @@ public final class Megastructures implements ModInitializer {
             state.putString("hz_structure", s.key());
             state.putInt("hz_parallels", parallels);
             state.putInt("hz_casings", scan.casings);
+            if (scan.energyHatches.isEmpty()) {
+                state.remove("hz_energy_hatch");
+            } else {
+                state.putBoolean("hz_energy_hatch", true);
+            }
+            linkEnergyHatches(level, scan, st, key);
             st.touchMachines();
             if (!wasFormed) {
                 level.playSound(null, pos, SoundEvents.END_PORTAL_SPAWN,
@@ -1005,7 +1056,7 @@ public final class Megastructures implements ModInitializer {
             }
             Holograms.panel(level, pos, key, panel);
             if (attuned && frontierReady) {
-                processRecipes(level, pos, s, state, st, parallels);
+                processRecipes(level, pos, s, state, st, parallels, scan);
             }
         } else {
             if (wasFormed) {
@@ -1017,11 +1068,39 @@ public final class Megastructures implements ModInitializer {
                 state.remove("hz_structure");
                 state.remove("hz_parallels");
                 state.remove("hz_casings");
+                state.remove("hz_energy_hatch");
                 st.touchMachines();
             }
+            linkEnergyHatches(level, scan, st, "");
             clearSkin(level, pos, state, st);
         }
         return formed;
+    }
+
+    private static void linkEnergyHatches(ServerLevel level, Scan scan,
+            SlimefunStorage st, String controllerKey) {
+        if (scan == null) {
+            return;
+        }
+        String dim = level.dimension().identifier().toString();
+        for (BlockPos hatch : scan.energyHatches) {
+            String hatchKey = dim + ";" + hatch.getX() + ";" + hatch.getY() + ";" + hatch.getZ();
+            CompoundTag hatchState = st.machineState(hatchKey);
+            String current = hatchState.getStringOr("hz_controller", "");
+            if (controllerKey.equals(current)) {
+                continue;
+            }
+            if (controllerKey.isEmpty()) {
+                hatchState.remove("hz_controller");
+            } else {
+                hatchState.putString("hz_controller", controllerKey);
+            }
+            st.touchMachines();
+            // EnergyNet topology caches on the placed-block version. The link is
+            // machine state, so reassert the unchanged hatch registration to
+            // invalidate that cache exactly when the attachment endpoint changes.
+            st.putBlock(dim, hatch.getX(), hatch.getY(), hatch.getZ(), ENERGY_HATCH);
+        }
     }
 
     /** Overload resolving the structure from the placed controller id. */
@@ -1092,12 +1171,14 @@ public final class Megastructures implements ModInitializer {
     // ---------------- parallel recipe execution ----------------
 
     private static void processRecipes(ServerLevel level, BlockPos pos, Structure s,
-            CompoundTag state, SlimefunStorage st, int parallels) {
+            CompoundTag state, SlimefunStorage st, int parallels, Scan scan) {
         if (WORLD_ENGINE.equals(s.key())) {
             processWorldEngineRecipes(level, pos, s, state, st);
             return;
         }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        state.put("hz_buffer", buffer);
+        drainInputBuses(level, s, st, scan.inputBuses, buffer);
         if (buffer.isEmpty()) {
             return;
         }
@@ -1117,29 +1198,37 @@ public final class Megastructures implements ModInitializer {
                         s.key(), r.out());
                 continue;
             }
-            Vec3 at = Vec3.atCenterOf(pos.above());
-            double dropX = at.x;
-            double dropY = at.y + 0.4;
-            double dropZ = at.z;
-            if (s.voidAnchor()) {
-                // Omega's throat is also its matter-collection mouth. Eject
-                // products onto the controller cap with no initial motion; the
-                // anchor only consumes falling matter, so the craft remains a
-                // pickup instead of becoming fuel again on the next scan.
-                dropX = pos.getX() + 0.5;
-                dropY = pos.getY() + 1.0;
-                dropZ = pos.getZ() + 0.5;
-            }
-            ItemEntity drop = new ItemEntity(level, dropX, dropY, dropZ, out);
-            if (s.voidAnchor()) {
-                drop.setDeltaMovement(Vec3.ZERO);
+            if (!scan.outputBuses.isEmpty()) {
+                if (!insertIntoOutputBuses(level, st, scan.outputBuses, out)) {
+                    // GregTech-style backpressure: a present-but-full output bus
+                    // pauses the recipe rather than voiding or spilling product.
+                    continue;
+                }
             } else {
-                drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
-                        0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
-            }
-            if (!level.addFreshEntity(drop)) {
-                // never consume a batch whose product could not enter the world
-                continue;
+                Vec3 at = Vec3.atCenterOf(pos.above());
+                double dropX = at.x;
+                double dropY = at.y + 0.4;
+                double dropZ = at.z;
+                if (s.voidAnchor()) {
+                    // Omega's throat is also its matter-collection mouth. Eject
+                    // products onto the controller cap with no initial motion; the
+                    // anchor only consumes falling matter, so the craft remains a
+                    // pickup instead of becoming fuel again on the next scan.
+                    dropX = pos.getX() + 0.5;
+                    dropY = pos.getY() + 1.0;
+                    dropZ = pos.getZ() + 0.5;
+                }
+                ItemEntity drop = new ItemEntity(level, dropX, dropY, dropZ, out);
+                if (s.voidAnchor()) {
+                    drop.setDeltaMovement(Vec3.ZERO);
+                } else {
+                    drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
+                            0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
+                }
+                if (!level.addFreshEntity(drop)) {
+                    // never consume a batch whose product could not enter the world
+                    continue;
+                }
             }
             buffer.putInt(r.input(), stored - batches * r.cost());
             if (r.voidMass() > 0) {
@@ -1153,6 +1242,64 @@ public final class Megastructures implements ModInitializer {
             state.put("hz_buffer", buffer);
             st.touchMachines();
         }
+    }
+
+    private static void drainInputBuses(ServerLevel level, Structure s, SlimefunStorage st,
+            List<BlockPos> buses, CompoundTag buffer) {
+        boolean changed = false;
+        int slots = com.slimefun.fabric.electric.MachineMenu.inputSlotsFor(INPUT_BUS);
+        for (BlockPos bus : buses) {
+            CompoundTag busState = st.machineState(key(level, bus));
+            var inv = busState.getListOrEmpty("in");
+            boolean busChanged = false;
+            for (int i = 0; i < Math.min(slots, inv.size()); i++) {
+                ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(
+                        inv.getCompoundOrEmpty(i));
+                if (stack.isEmpty()) {
+                    continue;
+                }
+                String inputKey = inputKeyOf(stack);
+                if (inputKey == null || findRecipe(s, inputKey) == null) {
+                    continue;
+                }
+                buffer.putInt(inputKey, buffer.getIntOr(inputKey, 0) + stack.getCount());
+                com.slimefun.fabric.electric.Electric.writeSlot(inv, i, ItemStack.EMPTY);
+                busChanged = true;
+                changed = true;
+            }
+            if (busChanged) {
+                busState.put("in", inv);
+            }
+        }
+        if (changed) {
+            st.touchMachines();
+        }
+    }
+
+    /** Atomically insert a product across all output buses. The trial pass runs
+     *  against deep state copies; if aggregate space is insufficient nothing is
+     *  mutated, so a full bus pauses the recipe without partial output or loss. */
+    private static boolean insertIntoOutputBuses(ServerLevel level, SlimefunStorage st,
+            List<BlockPos> buses, ItemStack output) {
+        int slots = com.slimefun.fabric.electric.MachineMenu.outputSlotsFor(OUTPUT_BUS);
+        List<CompoundTag> trials = new ArrayList<>();
+        ItemStack trialRemaining = output.copy();
+        for (BlockPos bus : buses) {
+            CompoundTag trial = st.machineState(key(level, bus)).copy();
+            trials.add(trial);
+            trialRemaining = com.slimefun.fabric.electric.Electric.insertIntoMachineList(
+                    trial, "out", trialRemaining, slots);
+        }
+        if (!trialRemaining.isEmpty()) {
+            return false;
+        }
+        ItemStack remaining = output.copy();
+        for (BlockPos bus : buses) {
+            remaining = com.slimefun.fabric.electric.Electric.insertIntoMachineList(
+                    st.machineState(key(level, bus)), "out", remaining, slots);
+        }
+        st.touchMachines();
+        return remaining.isEmpty();
     }
 
     /** The World Engine does not craft instantly: its buffered offering starts

@@ -91,6 +91,9 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private static final Layout WIDE_INPUT_LAYOUT = new Layout(
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
+    private static final int[] BUS_SLOTS = {10, 11, 12, 19, 20, 21, 28, 29, 30};
+    private static final Layout INPUT_BUS_LAYOUT = new Layout(BUS_SLOTS, new int[0]);
+    private static final Layout OUTPUT_BUS_LAYOUT = new Layout(new int[0], BUS_SLOTS);
 
     /** Number of input slots the machine's menu layout exposes — cargo insertion
      *  uses it as the capacity bound for machine input inventories. */
@@ -120,6 +123,8 @@ public final class MachineMenu extends AbstractContainerMenu {
                 case "WATER_SPRINKLER": return SPRINKLER_LAYOUT;
                 case "SUPERHEATED_FURNACE": return FOUNDRY_LAYOUT;
                 case "ADVANCED_CHARGING_BENCH": return CHARGING_LAYOUT;
+                case "HZ_INPUT_BUS": return INPUT_BUS_LAYOUT;
+                case "HZ_OUTPUT_BUS": return OUTPUT_BUS_LAYOUT;
                 default:
             }
         }

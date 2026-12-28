@@ -69,8 +69,10 @@ def chapter_tables(repo):
 
 
 def extra_carrier_ids(items_map):
+    hatch_ids = {"HZ_INPUT_BUS", "HZ_OUTPUT_BUS", "HZ_ENERGY_HATCH"}
     return sorted(mid for mid, data in items_map.items()
-                  if mid.startswith("SNH_CASING_T") and data.get("base") == "NOTE_BLOCK")
+                  if data.get("base") == "NOTE_BLOCK"
+                  and (mid.startswith("SNH_CASING_T") or mid in hatch_ids))
 
 
 # Port of ComputerGui.familyFor: what the machine functionally IS. Mapped onto

@@ -131,6 +131,21 @@ public final class FxTimeline implements ModInitializer {
         return n;
     }
 
+    /** Test hook: active nearby timelines of one prefix. Formation names are
+     *  shared by every structure, so parallel GameTests must scope by origin. */
+    public static synchronized int activeCountAt(String prefix, ServerLevel level,
+            Vec3 origin, double radius) {
+        int n = 0;
+        double radiusSq = radius * radius;
+        for (Active a : ACTIVE) {
+            if (a.level == level && a.name.startsWith(prefix)
+                    && a.origin.distanceToSqr(origin) <= radiusSq) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** Stops a running timeline (ritual cancellation); unknown handles are ignored. */
     public static void stop(int handle) {
         ACTIVE.removeIf(a -> a.handle == handle);

@@ -397,7 +397,8 @@ public final class CargoNet {
         boolean srcIsBarrel = FluffyMachinesMechanics.isBarrel(attachedMachineId)
                 && Electric.physicallyPresent(level, attachedPos, attachedMachineId);
         boolean srcIsMachine = srcIsBarrel || generatorOutputs > 0 || Electric.machine(attachedMachineId) != null
-                || attachedMachineId != null && FluffyElectric.owns(attachedMachineId);
+                || attachedMachineId != null && FluffyElectric.owns(attachedMachineId)
+                || com.slimefun.fabric.horizons.Megastructures.OUTPUT_BUS.equals(attachedMachineId);
         String machineKey = level.dimension().identifier().toString() + ";" + attachedPos.getX()
                 + ";" + attachedPos.getY() + ";" + attachedPos.getZ();
         Container src = srcIsMachine ? null : containerAt(storage, level, attachedPos);
@@ -477,6 +478,11 @@ public final class CargoNet {
                 if (port != null) {
                     moving = insertPort(storage, level, outPos, port, moving);
                 }
+            } else if (com.slimefun.fabric.horizons.Megastructures.INPUT_BUS.equals(attachedId)) {
+                String key = Electric.posKey(level.dimension().identifier().toString(), outPos);
+                moving = Electric.insertIntoMachineList(storage.machineState(key), "in", moving,
+                        MachineMenu.inputSlotsFor(attachedId));
+                storage.touchMachines();
             } else if (generator != null) {
                 GeneratorCargo cargo = GeneratorCargo.forGenerator(generator);
                 if (cargo != GeneratorCargo.NONE) {

@@ -5468,8 +5468,10 @@ public final class SlimefunGameTest {
 
     @GameTest(maxTicks = 60)
     public void galactifunMoonSuffocatesUnprotectedPlayer(GameTestHelper helper) {
-        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
-        player.setGameMode(GameType.SURVIVAL);
+        // A random UUID and a far-away position isolate this direct atmospheric
+        // step from Still Path passives and charged oxygen sealers in parallel tests.
+        net.minecraft.server.level.ServerPlayer player = survivalPlayerInLevel(helper);
+        player.setPos(20_000_000.5, 80, 20_000_000.5);
         player.setHealth(20.0f);
         var moon = GalactifunSpace.planetById("the_moon");
         helper.assertTrue(moon != null, "moon planet def should exist");
@@ -24462,7 +24464,9 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
                 "complete crucible should form");
-        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_") > 0,
+        net.minecraft.world.phys.Vec3 fxOrigin = net.minecraft.world.phys.Vec3.atBottomCenterOf(controller);
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
+                "formation_", level, fxOrigin, 1.0) > 0,
                 "formation must start the tier cinematic");
 
         BlockPos broken = casings.get(0);
@@ -24470,9 +24474,11 @@ public final class SlimefunGameTest {
         st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         helper.runAfterDelay(100, () -> {
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_"), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
+                    "formation_", level, fxOrigin, 1.0), 0,
                     "formation timeline must finish and clean itself up");
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("collapse"), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCountAt(
+                    "collapse", level, fxOrigin, 1.0), 0,
                     "collapse timeline must finish and clean itself up");
             helper.succeed();
         });
@@ -25186,6 +25192,176 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         helper.assertValueEqual((int) droppedCount(level, controller, "HZ_HELION_PLASMA"), 1,
                 "formed attuned uplink should run one real recipe");
+        helper.succeed();
+    }
+
+    private static int countMachineList(SlimefunStorage st, String key, String list, String id) {
+        int count = 0;
+        for (net.minecraft.nbt.Tag tag : st.machineState(key).getListOrEmpty(list)) {
+            if (tag instanceof CompoundTag compound) {
+                ItemStack stack = com.slimefun.fabric.electric.Electric.decodeStack(compound);
+                if (id.equals(SlimefunItems.idOf(stack))) {
+                    count += stack.getCount();
+                }
+            }
+        }
+        return count;
+    }
+
+    /** Cargo feeds an input bus, the formed uplink drains it into hz_buffer, and
+     *  the product is routed into the output bus instead of dropping. */
+    @GameTest(maxTicks = 100)
+    public void megastructureCargoInputBusRoutesToOutputBus(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 5, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+
+        BlockPos inputBus = controller.offset(1, -2, -1);
+        BlockPos outputBus = controller.offset(-1, -2, 1);
+        placeHorizonsBlock(helper, st, dim, inputBus, "HZ_INPUT_BUS");
+        placeHorizonsBlock(helper, st, dim, outputBus, "HZ_OUTPUT_BUS");
+
+        BlockPos outNode = inputBus.east();
+        BlockPos manager = inputBus.east(3);
+        BlockPos inNode = inputBus.east(5);
+        BlockPos srcChest = inputBus.east(6);
+        level.setBlockAndUpdate(outNode, Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.WallSkullBlock.FACING, Direction.EAST));
+        st.putBlock(dim, outNode.getX(), outNode.getY(), outNode.getZ(), "CARGO_NODE_OUTPUT");
+        placeHorizonsBlock(helper, st, dim, manager, "CARGO_MANAGER");
+        level.setBlockAndUpdate(inNode, Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.WallSkullBlock.FACING, Direction.WEST));
+        st.putBlock(dim, inNode.getX(), inNode.getY(), inNode.getZ(), "CARGO_NODE_INPUT");
+        level.setBlockAndUpdate(srcChest, Blocks.CHEST.defaultBlockState());
+        st.machineState(com.slimefun.fabric.electric.Electric.posKey(dim, inNode))
+                .putString("cargo_type", "blacklist");
+        var chest = (net.minecraft.world.Container) level.getBlockEntity(srcChest);
+        chest.setItem(0, SlimefunItems.stack("ISOTOPE_HELIUM_3", 4));
+
+        com.slimefun.fabric.cargo.CargoNet.tickManager(st, level.getServer(),
+                com.slimefun.fabric.electric.Electric.posKey(dim, manager));
+        String inputKey = com.slimefun.fabric.electric.Electric.posKey(dim, inputBus);
+        helper.assertValueEqual(countMachineList(st, inputKey, "in", "ISOTOPE_HELIUM_3"), 4,
+                "cargo output node must insert the helium batch into the input bus");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("ISOTOPE_HELIUM_3"));
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "uplink with hatch casing substitutions should form");
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the attunement hand input should enter the controller buffer");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+
+        String outputKey = com.slimefun.fabric.electric.Electric.posKey(dim, outputBus);
+        String controllerKey = com.slimefun.fabric.electric.Electric.posKey(dim, controller);
+        helper.assertValueEqual(countMachineList(st, inputKey, "in", "ISOTOPE_HELIUM_3"), 0,
+                "the input bus must drain into the structure buffer");
+        helper.assertValueEqual(countMachineList(st, outputKey, "out", "HZ_HELION_PLASMA"), 1,
+                "one recipe product must be inserted into the output bus");
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_HELION_PLASMA"), 0,
+                "a structure with an output bus must not drop products");
+        helper.assertValueEqual(st.machineState(controllerKey)
+                .getCompoundOrEmpty("hz_buffer").getIntOr("ISOTOPE_HELIUM_3", 0), 1,
+                "the fifth helium-3 input should remain buffered");
+        helper.succeed();
+    }
+
+    /** A full output bus pauses processing without consuming inputs or dropping
+     *  products; the ground-drop fallback is only for hatch-free structures. */
+    @GameTest(maxTicks = 90)
+    public void megastructureFullOutputBusPausesWithoutDrops(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 5, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+        BlockPos outputBus = controller.offset(-1, -2, 1);
+        placeHorizonsBlock(helper, st, dim, outputBus, "HZ_OUTPUT_BUS");
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        ItemStack helium = SlimefunItems.stack("ISOTOPE_HELIUM_3");
+        helium.setCount(4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, helium);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "uplink with an output bus casing substitution should form");
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+
+        String outputKey = com.slimefun.fabric.electric.Electric.posKey(dim, outputBus);
+        CompoundTag busState = st.machineState(outputKey);
+        var full = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < 9; slot++) {
+            ItemStack plasma = SlimefunItems.stack("HZ_HELION_PLASMA");
+            plasma.setCount(64);
+            com.slimefun.fabric.electric.Electric.writeSlot(full, slot, plasma);
+        }
+        busState.put("out", full);
+
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        String controllerKey = com.slimefun.fabric.electric.Electric.posKey(dim, controller);
+        helper.assertValueEqual(st.machineState(controllerKey)
+                .getCompoundOrEmpty("hz_buffer").getIntOr("ISOTOPE_HELIUM_3", 0), 4,
+                "a full output bus must pause before consuming buffered inputs");
+        helper.assertValueEqual(countMachineList(st, outputKey, "out", "HZ_HELION_PLASMA"), 9 * 64,
+                "a paused output bus must not be partially mutated");
+        helper.assertValueEqual((int) droppedCount(level, controller, "HZ_HELION_PLASMA"), 0,
+                "a full output bus must pause rather than drop products");
+        helper.succeed();
+    }
+
+    /** The energy hatch is the formed controller's EnergyNet attachment point. */
+    @GameTest(maxTicks = 90)
+    public void megastructureEnergyHatchAttachesControllerToNetwork(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 5, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+        BlockPos hatch = controller.offset(1, -2, 1);
+        placeHorizonsBlock(helper, st, dim, hatch, "HZ_ENERGY_HATCH");
+
+        BlockPos regulator = hatch.east();
+        BlockPos machine = regulator.east(6);
+        placeHorizonsBlock(helper, st, dim, regulator, "HZ_REGULATOR_T2");
+        placeHorizonsBlock(helper, st, dim, machine, "ELECTRIC_FURNACE");
+        BlockPos directRegulator = controller.east();
+        BlockPos directMachine = directRegulator.east(6);
+        placeHorizonsBlock(helper, st, dim, directRegulator, "HZ_REGULATOR_T2");
+        placeHorizonsBlock(helper, st, dim, directMachine, "ELECTRIC_FURNACE");
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        helper.assertValueEqual((int) st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, machine)), 0,
+                "an unformed hatch must not attach the controller to a pre-existing network");
+
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "uplink with an energy hatch casing substitution should form");
+        String controllerKey = com.slimefun.fabric.electric.Electric.posKey(dim, controller);
+        st.setCharge(controllerKey, 10_000L);
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        helper.assertTrue(st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, machine)) > 0,
+                "the linked controller should power the machine through the energy hatch");
+        helper.assertValueEqual((int) st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, directMachine)), 0,
+                "a hatched controller must not bypass the hatch through direct network contact");
         helper.succeed();
     }
 

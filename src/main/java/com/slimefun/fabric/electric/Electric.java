@@ -178,7 +178,8 @@ public final class Electric {
             "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3",
             "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6",
             "HZ_REGULATOR_T7", "HZ_REGULATOR_T8", "HZ_REGULATOR_T9",
-            "HZ_REGULATOR_T10", "HZ_REGULATOR_T11");
+            "HZ_REGULATOR_T10", "HZ_REGULATOR_T11",
+            com.slimefun.fabric.horizons.Megastructures.ENERGY_HATCH);
 
     private static boolean isRegulator(String id) {
         return "ENERGY_REGULATOR".equals(id)
@@ -686,7 +687,7 @@ public final class Electric {
             if (claimed.contains(regulator)) {
                 rejected.add(regulator);
             } else {
-                nets.add(discover(electric, regulator, claimed));
+                nets.add(discover(electric, regulator, claimed, storage));
             }
         }
 
@@ -728,7 +729,8 @@ public final class Electric {
     /** Upstream Network discovery: the regulator, connectors and capacitors scan
      *  offsets 1..RANGE+1 in all six directions; generators and consumers are
      *  endpoints. Every scanned position is added to {@code claimed}. */
-    private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed) {
+    private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed,
+            SlimefunStorage storage) {
         String dim = regulator.substring(0, regulator.indexOf(';'));
         String regulatorId = electric.get(regulator);
         Net net = new Net(regulator, regulatorTier(regulatorId), new ArrayList<>(List.of(regulator)),
@@ -756,11 +758,18 @@ public final class Electric {
                         if (!"HZ_CREATIVE_CAPACITOR".equals(id)) {
                             queue.add(pos);
                         }
+                    } else if (com.slimefun.fabric.horizons.Megastructures.ENERGY_HATCH.equals(id)) {
+                        attachEnergyHatchController(storage, electric, net, scanned, claimed, pos);
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
                         if (GENERATORS.get(id).tier() > net.tier()) {
                             continue; // incompatible generators stay available to a higher-tier grid
+                        }
+                        CompoundTag generatorState = storage.machineStateOrNull(pos);
+                        if (generatorState != null
+                                && generatorState.getBooleanOr("hz_energy_hatch", false)) {
+                            continue; // a hatched structure exposes power only at its hatch
                         }
                         net.generators().add(pos);
                     } else if (MACHINES.containsKey(id)) {
@@ -778,6 +787,32 @@ public final class Electric {
         }
         claimed.addAll(scanned);
         return net;
+    }
+
+    /** An energy hatch is the structure's network attachment point: the hatch
+     *  itself is only a casing endpoint, while the linked formed controller is
+     *  the generator that joins the net. Direct controller attachment remains
+     *  valid for hatch-free legacy structures. */
+    private static void attachEnergyHatchController(SlimefunStorage storage,
+            Map<String, String> electric, Net net, Set<String> scanned, Set<String> claimed,
+            String hatchKey) {
+        CompoundTag hatchState = storage.machineStateOrNull(hatchKey);
+        if (hatchState == null) {
+            return;
+        }
+        String controllerKey = hatchState.getStringOr("hz_controller", "");
+        if (controllerKey.isEmpty() || claimed.contains(controllerKey)
+                || net.generators().contains(controllerKey)) {
+            return;
+        }
+        String controllerId = electric.get(controllerKey);
+        GenCfg genCfg = GENERATORS.get(controllerId);
+        if (genCfg == null || genCfg.tier() > net.tier()) {
+            return;
+        }
+        net.generators().add(controllerKey);
+        scanned.add(controllerKey);
+        net.positions().add(controllerKey);
     }
 
     private static void showStatus(MinecraftServer server, String regulator, String text) {

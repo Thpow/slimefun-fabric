@@ -118,7 +118,12 @@ def main():
 
     vis = visual.load(REPO)
     if vis is not None:
-        extra = [mid for mid in visual.extra_carrier_ids(items_map) if mid not in machine_ids]
+        carrier_items = dict(items_map)
+        horizons_path = REPO + "/src/main/resources/slimefun/addons/horizons.json"
+        if os.path.exists(horizons_path):
+            with open(horizons_path) as f:
+                carrier_items.update(json.load(f).get("items", {}))
+        extra = [mid for mid in visual.extra_carrier_ids(carrier_items) if mid not in machine_ids]
         machine_ids = sorted(set(machine_ids) | set(extra))
 
     still_ids = set(still_carrier_ids())

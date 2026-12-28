@@ -1,7 +1,7 @@
 {
  "id": "horizons",
  "name": "Slimetech New Horizons",
- "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. The base Programmable Android is gated at Current rather than Verdant so the Verdant offering chain (crop automation depends on android farmers) cannot deadlock. Seal of Matter uses Iridium-193 rather than the unproducible base SlimeChem iridium element. Chemical Combiner calibration recipes combine a proton and captured electron into a neutron, then use neutron capture to produce deuterium and tritium; upstream SlimeChem has no production path for those isotopes despite Galactifun and Horizons requiring them. Seal of Infinity uses an Infinity Pickaxe rather than an Infinity Singularity as its Infinity-forge proof; the singularity's 100-Infinite-Ingot recursive cost created a >30x pacing cliff over the first ingot. Seal of Matter asks for batches of twelve matter-age materials, and Seal of Orbit consumes the full orbital infrastructure chain (all three rocket tiers, a trio of ion rockets, a fusion reactor, and a stargate ring) plus sixteen fusion pellets instead of trivial flavor items; Seal of Void triples its consumed offerings. Structure casing pacing is rebalanced without removing the upgrade chain: T1 yields one casing with batched Thornsteel, T2 uses batched Helionite while keeping two-output prior-casing upgrades, and T3 keeps the original two-output upgrade shape. This keeps post-Infinity tiers inside the configured 1.5x-30x curve without multi-hundred-million-unit jumps. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers. Tiers 4-6 continue the Horizons ladder through the Synchrotron Ring, Stargate Array and Penrose Engine. Solar sails are deployed by rocket cargo to Earth Orbit and tracked per player; the Zero-Point Module runs fuel-free while charged and is rebuilt with a qubit after decay. A formed Space Elevator can crouch-click passengers into Earth Orbit and creates only a non-valuable vanilla dock platform when no orbital surface exists. Zero-Point Module charge is visible item lore and survives breaking plus relocation. Tiers 7-9 extend the ladder through Genesis, Celestial and Omega machinery. The progression spine only names tier 7, so Celestial and Omega are Horizons extrapolations: the Celestial Loom is End-bound and the Omega Spire is rooted at the End void floor. The World Engine attunement offering consumes sixteen seals once: the nine first-spine seals plus seven post-Infinity capstone seals. Tiers 10-11 complete the post-Infinity ladder through the Continuum Engine and Horizon Engine; their capstone seals are prestige proofs rather than ladder gates. The Creative Capacitor remains network-tier-agnostic through tier 11.",
+ "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. The base Programmable Android is gated at Current rather than Verdant so the Verdant offering chain (crop automation depends on android farmers) cannot deadlock. Seal of Matter uses Iridium-193 rather than the unproducible base SlimeChem iridium element. Chemical Combiner calibration recipes combine a proton and captured electron into a neutron, then use neutron capture to produce deuterium and tritium; upstream SlimeChem has no production path for those isotopes despite Galactifun and Horizons requiring them. Seal of Infinity uses an Infinity Pickaxe rather than an Infinity Singularity as its Infinity-forge proof; the singularity's 100-Infinite-Ingot recursive cost created a >30x pacing cliff over the first ingot. Seal of Matter asks for batches of twelve matter-age materials, and Seal of Orbit consumes the full orbital infrastructure chain (all three rocket tiers, a trio of ion rockets, a fusion reactor, and a stargate ring) plus sixteen fusion pellets instead of trivial flavor items; Seal of Void triples its consumed offerings. Structure casing pacing is rebalanced without removing the upgrade chain: T1 yields one casing with batched Thornsteel, T2 uses batched Helionite while keeping two-output prior-casing upgrades, and T3 keeps the original two-output upgrade shape. This keeps post-Infinity tiers inside the configured 1.5x-30x curve without multi-hundred-million-unit jumps. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers. Tiers 4-6 continue the Horizons ladder through the Synchrotron Ring, Stargate Array and Penrose Engine. Solar sails are deployed by rocket cargo to Earth Orbit and tracked per player; the Zero-Point Module runs fuel-free while charged and is rebuilt with a qubit after decay. A formed Space Elevator can crouch-click passengers into Earth Orbit and creates only a non-valuable vanilla dock platform when no orbital surface exists. Zero-Point Module charge is visible item lore and survives breaking plus relocation. Tiers 7-9 extend the ladder through Genesis, Celestial and Omega machinery. The progression spine only names tier 7, so Celestial and Omega are Horizons extrapolations: the Celestial Loom is End-bound and the Omega Spire is rooted at the End void floor. The World Engine attunement offering consumes sixteen seals once: the nine first-spine seals plus seven post-Infinity capstone seals. Tiers 10-11 complete the post-Infinity ladder through the Continuum Engine and Horizon Engine; their capstone seals are prestige proofs rather than ladder gates. The Creative Capacitor remains network-tier-agnostic through tier 11. GregTech-style input bus, output bus and energy hatch casing variants automate formed megastructures without changing hatch-free behavior.",
  "items": {
   "HZ_SEAL_FORGE": {
    "base": "NETHER_STAR",
@@ -2803,6 +2803,75 @@
    ],
    "class": "SlimefunItem",
    "group": "horizons"
+  },
+  "HZ_INPUT_BUS": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Megastructure Input Bus",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Megastructure Input Bus",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Casing variant for any megastructure casing cell.",
+     "color": 11184810
+    },
+    {
+     "text": "Cargo nodes can insert recipe inputs; the formed structure draws them into its buffer.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
+  },
+  "HZ_OUTPUT_BUS": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Megastructure Output Bus",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Megastructure Output Bus",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Casing variant for any megastructure casing cell.",
+     "color": 11184810
+    },
+    {
+     "text": "Receives structure products; when full, the structure pauses instead of dropping them.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
+  },
+  "HZ_ENERGY_HATCH": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Megastructure Energy Hatch",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Megastructure Energy Hatch",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Casing variant for any megastructure casing cell.",
+     "color": 11184810
+    },
+    {
+     "text": "EnergyNet attachment point for the formed structure's controller.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
   }
  },
  "groups": {
@@ -3271,6 +3340,54 @@
      "sf": "HZ_THORNSTEEL_INGOT",
      "count": 5
     }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_INPUT_BUS",
+   "grid": [
+    {"sf": "CARGO_NODE_INPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_INPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "HZ_CASING_T1"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_INPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_INPUT"}
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_OUTPUT_BUS",
+   "grid": [
+    {"sf": "CARGO_NODE_OUTPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_OUTPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "HZ_CASING_T1"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_OUTPUT"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "CARGO_NODE_OUTPUT"}
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_ENERGY_HATCH",
+   "grid": [
+    {"sf": "ENERGY_CONNECTOR"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "ENERGY_CONNECTOR"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "HZ_CASING_T1"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "ENERGY_CONNECTOR"},
+    {"sf": "MACHINE_PLATE"},
+    {"sf": "ENERGY_CONNECTOR"}
    ]
   },
   {
