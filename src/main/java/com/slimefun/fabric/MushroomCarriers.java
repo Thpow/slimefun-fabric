@@ -10,6 +10,9 @@ public final class MushroomCarriers {
     public static final Map<String, Carrier> MAP = Map.ofEntries(
             Map.entry("HZ_CASING_T10", new Carrier("brown", 0)),
             Map.entry("HZ_CASING_T11", new Carrier("red", 0)),
+            Map.entry("HZ_ENERGY_HATCH", new Carrier("stem", 1)),
+            Map.entry("HZ_INPUT_BUS", new Carrier("brown", 1)),
+            Map.entry("HZ_OUTPUT_BUS", new Carrier("red", 1)),
             Map.entry("STILL_STONE_LANTERN", new Carrier("stem", 0))
     );
 }

@@ -11,5 +11,17 @@
  "STILL_STONE_LANTERN": [
   "stem",
   0
+ ],
+ "HZ_ENERGY_HATCH": [
+  "stem",
+  1
+ ],
+ "HZ_INPUT_BUS": [
+  "brown",
+  1
+ ],
+ "HZ_OUTPUT_BUS": [
+  "red",
+  1
  ]
 }

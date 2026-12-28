@@ -68,9 +68,28 @@ def chapter_tables(repo):
     return by_group
 
 
+HATCH_MUSHROOM_TYPES = {
+    "HZ_INPUT_BUS": "brown",
+    "HZ_OUTPUT_BUS": "red",
+    "HZ_ENERGY_HATCH": "stem",
+}
+MUSHROOM_BASES = {
+    "brown": "BROWN_MUSHROOM_BLOCK",
+    "red": "RED_MUSHROOM_BLOCK",
+    "stem": "MUSHROOM_STEM",
+}
+
+
+def mushroom_carrier_ids(items_map):
+    return {mid: mtype for mid, mtype in HATCH_MUSHROOM_TYPES.items()
+            if items_map.get(mid, {}).get("base") == MUSHROOM_BASES[mtype]}
+
+
 def extra_carrier_ids(items_map):
+    hatch_ids = set(HATCH_MUSHROOM_TYPES)
     return sorted(mid for mid, data in items_map.items()
-                  if mid.startswith("SNH_CASING_T") and data.get("base") == "NOTE_BLOCK")
+                  if mid in hatch_ids
+                  or data.get("base") == "NOTE_BLOCK" and mid.startswith("SNH_CASING_T"))
 
 
 # Port of ComputerGui.familyFor: what the machine functionally IS. Mapped onto

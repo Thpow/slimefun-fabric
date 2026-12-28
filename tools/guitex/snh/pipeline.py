@@ -117,13 +117,21 @@ def main():
     machine_ids = carriers.machine_ids_from_electric(electric, items_map)
 
     vis = visual.load(REPO)
+    mushroom_ids = {}
     if vis is not None:
-        extra = [mid for mid in visual.extra_carrier_ids(items_map) if mid not in machine_ids]
+        carrier_items = dict(items_map)
+        horizons_path = REPO + "/src/main/resources/slimefun/addons/horizons.json"
+        if os.path.exists(horizons_path):
+            with open(horizons_path) as f:
+                carrier_items.update(json.load(f).get("items", {}))
+        mushroom_ids = visual.mushroom_carrier_ids(carrier_items)
+        extra = [mid for mid in visual.extra_carrier_ids(carrier_items) if mid not in machine_ids]
         machine_ids = sorted(set(machine_ids) | set(extra))
 
     still_ids = set(still_carrier_ids())
     machine_ids = sorted(set(machine_ids) | still_ids)
-    carrier_map = carriers.allocate(machine_ids)
+    note_carrier_ids = sorted(set(machine_ids) - set(mushroom_ids))
+    carrier_map = carriers.allocate(note_carrier_ids)
     carriers.write_carriers_java(carrier_map, REPO)
 
     # still fixtures are garden architecture, not machine hulls: bespoke art
@@ -158,7 +166,7 @@ def main():
         nb["variants"][key] = {"model": "slimefun:block/%s" % mid.lower()}
     if vis is not None:
         from . import running
-        on_count = running.write_on_variants(OUT, machine_ids)
+        on_count = running.write_on_variants(OUT, note_carrier_ids)
         nb["variants"].update(running.powered_variants(carrier_map))
         print("running variants: %d _on models (powered=true)" % on_count)
     with open(OUT + "/assets/minecraft/blockstates/note_block.json", "w") as f:
@@ -208,9 +216,11 @@ def main():
         print("countdown digits: %d" % genesismod.write_countdown_digits(OUT))
         from . import sounds as soundsmod
         from . import mushrooms
-        mushroom_map = mushrooms.allocate({})
+        mushroom_map = mushrooms.allocate(mushroom_ids)
         mushrooms.write_carriers_java(mushroom_map, REPO)
         mushrooms.write_blockstates(mushroom_map, OUT)
+        with open(OUT + "/mushroom_carrier_map.json", "w") as f:
+            json.dump(mushroom_map, f, indent=1)
         from . import casing_blocks
         tiers = casing_blocks.palette_tiers(REPO)
         casing_blocks.write_block_art(OUT, REPO, {

@@ -34,6 +34,9 @@ VANILLA_BLOCK_MODELS = {
     "crimson_button": "minecraft:block/crimson_button_inventory",
     "red_concrete": "minecraft:block/red_concrete",
     "note_block": "minecraft:block/note_block",
+    "brown_mushroom_block": "minecraft:block/brown_mushroom_block_inventory",
+    "red_mushroom_block": "minecraft:block/red_mushroom_block_inventory",
+    "mushroom_stem": "minecraft:block/mushroom_stem_inventory",
 }
 
 
@@ -113,6 +116,25 @@ def item_dispatches(pack, carrier_map, model_data):
             target = previous.get(cmd, harvested.get(cmd, target))
         set_target(note_block, cmd, target)
     changed[note_block_path] = note_block
+
+    mushroom_map_path = SRC / "mushroom_carrier_map.json"
+    if mushroom_map_path.exists():
+        mushroom_map = json.loads(mushroom_map_path.read_text())
+        mushroom_bases = {
+            "brown": "brown_mushroom_block",
+            "red": "red_mushroom_block",
+            "stem": "mushroom_stem",
+        }
+        dispatched = 0
+        for item_id, (mtype, _bits) in sorted(mushroom_map.items()):
+            if item_id not in model_data:
+                print("WARNING: mushroom carrier", item_id, "has no item model data; placed-block art only")
+                continue
+            set_target(dispatch(mushroom_bases[mtype]), model_data[item_id],
+                       "slimefun:block/%s" % item_id.lower())
+            dispatched += 1
+        print("mushroom carrier dispatches:", dispatched)
+
     # material x form icons (horizons/materials.json): re-point each item's
     # custom-model-data dispatch entry on its vanilla base to the generated icon
     materials_path = ROOT / "src/main/resources/slimefun/horizons/materials.json"

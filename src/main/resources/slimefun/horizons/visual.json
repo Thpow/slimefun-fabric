@@ -112,6 +112,18 @@
     "QUIRP_OSCILLATOR": {
       "tier": 6,
       "discipline": "matter"
+    },
+    "HZ_INPUT_BUS": {
+      "tier": 1,
+      "discipline": "route"
+    },
+    "HZ_OUTPUT_BUS": {
+      "tier": 1,
+      "discipline": "route"
+    },
+    "HZ_ENERGY_HATCH": {
+      "tier": 1,
+      "discipline": "grid"
     }
   },
   "equipmentAsset": {

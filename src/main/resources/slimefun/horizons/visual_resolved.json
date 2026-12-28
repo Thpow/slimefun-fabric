@@ -304,6 +304,21 @@
   "discipline": "forge",
   "family": "thermal"
  },
+ "HZ_ENERGY_HATCH": {
+  "tier": 1,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "HZ_INPUT_BUS": {
+  "tier": 1,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "HZ_OUTPUT_BUS": {
+  "tier": 1,
+  "discipline": "route",
+  "family": "logistics"
+ },
  "IRON_GOLEM_ASSEMBLER": {
   "tier": 2,
   "discipline": "route",
