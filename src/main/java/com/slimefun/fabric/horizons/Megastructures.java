@@ -993,8 +993,12 @@ public final class Megastructures implements ModInitializer {
             state.putString("hz_structure", s.key());
             state.putInt("hz_parallels", parallels);
             state.putInt("hz_casings", scan.casings);
+            boolean hadEnergyHatch = state.getBooleanOr("hz_energy_hatch", false);
             if (scan.energyHatches.isEmpty()) {
                 state.remove("hz_energy_hatch");
+                if (hadEnergyHatch) {
+                    invalidateEnergyTopology(level, pos, s, st);
+                }
             } else {
                 state.putBoolean("hz_energy_hatch", true);
             }
@@ -1068,13 +1072,26 @@ public final class Megastructures implements ModInitializer {
                 state.remove("hz_structure");
                 state.remove("hz_parallels");
                 state.remove("hz_casings");
+                boolean hadEnergyHatch = state.getBooleanOr("hz_energy_hatch", false);
                 state.remove("hz_energy_hatch");
+                if (hadEnergyHatch) {
+                    invalidateEnergyTopology(level, pos, s, st);
+                }
                 st.touchMachines();
             }
             linkEnergyHatches(level, scan, st, "");
             clearSkin(level, pos, state, st);
         }
         return formed;
+    }
+
+    /** Reassert a controller registration whose hatch-only attachment flag changed.
+     *  EnergyNet topology is indexed by placed-block version, so this restores
+     *  direct attachment promptly when the last hatch is removed. */
+    private static void invalidateEnergyTopology(ServerLevel level, BlockPos pos, Structure s,
+            SlimefunStorage st) {
+        st.putBlock(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(),
+                s.controller());
     }
 
     private static void linkEnergyHatches(ServerLevel level, Scan scan,

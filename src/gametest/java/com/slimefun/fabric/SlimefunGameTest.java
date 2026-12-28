@@ -25420,6 +25420,19 @@ public final class SlimefunGameTest {
         helper.assertValueEqual((int) st.charge(
                 com.slimefun.fabric.electric.Electric.posKey(dim, lowMachine)), 0,
                 "a lower-tier grid must not claim the tier-2 hatch or receive its power");
+
+        level.setBlockAndUpdate(hatch, Blocks.AIR.defaultBlockState());
+        st.removeBlock(dim, hatch.getX(), hatch.getY(), hatch.getZ());
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        helper.assertValueEqual((int) st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, directMachine)), 0,
+                "the stale hatch marker must block direct attachment until validation clears it");
+        helper.assertFalse(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "removing a required casing hatch should unform the uplink");
+        com.slimefun.fabric.electric.Electric.tick(level.getServer());
+        helper.assertTrue(st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, directMachine)) > 0,
+                "clearing the last hatch marker must restore direct network attachment");
         helper.succeed();
     }
 
