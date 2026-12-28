@@ -61,6 +61,18 @@ public final class StillChant implements StillPath.Practice {
         responseIndex = 0;
     }
 
+    /** one bell note: pitch keyed to the bell's index in the round so every
+     *  bell sounds distinct and consistent within a sitting */
+    private void ring(ServerPlayer player, BlockPos bell) {
+        int index = bells.indexOf(bell);
+        float pitch = 0.6f + Math.max(0, index) * 0.25f;
+        player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                net.minecraft.core.Holder.direct(net.minecraft.sounds.SoundEvents.BELL_BLOCK),
+                net.minecraft.sounds.SoundSource.PLAYERS,
+                bell.getX() + 0.5, bell.getY() + 0.5, bell.getZ() + 0.5,
+                1.0f, pitch, player.getRandom().nextLong()));
+    }
+
     private void record(double millis, boolean correct) {
         if (stats != null) {
             stats.onResponse(millis, correct);
@@ -71,6 +83,9 @@ public final class StillChant implements StillPath.Practice {
     public boolean onBellStrike(ServerPlayer player, BlockPos bell) {
         if (!responding || responseIndex >= phrase.size()) {
             return true;
+        }
+        if (!Boolean.getBoolean("slimefun.gametest")) {
+            ring(player, bell);
         }
         notesPrompted++;
         if (phrase.get(responseIndex).equals(bell)) {
@@ -96,6 +111,16 @@ public final class StillChant implements StillPath.Practice {
         }
         if (!responding) {
             listenTicks++;
+            // the bells sound the phrase one note at a time — each bell keeps
+            // its own pitch across the whole round so the player can tell them
+            // apart, and the same pitch answers back on a strike
+            if (!Boolean.getBoolean("slimefun.gametest")) {
+                int note = listenTicks / NOTE_TICKS;
+                int prev = (listenTicks - 1) / NOTE_TICKS;
+                if (note != prev && note < phrase.size()) {
+                    ring(player, phrase.get(note));
+                }
+            }
             if (listenTicks >= phrase.size() * NOTE_TICKS + 20) {
                 responding = true;
                 responseStart = tick;
