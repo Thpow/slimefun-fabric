@@ -5,6 +5,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -43,6 +44,15 @@ public final class StillWisps {
         }
         registered = true;
         ServerTickEvents.END_SERVER_TICK.register(StillWisps::tick);
+        // Worlds saved before wisps became non-persistent can contain a tagged
+        // legacy display if the server stopped inside its four-second life.
+        // Fresh wisps override shouldBeSaved false, so only old persistent
+        // copies are discarded here; no chunk sweep is needed.
+        ServerEntityEvents.ENTITY_LOAD.register((entity, level) -> {
+            if (entity.entityTags().contains(TAG) && entity.shouldBeSaved()) {
+                entity.discard();
+            }
+        });
     }
 
     /** Spawns the three-wisp curl above a tea table, replacing any prior curl
