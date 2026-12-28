@@ -9,7 +9,7 @@ structural hulls join the carrier set.
 import json
 import os
 
-from . import budget, carriers, font as fontmod, gui, sprites, visual
+from . import budget, carriers, font as fontmod, gui, sprites, still, visual
 from .casing_legacy import machine_casing
 
 GUITEX = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -23,6 +23,19 @@ def load_inputs():
     with open(REPO + "/src/main/resources/slimefun/items.json") as f:
         items = json.load(f)
     return electric, items.get("items", items)
+
+
+def still_carrier_ids():
+    """NOTE_BLOCK-based fixtures from addons/stillpath.json plus the synthetic
+    raked-sand pattern states the rake practice swaps between."""
+    path = REPO + "/src/main/resources/slimefun/addons/stillpath.json"
+    if not os.path.exists(path):
+        return []
+    with open(path) as f:
+        addon = json.load(f)
+    real = sorted(sfid for sfid, data in addon.get("items", {}).items()
+                  if data.get("base") == "NOTE_BLOCK")
+    return sorted(set(real) | set(still.SYNTHETIC_IDS))
 
 
 def write_legacy_casings(out, machine_ids):
@@ -108,15 +121,20 @@ def main():
         extra = [mid for mid in visual.extra_carrier_ids(items_map) if mid not in machine_ids]
         machine_ids = sorted(set(machine_ids) | set(extra))
 
+    still_ids = set(still_carrier_ids())
+    machine_ids = sorted(set(machine_ids) | still_ids)
     carrier_map = carriers.allocate(machine_ids)
     carriers.write_carriers_java(carrier_map, REPO)
 
+    # still fixtures are garden architecture, not machine hulls: bespoke art
+    # from snh/still.py, no parametric casing
+    casing_ids = [mid for mid in machine_ids if mid not in still_ids]
     if vis is None:
-        write_legacy_casings(OUT, machine_ids)
+        write_legacy_casings(OUT, casing_ids)
         pips = False
     else:
         resolved = visual.resolve_all(vis, machine_ids, REPO)
-        write_reskin_casings(OUT, machine_ids, resolved)
+        write_reskin_casings(OUT, casing_ids, resolved)
         write_pips(OUT)
         pips = True
         with open(OUT + "/palette.json", "w") as f:
@@ -127,6 +145,8 @@ def main():
             json.dump(resolved, f, indent=1)
         with open(REPO + "/src/main/resources/slimefun/horizons/visual_resolved.json", "w") as f:
             json.dump(resolved, f, indent=1)
+
+    still.write_still_art(OUT)
 
     with open(OUT + "/carrier_map.json", "w") as f:
         json.dump(carrier_map, f, indent=1)

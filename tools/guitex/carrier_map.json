@@ -362,5 +362,85 @@
  "SNH_CASING_T9": [
   "iron_xylophone",
   6
+ ],
+ "STILL_MANDALA_TILE_1": [
+  "cow_bell",
+  6
+ ],
+ "STILL_MANDALA_TILE_2": [
+  "didgeridoo",
+  6
+ ],
+ "STILL_MANDALA_TILE_3": [
+  "bit",
+  6
+ ],
+ "STILL_MANDALA_TILE_4": [
+  "banjo",
+  6
+ ],
+ "STILL_MANDALA_TILE_5": [
+  "pling",
+  6
+ ],
+ "STILL_MANDALA_TILE_6": [
+  "harp",
+  7
+ ],
+ "STILL_MANDALA_TILE_7": [
+  "basedrum",
+  7
+ ],
+ "STILL_MANDALA_TILE_8": [
+  "snare",
+  7
+ ],
+ "STILL_PILLAR": [
+  "hat",
+  7
+ ],
+ "STILL_ROOF_TILE": [
+  "bass",
+  7
+ ],
+ "STILL_ROOF_TILE_BLUE": [
+  "flute",
+  7
+ ],
+ "STILL_ROOF_TILE_GOLD": [
+  "bell",
+  7
+ ],
+ "STILL_ROOF_TILE_GREEN": [
+  "guitar",
+  7
+ ],
+ "STILL_ROOF_TILE_RED": [
+  "chime",
+  7
+ ],
+ "STILL_SAND_COURT": [
+  "xylophone",
+  7
+ ],
+ "STILL_SAND_COURT_LINES_1": [
+  "iron_xylophone",
+  7
+ ],
+ "STILL_SAND_COURT_LINES_2": [
+  "cow_bell",
+  7
+ ],
+ "STILL_SAND_COURT_LINES_3": [
+  "didgeridoo",
+  7
+ ],
+ "STILL_SAND_COURT_LINES_4": [
+  "bit",
+  7
+ ],
+ "STILL_TEA_TABLE": [
+  "banjo",
+  7
  ]
 }
