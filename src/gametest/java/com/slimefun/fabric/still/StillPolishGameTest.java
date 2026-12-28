@@ -111,8 +111,17 @@ public final class StillPolishGameTest {
             helper.fail("calm rank-8 mirror should reflect the first projectile");
             return;
         }
-        if (snowball.getDeltaMovement().z >= 0) {
-            helper.fail("reflected projectile should be flying back: " + snowball.getDeltaMovement());
+        // impact handlers discard the original — the reflection is a rebounded copy
+        if (!snowball.isRemoved()) {
+            helper.fail("the original projectile should be discarded after reflection");
+            return;
+        }
+        boolean copyFliesBack = helper.getLevel().getEntitiesOfClass(
+                net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball.class,
+                snowball.getBoundingBox().inflate(2.0)).stream()
+                .anyMatch(s -> s != snowball && s.getDeltaMovement().z < 0);
+        if (!copyFliesBack) {
+            helper.fail("a rebounded copy should be flying back");
             return;
         }
         // cooldown: a second projectile inside thirty seconds is not reflected
@@ -151,8 +160,9 @@ public final class StillPolishGameTest {
                     + player.gameMode());
             return;
         }
-        // ten seconds pass
-        player.tickCount += 210;
+        // ten seconds pass — the deadline is wall-clock in persistent state
+        storage.stillUpdate(player.getUUID(), still ->
+                still.putLong("unbindUntil", System.currentTimeMillis() - 1));
         StillPresence.tick(player, storage, 12);
         if (player.gameMode() != GameType.SURVIVAL) {
             helper.fail("the light form should return to the body after ten breaths: "
