@@ -1060,6 +1060,28 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void journeyIncludesStillnessPracticeAge(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            Researches.unlockAll(player);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("The Journey"), "the Journey badge");
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("Stillness"), "the Stillness age");
+            for (String id : new String[]{"STILL_CUSHION", "STILL_RAKE", "STILL_TEA_TABLE",
+                    "STILL_BELL_BRONZE", "STILL_ALMS_BOWL"}) {
+                helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                        stack -> id.equals(SlimefunItems.idOf(stack))) >= 0,
+                        id + " must appear in the Stillness journey age");
+            }
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void horizonsGuideIndexesMegastructureRecipesAndLayouts(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {

@@ -76,6 +76,12 @@ public final class GuideIndex {
                     new Project("PIXIE_QUEEN_HEART", "Fae hearts come from the rarest wild spirits."),
                     new Project("EQUANIMOUS_GEM", "Crafted at the altar from an emerald ringed by shards."),
                     new Project("HZ_SEAL_ARCANE", "Offer the arcane artifacts at the altar, the Seal of Industry in hand. It opens the age of matter."))),
+            new Age("Stillness", Items.BELL, "A parallel practice of breath, gardens and tea.", List.of(
+                    new Project("STILL_CUSHION", "Consecrate a stone seat and begin the first sitting."),
+                    new Project("STILL_RAKE", "Rake the sand court slowly enough to read the lines."),
+                    new Project("STILL_TEA_TABLE", "Prepare ceremonial tea by hand."),
+                    new Project("STILL_BELL_BRONZE", "Let the bronze bell mark practice in the garden."),
+                    new Project("STILL_ALMS_BOWL", "Offer the next rank's price through the bowl."))),
             new Age("Matter", Items.NETHERITE_INGOT, "Master fission, replication and rare alloys.", List.of(
                     new Project("ENRICHED_URANIUM", "Enrich uranium in the smeltery for reactor fuel."),
                     new Project("UU_MATTER", "Fabricate universal matter from pure energy."),
