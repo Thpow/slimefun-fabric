@@ -121,12 +121,6 @@ public final class GenesisPrestige {
         if (!"HZ_GENESIS_SEED".equals(SlimefunItems.idOf(held))) {
             return InteractionResult.PASS;
         }
-        SlimefunStorage st = SlimefunStorage.get(level.getServer());
-        CompoundTag existing = st.genesisPlanet(sp.getUUID());
-        if (existing != null) {
-            teleportToPlanet(sp, existing);
-            return InteractionResult.SUCCESS_SERVER;
-        }
         ServerLevel home = dimensionalHome(level);
         if (home == null) {
             sp.sendSystemMessage(Component.literal("The dimensional home void is not available on this server."));
@@ -134,7 +128,13 @@ public final class GenesisPrestige {
         }
         if (!level.dimension().identifier().toString().equals("slimefun:dimensionalhome")) {
             sp.sendSystemMessage(Component.literal(
-                    "Genesis Seeds awaken only inside the dimensional home void."));
+                    "Genesis Seeds answer only inside the dimensional home void."));
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        CompoundTag existing = st.genesisPlanet(sp.getUUID());
+        if (existing != null) {
+            teleportToPlanet(sp, existing);
             return InteractionResult.SUCCESS_SERVER;
         }
         openProfileMenu(sp, hand);

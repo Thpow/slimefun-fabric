@@ -26040,7 +26040,11 @@ public final class SlimefunGameTest {
                 "a fully supplied ceremony tick should be marked powered");
         helper.assertValueEqual(st.machineState(engine).getLongOr("hz_ceremony_energy", 0L),
                 8_000_000_000L, "ceremony energy accounting should record the draw");
-        removeFromColumn(helper, reg, cap, engine);
+        removeFromColumn(helper, reg);
+        Electric.tick(server);
+        helper.assertFalse(st.machineState(engine).getBooleanOr("hz_ceremony_powered", true),
+                "leaving every regulator network must clear the ceremony power pulse");
+        removeFromColumn(helper, cap, engine);
         helper.succeed();
     }
 

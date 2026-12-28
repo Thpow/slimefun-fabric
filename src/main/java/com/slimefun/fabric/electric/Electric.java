@@ -614,6 +614,17 @@ public final class Electric {
             rebuildTopology(storage);
             clearOrphanedRunningStates(server);
         }
+        // Ceremony power is a pulse, not sticky state: if the engine leaves every
+        // regulator network, no tickNet runs to clear last tick's flag.
+        for (var e : cachedElectric.entrySet()) {
+            if (!"HZ_WORLD_ENGINE".equals(e.getValue())) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(e.getKey());
+            if (ceremonyState != null && ceremonyState.getIntOr("hz_ceremony_remaining", 0) > 0) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+            }
+        }
         // a machine shared by several nets is powered by each but works once
         Set<String> worked = new HashSet<>();
         for (Net net : cachedNets) {

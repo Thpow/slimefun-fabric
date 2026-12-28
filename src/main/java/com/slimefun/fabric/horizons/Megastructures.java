@@ -1306,16 +1306,12 @@ public final class Megastructures implements ModInitializer {
                 sp.connection.send(server.overworld().clockManager().createFullSyncPacket());
                 continue;
             }
-            try {
-                var clock = server.registryAccess()
-                        .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
-                        .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
-                sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTimePacket(
-                        server.overworld().getGameTime(),
-                        Map.of(clock, new net.minecraft.world.clock.ClockNetworkState(18_000L, 0f, 0f))));
-            } catch (RuntimeException ignored) {
-                // boss-bar darkening still applies when a custom clock registry is absent
-            }
+            var clock = server.registryAccess()
+                    .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                    .getOrThrow(net.minecraft.world.clock.WorldClocks.OVERWORLD);
+            sp.connection.send(new net.minecraft.network.protocol.game.ClientboundSetTimePacket(
+                    server.overworld().getGameTime(),
+                    Map.of(clock, new net.minecraft.world.clock.ClockNetworkState(18_000L, 0f, 0f))));
         }
     }
 
