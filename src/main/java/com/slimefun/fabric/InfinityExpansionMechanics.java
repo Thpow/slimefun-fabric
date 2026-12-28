@@ -68,14 +68,6 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
             var pos = hit.getBlockPos();
             String id = SlimefunBlocks.idAt(level, pos);
             if (id == null) return InteractionResult.PASS;
-            if (ASSEMBLY.equals(id)) {
-                if (!SlimefunItems.disabledFor(world.getServer(), id)) {
-                    GalactifunAssembly.open(player,
-                            com.slimefun.fabric.electric.Electric.posKey(
-                                    world.dimension().identifier().toString(), pos), id);
-                }
-                return InteractionResult.FAIL;
-            }
             if (!customMenu(id)) return InteractionResult.PASS;
             if (!SlimefunItems.disabledFor(world.getServer(), id)) InfinityMenu.open(player, pos, id);
             return InteractionResult.FAIL;
