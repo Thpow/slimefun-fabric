@@ -260,13 +260,21 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
+        MachineContainer machine = slots.getFirst().container instanceof MachineContainer mc ? mc : null;
+        boolean machineSource = index < 54 && machine != null;
         if (index < 54) {
+            int before = stack.getCount();
             if (!moveItemStackTo(stack, 54, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
+            if (machineSource) {
+                int moved = before - stack.getCount();
+                if (moved > 0) {
+                    machine.removeItem(index, moved);
+                }
+            }
         } else {
-            if (layout.inputs().length == 0
-                    || !(slots.getFirst().container instanceof MachineContainer machine)) {
+            if (layout.inputs().length == 0 || machine == null) {
                 return ItemStack.EMPTY;
             }
             int before = stack.getCount();
@@ -278,7 +286,9 @@ public final class MachineMenu extends AbstractContainerMenu {
             }
             stack.shrink(moved);
         }
-        if (stack.isEmpty()) {
+        if (machineSource) {
+            slot.setChanged();
+        } else if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {
             slot.setChanged();
