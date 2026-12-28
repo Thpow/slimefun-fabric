@@ -3527,6 +3527,61 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons J4: INFINITE_INGOT is reachable only while END_ESSENCE retains
+     *  a production source. The suppressed-resource run is the negative control:
+     *  it is exactly the graph DataLint would see if the GEO entry disappeared. */
+    @GameTest(maxTicks = 20)
+    public void reachabilityRequiresEndEssenceSource(GameTestHelper helper) {
+        var report = com.slimefun.fabric.ReachabilityLint.analyze();
+        helper.assertTrue(report.missingTargets().isEmpty(),
+                "configured reachability targets should be reachable: " + report.missingTargets());
+        helper.assertTrue(report.reachableItem("END_ESSENCE"), "END_ESSENCE should be GEO-reachable");
+        helper.assertTrue(report.reachableItem("INFINITE_INGOT"), "INFINITE_INGOT should be reachable");
+
+        var withoutEndEssence = com.slimefun.fabric.ReachabilityLint.analyze(java.util.Set.of("END_ESSENCE"));
+        helper.assertFalse(withoutEndEssence.reachableItem("END_ESSENCE"),
+                "negative control must remove END_ESSENCE");
+        helper.assertTrue(withoutEndEssence.missingTargets().containsKey("INFINITE_INGOT"),
+                "removing the END_ESSENCE source must make INFINITE_INGOT unreachable");
+        helper.succeed();
+    }
+
+    /** Horizons J6: singularity costs and input identity come from addon data,
+     *  the constructor completes at the data cost, and guide cards show that
+     *  true count rather than the legacy x64 display approximation. */
+    @GameTest(maxTicks = 40)
+    public void singularityCostsAreDataDrivenAndGuideAccurate(GameTestHelper helper) {
+        var materials = InfinityExpansionMechanics.singularityMaterials();
+        helper.assertTrue(materials.size() == 17, "expected 17 data-driven singularity materials");
+        helper.assertTrue(materials.get("minecraft:iron_ingot").cost() == 2000,
+                "iron singularity cost must remain 2000");
+        helper.assertTrue(materials.get("COPPER_INGOT").cost() == 3000,
+                "copper singularity cost must remain 3000 and use the Slimefun copper ingot");
+        helper.assertTrue(materials.get("minecraft:netherite_ingot").cost() == 200,
+                "netherite singularity cost must remain 200");
+        helper.assertTrue(materials.get("INFINITE_INGOT").cost() == 100,
+                "infinity singularity cost must remain 100");
+
+        for (var recipe : com.slimefun.fabric.crafting.SlimefunRecipes.gridRecipes("SINGULARITY_CONSTRUCTOR")) {
+            var material = InfinityExpansionMechanics.singularityMaterialForOutput(recipe.out().sfId());
+            helper.assertTrue(material != null, "constructor guide output has no data material: " + recipe.out().sfId());
+            var input = recipe.grid()[0];
+            helper.assertTrue(input != null && input.count() == material.cost(),
+                    recipe.out().sfId() + " guide count must be " + material.cost());
+        }
+
+        var state = new net.minecraft.nbt.CompoundTag();
+        state.putString("material", "minecraft:iron_ingot");
+        state.putInt("built", 1999);
+        InfinityExpansionMechanics.write(state, "in", 0, new ItemStack(Items.IRON_INGOT, 1));
+        helper.assertTrue(InfinityExpansionMechanics.tick(helper.getLevel(), "SINGULARITY_CONSTRUCTOR", state, 1),
+                "constructor should consume the final data-driven iron input");
+        helper.assertTrue("IRON_SINGULARITY".equals(SlimefunItems.idOf(
+                InfinityExpansionMechanics.read(state, "out", 0))),
+                "constructor should complete exactly at the data cost");
+        helper.succeed();
+    }
+
     /** Juicer: real multiblock craft — grapes must become GRAPE_JUICE, never a
      *  fallback item (regression for "juicer makes slimeballs"). */
     @GameTest(maxTicks = 40)

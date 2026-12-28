@@ -1,0 +1,348 @@
+package com.slimefun.fabric;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.slimefun.fabric.crafting.Ingredient;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
+
+/**
+ * Survival-production reachability over the data catalog. Vanilla items are
+ * axioms; every recipe, electric machine recipe, GEO resource and drop adds a
+ * production edge from its item inputs to its item outputs. This deliberately
+ * models item flow rather than power, research, dimensions or machine ownership.
+ */
+public final class ReachabilityLint {
+
+    private record Edge(String type, List<String> inputs, List<String> outputs, boolean craftable) {}
+
+    public record Report(Set<String> reachable, Set<String> unreachableCraftables,
+            Map<String, String> missingTargets) {
+        public boolean reachableItem(String id) {
+            return reachable.contains(canonicalLooseRef(id));
+        }
+    }
+
+    private ReachabilityLint() {}
+
+    public static Report analyze() {
+        return analyze(Set.of());
+    }
+
+    /** @param suppressedGeoItems item ids whose GEO sources are removed (used by regression tests). */
+    public static Report analyze(Set<String> suppressedGeoItems) {
+        List<Edge> edges = new ArrayList<>();
+        addGridRecipes(edges);
+        addMachineRecipes(edges);
+        addWorkbenchRecipes(edges);
+        addGeoResources(edges, suppressedGeoItems);
+
+        Set<String> reachable = new LinkedHashSet<>();
+        for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
+            reachable.add("mc:" + id);
+        }
+
+        Map<String, List<Edge>> waiting = new LinkedHashMap<>();
+        ArrayDeque<Edge> ready = new ArrayDeque<>();
+        for (Edge edge : edges) {
+            if (edge.inputs().isEmpty() || reachable.containsAll(edge.inputs())) {
+                ready.add(edge);
+            } else {
+                for (String input : edge.inputs()) {
+                    waiting.computeIfAbsent(input, k -> new ArrayList<>()).add(edge);
+                }
+            }
+        }
+        Set<Edge> fired = new HashSet<>();
+        while (!ready.isEmpty()) {
+            Edge edge = ready.removeFirst();
+            if (!fired.add(edge)) {
+                continue;
+            }
+            for (String output : edge.outputs()) {
+                if (!reachable.add(output)) {
+                    continue;
+                }
+                for (Edge downstream : waiting.getOrDefault(output, List.of())) {
+                    if (!fired.contains(downstream) && reachable.containsAll(downstream.inputs())) {
+                        ready.add(downstream);
+                    }
+                }
+            }
+        }
+
+        Set<String> unreachableCraftables = new LinkedHashSet<>();
+        for (Edge edge : edges) {
+            if (!edge.craftable()) {
+                continue;
+            }
+            for (String output : edge.outputs()) {
+                if (output.startsWith("sf:") && !reachable.contains(output)) {
+                    unreachableCraftables.add(output.substring(3));
+                }
+            }
+        }
+
+        Map<String, String> missingTargets = new LinkedHashMap<>();
+        for (String target : targets()) {
+            String canonical = canonicalLooseRef(target);
+            if (!reachable.contains(canonical)) {
+                missingTargets.put(target, canonical);
+            }
+        }
+        return new Report(Set.copyOf(reachable), Set.copyOf(unreachableCraftables), missingTargets);
+    }
+
+    public static List<String> targets() {
+        List<String> fallback = List.of("INFINITE_INGOT");
+        try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/horizons/reachability.json")) {
+            if (in == null) {
+                return fallback;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            List<String> out = new ArrayList<>();
+            for (JsonElement target : root.getAsJsonArray("targets")) {
+                out.add(target.getAsString());
+            }
+            return out.isEmpty() ? fallback : out;
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Failed to load horizons/reachability.json; using default targets", e);
+            return fallback;
+        }
+    }
+
+    private static void addGridRecipes(List<Edge> edges) {
+        if (SlimefunData.recipes == null) {
+            return;
+        }
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject recipe = el.getAsJsonObject();
+            String type = recipe.has("type") ? recipe.get("type").getAsString() : "?";
+            if ("GUIDE".equals(type) || "TINKERS_DUMMY".equals(type) || !recipe.has("grid")) {
+                continue;
+            }
+            List<String> inputs = new ArrayList<>();
+            for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                String input = typedRef(cell);
+                if (input != null && !inputs.contains(input)) {
+                    inputs.add(input);
+                }
+            }
+            List<String> outputs = new ArrayList<>();
+            for (String field : new String[] {"out", "out2", "out3"}) {
+                if (recipe.has(field)) {
+                    String output = outputRef(recipe.get(field));
+                    if (output != null && !outputs.contains(output)) {
+                        outputs.add(output);
+                    }
+                }
+            }
+            if (!outputs.isEmpty()) {
+                boolean craftable = !inputs.isEmpty() && !isDropType(type);
+                edges.add(new Edge(type, inputs, outputs, craftable));
+            }
+        }
+    }
+
+    private static void addMachineRecipes(List<Edge> edges) {
+        if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
+            for (var table : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {
+                if (!table.getValue().isJsonArray()) {
+                    continue;
+                }
+                for (JsonElement el : table.getValue().getAsJsonArray()) {
+                    JsonObject recipe = el.getAsJsonObject();
+                    List<String> inputs = typedRefs(recipe.getAsJsonArray("in"));
+                    List<String> outputs = typedRefs(recipe.getAsJsonArray("out"));
+                    if (!outputs.isEmpty() && (!inputs.isEmpty() || recipe.has("passive"))) {
+                        edges.add(new Edge("machine:" + table.getKey(), inputs, outputs, !inputs.isEmpty()));
+                    }
+                }
+            }
+        }
+        // Runtime-derived machine recipes (ore-grinder/smeltery post-setup and
+        // per-id overrides) are part of the production graph too.
+        if (SlimefunData.electric != null && SlimefunData.electric.has("machineConfig")) {
+            Set<String> seen = new HashSet<>();
+            for (String machine : SlimefunData.electric.getAsJsonObject("machineConfig").keySet()) {
+                for (var recipe : com.slimefun.fabric.electric.Electric.recipesFor(machine)) {
+                    List<String> inputs = ingredientRefs(recipe.in());
+                    List<String> outputs = ingredientRefs(recipe.out());
+                    String fingerprint = machine + inputs + "->" + outputs;
+                    if (!outputs.isEmpty() && seen.add(fingerprint)) {
+                        edges.add(new Edge("machine:" + machine, inputs, outputs, !inputs.isEmpty()));
+                    }
+                }
+            }
+        }
+    }
+
+    private static void addWorkbenchRecipes(List<Edge> edges) {
+        if (SlimefunData.items == null) {
+            return;
+        }
+        for (var item : SlimefunData.items.entrySet()) {
+            if (!item.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject def = item.getValue().getAsJsonObject();
+            for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                if (!def.has(field) || !def.get(field).isJsonObject()) {
+                    continue;
+                }
+                JsonObject book = def.getAsJsonObject(field);
+                if (!book.has("key") || !book.has("recipes")) {
+                    continue;
+                }
+                JsonObject key = book.getAsJsonObject("key");
+                for (var recipe : book.getAsJsonObject("recipes").entrySet()) {
+                    List<String> inputs = new ArrayList<>();
+                    for (char c : recipe.getValue().getAsString().toCharArray()) {
+                        JsonElement ref = key.get(String.valueOf(c));
+                        if (ref == null) {
+                            continue;
+                        }
+                        String input = explicitRef(ref.getAsString());
+                        if (input != null && !inputs.contains(input)) {
+                            inputs.add(input);
+                        }
+                    }
+                    String output = canonicalLooseRef(recipe.getKey());
+                    edges.add(new Edge(field, inputs, List.of(output), true));
+                }
+            }
+        }
+    }
+
+    private static void addGeoResources(List<Edge> edges, Set<String> suppressedGeoItems) {
+        Set<String> seen = new HashSet<>();
+        for (var resource : com.slimefun.fabric.gps.GeoResources.all().values()) {
+            if (!suppressedGeoItems.contains(resource.itemId()) && seen.add(resource.itemId())) {
+                edges.add(new Edge("geo:" + resource.key(), List.of(),
+                        List.of(canonicalLooseRef(resource.itemId())), false));
+            }
+        }
+        // Read geo_resources.json explicitly as well: runtime resources can be
+        // extended or reweighted by mechanics, but the static file remains an
+        // authoritative source table for the lint.
+        try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/geo_resources.json")) {
+            if (in == null) {
+                return;
+            }
+            JsonObject root = JsonParser.parseReader(
+                    new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (String key : root.keySet()) {
+                String item = root.getAsJsonObject(key).get("item").getAsString();
+                if (!suppressedGeoItems.contains(item) && seen.add(item)) {
+                    edges.add(new Edge("geo_resources:" + key, List.of(),
+                            List.of(canonicalLooseRef(item)), false));
+                }
+            }
+        } catch (Exception e) {
+            SlimefunMod.LOGGER.warn("Reachability lint could not read geo_resources.json", e);
+        }
+    }
+
+    private static List<String> typedRefs(com.google.gson.JsonArray array) {
+        List<String> out = new ArrayList<>();
+        if (array == null) {
+            return out;
+        }
+        for (JsonElement element : array) {
+            String ref = typedRef(element);
+            if (ref != null && !out.contains(ref)) {
+                out.add(ref);
+            }
+        }
+        return out;
+    }
+
+    private static List<String> ingredientRefs(List<Ingredient> ingredients) {
+        List<String> out = new ArrayList<>();
+        for (Ingredient ingredient : ingredients) {
+            String ref = ingredientRef(ingredient);
+            if (ref != null && !out.contains(ref)) {
+                out.add(ref);
+            }
+        }
+        return out;
+    }
+
+    /** Type-aware JSON ingredient reference: {@code item} is vanilla even when an sf id collides. */
+    private static String typedRef(JsonElement element) {
+        if (!element.isJsonObject()) {
+            return null;
+        }
+        JsonObject object = element.getAsJsonObject();
+        if (object.has("sf")) {
+            return "sf:" + object.get("sf").getAsString();
+        }
+        if (object.has("item")) {
+            return vanillaRef(object.get("item").getAsString());
+        }
+        return null;
+    }
+
+    private static String outputRef(JsonElement element) {
+        if (element.isJsonPrimitive()) {
+            return "sf:" + element.getAsString();
+        }
+        return typedRef(element);
+    }
+
+    private static String ingredientRef(Ingredient ingredient) {
+        if (ingredient.sfId() != null) {
+            return "sf:" + ingredient.sfId();
+        }
+        var id = BuiltInRegistries.ITEM.getKey(ingredient.item());
+        return id == null ? null : "mc:" + id;
+    }
+
+    /** Explicit workbench key references use minecraft: for vanilla and bare ids for sf items. */
+    private static String explicitRef(String ref) {
+        if (ref.startsWith("minecraft:")) {
+            return "mc:" + ref.toLowerCase(Locale.ROOT);
+        }
+        return "sf:" + ref;
+    }
+
+    /** Loose lint/config reference: existing sf ids win; otherwise vanilla ids are namespaced. */
+    private static String canonicalLooseRef(String ref) {
+        if (ref.startsWith("sf:") || ref.startsWith("mc:")) {
+            return ref;
+        }
+        if (SlimefunItems.get(ref) != null) {
+            return "sf:" + ref;
+        }
+        return vanillaRef(ref);
+    }
+
+    private static String vanillaRef(String ref) {
+        String normalized = ref.toLowerCase(Locale.ROOT);
+        if (!normalized.contains(":")) {
+            normalized = "minecraft:" + normalized;
+        }
+        Item item = BuiltInRegistries.ITEM.getValue(Identifier.parse(normalized));
+        return item == null ? "mc:" + normalized : "mc:" + BuiltInRegistries.ITEM.getKey(item);
+    }
+
+    private static boolean isDropType(String type) {
+        return type.contains("DROP") || type.startsWith("GEO") || type.startsWith("HARVEST")
+                || type.contains("FISHING") || "BREAKING_GRASS".equals(type)
+                || "METEOR_ATTRACTOR".equals(type) || "BUCKETING".equals(type);
+    }
+}
