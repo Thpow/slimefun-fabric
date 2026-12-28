@@ -37,6 +37,9 @@ public final class DataLint {
         }
         lintItems();
         lintRecipes();
+        for (String bridgeError : SlimefunData.bridgeErrors) {
+            error("bridges", "horizons", bridgeError);
+        }
         lintResearches();
         for (String issue : com.slimefun.fabric.guide.GuideIndex.validate()) {
             error("atlas", "horizons", issue);

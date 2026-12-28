@@ -23058,4 +23058,142 @@ public final class SlimefunGameTest {
             menu.getSlot(slot).setByPlayer(new ItemStack(item, 64));
         }
     }
+
+    /** Horizons gateway override: the Enhanced Crafting Table refuses the
+     *  post-override ELECTRIC_MOTOR grid without HZ_SEAL_FORGE, crafts it with
+     *  the seal, and does not consume the seal. */
+    @GameTest(maxTicks = 40)
+    public void horizonsGatewayMachineRequiresSeal(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        helper.assertTrue(ect != null, "EnhancedCraftingTable machine should be registered");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), ect.center(absTable), ect),
+                "dispenser-below-table should be an Enhanced Crafting Table");
+
+        // post-override ELECTRIC_MOTOR grid: copper wire x6, electro magnet center,
+        // HZ_SEAL_FORGE in slot 3.
+        dispenser.setItem(0, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(1, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(2, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(4, SlimefunItems.stack("ELECTRO_MAGNET"));
+        dispenser.setItem(6, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(7, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(8, SlimefunItems.stack("COPPER_WIRE"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        boolean craftedWithout = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                craftedWithout = true;
+            }
+        }
+        helper.assertFalse(craftedWithout,
+                "the gateway machine must not be craftable without its seal");
+        helper.assertTrue(!dispenser.getItem(4).isEmpty(),
+                "inputs should be untouched after the refused craft");
+
+        dispenser.setItem(3, SlimefunItems.stack("HZ_SEAL_FORGE"));
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "the gateway machine should craft once the seal is in the grid");
+        helper.assertTrue("HZ_SEAL_FORGE".equals(SlimefunItems.idOf(dispenser.getItem(3))),
+                "the seal must not be consumed by the craft");
+        helper.succeed();
+    }
+
+    /** Horizons Sealing Rite: the real Ancient Altar craft of HZ_SEAL_FORGE from
+     *  MAGIC_LUMP_3 plus its eight age-1 offerings. */
+    @GameTest(maxTicks = 340)
+    public void horizonsSealRitualOnAncientAltar(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altarRel = new BlockPos(4, 2, 4);
+        BlockPos altar = helper.absolutePos(altarRel);
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        // ring sequence of the HZ_SEAL_FORGE altar recipe (positions 0,1,2,5,8,7,6,3)
+        String[] ring = {
+            "STEEL_INGOT", "DAMASCUS_STEEL_INGOT", "PART_HEAD_PICKIRON", "CT_MAGIC_CLAY",
+            "HAMMER", "IRON_ORE_CHUNK", "STICKY_RESIN", "BLANK_RUNE"
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(),
+                    SlimefunItems.stack(ring[i]), "");
+        }
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("MAGIC_LUMP_3"));
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "the altar should start the sealing rite");
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the catalyst should be consumed");
+
+        helper.runAfterDelay(300, () -> {
+            int outputs = 0;
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                if ("HZ_SEAL_FORGE".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    outputs++;
+                }
+            }
+            helper.assertTrue(outputs == 1,
+                    "expected exactly one HZ_SEAL_FORGE output, got " + outputs);
+            helper.succeed();
+        });
+    }
+
+    /** The bridge overlay must have rewritten the gateway recipes in the merged data. */
+    @GameTest(maxTicks = 20)
+    public void horizonsBridgeOverlayApplied(GameTestHelper helper) {
+        boolean motorGated = false;
+        boolean forgeGated = false;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+            if ("ELECTRIC_MOTOR".equals(r.out().sfId()) && "ENHANCED_CRAFTING_TABLE".equals(r.type())) {
+                for (Ingredient in : r.grid()) {
+                    if (in != null && "HZ_SEAL_FORGE".equals(in.sfId())) motorGated = true;
+                }
+            }
+            if ("INFINITY_FORGE".equals(r.out().sfId()) && "ENHANCED_CRAFTING_TABLE".equals(r.type())) {
+                for (Ingredient in : r.grid()) {
+                    if (in != null && "HZ_SEAL_VOID".equals(in.sfId())) forgeGated = true;
+                }
+            }
+        }
+        helper.assertTrue(motorGated, "bridge overlay should add HZ_SEAL_FORGE to the ELECTRIC_MOTOR grid");
+        helper.assertTrue(forgeGated, "bridge overlay should add HZ_SEAL_VOID to the INFINITY_FORGE grid");
+        helper.succeed();
+    }
+
 }

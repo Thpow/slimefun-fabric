@@ -1,0 +1,1029 @@
+{
+ "id": "horizons",
+ "name": "Slimetech New Horizons",
+ "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet).",
+ "items": {
+  "HZ_SEAL_FORGE": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Seal of the Forge",
+    "color": 16769336
+   },
+   "name_en": {
+    "text": "Seal of the Forge",
+    "color": 16769336
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 1: Alloys & Runes",
+     "color": 11184810
+    },
+    {
+     "text": "Gates first electrical components",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 1: Alloys & Runes",
+     "color": 11184810
+    },
+    {
+     "text": "Gates first electrical components",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_CURRENT": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Seal of Current",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Seal of Current",
+    "color": 16755200
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 2: Current",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the living world machines",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 2: Current",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the living world machines",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_VERDANT": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Verdant Seal",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Verdant Seal",
+    "color": 5635925
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 3: Living World",
+     "color": 11184810
+    },
+    {
+     "text": "Gates cargo, networks and industry",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 3: Living World",
+     "color": 11184810
+    },
+    {
+     "text": "Gates cargo, networks and industry",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_INDUSTRY": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Seal of Industry",
+    "color": 11184810
+   },
+   "name_en": {
+    "text": "Seal of Industry",
+    "color": 11184810
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 4: Factory Floor",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the ritual arts",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 4: Factory Floor",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the ritual arts",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_ARCANE": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Arcane Seal",
+    "color": 11141290
+   },
+   "name_en": {
+    "text": "Arcane Seal",
+    "color": 11141290
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 5: Ritual Arts",
+     "color": 11184810
+    },
+    {
+     "text": "Gates matter science",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 5: Ritual Arts",
+     "color": 11184810
+    },
+    {
+     "text": "Gates matter science",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_MATTER": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Seal of Matter",
+    "color": 4359911
+   },
+   "name_en": {
+    "text": "Seal of Matter",
+    "color": 4359911
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 6: Matter Science",
+     "color": 11184810
+    },
+    {
+     "text": "Gates deep space",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 6: Matter Science",
+     "color": 11184810
+    },
+    {
+     "text": "Gates deep space",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_ORBIT": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Orbital Seal",
+    "color": 6724095
+   },
+   "name_en": {
+    "text": "Orbital Seal",
+    "color": 6724095
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 7: Deep Space",
+     "color": 11184810
+    },
+    {
+     "text": "Gates end physics",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 7: Deep Space",
+     "color": 11184810
+    },
+    {
+     "text": "Gates end physics",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_VOID": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Void Seal",
+    "color": 5571180
+   },
+   "name_en": {
+    "text": "Void Seal",
+    "color": 5571180
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 8: End Physics",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the Infinity Forge",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 8: End Physics",
+     "color": 11184810
+    },
+    {
+     "text": "Gates the Infinity Forge",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SEAL_INFINITY": {
+   "base": "NETHER_STAR",
+   "name": {
+    "text": "Seal of Infinity",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Seal of Infinity",
+    "color": 16777215
+   },
+   "lore": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 9: Infinity",
+     "color": 11184810
+    },
+    {
+     "text": "Opens the tiers beyond Infinity",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Seal of Age 9: Infinity",
+     "color": 11184810
+    },
+    {
+     "text": "Opens the tiers beyond Infinity",
+     "color": 43690
+    },
+    {
+     "text": ""
+    },
+    {
+     "text": "Not consumed when crafting",
+     "color": 5636095
+    },
+    {
+     "text": "gated machines. Consumed only as",
+     "color": 5636095
+    },
+    {
+     "text": "the catalyst of the next Seal.",
+     "color": 5636095
+    }
+   ],
+   "class": "SlimefunItem"
+  }
+ },
+ "groups": {
+  "horizons": {
+   "key": "horizons",
+   "name": {
+    "text": "New Horizons",
+    "color": 16777215
+   },
+   "icon": {
+    "sf": "HZ_SEAL_INFINITY"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_FORGE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "PART_HEAD_PICKIRON",
+     "count": 1
+    },
+    {
+     "sf": "BLANK_RUNE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "CT_MAGIC_CLAY",
+     "count": 1
+    },
+    {
+     "sf": "STICKY_RESIN",
+     "count": 1
+    },
+    {
+     "sf": "IRON_ORE_CHUNK",
+     "count": 1
+    },
+    {
+     "sf": "HAMMER",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_CURRENT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ENERGY_REGULATOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "BASIC_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_WATER_MILL",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_FORGE",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_WIND_MILL",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "sf": "STT_RUBBER",
+     "count": 1
+    },
+    {
+     "sf": "GENERATOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_VERDANT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "EMERALD_ESSENCE",
+     "count": 1
+    },
+    {
+     "sf": "CLT_PINEAPPLE",
+     "count": 1
+    },
+    {
+     "sf": "CLT_SHEPHERDS_PIE",
+     "count": 1
+    },
+    {
+     "sf": "GCE_DIAMOND_CHICKEN",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_CURRENT",
+     "count": 1
+    },
+    {
+     "sf": "MOB_EGG_COW",
+     "count": 1
+    },
+    {
+     "sf": "HOTBAR_PET_GOLDEN_COW",
+     "count": 1
+    },
+    {
+     "sf": "DYNATECH_GROWTH_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "CROP_GROWTH_ACCELERATOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_INDUSTRY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CARGO_MANAGER",
+     "count": 1
+    },
+    {
+     "sf": "NTW_CONTROLLER",
+     "count": 1
+    },
+    {
+     "sf": "NTW_QUANTUM_STORAGE_1",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_BUTCHER",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_VERDANT",
+     "count": 1
+    },
+    {
+     "sf": "IMPROVEMENT_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CARBON_PRESS_3",
+     "count": 1
+    },
+    {
+     "sf": "GEO_MINER",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_INGOT_FACTORY_3",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_ARCANE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CRY_AMALGAMATE_INGOT_RARE",
+     "count": 1
+    },
+    {
+     "sf": "CRY_ARCANE_SIGIL",
+     "count": 1
+    },
+    {
+     "sf": "AV_ILLUMIUM",
+     "count": 1
+    },
+    {
+     "sf": "AV_DARKSTEEL",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "sf": "PIXIE_QUEEN_HEART",
+     "count": 1
+    },
+    {
+     "sf": "EQUANIMOUS_GEM",
+     "count": 1
+    },
+    {
+     "sf": "FILLED_BLAZE_SOUL_JAR",
+     "count": 1
+    },
+    {
+     "sf": "EPIC_RELIC_LUMINOUS_PEARL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_MATTER",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "OSMIUM_SUPERALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NDFEB_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "TERFENOL_D",
+     "count": 1
+    },
+    {
+     "sf": "ELEMENT_IRIDIUM",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_ARCANE",
+     "count": 1
+    },
+    {
+     "sf": "ELEMENT_PLUTONIUM",
+     "count": 1
+    },
+    {
+     "sf": "UU_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "LASER_DIODE",
+     "count": 1
+    },
+    {
+     "sf": "ENRICHED_URANIUM",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_ORBIT",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "GF_TUNGSTEN_CARBIDE",
+     "count": 1
+    },
+    {
+     "sf": "GF_LASERITE",
+     "count": 1
+    },
+    {
+     "sf": "GF_BLISTERING_VOLCANIC_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "GF_FUSION_PELLET",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "GF_MOON_CHEESE",
+     "count": 1
+    },
+    {
+     "sf": "GF_ATMOSPHERIC_GAS_HELIUM",
+     "count": 1
+    },
+    {
+     "sf": "GF_FALLEN_SATELLITE_RELIC",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_ORE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_VOID",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "STABLEINGOT",
+     "count": 1
+    },
+    {
+     "sf": "QUIRPCONDENSATE",
+     "count": 1
+    },
+    {
+     "sf": "ZOT_UP_2",
+     "count": 1
+    },
+    {
+     "sf": "ZOT_DOWN_2",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_ORBIT",
+     "count": 1
+    },
+    {
+     "sf": "VOID_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "END_ESSENCE",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_CORE_OF_ALLOY",
+     "count": 1
+    },
+    {
+     "sf": "NTW_INTERDIMENSIONAL_PRESENCE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ANCIENT_ALTAR",
+   "group": "horizons",
+   "out": "HZ_SEAL_INFINITY",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_VOID",
+     "count": 1
+    },
+    {
+     "sf": "INFINITE_MACHINE_CORE",
+     "count": 1
+    },
+    {
+     "sf": "INFINITE_MACHINE_CIRCUIT",
+     "count": 1
+    },
+    {
+     "sf": "INFINITY_SINGULARITY",
+     "count": 1
+    },
+    {
+     "sf": "SUPREME_SUPREME",
+     "count": 1
+    }
+   ]
+  }
+ ]
+}
