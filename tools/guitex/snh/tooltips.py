@@ -52,15 +52,18 @@ def tooltip_frame(tier):
 
 def write_tooltips(out):
     count = 0
+    # resolution verified in the 26.3 TooltipRenderUtil bytecode: style
+    # slimefun:t<N> -> sprites slimefun:tooltip/t<N>_background and _frame
+    # (concat recipes "tooltip/<path>_background"), i.e. FLAT files.
+    sub = out + "/assets/slimefun/textures/gui/sprites/tooltip"
+    os.makedirs(sub, exist_ok=True)
     for tier in range(12):
-        sub = out + "/assets/slimefun/textures/gui/sprites/tooltip/t%d" % tier
-        os.makedirs(sub, exist_ok=True)
-        tooltip_background(tier).save(sub + "/background.png")
-        tooltip_frame(tier).save(sub + "/frame.png")
-        with open(sub + "/background.png.mcmeta", "w") as f:
+        tooltip_background(tier).save(sub + "/t%d_background.png" % tier)
+        tooltip_frame(tier).save(sub + "/t%d_frame.png" % tier)
+        with open(sub + "/t%d_background.png.mcmeta" % tier, "w") as f:
             json.dump({"gui": {"scaling": {"type": "nine_slice", "width": 100,
                                            "height": 100, "border": 9}}}, f, indent=1)
-        with open(sub + "/frame.png.mcmeta", "w") as f:
+        with open(sub + "/t%d_frame.png.mcmeta" % tier, "w") as f:
             json.dump({"gui": {"scaling": {"type": "nine_slice", "width": 100,
                                            "height": 100, "border": 10,
                                            "stretch_inner": True}}}, f, indent=1)

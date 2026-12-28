@@ -168,15 +168,19 @@ public final class ComputerGui {
         // advance of every window layer is 177 (176px bitmap + 1). The sequence
         // starts 8px left of the window edge (legacy offset), draws frame, then
         // returns to the origin before each later layer so they overlap exactly.
-        String back169 = "\uf807\uf805\uf803\uf800";   // -128-32-8-1 = -169 after the first -8
+        // every layer draws at cursor -8 so they overlap exactly: after each
+        // 177-advance glyph, back 177 returns there; the title text then steps
+        // +8 forward to the vanilla inset. (back169 after the first layer would
+        // leave layout/strip 8px right of the frame.)
         String back177 = "\uf807\uf805\uf804\uf800";   // -128-32-16-1 = -177
         StringBuilder seq = new StringBuilder();
-        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back169);
+        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back177);
         seq.append(Glyphs.layout(family, rows)).append(back177);
         char strip = Glyphs.strip(discipline);
         if (strip != '\0') {
             seq.append(strip).append(back177);
         }
+        seq.append("\uf808\uf808\uf808\uf808\uf808\uf808\uf808\uf808");
         return Component.empty()
                 .append(Component.literal(seq.toString()).setStyle(font.withColor(0xFFFFFF)))
                 .append(Component.literal(name).setStyle(
