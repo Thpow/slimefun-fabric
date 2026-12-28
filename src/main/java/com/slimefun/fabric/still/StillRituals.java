@@ -96,6 +96,81 @@ public final class StillRituals {
         return out;
     }
 
+    /**
+     * Release ritual (design 8): a FILLED soul jar or a captured-entity item
+     * opened at the bowl frees the mob alive in SOUL particles and pays as a
+     * high-value offering — inside the same budget, novelty and multiplier
+     * path as practices. Returns true when the held item was a release.
+     */
+    public static boolean tryRelease(ServerPlayer player, net.minecraft.core.BlockPos bowl,
+            net.minecraft.world.item.ItemStack held) {
+        String id = com.slimefun.fabric.SlimefunItems.idOf(held);
+        String mobId = null;
+        boolean jar = false;
+        if (id != null && id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
+            mobId = id.substring("FILLED_".length(), id.length() - "_SOUL_JAR".length())
+                    .toLowerCase(java.util.Locale.ROOT);
+            jar = true;
+        } else {
+            var data = held.get(net.minecraft.core.component.DataComponents.CUSTOM_DATA);
+            if (data != null && data.copyTag().contains("captured_entity")) {
+                mobId = data.copyTag().getStringOr("captured_entity", "");
+            }
+        }
+        if (mobId == null || mobId.isEmpty()) {
+            return false;
+        }
+        var type = com.slimefun.fabric.EntityLookup.byId(mobId);
+        if (type == null || !(player.level() instanceof net.minecraft.server.level.ServerLevel sl)) {
+            return false;
+        }
+        var entity = type.create(sl, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        if (entity == null) {
+            return false;
+        }
+        entity.snapTo(bowl.getX() + 0.5, bowl.getY() + 1.2, bowl.getZ() + 0.5);
+        if (!sl.addFreshEntity(entity)) {
+            return false;
+        }
+        held.shrink(1);
+        if (jar) {
+            String emptyId = id.substring("FILLED_".length());
+            var empty = com.slimefun.fabric.SlimefunItems.stack(emptyId, 1);
+            if (!empty.isEmpty() && !player.getInventory().add(empty)) {
+                player.drop(empty, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+        }
+        if (!Boolean.getBoolean("slimefun.gametest")) {
+            sl.sendParticles(net.minecraft.core.particles.ParticleTypes.SOUL,
+                    bowl.getX() + 0.5, bowl.getY() + 1.0, bowl.getZ() + 0.5,
+                    24, 0.3, 0.4, 0.3, 0.02);
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        storage.stillUpdate(player.getUUID(), still -> {
+            com.slimefun.fabric.still.StillBudget.rollover(still,
+                    StillPath.dayOf(player.level()));
+            double quality = 1.0;
+            if (com.slimefun.fabric.still.StillBudget.grasping(still)) {
+                quality *= 0.25;
+            }
+            StillData.load();
+            StillData.PracticeDef def = StillData.practices.get("offer");
+            double base = def != null ? def.base() + 10.0 : 16.0;
+            double budgetFactor = com.slimefun.fabric.still.StillBudget.budgetFactor(still);
+            double noveltyFactor = com.slimefun.fabric.still.StillBudget.noveltyFactor(still, "offer");
+            double multiplier = StillPath.multiplier(player, still, storage);
+            long gain = Math.round(base * quality * budgetFactor * noveltyFactor * multiplier);
+            if (gain > 0) {
+                still.putLong("insight", still.getLongOr("insight", 0) + gain);
+                still.putLong("insightTotal", still.getLongOr("insightTotal", 0) + gain);
+                com.slimefun.fabric.still.StillBudget.recordPractice(still, "offer", base);
+                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                        "§8The creature goes free. +" + gain + " Insight."), true);
+            }
+        });
+        return true;
+    }
+
     public static String bowlKey(ServerPlayer player, BlockPos bowl) {
         return StillSanctuary.keyOf(player.level().dimension().identifier().toString(), bowl);
     }
@@ -157,6 +232,29 @@ public final class StillRituals {
                 still.putLong("insight", still.getLongOr("insight", 0) - costInsight);
                 still.putInt("rank", current + 1);
             });
+            // the sutra shelf gains a book — recorded on the nearest shelf's
+            // machine state (the visible slot-state projection is a documented
+            // deferral; the ledger entry carries rank and date as data)
+            String shelfKey = null;
+            for (String shelfScan : storage.keysWithId("STILL_SUTRA_SHELF")) {
+                net.minecraft.core.BlockPos shelfPos = StillSanctuary.parseKey(shelfScan,
+                        player.level().dimension().identifier().toString());
+                if (shelfPos != null && shelfPos.distSqr(seat) <= 32.0 * 32.0) {
+                    shelfKey = shelfScan;
+                    break;
+                }
+            }
+            if (shelfKey != null) {
+                var shelfState = storage.machineState(shelfKey);
+                var sutras = shelfState.getListOrEmpty("sutras");
+                var entry = new net.minecraft.nbt.CompoundTag();
+                entry.putInt("rank", current + 1);
+                entry.putString("player", player.getName().getString());
+                entry.putLong("at", System.currentTimeMillis());
+                sutras.add(entry);
+                shelfState.put("sutras", sutras);
+                storage.touchMachines();
+            }
             if (player.level() instanceof ServerLevel sl) {
                 FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
                 FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_rank_up");

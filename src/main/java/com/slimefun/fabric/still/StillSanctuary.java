@@ -336,6 +336,28 @@ public final class StillSanctuary {
         if (!validation.ok()) {
             return "§7The ground is not ready: §f" + validation.problems().get(0);
         }
+        // tier 6 (design 6.2): the Sky Hermitage must be off-world — a Galactifun
+        // dimension — or above Y 256 in the End
+        if (def.tier() == 6) {
+            boolean offWorld = dim.startsWith("galactifun") || dim.contains("galactifun");
+            boolean highEnd = dim.endsWith("the_end") && corePos.getY() > 256;
+            if (!offWorld && !highEnd) {
+                return "§7The sky is not close enough here. The hermitage asks for another world, or the End above Y 256.";
+            }
+        }
+        // consecration consumes the tier's seal (design 11.3)
+        String sealId = "STILL_SEAL_" + def.tier();
+        int found = -1;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (sealId.equals(com.slimefun.fabric.SlimefunItems.idOf(player.getInventory().getItem(i)))) {
+                found = i;
+                break;
+            }
+        }
+        if (found < 0) {
+            return "§7The ground is ready, but the consecration asks for " + sealId.toLowerCase().replace("still_", "the ").replace("_", " ") + ".";
+        }
+        player.getInventory().getItem(found).shrink(1);
         String key = keyOf(dim, corePos);
         var state = storage.machineState(key);
         state.putBoolean("consecrated", true);

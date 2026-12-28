@@ -84,5 +84,36 @@ public final class SoulboundKeep {
                 }
             }
         });
+        ServerPlayerEvents.AFTER_RESPAWN.register((oldPlayer, newPlayer, alive) -> {
+            if (alive) {
+                return;
+            }
+            // rank 12: death puts the player back on their seat
+            var storage = SlimefunStorage.get(newPlayer.level().getServer());
+            if (com.slimefun.fabric.still.StillPath.rank(storage, newPlayer.getUUID()) < 12) {
+                return;
+            }
+            String seatKey = storage.still(newPlayer.getUUID()).getStringOr("seat", "");
+            if (seatKey.isEmpty()) {
+                return;
+            }
+            String[] parts = seatKey.split(";");
+            if (parts.length != 4) {
+                return;
+            }
+            try {
+                var level = newPlayer.level().getServer().getLevel(
+                        net.minecraft.resources.ResourceKey.create(
+                                net.minecraft.core.registries.Registries.DIMENSION,
+                                net.minecraft.resources.Identifier.parse(parts[0])));
+                if (level == null) {
+                    return;
+                }
+                newPlayer.teleportTo(level, Integer.parseInt(parts[1]) + 0.5,
+                        Integer.parseInt(parts[2]) + 1.0, Integer.parseInt(parts[3]) + 0.5,
+                        java.util.Set.of(), newPlayer.getYRot(), newPlayer.getXRot(), true);
+            } catch (NumberFormatException ignored) {
+            }
+        });
     }
 }

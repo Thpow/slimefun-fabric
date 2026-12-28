@@ -1,7 +1,7 @@
 {
  "id": "stillpath",
  "name": "The Still Path",
- "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); rank abilities Listen/raking are not yet implemented, only the rank passives plus the practices themselves; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.",
+ "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); rank abilities Listen/raking are not yet implemented, only the rank passives plus the practices themselves; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.  Slice 5-6 deviations: offer payouts value each offered item at 1 (cap 10) since the design does not price items, and the offering is destroyed at insertion rather than held in the bowl; stone groupings in harmony part 3 are approximated on a coarse 2x2 grid and light spacing in part 7 as coverage density; cloud-step is reduced to the calm gravity modifier (no true air-walking), the moving personal light, mirror-reflect and unbind abilities and the personal-sky packet layer are deferred to the polish slice; the sutra shelf ledger is recorded in machine state without the visible slot projection; emptiness starts at the mirror and chant at the striker since the design leaves starters open; bloom activates through the sneaking tend click; gaze marking is a sneaking empty-hand click. Seal recipes 5-6 use the Ancient Altar rather than the Infinity Forge because the forge's shaped-recipe book lives in the core items.json entry owned by other slices. Calm does not yet drain on powered-tool use specifically; sprint and combat drains carry the anti-combat lever until the polish slice.",
  "items": {
   "STILL_CUSHION": {
    "base": "MOSS_CARPET",
@@ -1556,6 +1556,690 @@
     }
    ]
   }
+ ,
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_2",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_3",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_4",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_EPIC_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "DYNATECH_STAR_DUST",
+   "count": 1
+  },
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_5",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_6",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEINGOT",
+   "count": 1
+  },
+  {
+   "sf": "GF_TUNGSTEN_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEINGOT",
+   "count": 1
+  },
+  {
+   "sf": "GF_TUNGSTEN_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  }
+ ]
+}
+ ,
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_STRIKER",
+ "outCount": 1,
+ "grid": [
+  null,
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_PILLAR",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_LOTUS_LAMP",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  {
+   "item": "LANTERN",
+   "count": 1
+  },
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_EAVE_CORNER",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "END_ROD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_TORII",
+ "outCount": 2,
+ "grid": [
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_MIRROR",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_VOID_LENS",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "END_CRYSTAL",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "BEACON",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_WIND_CHIME",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_SUTRA_SHELF",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_SILVER",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_VOID",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_BRONZE",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  }
+ ]
+}
  ],
  "researches": [
   {

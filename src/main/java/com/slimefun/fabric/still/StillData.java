@@ -52,16 +52,27 @@ public final class StillData {
     public static int itemPenalty = 1;
     public static final List<String> mechanicalBlocks = new ArrayList<>();
     public static final List<String> zeroingIds = new ArrayList<>();
+    public static final Map<String, int[]> storySupplement = new LinkedHashMap<>();
     public static final List<String> zeroingVanilla = new ArrayList<>();
 
     private static boolean loaded = false;
 
     private StillData() {}
 
+    private static JsonObject rawPath;
+
+    /** The raw still_path.json root, exposed for lint validation of fields the
+     *  runtime does not parse. */
+    public static JsonObject rawPath() {
+        load();
+        return rawPath;
+    }
+
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
         JsonObject root = loadResource("/slimefun/horizons/still_path.json");
+        rawPath = root;
         if (root.has("budget")) {
             JsonObject b = root.getAsJsonObject("budget");
             budget = new Budget(b.get("base").getAsInt(), b.get("halfRate").getAsInt(),
@@ -147,6 +158,19 @@ public final class StillData {
         itemPenalty = quiet.get("itemPenalty").getAsInt();
         for (JsonElement el : quiet.getAsJsonArray("mechanicalBlocks")) mechanicalBlocks.add(el.getAsString());
         for (JsonElement el : quiet.getAsJsonArray("zeroingIds")) zeroingIds.add(el.getAsString());
+        if (garden.has("storySupplement")) {
+            for (var e : garden.getAsJsonObject("storySupplement").entrySet()) {
+                if ("comment".equals(e.getKey()) || !e.getValue().isJsonArray()) {
+                    continue;
+                }
+                var arr = e.getValue().getAsJsonArray();
+                int[] vector = new int[9];
+                for (int i = 0; i < Math.min(9, arr.size()); i++) {
+                    vector[i] = arr.get(i).getAsInt();
+                }
+                storySupplement.put(e.getKey(), vector);
+            }
+        }
         for (JsonElement el : quiet.getAsJsonArray("zeroingVanilla")) zeroingVanilla.add(el.getAsString());
     }
 
