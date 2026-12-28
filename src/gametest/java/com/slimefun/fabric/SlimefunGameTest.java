@@ -8269,6 +8269,18 @@ public final class SlimefunGameTest {
                 "partial insertion must save the merged assembly stack: table="
                         + menu.getSlot(0).getItem().getCount() + " player=" + menu.getSlot(54).getItem().getCount());
         player.closeContainer();
+
+        menu = new GalactifunAssembly(2, player.getInventory(), key);
+        menu.getSlot(0).getItem();
+        Electric.insertIntoMachine(storage.machineState(key), new ItemStack(Items.DIAMOND, 3), 36);
+        menu.removed(player);
+        boolean cargoSurvives = false;
+        var inputs = storage.machineState(key).getListOrEmpty("in");
+        for (int i = 0; i < inputs.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inputs.getCompoundOrEmpty(i));
+            cargoSurvives |= stack.is(Items.DIAMOND) && stack.getCount() == 3;
+        }
+        helper.assertTrue(cargoSurvives, "closing the menu must not erase a cargo delivery");
         helper.succeed();
     }
 
