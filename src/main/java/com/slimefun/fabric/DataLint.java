@@ -138,6 +138,11 @@ public final class DataLint {
                 }
             }
 
+            if (d.has("guideHidden") && (!d.get("guideHidden").isJsonPrimitive()
+                    || !d.get("guideHidden").getAsJsonPrimitive().isBoolean())) {
+                error(id, pack, "guideHidden must be a boolean");
+            }
+
             // charge_capacity must be a positive finite number when present
             if (d.has("charge_capacity")) {
                 try {

@@ -1089,6 +1089,32 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void guideHidesVestigialInternalItemsOutsideCheatMode(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            for (String id : new String[] {"DEBUG_FISH", "SNH_CASING_T0", "SNH_CASING_T11", "RELIC_DROP_TYPE"}) {
+                GuideGui.openSearch(player, id, 0, false);
+                helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                        stack -> id.equals(SlimefunItems.idOf(stack))) < 0,
+                        id + " must not appear in the normal guide");
+                GuideGui.openSearch(player, id, 0, true);
+                helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                        stack -> id.equals(SlimefunItems.idOf(stack))) >= 0,
+                        id + " remains available to the operator guide");
+            }
+            GuideGui.openSearch(player, "#supplies", 0, false);
+            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                    stack -> {
+                        String id = SlimefunItems.idOf(stack);
+                        return id != null && id.startsWith("SNH_CASING_T");
+                    }) < 0, "legacy SNH hulls must not pollute workshop Supplies");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void horizonsGuideMatchesRealAssemblyCells(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {

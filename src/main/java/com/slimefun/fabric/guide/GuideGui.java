@@ -300,7 +300,13 @@ public final class GuideGui {
     }
 
     private static boolean visible(ServerPlayer player, boolean cheat, String id) {
-        return cheat || !SlimefunItems.disabledFor(player.level().getServer(), id);
+        if (cheat) {
+            return true;
+        }
+        var data = SlimefunData.items.getAsJsonObject(id);
+        boolean guideHidden = data != null && data.has("guideHidden")
+                && data.get("guideHidden").getAsBoolean();
+        return !guideHidden && !SlimefunItems.disabledFor(player.level().getServer(), id);
     }
 
     private static ItemStack preview(String id, Set<String> learned, boolean cheat) {
