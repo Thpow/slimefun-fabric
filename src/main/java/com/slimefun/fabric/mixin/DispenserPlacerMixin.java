@@ -85,6 +85,26 @@ public abstract class DispenserPlacerMixin {
                 String dim = level.dimension().identifier().toString();
                 SlimefunStorage.get(level.getServer())
                         .putBlock(dim, target.getX(), target.getY(), target.getZ(), itemSfId);
+                // visual carriers: the placer bypasses BlockItemPlaceMixin, so the
+                // note-block/mushroom state rewrites must happen here too
+                var noteCarrier = com.slimefun.fabric.Carriers.MAP.get(itemSfId);
+                if (noteCarrier != null && level.getBlockState(target).is(
+                        net.minecraft.world.level.block.Blocks.NOTE_BLOCK)) {
+                    try {
+                        level.setBlock(target, level.getBlockState(target)
+                                .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
+                                        net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
+                                                noteCarrier.instrument().toUpperCase(java.util.Locale.ROOT)))
+                                .setValue(BlockStateProperties.NOTE, noteCarrier.note())
+                                .setValue(BlockStateProperties.POWERED, false), 2);
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                }
+                var mushState = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor(itemSfId);
+                if (mushState != null && level.getBlockState(target).is(mushState.getBlock())) {
+                    level.setBlock(target, mushState, 2);
+                    com.slimefun.fabric.horizons.MushroomCarrierGuard.registerOnce();
+                }
                 SlimefunBlocks.restorePlacedItemState(level, target, itemSfId, stack);
                 com.slimefun.fabric.CultivationMechanics.onSeedPlaced(level, target, itemSfId, stack);
             }

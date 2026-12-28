@@ -1313,7 +1313,10 @@
      "3": "GF_ROCKET_ENGINE_3",
      "R": "GF_FUSION_REACTOR",
      "K": "ENERGIZED_CAPACITOR",
-     "i": "GF_ION_ENGINE"
+     "i": "GF_ION_ENGINE",
+     "b": "NDFEB_ALLOY",
+     "r": "TERFENOL_D",
+     "m": "CLT_SHEPHERDS_PIE"
     },
     "patterns": {
      "GF_ROCKET_ENGINE": [
@@ -1326,7 +1329,7 @@
      ],
      "GF_ROCKET_ENGINE_2": [
       ".CCCC.",
-      "..CC..",
+      "b.CC..",
       ".DNND.",
       ".PSSP.",
       "P....P",
@@ -1334,7 +1337,7 @@
      ],
      "GF_ROCKET_ENGINE_3": [
       ".CCCC.",
-      "..CC..",
+      "r.CC..",
       ".DNND.",
       ".pssp.",
       "p....p",
@@ -1349,7 +1352,7 @@
       "pA..Ap"
      ],
      "GF_LIFE_SUPPORT_MODULE": [
-      "IICCII",
+      "mICCII",
       "IUCCUI",
       "ILOOLI",
       "ILOOLI",

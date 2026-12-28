@@ -125,10 +125,15 @@ def item_dispatches(pack, carrier_map, model_data):
             "red": "red_mushroom_block",
             "stem": "mushroom_stem",
         }
+        dispatched = 0
         for item_id, (mtype, _bits) in sorted(mushroom_map.items()):
+            if item_id not in model_data:
+                print("WARNING: mushroom carrier", item_id, "has no item model data; placed-block art only")
+                continue
             set_target(dispatch(mushroom_bases[mtype]), model_data[item_id],
                        "slimefun:block/%s" % item_id.lower())
-        print("mushroom carrier dispatches:", len(mushroom_map))
+            dispatched += 1
+        print("mushroom carrier dispatches:", dispatched)
 
     # material x form icons (horizons/materials.json): re-point each item's
     # custom-model-data dispatch entry on its vanilla base to the generated icon

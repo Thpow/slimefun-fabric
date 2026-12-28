@@ -331,6 +331,46 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void mushroomCarrierPlacementWritesAllocatedFaces(GameTestHelper helper) {
+        // first allocations end-to-end: the real item placement path must land
+        // the mushroom carrier block in its allocated face-bit state, and the
+        // base item must still drop as the slimefun item on break
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        Object[][] cases = {
+                {"HZ_CASING_T10", Blocks.BROWN_MUSHROOM_BLOCK, 0},
+                {"HZ_CASING_T11", Blocks.RED_MUSHROOM_BLOCK, 0},
+                {"STILL_STONE_LANTERN", Blocks.MUSHROOM_STEM, 0},
+        };
+        int x = 1;
+        for (Object[] c : cases) {
+            String id = (String) c[0];
+            net.minecraft.world.level.block.Block type = (net.minecraft.world.level.block.Block) c[1];
+            int bits = (Integer) c[2];
+            BlockPos support = new BlockPos(x, 1, 1);
+            BlockPos place = new BlockPos(x, 2, 1);
+            helper.setBlock(support, Blocks.STONE);
+            var stack = SlimefunItems.stack(id);
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            var hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(support)),
+                    Direction.UP, helper.absolutePos(support), false);
+            var result = ((net.minecraft.world.item.BlockItem) stack.getItem()).place(
+                    new net.minecraft.world.item.context.BlockPlaceContext(
+                            player, InteractionHand.MAIN_HAND, stack, hit));
+            BlockPos absPlace = helper.absolutePos(place);
+            helper.assertTrue(result.consumesAction(), id + " placement must succeed");
+            var placed = level.getBlockState(absPlace);
+            helper.assertTrue(placed.is(type), id + " must place as " + type);
+            helper.assertTrue(com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(placed) == bits,
+                    id + " must land in its allocated face bits " + bits + ", got "
+                            + com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(placed));
+            x += 2;
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 90)
     public void mushroomCarrierStatesSurviveNeighborUpdates(GameTestHelper helper) {
         // mushroom multipart carriers: vanilla HugeMushroomBlock.updateShape
@@ -1849,6 +1889,53 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A saved job follows its recipe when a data update reorders the machine list. */
+    @GameTest(maxTicks = 40)
+    public void electricSmelteryResumesFingerprintedJobAfterRecipeReorder(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "ELECTRIC_SMELTERY");
+        var state = storage.machineState(key);
+        state.remove("in");
+        state.putInt("active", -1);
+
+        var recipes = Electric.recipesFor("ELECTRIC_SMELTERY");
+        int starsteelIndex = -1;
+        for (int i = 0; i < recipes.size(); i++) {
+            if ("HZ_STARSTEEL_INGOT".equals(recipes.get(i).out().getFirst().sfId())) {
+                starsteelIndex = i;
+                break;
+            }
+        }
+        helper.assertTrue(starsteelIndex > 0, "starsteel must be present after another smeltery recipe");
+        var recipe = recipes.get(starsteelIndex);
+        var in = new net.minecraft.nbt.ListTag();
+        for (Ingredient input : recipe.in()) {
+            in.add(Electric.encodeStack(input.stack()));
+        }
+        state.put("in", in);
+        Electric.tickMachine(storage, level, key, "ELECTRIC_SMELTERY", Electric.machine("ELECTRIC_SMELTERY"));
+        helper.assertTrue(state.getIntOr("active", -1) == starsteelIndex,
+                "starsteel job should start at its current recipe index");
+        helper.assertTrue(!state.getListOrEmpty("job_outputs").isEmpty(),
+                "started jobs must snapshot their original outputs");
+
+        state.putInt("active", 0);
+        state.putInt("progress", recipe.seconds() * 2 - 1);
+        Electric.tickMachine(storage, level, key, "ELECTRIC_SMELTERY", Electric.machine("ELECTRIC_SMELTERY"));
+        var out = state.getListOrEmpty("out");
+        boolean starsteel = false;
+        for (int i = 0; i < out.size(); i++) {
+            starsteel |= "HZ_STARSTEEL_INGOT".equals(SlimefunItems.idOf(
+                    Electric.decodeStack(out.getCompoundOrEmpty(i))));
+        }
+        helper.assertTrue(starsteel, "a reordered saved job must complete as starsteel, not the recipe now at index 0");
+        storage.removeBlock(dim, helper.absolutePos(new BlockPos(1, 1, 1)).getX(),
+                helper.absolutePos(new BlockPos(1, 1, 1)).getY(), helper.absolutePos(new BlockPos(1, 1, 1)).getZ());
+        helper.succeed();
+    }
+
     /** Repeated recipe entries are satisfied by one stack that is large enough. */
     @GameTest(maxTicks = 40)
     public void electricRepeatedIngredientsShareAStack(GameTestHelper helper) {
@@ -2759,6 +2846,74 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void cargoRoutesAssemblyTableInputsAndOutputs(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+
+        BlockPos srcChest = helper.absolutePos(new BlockPos(1, 1, 1));
+        BlockPos inputA = helper.absolutePos(new BlockPos(2, 1, 1));
+        BlockPos manager = helper.absolutePos(new BlockPos(4, 1, 1));
+        BlockPos outputA = helper.absolutePos(new BlockPos(6, 1, 1));
+        BlockPos assemblyPos = helper.absolutePos(new BlockPos(7, 1, 1));
+        BlockPos inputB = helper.absolutePos(new BlockPos(8, 1, 1));
+        BlockPos outputB = helper.absolutePos(new BlockPos(9, 1, 1));
+        BlockPos dstChest = helper.absolutePos(new BlockPos(10, 1, 1));
+
+        helper.getLevel().setBlockAndUpdate(srcChest, Blocks.CHEST.defaultBlockState());
+        helper.getLevel().setBlockAndUpdate(dstChest, Blocks.CHEST.defaultBlockState());
+        for (var entry : java.util.Map.of(inputA, net.minecraft.core.Direction.EAST,
+                outputA, net.minecraft.core.Direction.WEST, inputB, net.minecraft.core.Direction.EAST,
+                outputB, net.minecraft.core.Direction.WEST).entrySet()) {
+            helper.getLevel().setBlockAndUpdate(entry.getKey(), Blocks.PLAYER_WALL_HEAD.defaultBlockState()
+                    .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING,
+                            entry.getValue()));
+        }
+        var assemblyDef = SlimefunItems.get("GF_ASSEMBLY_TABLE");
+        helper.getLevel().setBlockAndUpdate(assemblyPos,
+                ((net.minecraft.world.item.BlockItem) assemblyDef.base()).getBlock().defaultBlockState());
+
+        java.util.function.BiConsumer<BlockPos, String> reg = (pos, id) -> {
+            storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), id);
+            storage.putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(), player.getUUID().toString());
+        };
+        reg.accept(inputA, "CARGO_NODE_INPUT");
+        reg.accept(inputB, "CARGO_NODE_INPUT");
+        reg.accept(outputA, "CARGO_NODE_OUTPUT");
+        reg.accept(outputB, "CARGO_NODE_OUTPUT");
+        reg.accept(manager, "CARGO_MANAGER");
+        reg.accept(assemblyPos, "GF_ASSEMBLY_TABLE");
+        coreauditCargoState(helper, inputA).putString("filter_type", "blacklist");
+        coreauditCargoState(helper, inputB).putString("filter_type", "blacklist");
+        coreauditCargoState(helper, inputB).putInt("channel", 1);
+        coreauditCargoState(helper, outputB).putInt("channel", 1);
+
+        var source = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(srcChest);
+        source.setItem(0, new ItemStack(Items.DIAMOND, 3));
+        String assemblyKey = dim + ";" + assemblyPos.getX() + ";" + assemblyPos.getY() + ";" + assemblyPos.getZ();
+        var machineState = storage.machineState(assemblyKey);
+        var out = new net.minecraft.nbt.ListTag();
+        Electric.writeSlot(out, 0, new ItemStack(Items.EMERALD, 2));
+        machineState.put("out", out);
+
+        String managerKey = dim + ";" + manager.getX() + ";" + manager.getY() + ";" + manager.getZ();
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+        com.slimefun.fabric.cargo.CargoNet.tickManager(storage, player.level().getServer(), managerKey);
+
+        boolean inserted = false;
+        var inputs = machineState.getListOrEmpty("in");
+        for (int i = 0; i < 36 && i < inputs.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inputs.getCompoundOrEmpty(i));
+            inserted |= stack.is(Items.DIAMOND) && stack.getCount() == 3;
+        }
+        helper.assertTrue(inserted, "cargo must insert into the assembly grid inventory");
+        var destination = (net.minecraft.world.Container) helper.getLevel().getBlockEntity(dstChest);
+        helper.assertTrue(destination.getItem(0).is(Items.EMERALD) && destination.getItem(0).getCount() == 2,
+                "cargo must extract the assembly output inventory");
+        helper.succeed();
+    }
+
     /** Round-robin cargo alternation: two outputs must receive alternating stacks,
      *  regression for the rotated-index frame bug (batches piled onto one output). */
     @GameTest(maxTicks = 20)
@@ -3070,6 +3225,33 @@ public final class SlimefunGameTest {
             }
             helper.assertTrue(AncientAltar.matchAltar(catalyst, inputs) != null,
                     "pedestal ring rotated by " + rot + " should still match");
+        }
+        helper.succeed();
+    }
+
+    /** Horizons seal rites must be physically loadable: pedestals hold one item,
+     *  so their exact ring state is built from one-copy offerings. */
+    @GameTest(maxTicks = 20)
+    public void horizonsSealRitesMatchSinglePedestalOfferings(GameTestHelper helper) {
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        for (String output : new String[] {"HZ_SEAL_MATTER", "HZ_SEAL_ORBIT", "HZ_SEAL_VOID"}) {
+            SlimefunRecipes.GridRecipe target = null;
+            for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+                if (output.equals(r.out().sfId())) {
+                    target = r;
+                    break;
+                }
+            }
+            helper.assertTrue(target != null, output + " should have an Ancient Altar rite");
+            ItemStack catalyst = target.grid()[4].stack().copyWithCount(1);
+            List<ItemStack> inputs = new ArrayList<>();
+            for (int index : ring) {
+                Ingredient in = target.grid()[index];
+                helper.assertTrue(in != null, output + " ring slot " + index + " should be occupied");
+                inputs.add(in.stack().copyWithCount(1));
+            }
+            helper.assertTrue(AncientAltar.matchAltar(catalyst, inputs) != null,
+                    output + " must match when every pedestal physically holds one item");
         }
         helper.succeed();
     }
@@ -8422,6 +8604,100 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void galactifunAssemblyTableOpensSixBySixMenu(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "GF_ASSEMBLY_TABLE");
+        var pos = Electric.blockPos(key);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.0);
+
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                        net.minecraft.core.Direction.UP, pos, false));
+
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                "the assembly table interaction must be claimed");
+        helper.assertTrue(player.containerMenu instanceof GalactifunAssembly,
+                "the assembly table must open its upstream 6x6 assembly menu");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void galactifunAssemblyShiftClickMutationsPersist(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "GF_ASSEMBLY_TABLE");
+        var pos = Electric.blockPos(key);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.0);
+        var menu = new GalactifunAssembly(1, player.getInventory(), key);
+
+        menu.getSlot(0).set(new ItemStack(Items.STONE, 64));
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 6; column++) {
+                int slot = row * 9 + column;
+                if (slot != 0) menu.getSlot(slot).set(new ItemStack(Items.DIRT, 64));
+            }
+        }
+        menu.getSlot(54).set(new ItemStack(Items.STONE, 63));
+        for (int slot = 55; slot < 90; slot++) menu.getSlot(slot).set(new ItemStack(Items.DIRT, 64));
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 63
+                && menu.getSlot(54).getItem().getCount() == 64,
+                "partial extraction must reduce the stored assembly stack: table="
+                        + menu.getSlot(0).getItem().getCount() + " player=" + menu.getSlot(54).getItem().getCount());
+
+        menu.quickMoveStack(player, 54);
+        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 64
+                && menu.getSlot(54).getItem().getCount() == 63,
+                "partial insertion must save the merged assembly stack: table="
+                        + menu.getSlot(0).getItem().getCount() + " player=" + menu.getSlot(54).getItem().getCount());
+        player.closeContainer();
+
+        menu = new GalactifunAssembly(2, player.getInventory(), key);
+        menu.getSlot(0).set(ItemStack.EMPTY);
+        Electric.insertIntoMachine(storage.machineState(key), new ItemStack(Items.DIAMOND, 3), 36);
+        menu.removed(player);
+        boolean cargoSurvives = false;
+        var inputs = storage.machineState(key).getListOrEmpty("in");
+        for (int i = 0; i < inputs.size(); i++) {
+            ItemStack stack = Electric.decodeStack(inputs.getCompoundOrEmpty(i));
+            cargoSurvives |= stack.is(Items.DIAMOND) && stack.getCount() == 3;
+        }
+        helper.assertTrue(cargoSurvives, "closing the menu must not erase a cargo delivery");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void galactifunAssemblyThumbnailsAreNotAutocrafted(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String id = "GF_ASSEMBLY_TABLE";
+        String key = placePhysical(helper, storage, dim, 1, 1, id);
+        var state = storage.machineState(key);
+        var sheet = SlimefunItems.stack("GF_ULTRA_DUTY_SHEET");
+        var ender = SlimefunItems.stack("GF_ENDER_BLOCK");
+        state.put("in", fluffyList(sheet, sheet, sheet, sheet, ender, sheet, sheet, sheet, sheet));
+
+        Electric.tickMachine(storage, level, key, id, Electric.machine(id));
+
+        helper.assertTrue(fluffySlot(state, "out", 0).isEmpty(),
+                "the abbreviated guide grid must not autocraft a stargate ring");
+        helper.assertTrue(fluffySlot(state, "in", 4).getCount() == 1,
+                "the center thumbnail ingredient must be untouched");
+        helper.assertTrue(storage.charge(key) == Electric.machine(id).capacity(),
+                "a powered assembly table still charges its manual 6x6 workbench");
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 100)
     public void galactifunAssemblyRocket(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
@@ -8464,6 +8740,7 @@ public final class SlimefunGameTest {
         menu.clicked(16, 0, click, player);
         helper.assertTrue("GF_ROCKET_TIER_ONE".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
                 && storage.charge(key) == 0 && !menu.getSlot(47).hasItem(), "rocket assembly failed");
+
         for (int i = 0; i < 36; i++) {
             char c = rows[i / 6].charAt(i % 6);
             if (c == '.') continue;
@@ -8474,6 +8751,29 @@ public final class SlimefunGameTest {
         menu.clicked(16, 0, click, player);
         helper.assertTrue(menu.getSlot(43).getItem().getCount() == 2,
                 "a fitting identical assembly output should stack instead of blocking the craft");
+        menu.getSlot(43).set(ItemStack.EMPTY);
+        String[] engineRows = {".CCCC.", "b.CC..", ".DNND.", ".PSSP.", "P....P", "P....P"};
+        for (int i = 0; i < 36; i++) {
+            char c = engineRows[i / 6].charAt(i % 6);
+            if (c == 'b' || c == '.') continue;
+            String sfId = switch (c) {
+                case 'C' -> "GF_REINFORCED_CHANNEL";
+                case 'D' -> "GF_DIAMOND_CIRCUIT";
+                case 'N' -> "GF_NOZZLE";
+                case 'P' -> "REINFORCED_PLATE";
+                default -> "GF_SPARK_PLUG";
+            };
+            menu.getSlot(i / 6 * 9 + i % 6).set(SlimefunItems.stack(sfId));
+        }
+        helper.assertTrue(GalactifunMachines.tick(storage, key, "GF_ASSEMBLY_TABLE"), "recharge engine assembly");
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue(menu.getSlot(43).getItem().isEmpty() && storage.charge(key) == 2048,
+                "engine assembly must reject the missing Horizons alloy");
+        menu.getSlot(9).set(SlimefunItems.stack("NDFEB_ALLOY"));
+        menu.clicked(16, 0, click, player);
+        helper.assertTrue("GF_ROCKET_ENGINE_2".equals(SlimefunItems.idOf(menu.getSlot(43).getItem()))
+                && storage.charge(key) == 0, "engine assembly must consume the Horizons alloy pattern");
+        menu.getSlot(43).set(ItemStack.EMPTY);
         storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
         storage.clearMachineState(key);
         storage.clearCharge(key);
@@ -26440,6 +26740,21 @@ public final class SlimefunGameTest {
         helper.assertValueEqual(sealsLeft, 0, "all sixteen offering seals must be consumed once");
 
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.runAfterDelay(1, () -> {
+            helper.assertValueEqual((int) droppedCount(level, controller, "HZ_GENESIS_SEED"), 1,
+                    "formed attuned World Engine should output one Genesis Seed");
+            String key = Electric.posKey(dim, controller);
+            var fuel = new net.minecraft.nbt.ListTag();
+            fuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_COSMIC_WEAVE")));
+            st.machineState(key).put("in", fuel);
+            helper.assertValueEqual(Electric.tickGenerator(st, level, key, "HZ_WORLD_ENGINE"),
+                    8_000_000_000L, "formed World Engine should generate 8G J/t");
+            helper.succeed();
+        });
+        // Match the other megastructure tests: entity insertion/visibility is
+        // asynchronous in the harness, so account for the drop after the entity
+        // manager and player chunk tickets settle. Revalidating here also
+        // discriminates structure loss from output-entity loss if this flakes again.
         String key = Electric.posKey(dim, controller);
         helper.assertValueEqual(countMachineList(st, inputBusKey, "in", "HZ_COSMIC_WEAVE"), 0,
                 "the World Engine input bus must drain its cosmic weave into hz_buffer");
@@ -27263,6 +27578,74 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Late-game onboarding: seals 7-9 (ORBIT, VOID, INFINITY) plus the post-Infinity
+     *  entry — the T1 casing and the Thornium Crucible controller. Same walk contract
+     *  as the mid-game seals, extended with infinity-workbench book resolution. */
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal7OrbitPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_ORBIT", "HZ_SEAL_MATTER");
+        assertGridCraftable(helper, "GF_ASSEMBLY_TABLE", "GF_ROCKET_TIER_ONE");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal8VoidPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_VOID", "HZ_SEAL_ORBIT");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "VOID_INGOT");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsSeal9InfinityPathWalkable(GameTestHelper helper) {
+        walkMidGameSeal(helper, "HZ_SEAL_INFINITY", "HZ_SEAL_VOID");
+        assertGridCraftable(helper, "SMELTERY", "INFINITE_INGOT");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsT1CasingEntryWalkable(GameTestHelper helper) {
+        walkItemChain(helper, "HZ_CASING_T1");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "HZ_CASING_T1");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 40)
+    public void horizonsCrucibleEntryWalkable(GameTestHelper helper) {
+        walkItemChain(helper, "HZ_CRUCIBLE_CONTROLLER");
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", "HZ_CRUCIBLE_CONTROLLER");
+        // the megastructure definition itself must resolve: controller, casing and
+        // attunement seal are all real items — a typo here strands the whole tier
+        try (var in = SlimefunGameTest.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+            com.google.gson.JsonObject structures = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            com.google.gson.JsonObject crucible = structures.getAsJsonObject("HZ_CRUCIBLE");
+            helper.assertTrue(crucible != null, "HZ_CRUCIBLE structure must exist");
+            for (String field : new String[] {"controller", "casing"}) {
+                String id = crucible.get(field).getAsString();
+                helper.assertTrue(SlimefunItems.get(id) != null,
+                        "crucible " + field + " must be a real item: " + id);
+            }
+            for (com.google.gson.JsonElement seal : crucible.getAsJsonArray("attunement")) {
+                helper.assertTrue(SlimefunItems.get(seal.getAsString()) != null,
+                        "crucible attunement seal must be a real item: " + seal.getAsString());
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+        helper.succeed();
+    }
+
+    /** Walk the production closure of any craftable item — every sf ingredient must
+     *  resolve through real recipe/machine lookups or lint-proven mechanics. */
+    private static void walkItemChain(GameTestHelper helper, String sfId) {
+        ReachabilityLint.Report report = ReachabilityLint.analyze();
+        Set<String> visited = new HashSet<>();
+        List<String> deadEnds = new ArrayList<>();
+        walkMidGameIngredient(sfId, visited, deadEnds, 0, report);
+        helper.assertTrue(deadEnds.isEmpty(),
+                sfId + " chain dead ends (no recipe anywhere, lint-unproven): " + deadEnds);
+    }
+
     private static void walkMidGameSeal(GameTestHelper helper, String sealId, String prevSealId) {
         // ---- behavioral: the seal matches at the Ancient Altar through the real
         // rotated-ring call, and the ladder holds: the catalyst is the previous seal ----
@@ -27332,6 +27715,30 @@ public final class SlimefunGameTest {
                 if (in != null && in.sfId() != null) ids.add(in.sfId());
             }
             return ids;
+        }
+        // infinity workbench / assembly books key their recipes on the station item
+        if (SlimefunData.items != null) {
+            for (var item : SlimefunData.items.entrySet()) {
+                if (!item.getValue().isJsonObject()) continue;
+                com.google.gson.JsonObject def = item.getValue().getAsJsonObject();
+                for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                    if (!def.has(field) || !def.get(field).isJsonObject()) continue;
+                    com.google.gson.JsonObject book = def.getAsJsonObject(field);
+                    if (!book.has("key") || !book.has("recipes")) continue;
+                    com.google.gson.JsonObject recipes = book.getAsJsonObject("recipes");
+                    if (!recipes.has(sfId)) continue;
+                    com.google.gson.JsonObject key = book.getAsJsonObject("key");
+                    List<String> ids = new ArrayList<>();
+                    for (char ch : recipes.get(sfId).getAsString().toCharArray()) {
+                        var ref = key.get(String.valueOf(ch));
+                        if (ref != null && SlimefunItems.get(ref.getAsString()) != null
+                                && !ids.contains(ref.getAsString())) {
+                            ids.add(ref.getAsString());
+                        }
+                    }
+                    return ids;
+                }
+            }
         }
         if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
             for (var table : SlimefunData.electric.getAsJsonObject("machineRecipes").entrySet()) {

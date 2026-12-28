@@ -320,6 +320,7 @@ public final class DataLint {
             }
             if (r.has("grid")) {
                 boolean anyCell = false;
+                int altarCell = 0;
                 for (JsonElement cell : r.getAsJsonArray("grid")) {
                     if (cell.isJsonObject()) {
                         anyCell = true;
@@ -329,7 +330,17 @@ public final class DataLint {
                         } else if (g.has("item")) {
                             checkVanillaRef(label, "grid.item", g.get("item").getAsString());
                         }
+                        // Ancient Altar pedestals and the hand-held catalyst move
+                        // exactly one item per rite. Larger count requirements can
+                        // never be satisfied physically (or would be under-consumed).
+                        if ("ANCIENT_ALTAR".equals(type) && g.has("count")
+                                && g.get("count").getAsInt() != 1) {
+                            error(String.valueOf(r.get("out")), group,
+                                    "Ancient Altar grid slot " + altarCell + " count must be 1, got "
+                                            + g.get("count").getAsInt());
+                        }
                     }
+                    altarCell++;
                 }
                 // input-less recipe types (geo mining, guide info, mob drops)
                 // legitimately have empty grids; crafting-machine types must not —

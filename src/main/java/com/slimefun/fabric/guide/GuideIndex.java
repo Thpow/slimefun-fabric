@@ -87,13 +87,26 @@ public final class GuideIndex {
                     new Project("GF_ROCKET_TIER_ONE", "Start with a short flight out of the atmosphere."),
                     new Project("MAGSTEEL", "Smelt magsteel for the next generation of machines."),
                     new Project("VOID_HARVESTER", "Power a harvester to collect void matter."),
-                    new Project("VOID_INGOT", "Process the harvest into dense ingots."))),
+                    new Project("VOID_INGOT", "Process the harvest into dense ingots."),
+                    new Project("HZ_SEAL_ORBIT", "Offer the fleet at the altar, the Seal of Matter in hand. It opens the void age."))),
+            new Age("Void", Items.CRYING_OBSIDIAN, "Condense quirps and stabilize impossible metals.", List.of(
+                    new Project("QUIRP_OSCILLATOR", "Oscillate quirps out of the void itself."),
+                    new Project("STABILIZER", "Stabilize exotic matter into stable ingots."),
+                    new Project("ZOT_OVERLOADER", "Overload zots upward and downward through their tiers."),
+                    new Project("NTW_INTERDIMENSIONAL_PRESENCE", "Extend the network across dimensions."),
+                    new Project("HZ_SEAL_VOID", "Offer the stabilized impossible at the altar, the Seal of Orbit in hand. It opens the age of infinity."))),
             new Age("Infinity", Items.END_CRYSTAL, "Condense bulk resources and forge Infinity gear.", List.of(
                     new Project("SINGULARITY_CONSTRUCTOR", "Supply the constructor with a steady stream of one material."),
                     new Project("INFINITE_INGOT", "Smelt four composite singularities with mythril and void."),
                     new Project("INFINITY_FORGE", "Arrange the ingredients on the large forge grid."),
                     new Project("INFINITY_PICKAXE", "Forge an expedition tool from Infinity materials."),
-                    new Project("INFINITY_REACTOR", "Power a factory that can sustain the next stage."))));
+                    new Project("INFINITY_REACTOR", "Power a factory that can sustain the next stage."),
+                    new Project("HZ_SEAL_INFINITY", "Offer infinity itself at the altar, the Seal of Void in hand. It opens the crucible age."))),
+            new Age("The Crucible", Items.BLAST_FURNACE, "Raise the Thornium Crucible, tier by tier.", List.of(
+                    new Project("HZ_THORNSTEEL_INGOT", "Smelt thornsteel for casings and coils."),
+                    new Project("HZ_CASING_T1", "Casing rings shape every crucible tier."),
+                    new Project("HZ_CRUCIBLE_CONTROLLER", "Build the crucible multiblock around its controller."),
+                    new Project("HZ_CASING_T2", "Feed the crucible what it attunes to and climb the tiers."))));
 
     private record Entry(String id, String label, String code, String keywords) {}
 
@@ -184,7 +197,9 @@ public final class GuideIndex {
         for (var item : SlimefunItems.all()) {
             String id = item.id();
             var data = SlimefunData.items.getAsJsonObject(id);
-            if (data != null && data.has("infinityWorkbench")) {
+            if (data != null && data.has("assembly6")) {
+                indexAssemblyPatterns(id, data.getAsJsonObject("assembly6"));
+            } else if (data != null && data.has("infinityWorkbench")) {
                 indexAssemblies(id, data.getAsJsonObject("infinityWorkbench"));
             }
             if (data != null && data.has("group")) indexGroup(data.get("group").getAsString(), id, primary);
@@ -220,6 +235,22 @@ public final class GuideIndex {
                 String input = symbol == '.' ? "" : key.get(String.valueOf(symbol)).getAsString();
                 cells.add(input);
                 if (!input.isEmpty() && !input.startsWith("minecraft:")) addUse(input, row.getKey());
+            }
+            ASSEMBLIES.put(row.getKey(), new Assembly(station, List.copyOf(cells)));
+            addUse(station, row.getKey());
+        }
+    }
+
+    private static void indexAssemblyPatterns(String station, com.google.gson.JsonObject book) {
+        var key = book.getAsJsonObject("key");
+        for (var row : book.getAsJsonObject("patterns").entrySet()) {
+            var cells = new ArrayList<String>(36);
+            for (var line : row.getValue().getAsJsonArray()) {
+                for (char symbol : line.getAsString().toCharArray()) {
+                    String input = symbol == '.' ? "" : key.get(String.valueOf(symbol)).getAsString();
+                    cells.add(input);
+                    if (!input.isEmpty() && !input.startsWith("minecraft:")) addUse(input, row.getKey());
+                }
             }
             ASSEMBLIES.put(row.getKey(), new Assembly(station, List.copyOf(cells)));
             addUse(station, row.getKey());

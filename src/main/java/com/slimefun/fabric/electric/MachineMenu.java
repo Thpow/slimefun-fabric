@@ -94,6 +94,7 @@ public final class MachineMenu extends AbstractContainerMenu {
     private static final int[] BUS_SLOTS = {10, 11, 12, 19, 20, 21, 28, 29, 30};
     private static final Layout INPUT_BUS_LAYOUT = new Layout(BUS_SLOTS, new int[0]);
     private static final Layout OUTPUT_BUS_LAYOUT = new Layout(new int[0], BUS_SLOTS);
+    private static final Layout ASSEMBLY_LAYOUT = new Layout(new int[36], new int[1]);
 
     /** Number of input slots the machine's menu layout exposes — cargo insertion
      *  uses it as the capacity bound for machine input inventories. */
@@ -114,6 +115,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("BACKPACK_UNLOADER".equals(id)) return UNLOADER_LAYOUT;
         if (id != null) {
             switch (id) {
+                case "GF_ASSEMBLY_TABLE": return ASSEMBLY_LAYOUT;
                 case "AUTO_CRAFTING_TABLE": return FLUFFY_TABLE_LAYOUT;
                 case "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH", "AUTO_ARMOR_FORGE",
                         "AUTO_ANCIENT_ALTAR": return FLUFFY_CRAFTER_LAYOUT;

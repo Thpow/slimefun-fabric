@@ -103,7 +103,7 @@ public final class MushroomCarrierGuard implements ModInitializer {
         while (it.hasNext()) {
             var e = it.next();
             if (!level.isLoaded(e.getKey())) {
-                continue;
+                continue; // never load dormant chunks for a visual correction
             }
             BlockState current = level.getBlockState(e.getKey());
             if (!TYPE_BLOCKS.containsValue(current.getBlock())) {
@@ -133,7 +133,7 @@ public final class MushroomCarrierGuard implements ModInitializer {
 
     private static void reassert(Level level, BlockPos pos, MushroomCarriers.Carrier carrier) {
         if (!level.isLoaded(pos)) {
-            return;
+            return; // never load dormant chunks for a visual correction
         }
         BlockState current = level.getBlockState(pos);
         Block expected = TYPE_BLOCKS.get(carrier.block());
