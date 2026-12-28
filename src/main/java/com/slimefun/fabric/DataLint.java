@@ -306,9 +306,9 @@ public final class DataLint {
             } else if (r.has("out") && r.get("out").isJsonObject()) {
                 JsonObject out = r.getAsJsonObject("out");
                 if (out.has("sf")) {
-                    checkRef(label, "out.sf", out.get("sf").getAsString());
+                    checkSfRef(label, "out.sf", out.get("sf").getAsString());
                 } else if (out.has("item")) {
-                    checkRef(label, "out.item", out.get("item").getAsString());
+                    checkVanillaRef(label, "out.item", out.get("item").getAsString());
                 }
             }
             if (r.has("grid")) {
@@ -318,9 +318,9 @@ public final class DataLint {
                         anyCell = true;
                         JsonObject g = cell.getAsJsonObject();
                         if (g.has("sf")) {
-                            checkRef(label, "grid.sf", g.get("sf").getAsString());
+                            checkSfRef(label, "grid.sf", g.get("sf").getAsString());
                         } else if (g.has("item")) {
-                            checkRef(label, "grid.item", g.get("item").getAsString());
+                            checkVanillaRef(label, "grid.item", g.get("item").getAsString());
                         }
                     }
                 }
@@ -797,6 +797,18 @@ public final class DataLint {
     private static void checkRef(String label, String field, String ref) {
         if (SlimefunItems.get(ref) == null && vanillaItem(ref) == null) {
             error(label + " " + field, "recipes", "unknown ref '" + ref + "'");
+        }
+    }
+
+    private static void checkSfRef(String label, String field, String ref) {
+        if (SlimefunItems.get(ref) == null) {
+            error(label + " " + field, "recipes", "unknown slimefun ref '" + ref + "'");
+        }
+    }
+
+    private static void checkVanillaRef(String label, String field, String ref) {
+        if (vanillaItem(ref) == null) {
+            error(label + " " + field, "recipes", "unknown vanilla item '" + ref + "'");
         }
     }
 

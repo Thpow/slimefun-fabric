@@ -24590,6 +24590,33 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Real Enhanced Crafting Table path: modern vanilla iron chains, not a
+     *  barrier fallback, craft the Space Elevator tether. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTetherCraftsWithIronChains(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+
+        for (int slot : new int[] {0, 2, 6, 8}) {
+            dispenser.setItem(slot, new ItemStack(Items.IRON_CHAIN));
+        }
+        for (int slot : new int[] {1, 3, 5, 7}) {
+            dispenser.setItem(slot, SlimefunItems.stack("HZ_SUPERCONDUCTOR_WIRE"));
+        }
+        dispenser.setItem(4, SlimefunItems.stack("HZ_CRYOSTEEL_INGOT"));
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        helper.assertTrue(dispenserHolds(dispenser, "HZ_TETHER") > 0,
+                "iron chains must craft the elevator tether through the real path");
+        helper.succeed();
+    }
+
     /** Real Enhanced Crafting Table path: a tier-2 casing refuses the grid without
      *  the Seal of Infinity, then crafts with it and leaves the seal behind. */
     @GameTest(maxTicks = 40)

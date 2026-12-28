@@ -2241,13 +2241,13 @@
    "outCount": 2,
    "grid": [
     {
-     "item": "CHAIN"
+     "item": "IRON_CHAIN"
     },
     {
      "sf": "HZ_SUPERCONDUCTOR_WIRE"
     },
     {
-     "item": "CHAIN"
+     "item": "IRON_CHAIN"
     },
     {
      "sf": "HZ_SUPERCONDUCTOR_WIRE"
@@ -2259,13 +2259,13 @@
      "sf": "HZ_SUPERCONDUCTOR_WIRE"
     },
     {
-     "item": "CHAIN"
+     "item": "IRON_CHAIN"
     },
     {
      "sf": "HZ_SUPERCONDUCTOR_WIRE"
     },
     {
-     "item": "CHAIN"
+     "item": "IRON_CHAIN"
     }
    ]
   },
