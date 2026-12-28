@@ -896,7 +896,14 @@ public final class DynaTechMechanics implements ModInitializer {
         boolean powered = takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy());
         if (!powered && !BUBBLES.containsKey(key)) return;
         Set<UUID> granted = BUBBLES.computeIfAbsent(key, k -> new HashSet<>());
-        List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(16));
+        // Scan the live player list rather than entity sections: teleporting players can
+        // momentarily be in a section that is not yet entity-accessible even though their
+        // position is already inside the bubble's range.
+        var bubbleRange = new AABB(pos).inflate(16);
+        List<Player> nearby = level.players().stream()
+                .filter(p -> p.getBoundingBox().intersects(bubbleRange))
+                .map(p -> (Player) p)
+                .toList();
         for (Player entity : nearby) {
             if (!powered || !(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) {
                 continue;
