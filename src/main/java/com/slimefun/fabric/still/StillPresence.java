@@ -1,7 +1,9 @@
 package com.slimefun.fabric.still;
 
 import com.slimefun.fabric.SlimefunStorage;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -43,6 +45,51 @@ public final class StillPresence {
     private static final Map<UUID, Boolean> skySeated = new HashMap<>();
     private static final Map<UUID, Boolean> quietSky = new HashMap<>();
     private static int haloTick = 0;
+
+    /** A particle motif unlocked onto the high-rank halo. The visible pattern
+     *  budget stays fixed: after the first eight, newer unlocks rotate through
+     *  the halo instead of stacking without bound. */
+    record HaloMotif(String id, net.minecraft.core.particles.SimpleParticleType particle,
+            MotifShape shape, double radius, double speed, int phase) {
+    }
+
+    enum MotifShape {
+        ORBIT,
+        TWIN_ORBIT,
+        TRAIL,
+        CROWN,
+        VERTICAL_RING,
+        PULSE
+    }
+
+    private static final int MAX_ACTIVE_MOTIFS = 8;
+    private static final net.minecraft.core.particles.SimpleParticleType[] PROCEDURAL_PARTICLES = {
+            ParticleTypes.END_ROD, ParticleTypes.CHERRY_LEAVES, ParticleTypes.SOUL,
+            ParticleTypes.ENCHANT, ParticleTypes.ELECTRIC_SPARK, ParticleTypes.SNOWFLAKE,
+            ParticleTypes.SPORE_BLOSSOM_AIR, ParticleTypes.REVERSE_PORTAL
+    };
+    private static final MotifShape[] PROCEDURAL_SHAPES = MotifShape.values();
+
+    /** Authored opening of the long halo unlock list; later Kalpas derive
+     *  deterministic `aeon` variants from the same particles, shapes, radii and
+     *  phases so the axis remains open-ended without a hard-coded cap. */
+    private static final List<HaloMotif> AUTHORED_MOTIFS = List.of(
+            new HaloMotif("gilded-comet", ParticleTypes.END_ROD, MotifShape.TRAIL, 0.92, 1.20, 0),
+            new HaloMotif("cherry-petals", ParticleTypes.CHERRY_LEAVES, MotifShape.TWIN_ORBIT, 0.82, 0.75, 1),
+            new HaloMotif("soul-lantern", ParticleTypes.SOUL, MotifShape.ORBIT, 0.72, 1.45, 2),
+            new HaloMotif("enchanted-script", ParticleTypes.ENCHANT, MotifShape.VERTICAL_RING, 0.76, 0.65, 3),
+            new HaloMotif("bell-note", ParticleTypes.NOTE, MotifShape.ORBIT, 0.96, 1.05, 4),
+            new HaloMotif("banked-ember", ParticleTypes.FLAME, MotifShape.TRAIL, 0.68, 1.30, 5),
+            new HaloMotif("mercy-heart", ParticleTypes.HEART, MotifShape.PULSE, 0.42, 1.00, 6),
+            new HaloMotif("quick-spark", ParticleTypes.ELECTRIC_SPARK, MotifShape.TWIN_ORBIT, 0.88, 1.65, 7),
+            new HaloMotif("wax-seal", ParticleTypes.WAX_OFF, MotifShape.ORBIT, 0.64, 0.85, 8),
+            new HaloMotif("deep-echo", ParticleTypes.SCULK_SOUL, MotifShape.VERTICAL_RING, 0.82, 0.55, 9),
+            new HaloMotif("verdant-step", ParticleTypes.HAPPY_VILLAGER, MotifShape.TRAIL, 0.78, 1.10, 10),
+            new HaloMotif("snow-meditation", ParticleTypes.SNOWFLAKE, MotifShape.TWIN_ORBIT, 0.70, 0.95, 11),
+            new HaloMotif("falling-nectar", ParticleTypes.FALLING_NECTAR, MotifShape.ORBIT, 0.90, 0.70, 12),
+            new HaloMotif("honeyed-breath", ParticleTypes.DRIPPING_HONEY, MotifShape.PULSE, 0.38, 0.80, 13),
+            new HaloMotif("spore-bloom", ParticleTypes.SPORE_BLOSSOM_AIR, MotifShape.CROWN, 0.62, 1.00, 14),
+            new HaloMotif("reverse-horizon", ParticleTypes.REVERSE_PORTAL, MotifShape.VERTICAL_RING, 0.86, 0.60, 15));
 
     /** One-second pass for a player, driven from StillSiddhi.tickPassives. */
     public static void tick(ServerPlayer player, SlimefunStorage storage, int rank) {
@@ -363,6 +410,10 @@ public final class StillPresence {
                         1, 0, 0, 0, 0);
             }
         }
+        List<HaloMotif> motifs = activeHaloMotifs(kalpa, haloTick);
+        for (int i = 0; i < motifs.size(); i++) {
+            emitHaloMotif(level, motifs.get(i), i, angle0, cx, cy, cz);
+        }
         if (rank >= 13) {
             // quiet sun: cherry and gold motes drifting in a wide sphere
             var rng = player.getRandom();
@@ -387,10 +438,97 @@ public final class StillPresence {
         }
     }
 
-    /** Halo ring/motif count visible to tests. One base ring plus one per
-     *  Kalpa, capped at five distinct rings before phase variation takes over. */
+    /** Halo ring count visible to tests. One base ring plus one per early
+     *  Kalpa, capped at five distinct rings before motif variation takes over. */
     public static int haloRings(int kalpaCount) {
         return Math.min(5, 1 + Math.max(0, kalpaCount));
+    }
+
+    /** Number of motif unlocks for a Kalpa count. The first four Kalpas add
+     *  rings; every later Kalpa adds a colour/motif to the rotating halo list. */
+    static int unlockedHaloMotifs(int kalpaCount) {
+        return Math.max(0, kalpaCount - 4);
+    }
+
+    /** Active motif window for a halo tick. At most eight motifs emit at once;
+     *  beyond that the unlocked list rotates circularly so high-Kalpa keepers
+     *  keep changing without unbounded particle cost. Package-visible for tests. */
+    static List<HaloMotif> activeHaloMotifs(int kalpaCount, long tick) {
+        int unlocked = unlockedHaloMotifs(kalpaCount);
+        int active = Math.min(MAX_ACTIVE_MOTIFS, unlocked);
+        List<HaloMotif> result = new ArrayList<>(active);
+        if (active == 0) {
+            return result;
+        }
+        int start = unlocked <= MAX_ACTIVE_MOTIFS ? 0
+                : (int) Math.floorMod(tick / 5, unlocked);
+        for (int i = 0; i < active; i++) {
+            result.add(haloMotif((start + i) % unlocked));
+        }
+        return result;
+    }
+
+    /** Motif by unlock index. Zero-based because Kalpa unlock counts are too. */
+    static HaloMotif haloMotif(int index) {
+        if (index < AUTHORED_MOTIFS.size()) {
+            return AUTHORED_MOTIFS.get(index);
+        }
+        int derived = index - AUTHORED_MOTIFS.size();
+        var particle = PROCEDURAL_PARTICLES[Math.floorMod(index * 5 + derived, PROCEDURAL_PARTICLES.length)];
+        MotifShape shape = PROCEDURAL_SHAPES[Math.floorMod(index * 3 + 1, PROCEDURAL_SHAPES.length)];
+        double radius = 0.54 + Math.floorMod(index * 7, 9) * 0.045;
+        double speed = 0.55 + Math.floorMod(index * 11, 12) * 0.1;
+        return new HaloMotif("aeon-" + (index + 1), particle, shape, radius, speed, index);
+    }
+
+    private static void emitHaloMotif(ServerLevel level, HaloMotif motif, int index,
+            double angle0, double cx, double cy, double cz) {
+        double base = angle0 * motif.speed() + motif.phase() * 0.71 + index * 0.37;
+        switch (motif.shape()) {
+            case ORBIT -> emitParticle(level, motif, cx + Math.cos(base) * motif.radius(),
+                    cy + 0.05 * Math.sin(base * 1.7), cz + Math.sin(base) * motif.radius());
+            case TWIN_ORBIT -> {
+                emitParticle(level, motif, cx + Math.cos(base) * motif.radius(), cy,
+                        cz + Math.sin(base) * motif.radius());
+                emitParticle(level, motif, cx - Math.cos(base) * motif.radius(), cy + 0.04,
+                        cz - Math.sin(base) * motif.radius());
+            }
+            case TRAIL -> {
+                for (int trail = 0; trail < 2; trail++) {
+                    double a = base - trail * 0.28;
+                    emitParticle(level, motif, cx + Math.cos(a) * motif.radius(),
+                            cy - trail * 0.035, cz + Math.sin(a) * motif.radius());
+                }
+            }
+            case CROWN -> {
+                double sideX = Math.cos(base) * 0.34;
+                double sideZ = Math.sin(base) * 0.34;
+                emitParticle(level, motif, cx + sideX, cy + 0.24, cz + sideZ);
+                emitParticle(level, motif, cx - sideX, cy + 0.18, cz - sideZ);
+            }
+            case VERTICAL_RING -> {
+                double plane = motif.phase() * 0.43 + angle0 * 0.2;
+                double axisX = Math.cos(plane);
+                double axisZ = Math.sin(plane);
+                for (int sign = -1; sign <= 1; sign += 2) {
+                    double a = base + (sign < 0 ? Math.PI : 0);
+                    double horizontal = Math.cos(a) * motif.radius();
+                    double vertical = Math.sin(a) * motif.radius() * 0.45;
+                    emitParticle(level, motif, cx + axisX * horizontal, cy + vertical,
+                            cz + axisZ * horizontal);
+                }
+            }
+            case PULSE -> {
+                if (Math.floorMod(haloTick + motif.phase(), 4) == 0) {
+                    emitParticle(level, motif, cx, cy + 0.12, cz);
+                }
+            }
+        }
+    }
+
+    private static void emitParticle(ServerLevel level, HaloMotif motif,
+            double x, double y, double z) {
+        level.sendParticles(motif.particle(), x, y, z, 1, 0, 0, 0, 0);
     }
 
     private static SlimefunStorage storage0(ServerPlayer player) {
