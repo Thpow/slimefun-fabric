@@ -147,10 +147,10 @@ public final class Electric {
             "BASIC_QUARRY", "ADVANCED_QUARRY", "VOID_QUARRY", "INFINITY_QUARRY", "MOB_SIMULATION_CHAMBER",
             "DYNATECH_WEATHER_CONTROLLER", "DYNATECH_ANTIGRAVITY_BUBBLE", "DYNATECH_POTION_SPRINKLER",
             "DYNATECH_BARBED_WIRE", "DYNATECH_WIRELESS_CHARGER", "DYNATECH_BANDAID_MANAGER",
-            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT",
+            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
     /** Electric blocks whose right-click belongs to their addon, or does nothing. */
-    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE",
+    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
 
     public static void init() {

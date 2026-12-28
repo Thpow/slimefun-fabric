@@ -1710,34 +1710,48 @@ public final class SlimefunGameTest {
         var state = storage.machineState(key);
         state.putBoolean("enabled", true);
         state.remove("out");
-        // PHANTOM_DATA_CARD needs 16 PHANTOM_MEMBRANE in slots 0..3,5..8 and EMPTY_DATA_CARD in slot 4.
-        // With 16 per slot (not enough to keep 1 template item), it must NOT craft.
-        var in16 = new net.minecraft.nbt.ListTag();
+        // Mob data cards are MobDataInfuser-only upstream: even with the full input
+        // layout present, the Auto Magic Workbench must never craft one.
+        var cards = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in16.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 16)));
+            cards.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
         }
-        state.put("in", in16);
+        state.put("in", cards);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD when slot count == required count (no template left)");
-        // With 17 per slot, it must craft 1 PHANTOM_DATA_CARD and consume all 16 per slot (leaving 1 template).
-        var in17 = new net.minecraft.nbt.ListTag();
+                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD — it moved to the DATA_INFUSER");
+        // BLADE_OF_VAMPIRES needs one wither skull in slots 1+4 and a blaze rod in slot 7.
+        // With exactly 1 per slot (not enough to keep 1 template item), it must NOT craft.
+        var in1 = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in17.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
+            in1.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 1)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 1) : ItemStack.EMPTY));
         }
-        state.put("in", in17);
+        state.put("in", in1);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
+                "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "Auto Magic Workbench must not craft when slot count == required count (no template left)");
+        // With 2 per slot, it must craft 1 BLADE_OF_VAMPIRES and consume 1 per slot (leaving 1 template).
+        var in2 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 9; i++) {
+            in2.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 2)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 2) : ItemStack.EMPTY));
+        }
+        state.put("in", in2);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         var out = state.getListOrEmpty("out");
-        helper.assertTrue(!out.isEmpty() && "PHANTOM_DATA_CARD".equals(
+        helper.assertTrue(!out.isEmpty() && "BLADE_OF_VAMPIRES".equals(
                 SlimefunItems.idOf(com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0)))),
-                "Auto Magic Workbench must craft PHANTOM_DATA_CARD with 17 membranes per slot");
-        ItemStack slot0 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(slot0.is(Items.PHANTOM_MEMBRANE) && slot0.getCount() == 1,
-                "Auto Magic Workbench must consume full 16 membranes per slot, leaving 1 template, got " + slot0.getCount());
+                "Auto Magic Workbench must craft BLADE_OF_VAMPIRES with 2 per slot");
+        ItemStack slot1 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
+        helper.assertTrue(slot1.is(Items.WITHER_SKELETON_SKULL) && slot1.getCount() == 1,
+                "Auto Magic Workbench must consume 1 per slot, leaving 1 template, got " + slot1.getCount());
         helper.succeed();
     }
 
@@ -12874,6 +12888,168 @@ public final class SlimefunGameTest {
             }
             helper.assertTrue(state.getIntOr("xp", 0) == 2, "both DynaTech cards use the hostile tier");
         }
+        helper.succeed();
+    }
+
+    /** Upstream MobDataInfuser (a powered CraftingBlock): the zombie data card crafts
+     *  only with the full upstream stack counts and a full 20000 J buffer, consuming
+     *  the inputs and draining the charge to zero. */
+    @GameTest(maxTicks = 60)
+    public void mobDataInfuserCraftsWithFullCountsAndDrainsCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var p = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(p);
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(Vec3.atCenterOf(pos.above()));
+        level.setBlockAndUpdate(pos, ((net.minecraft.world.item.BlockItem) SlimefunItems.get("DATA_INFUSER").base()).getBlock().defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "DATA_INFUSER");
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, level,
+                InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.assertTrue(p.containerMenu instanceof AlchimiaMenu, "the infuser opens the CraftingBlock menu");
+        var menu = (AlchimiaMenu) p.containerMenu;
+
+        var recipe = SlimefunRecipes.gridRecipes("DATA_INFUSER").stream()
+                .filter(r -> "ZOMBIE_DATA_CARD".equals(r.out().sfId()))
+                .findFirst().orElseThrow();
+        // upstream exact counts, e.g. 16 rotten flesh / 64 iron ingots / 64 carrot+potato
+        helper.assertTrue(recipe.grid()[1].count() == 16 && recipe.grid()[3].count() == 64
+                && recipe.grid()[6].count() == 64 && recipe.grid()[8].count() == 64,
+                "the zombie card recipe carries the upstream stack counts");
+
+        Runnable fill = () -> {
+            for (int i = 0; i < 9; i++) {
+                var in = recipe.grid()[i];
+                menu.getSlot(i / 3 * 9 + i % 3).set(in == null ? ItemStack.EMPTY : in.stack());
+            }
+        };
+        java.util.function.Supplier<Boolean> outputIsCard = () ->
+                "ZOMBIE_DATA_CARD".equals(SlimefunItems.idOf(menu.getSlot(6).getItem()));
+        java.util.function.Supplier<Boolean> inputsIntact = () -> {
+            for (int i = 0; i < 9; i++) {
+                var in = recipe.grid()[i];
+                ItemStack stack = menu.getSlot(i / 3 * 9 + i % 3).getItem();
+                if (in == null ? !stack.isEmpty() : stack.getCount() != in.count() || !in.matchesIgnoreCount(stack)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+
+        // 1) exact inputs but no charge: upstream checks energy before matching
+        fill.run();
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(!outputIsCard.get() && inputsIntact.get(),
+                "an uncharged infuser must neither craft nor consume");
+
+        // 2) full charge but rotten flesh one short of the upstream 16: no craft
+        storage.setCharge(key, 20000);
+        ItemStack flesh = menu.getSlot(1).getItem();
+        flesh.shrink(1);
+        menu.getSlot(1).set(flesh);
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(!outputIsCard.get() && storage.charge(key) == 20000,
+                "short ingredient counts must not craft or drain charge");
+        helper.assertTrue(menu.getSlot(1).getItem().getCount() == 15,
+                "the short count is left untouched");
+
+        // 3) restore the full count: craft succeeds, inputs consumed, charge drained to 0
+        flesh.grow(1);
+        menu.getSlot(1).set(flesh);
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(outputIsCard.get(), "the infuser crafts the zombie data card");
+        helper.assertTrue(storage.charge(key) == 0,
+                "upstream onSuccessfulCraft setCharge(0): charge=" + storage.charge(key));
+        for (int i = 0; i < 9; i++) {
+            helper.assertTrue(menu.getSlot(i / 3 * 9 + i % 3).getItem().isEmpty(),
+                    "exact-count inputs are fully consumed in slot " + i);
+        }
+        helper.succeed();
+    }
+
+    /** Mob data cards must not be craftable in the Magic Workbench — upstream they
+     *  are MobDataInfuser-only. The control craft proves the workbench itself works. */
+    @GameTest(maxTicks = 60)
+    public void mobDataCardsNotCraftableInMagicWorkbench(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var workbench = com.slimefun.fabric.crafting.Machines.get("MagicWorkbench");
+        helper.assertTrue(workbench != null, "MagicWorkbench machine should be registered");
+        BlockPos table = new BlockPos(1, 2, 1);
+        helper.setBlock(table, Blocks.CRAFTING_TABLE);
+        helper.setBlock(table.west(), Blocks.BOOKSHELF);
+        helper.setBlock(table.east(), Blocks.DISPENSER);
+        var dispenser = helper.getBlockEntity(table.east(), DispenserBlockEntity.class);
+        BlockPos absTable = helper.absolutePos(table);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        helper.assertTrue(
+                com.slimefun.fabric.crafting.Machines.structureMatches(level, workbench.center(absTable), workbench),
+                "bookshelf-table-dispenser row should form a Magic Workbench");
+
+        // the full upstream zombie-card input layout must not produce anything here
+        var recipe = SlimefunRecipes.gridRecipes("DATA_INFUSER").stream()
+                .filter(r -> "ZOMBIE_DATA_CARD".equals(r.out().sfId()))
+                .findFirst().orElseThrow();
+        for (int i = 0; i < 9; i++) {
+            var in = recipe.grid()[i];
+            dispenser.setItem(i, in == null ? ItemStack.EMPTY : in.stack());
+        }
+        com.slimefun.fabric.crafting.Machines.interact(workbench, player, level, absTable);
+        boolean cardCrafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ZOMBIE_DATA_CARD".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                cardCrafted = true;
+            }
+        }
+        helper.assertFalse(cardCrafted, "the Magic Workbench must not craft mob data cards");
+        helper.assertTrue(dispenser.getItem(1).is(Items.ROTTEN_FLESH)
+                && dispenser.getItem(1).getCount() == 16, "the card ingredients are not consumed");
+
+        // control: a genuine MAGIC_WORKBENCH recipe (Blade of Vampires) still crafts
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            dispenser.setItem(i, ItemStack.EMPTY);
+        }
+        dispenser.setItem(1, new ItemStack(Items.WITHER_SKELETON_SKULL));
+        dispenser.setItem(4, new ItemStack(Items.WITHER_SKELETON_SKULL));
+        dispenser.setItem(7, new ItemStack(Items.BLAZE_ROD));
+        com.slimefun.fabric.crafting.Machines.interact(workbench, player, level, absTable);
+        boolean blade = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("BLADE_OF_VAMPIRES".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                blade = true;
+            }
+        }
+        helper.assertTrue(blade, "control: real Magic Workbench recipes still craft");
+        helper.succeed();
+    }
+
+    /** The guide shows the data card recipe with the DATA_INFUSER as its station. */
+    @GameTest
+    public void guideShowsMobDataInfuserRecipe(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "ZOMBIE_DATA_CARD");
+        var screen = guideScreen(helper, player);
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(10)), "DATA_INFUSER",
+                "the infuser is the card recipe's station");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ZOMBIE_DATA_CARD",
+                "output preview");
+        // upstream 3x3 layout: iron sword / 16 rotten flesh / iron shovel on top,
+        // 64 iron / card / 64 iron middle, 64 carrot / 16 flesh / 64 potato bottom
+        helper.assertTrue(screen.getItem(3).is(Items.IRON_SWORD)
+                && screen.getItem(4).is(Items.ROTTEN_FLESH) && screen.getItem(4).getCount() == 16
+                && screen.getItem(5).is(Items.IRON_SHOVEL), "top row with upstream counts");
+        helper.assertTrue(screen.getItem(12).is(Items.IRON_INGOT) && screen.getItem(12).getCount() == 64
+                && "EMPTY_DATA_CARD".equals(SlimefunItems.idOf(screen.getItem(13)))
+                && screen.getItem(14).is(Items.IRON_INGOT) && screen.getItem(14).getCount() == 64,
+                "middle row with upstream counts");
+        helper.assertTrue(screen.getItem(21).is(Items.CARROT) && screen.getItem(21).getCount() == 64
+                && screen.getItem(22).is(Items.ROTTEN_FLESH) && screen.getItem(22).getCount() == 16
+                && screen.getItem(23).is(Items.POTATO) && screen.getItem(23).getCount() == 64,
+                "bottom row with upstream counts");
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 

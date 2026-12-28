@@ -47,7 +47,9 @@ public final class AlchimiaVitaeMechanics implements ModInitializer {
     // Upstream CraftingBlock-family machines share the same 27-slot menu semantics
     // (left 3x3 input, center craft button, right 3x3 output). machine id -> addon gate.
     private static final java.util.Map<String, String> GENERIC_STATIONS = java.util.Map.of(
-            "STORAGE_FORGE", "infinityexpansion");
+            "STORAGE_FORGE", "infinityexpansion",
+            // upstream MobDataInfuser: a powered CraftingBlock (energy gate in AlchimiaMenu)
+            "DATA_INFUSER", "infinityexpansion");
     // Not wired: GF_ASSEMBLY_TABLE + INFINITY_FORGE use 6x6 grids (need the big-grid
     // menu), UU_CRAFTER is wildcard pattern-crafting — all three documented deviations.
     private static boolean registered;
