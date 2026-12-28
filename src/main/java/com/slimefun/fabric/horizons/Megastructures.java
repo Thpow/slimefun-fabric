@@ -514,6 +514,11 @@ public final class Megastructures implements ModInitializer {
         if (state == null) {
             return;
         }
+        // dismantling a formed controller bypasses validateAndUpdate, so the
+        // unformation collapse must fire here before the state is wiped
+        if (state.getBooleanOr("hz_formed", false)) {
+            FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "collapse");
+        }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         state.remove("hz_buffer");
         SlimefunStorage.get(level.getServer()).touchMachines();

@@ -884,8 +884,8 @@
     }
   },
   "ambient": {
-    "_doc": "Per-discipline ambient signatures for powered machines (art direction 4.5). idle fires while powered but not running, working while running. count/spread/speed per emission; emission cadence and the per-chunk budget live in AmbientFx.",
-    "interval": 14,
+    "_doc": "Per-discipline ambient signatures for powered machines (art direction 4.5). idle fires while powered but not running, working while running. count/spread/speed per emission; cadence is counted in offer rounds (the electric runtime offers every 10 ticks, so 2 ~= once a second per machine); the per-chunk budget lives in AmbientFx.",
+    "interval": 2,
     "chunkBudget": 24,
     "forge": {
       "idle": {

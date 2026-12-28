@@ -20,8 +20,9 @@ import net.minecraft.world.phys.Vec3;
  * <p>Signatures are data in {@code horizons/fx.json} under {@code ambient}:
  * per discipline an {@code idle} and a {@code working} spec of
  * particle/colour/count/spread/speed. Cadence and the per-chunk particle
- * budget are data too ({@code interval}, {@code chunkBudget}); DataLint
- * validates the whole section.
+ * budget are data too; the cadence interval counts offer rounds (the
+ * electric runtime offers every 10 ticks, so 2 ~= once a second per
+ * machine). DataLint validates the whole section.
  *
  * <p>Emission is stateless and spread: a machine emits when
  * {@code (tick + pos hash) % interval == 0}, so no per-machine bookkeeping
@@ -42,6 +43,8 @@ public final class AmbientFx implements ModInitializer {
     private static volatile boolean loaded;
 
     /** Per-tick emission accounting, reset whenever the server tick advances. */
+    private static long roundTick = Long.MIN_VALUE;
+    private static long offerRound;
     private static long accountingTick = Long.MIN_VALUE;
     private static final Map<Long, Integer> chunkCounts = new HashMap<>();
     private static int lastTickEmissions;
@@ -92,7 +95,15 @@ public final class AmbientFx implements ModInitializer {
         }
         load();
         long tick = level.getServer().getTickCount();
-        if (Math.floorMod(pos.hashCode() + (int) tick, interval) != 0) {
+        // cadence is counted in offer rounds, not raw ticks: callers offer on
+        // their own cadence (the electric runtime ticks machines every 10), so
+        // a raw tick-modulo would starve positions whose hash residue never
+        // aligns — e.g. every 10 ticks only even residues mod 14 are reachable
+        if (tick != roundTick) {
+            roundTick = tick;
+            offerRound++;
+        }
+        if (Math.floorMod(pos.hashCode() + (int) offerRound, interval) != 0) {
             return;
         }
         Visuals.Look look = Visuals.of(sfId);

@@ -417,7 +417,7 @@ public final class AncientAltar {
             // per-seal rite variant (art direction 4.5): the seal's own colour
             // from the fx palette (seal_<name>), falling back to plain witch
             // sparks when a seal has no palette entry
-            String paletteKey = "seal_" + offered.substring("HZ_SEAL_".length()).toLowerCase();
+            String paletteKey = "seal_" + offered.substring("HZ_SEAL_".length()).toLowerCase(java.util.Locale.ROOT);
             var palette = com.slimefun.fabric.horizons.FxTimeline.data().getAsJsonObject("palette");
             if (palette != null && palette.has(paletteKey)) {
                 int rgb = Integer.parseInt(palette.get(paletteKey).getAsString().replace("#", ""), 16);
