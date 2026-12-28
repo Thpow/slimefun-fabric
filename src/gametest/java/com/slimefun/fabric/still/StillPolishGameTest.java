@@ -243,4 +243,111 @@ public final class StillPolishGameTest {
         }
         helper.succeed();
     }
+
+
+    /** rank 13 Quiet Sun: a real Empty Seat touch shares tier 1-9 passives only */
+    @GameTest(maxTicks = 100)
+    public void stillQuietSunSharesPassivesNotAbilities(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        ServerPlayer monk = survivalPlayer(helper);
+        ServerPlayer near = survivalPlayer(helper);
+        ServerPlayer far = survivalPlayer(helper);
+        Researches.unlockAll(monk);
+        Researches.unlockAll(near);
+        Researches.unlockAll(far);
+        BlockPos seat = helper.absolutePos(new BlockPos(2, 2, 2));
+        String seatKey = placePhysical(helper, storage, dim, 2, 2, 2, "STILL_EMPTY_SEAT");
+        storage.stillUpdate(monk.getUUID(), still -> still.putInt("rank", 13));
+        monk.setPos(seat.getX() + 0.5, seat.getY() + 1.0, seat.getZ() + 0.5);
+        near.setPos(seat.getX() + 60.5, seat.getY() + 1.0, seat.getZ() + 0.5);
+        far.setPos(seat.getX() + 120.5, seat.getY() + 1.0, seat.getZ() + 0.5);
+
+        // an unconsecrated seat cannot raise the sun — force a truly empty hand;
+        // first-join players may otherwise be holding the guide in the selected slot
+        monk.getInventory().setItem(monk.getInventory().getSelectedSlot(),
+                net.minecraft.world.item.ItemStack.EMPTY);
+        monk.setShiftKeyDown(true);
+        click(helper, monk, seat);
+        if (storage.still(monk.getUUID()).getLongOr("quietSunUntil", 0) != 0) {
+            helper.fail("an unconsecrated Empty Seat must not activate the Quiet Sun");
+            return;
+        }
+        var seatState = storage.machineState(seatKey);
+        seatState.putBoolean("consecrated", true);
+        seatState.putInt("tier", 7);
+
+        click(helper, monk, seat);
+        monk.setShiftKeyDown(false);
+        long until = storage.still(monk.getUUID()).getLongOr("quietSunUntil", 0);
+        if (until <= System.currentTimeMillis()) {
+            helper.fail("the consecrated Empty Seat should activate the Quiet Sun");
+            return;
+        }
+        // rank 13 doubles the 48-block aura to 96: 60 blocks is inside, 120 outside
+        if (StillSiddhi.effectiveRank(near, storage) != 9) {
+            helper.fail("nearby keeper should borrow tier 1-9 passives: rank "
+                    + StillSiddhi.effectiveRank(near, storage));
+            return;
+        }
+        if (StillSiddhi.effectiveRank(far, storage) != 0) {
+            helper.fail("a keeper outside the doubled radius should not be affected");
+            return;
+        }
+        if (StillSiddhi.teaDurationFactor(near, "STILL_CEREMONIAL_TEA") != 2) {
+            helper.fail("the shared rank-4 tea passive should reach nearby players");
+            return;
+        }
+        if (StillSiddhi.tryToll(near, seat)) {
+            helper.fail("Quiet Sun must lend passives only, never the Toll ability");
+            return;
+        }
+        // once per real day: expiring the five-minute effect does not reset the cooldown
+        storage.stillUpdate(monk.getUUID(), still -> still.putLong("quietSunUntil", 0));
+        monk.setShiftKeyDown(true);
+        click(helper, monk, seat);
+        monk.setShiftKeyDown(false);
+        if (storage.still(monk.getUUID()).getLongOr("quietSunUntil", 0) != 0) {
+            helper.fail("the Quiet Sun should not rise twice in one real day");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** rank 13 passive: sprinting powered-tool use does not erode calm out of combat */
+    @GameTest(maxTicks = 60)
+    public void stillQuietSunCalmDoesNotDrainOutOfCombat(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer quiet = survivalPlayer(helper);
+        ServerPlayer ordinary = survivalPlayer(helper);
+        Researches.unlockAll(quiet);
+        Researches.unlockAll(ordinary);
+        quiet.getInventory().setItem(quiet.getInventory().getSelectedSlot(),
+                SlimefunItems.stack("DURALUMIN_JETPACK", 1));
+        ordinary.getInventory().setItem(ordinary.getInventory().getSelectedSlot(),
+                SlimefunItems.stack("DURALUMIN_JETPACK", 1));
+        StillSiddhi.setCalm(quiet.getUUID(), 60);
+        StillSiddhi.setCalm(ordinary.getUUID(), 60);
+        quiet.setSprinting(true);
+        ordinary.setSprinting(true);
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(quiet, helper.getLevel(), InteractionHand.MAIN_HAND,
+                        helper.absolutePos(new BlockPos(1, 1, 1)), Direction.UP);
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.invoker()
+                .interact(ordinary, helper.getLevel(), InteractionHand.MAIN_HAND,
+                        helper.absolutePos(new BlockPos(1, 1, 1)), Direction.UP);
+        StillSiddhi.tickCalmAndAurasPublic(quiet, storage, 13);
+        StillSiddhi.tickCalmAndAurasPublic(ordinary, storage, 12);
+        int quietCalm = StillSiddhi.calm(quiet.getUUID());
+        int ordinaryCalm = StillSiddhi.calm(ordinary.getUUID());
+        if (quietCalm <= ordinaryCalm) {
+            helper.fail("rank-13 calm should not drain out of combat: "
+                    + quietCalm + " vs " + ordinaryCalm);
+            return;
+        }
+        helper.succeed();
+    }
+
 }

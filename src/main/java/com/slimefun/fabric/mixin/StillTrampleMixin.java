@@ -1,7 +1,7 @@
 package com.slimefun.fabric.mixin;
 
 import com.slimefun.fabric.SlimefunStorage;
-import com.slimefun.fabric.still.StillPath;
+import com.slimefun.fabric.still.StillSiddhi;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.FarmlandBlock;
@@ -25,7 +25,7 @@ public abstract class StillTrampleMixin {
             net.minecraft.world.level.Level level, net.minecraft.core.BlockPos pos,
             CallbackInfo ci) {
         if (entity instanceof ServerPlayer player && level != null && level.getServer() != null) {
-            if (StillPath.rank(SlimefunStorage.get(level.getServer()), player.getUUID()) >= 2) {
+            if (StillSiddhi.effectiveRank(player, SlimefunStorage.get(level.getServer())) >= 2) {
                 ci.cancel();
             }
         }

@@ -41,6 +41,7 @@ public final class StillPresence {
     private static final Map<UUID, long[]> sneakPresses = new HashMap<>();
     private static final Map<UUID, Boolean> wasSneaking = new HashMap<>();
     private static final Map<UUID, Boolean> skySeated = new HashMap<>();
+    private static final Map<UUID, Boolean> quietSky = new HashMap<>();
     private static int haloTick = 0;
 
     /** One-second pass for a player, driven from StillSiddhi.tickPassives. */
@@ -50,6 +51,7 @@ public final class StillPresence {
         }
         tickSkySeat(player, rank);
         tickUnbind(player, rank);
+        tickQuietSun(player, storage);
         if (rank >= 10) {
             tickHalo(player, rank);
         }
@@ -64,6 +66,7 @@ public final class StillPresence {
         sneakPresses.remove(player);
         wasSneaking.remove(player);
         skySeated.remove(player);
+        quietSky.remove(player);
     }
 
     // ---------- rank 5: personal light ----------
@@ -182,19 +185,23 @@ public final class StillPresence {
         if (seated) {
             sendDawn(player, level);
         } else {
-            // restore the real sky: the overworld clock's actual state
-            var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
-            var holder = level.getServer().registryAccess()
-                    .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
-                    .getOrThrow(clockKey);
-            var inst = level.getServer().overworld().clockManager().getInstance(holder);
-            if (inst != null) {
-                player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
-                        java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
-                                inst.totalTicks(), inst.partialTick(), inst.rate()))));
-            }
+            sendRealSky(player, level);
         }
         skySeated.put(id, seated);
+    }
+
+    private static void sendRealSky(ServerPlayer player, ServerLevel level) {
+        // restore the real sky: the overworld clock's actual state
+        var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
+        var holder = level.getServer().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                .getOrThrow(clockKey);
+        var inst = level.getServer().overworld().clockManager().getInstance(holder);
+        if (inst != null) {
+            player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
+                    java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
+                            inst.totalTicks(), inst.partialTick(), inst.rate()))));
+        }
     }
 
     private static void sendDawn(ServerPlayer player, ServerLevel level) {
@@ -207,6 +214,54 @@ public final class StillPresence {
         player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
                 java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
                         23000, 0.0f, 1.0f))));
+        player.connection.send(new ClientboundGameEventPacket(
+                ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 0.0f));
+        player.connection.send(new ClientboundGameEventPacket(
+                ClientboundGameEventPacket.THUNDER_LEVEL_CHANGE, 0.0f));
+    }
+
+    // ---------- rank 13: Quiet Sun shared sky ----------
+
+    private static void tickQuietSun(ServerPlayer player, SlimefunStorage storage) {
+        UUID id = player.getUUID();
+        boolean affected = StillSiddhi.quietSunAffected(player, storage);
+        boolean was = quietSky.getOrDefault(id, false);
+        if (!(player.level() instanceof ServerLevel level)) {
+            return;
+        }
+        boolean seated = skySeated.getOrDefault(id, false);
+        if (affected) {
+            if (!seated && player.tickCount % 100 == 0) {
+                sendGoldenHour(player, level);
+            }
+            if (!Boolean.getBoolean("slimefun.gametest")) {
+                // a quiet edge of gold around everyone sharing the sun — two motes
+                // per second per beneficiary, deliberately below the source halo
+                var rng = player.getRandom();
+                for (int i = 0; i < 2; i++) {
+                    level.sendParticles(ParticleTypes.END_ROD,
+                            player.getX() + (rng.nextDouble() - 0.5) * 2.0,
+                            player.getY() + 0.5 + rng.nextDouble() * 1.5,
+                            player.getZ() + (rng.nextDouble() - 0.5) * 2.0,
+                            1, 0, 0.01, 0, 0);
+                }
+            }
+        } else if (was && !seated) {
+            sendRealSky(player, level);
+        }
+        quietSky.put(id, affected);
+    }
+
+    private static void sendGoldenHour(ServerPlayer player, ServerLevel level) {
+        // fixed low sun at sunset, still advancing at the normal rate, with rain
+        // and thunder hidden for that player only — never a world-time change
+        var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
+        var holder = level.getServer().registryAccess()
+                .lookupOrThrow(net.minecraft.core.registries.Registries.WORLD_CLOCK)
+                .getOrThrow(clockKey);
+        player.connection.send(new ClientboundSetTimePacket(level.getGameTime(),
+                java.util.Map.of(holder, new net.minecraft.world.clock.ClockNetworkState(
+                        12000, 0.0f, 1.0f))));
         player.connection.send(new ClientboundGameEventPacket(
                 ClientboundGameEventPacket.RAIN_LEVEL_CHANGE, 0.0f));
         player.connection.send(new ClientboundGameEventPacket(
@@ -309,6 +364,16 @@ public final class StillPresence {
                         cy + rng.nextDouble() * 3 - 1,
                         cz + (rng.nextDouble() - 0.5) * 16,
                         1, 0, 0.01, 0, 0);
+            }
+            if (StillSiddhi.quietSunActive(player, storage0(player))) {
+                // active sun disc: a second wider counter-rotating ring
+                double sunAngle = -angle0 * 1.7;
+                for (int i = 0; i < 12; i++) {
+                    double a = sunAngle + i * Math.PI / 6;
+                    level.sendParticles(ParticleTypes.END_ROD,
+                            cx + Math.cos(a) * 1.1, cy + 0.15, cz + Math.sin(a) * 1.1,
+                            1, 0, 0, 0, 0);
+                }
             }
         }
     }
