@@ -436,6 +436,14 @@ public final class AncientAltar {
     private static void consumePedestal(ServerLevel level, BlockPos pos, BlockPos altar, int consumedCount) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = dimKey(level);
+        // Horizons seals are never consumed by the crafts they gate: the pedestal
+        // keeps the seal (and its display) while the ritual completes.
+        String offered = SlimefunItems.idOf(storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()));
+        if (offered != null && offered.startsWith("HZ_SEAL_")) {
+            level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                    20, 0.2, 0.2, 0.2, 0.02);
+            return;
+        }
         removeDisplay(level, storage.pedestalDisplay(dim, pos.getX(), pos.getY(), pos.getZ()));
         storage.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
         // The offering streams along a beam from the pedestal into the altar core.

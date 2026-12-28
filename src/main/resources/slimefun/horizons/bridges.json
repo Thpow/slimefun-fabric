@@ -1,0 +1,1005 @@
+{
+ "comment": "Horizons progression spine overlay, applied after all catalogs load. Each replace rewrites the grid of exactly one existing recipe (matched by out+type) so new crafts of the age's gateway machine require the age Seal. Seals are not consumed by the craft. Design: slimetech-new-horizons-progression-spine.md section 3.3. Known gaps: CHEMICAL_DISSOLVER/CYCLOTRON (no grid crafting recipe exists in the port), ELEMENT_FORGE and NANOBOT_CRAFTER (multiblock structures, not crafted items), MultiBlockMagicalFabricator use-gating (machine-use, not a recipe).",
+ "replace": [
+  {
+   "out": "ENERGY_REGULATOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_FORGE",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SILVER_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "ELECTRIC_MOTOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_FORGE",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "CROP_GROWTH_ACCELERATOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_CURRENT",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID_FARMER",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "ANIMAL_GROWTH_ACCELERATOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "GCE_GENETIC_SEQUENCER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_CURRENT",
+     "count": 1
+    },
+    {
+     "item": "oak_planks",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "item": "observer",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD",
+     "count": 1
+    },
+    {
+     "item": "cobblestone",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "CLT_GARDEN_CLOCHE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_CURRENT",
+     "count": 1
+    },
+    {
+     "sf": "HARDENED_GLASS",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "CROP_GROWTH_ACCELERATOR",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "GOLD_24K_BLOCK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "out": "DYNATECH_GROWTH_CHAMBER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_CURRENT",
+     "count": 1
+    },
+    {
+     "sf": "TREE_GROWTH_ACCELERATOR"
+    },
+    {
+     "sf": "HARDENED_GLASS"
+    },
+    {
+     "item": "BONE_BLOCK"
+    },
+    {
+     "item": "GRASS_BLOCK"
+    },
+    {
+     "item": "BONE_BLOCK"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    },
+    {
+     "sf": "CROP_GROWTH_ACCELERATOR_2"
+    },
+    {
+     "sf": "DYNATECH_STAINLESS_STEEL_INGOT"
+    }
+   ]
+  },
+  {
+   "out": "CARGO_MANAGER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_VERDANT",
+     "count": 1
+    },
+    {
+     "sf": "HOLOGRAM_PROJECTOR",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CARGO_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE",
+     "count": 1
+    },
+    {
+     "sf": "ALUMINUM_BRONZE_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "NTW_CONTROLLER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_VERDANT",
+     "count": 1
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "CARGO_MANAGER"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    },
+    {
+     "sf": "NTW_OPTIC_CABLE"
+    },
+    {
+     "sf": "NTW_OPTIC_GLASS"
+    }
+   ]
+  },
+  {
+   "out": "GEO_MINER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "item": "DIAMOND_PICKAXE",
+     "count": 1
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR",
+     "count": 1
+    },
+    {
+     "item": "DIAMOND_PICKAXE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "OIL_PUMP",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_ALLOY_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_VERDANT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "out": "PROGRAMMABLE_ANDROID",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_VERDANT",
+     "count": 1
+    },
+    {
+     "sf": "ANDROID_MEMORY_CORE",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "COAL_GENERATOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "item": "CHEST",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    },
+    {
+     "sf": "PLASTIC_SHEET",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "CRY_CHRONICLER_PANEL_1",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "item": "COBBLED_DEEPSLATE"
+    },
+    {
+     "item": "COBBLED_DEEPSLATE"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "item": "AMETHYST_CLUSTER"
+    },
+    {
+     "sf": "CORINTHIAN_BRONZE_INGOT"
+    },
+    {
+     "sf": "MAGIC_LUMP_2"
+    },
+    {
+     "sf": "MAGIC_LUMP_2"
+    },
+    {
+     "sf": "MAGIC_LUMP_2"
+    }
+   ]
+  },
+  {
+   "out": "AV_DIVINE_ALTAR",
+   "type": "ANCIENT_ALTAR",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "AV_EXP_CRYSTAL",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_ALTAR",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL",
+     "count": 1
+    },
+    {
+     "sf": "HEATED_PRESSURE_CHAMBER",
+     "count": 1
+    },
+    {
+     "sf": "ANCIENT_PEDESTAL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "IMPROVEMENT_FORGE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "CARBONADO",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "AUTO_ENCHANTER",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_STAIRS",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICK_WALL",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    null,
+    null,
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    },
+    {
+     "sf": "SACRIFICIAL_ALTAR_BLACKSTONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "SACRIFICIAL_ALTAR_SOUL_TORCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_4",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "MAGIC_LUMP_4",
+     "count": 1
+    },
+    {
+     "sf": "STRANGE_NETHER_GOO",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_4",
+     "count": 1
+    },
+    null,
+    {
+     "item": "BLAZE_ROD",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "out": "SACRIFICIAL_ALTAR_BLACKSTONE_PRESSURE_PLATE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_INDUSTRY",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "POLISHED_BLACKSTONE_PRESSURE_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "item": "GHAST_TEAR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "ION_EXCHANGE_SEPARATOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    {
+     "sf": "HZ_SEAL_ARCANE",
+     "count": 1
+    },
+    {
+     "sf": "SULFATE",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRO_MAGNET",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_SLIMESTEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "out": "MASS_FABRICATOR_MACHINE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_ARCANE",
+     "count": 1
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "MACHINE_BLOCK"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "out": "GF_ASSEMBLY_TABLE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "ENHANCED_AUTO_CRAFTER"
+    },
+    {
+     "sf": "STEEL_PLATE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "GF_ADVANCED_PROCESSING_UNIT"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "out": "GF_LAUNCH_PAD_CORE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "GF_NOZZLE"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "OIL_PUMP"
+    },
+    {
+     "sf": "CARGO_MOTOR"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "GF_ADVANCED_PROCESSING_UNIT"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    }
+   ]
+  },
+  {
+   "out": "CT_CLAY_ROCKET_ASSEMBLING_MACHINE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_MATTER",
+     "count": 1
+    },
+    {
+     "sf": "CT_BLISTERING_CORE"
+    },
+    {
+     "sf": "ELECTRIC_MOTOR"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN"
+    },
+    {
+     "sf": "ADVANCED_CIRCUIT_BOARD"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID"
+    },
+    {
+     "sf": "MEDIUM_CAPACITOR"
+    }
+   ]
+  },
+  {
+   "out": "QUIRP_OSCILLATOR",
+   "type": "NANOBOT_CRAFTER",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_ORBIT",
+     "count": 1
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "NETHERSTAR_REACTOR"
+    },
+    {
+     "sf": "SYNTHETIC_EMERALD"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    },
+    {
+     "sf": "REINFORCED_PLATE"
+    },
+    {
+     "sf": "BLISTERING_INGOT_3"
+    }
+   ]
+  },
+  {
+   "out": "VOID_HARVESTER",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_ORBIT",
+     "count": 1
+    },
+    {
+     "sf": "TITANIUM"
+    },
+    {
+     "sf": "TITANIUM"
+    },
+    {
+     "sf": "MACHINE_PLATE"
+    },
+    {
+     "sf": "GEO_MINER"
+    },
+    {
+     "sf": "MACHINE_PLATE"
+    },
+    {
+     "sf": "MACHINE_CIRCUIT"
+    },
+    {
+     "sf": "MACHINE_CORE"
+    },
+    {
+     "sf": "MACHINE_CIRCUIT"
+    }
+   ]
+  },
+  {
+   "out": "SINGULARITY_CONSTRUCTOR",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "HZ_SEAL_ORBIT",
+     "count": 1
+    },
+    {
+     "sf": "MAGSTEEL"
+    },
+    {
+     "sf": "MAGSTEEL"
+    },
+    {
+     "sf": "MACHINE_PLATE"
+    },
+    {
+     "sf": "CARBON_PRESS_3"
+    },
+    {
+     "sf": "MACHINE_PLATE"
+    },
+    {
+     "sf": "MACHINE_CIRCUIT"
+    },
+    {
+     "sf": "MACHINE_CORE"
+    },
+    {
+     "sf": "MACHINE_CIRCUIT"
+    }
+   ]
+  },
+  {
+   "out": "INFINITY_FORGE",
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "grid": [
+    {
+     "sf": "VOID_INGOT"
+    },
+    {
+     "sf": "HZ_SEAL_VOID",
+     "count": 1
+    },
+    {
+     "sf": "VOID_INGOT"
+    },
+    {
+     "sf": "ENERGIZED_CAPACITOR"
+    },
+    {
+     "item": "CRAFTING_TABLE"
+    },
+    {
+     "sf": "ENERGIZED_CAPACITOR"
+    },
+    {
+     "sf": "VOID_INGOT"
+    },
+    {
+     "sf": "MACHINE_PLATE"
+    },
+    {
+     "sf": "VOID_INGOT"
+    }
+   ]
+  }
+ ],
+ "add": [],
+ "guideOnly": []
+}

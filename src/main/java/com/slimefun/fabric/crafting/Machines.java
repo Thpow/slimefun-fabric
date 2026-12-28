@@ -360,6 +360,11 @@ public final class Machines {
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
             ItemStack slot = dispenser.getItem(i);
             if (!slot.isEmpty()) {
+                // Horizons seals gate the craft but are never consumed by it;
+                // they are spent only as the next Seal's altar catalyst.
+                if (recipeGrid[i] != null && isNonConsumed(recipeGrid[i].sfId())) {
+                    continue;
+                }
                 int amount = recipeGrid[i] != null ? recipeGrid[i].count() : 1;
                 slot.shrink(Math.min(amount, slot.getCount()));
             }
@@ -368,6 +373,11 @@ public final class Machines {
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
         return InteractionResult.FAIL;
+    }
+
+    /** Horizons gateway items (seals) that a recipe may require without consuming. */
+    public static boolean isNonConsumed(String sfId) {
+        return sfId != null && sfId.startsWith("HZ_SEAL_");
     }
 
     private static boolean canUseKitchen(Player player) {
