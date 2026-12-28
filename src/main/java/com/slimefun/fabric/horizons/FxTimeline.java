@@ -172,8 +172,13 @@ public final class FxTimeline implements ModInitializer {
                 continue;
             }
             if (cue.has("sound")) {
-                SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(
-                        Identifier.parse(cue.get("sound").getAsString()));
+                String soundId = cue.get("sound").getAsString();
+                SoundEvent event = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId));
+                if (event == null && soundId.startsWith("slimefun:")) {
+                    // pack-layered custom key: unregistered direct event, resolved
+                    // client-side through the pack sounds.json; silent without the pack
+                    event = SnhSounds.eventFor(soundId);
+                }
                 if (event != null) {
                     float volume = (float) num(cue.get("volume"), tick, duration, a.params, 1.0);
                     float pitch = (float) num(cue.get("pitch"), tick, duration, a.params, 1.0);
@@ -513,9 +518,12 @@ public final class FxTimeline implements ModInitializer {
                     errors.add(name + ": unknown " + extra + " particle '" + cue.get(extra).getAsString() + "'");
                 }
             }
-            if (cue.has("sound") && BuiltInRegistries.SOUND_EVENT.getValue(
-                    Identifier.parse(cue.get("sound").getAsString())) == null) {
-                errors.add(name + ": unknown sound '" + cue.get("sound").getAsString() + "'");
+            if (cue.has("sound")) {
+                String soundId = cue.get("sound").getAsString();
+                if (BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(soundId)) == null
+                        && !com.slimefun.fabric.horizons.SnhSounds.knownSoundIds().contains(soundId)) {
+                    errors.add(name + ": unknown sound '" + soundId + "'");
+                }
             }
             if (cue.has("colour") && cue.get("colour").isJsonPrimitive() && colour(cue) == 0xFFFFFF
                     && !"white".equalsIgnoreCase(cue.get("colour").getAsString())

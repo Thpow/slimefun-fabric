@@ -423,6 +423,7 @@ public final class AncientAltar {
                 int rgb = Integer.parseInt(palette.get(paletteKey).getAsString().replace("#", ""), 16);
                 com.slimefun.fabric.horizons.FxTimeline.start(level, Vec3.atBottomCenterOf(pos),
                         "seal_rite", java.util.Map.of("colour", (double) rgb));
+                com.slimefun.fabric.horizons.SnhSounds.play(level, pos, "seal_rite");
             } else {
                 level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
                         20, 0.2, 0.2, 0.2, 0.02);
