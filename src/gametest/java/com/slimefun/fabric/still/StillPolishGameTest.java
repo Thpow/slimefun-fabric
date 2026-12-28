@@ -445,6 +445,49 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+    /** Kalpa halo motifs accumulate without a hard cap but rotate inside the particle budget. */
+    @GameTest(maxTicks = 20)
+    public void stillKalpaHaloMotifsRotateWithinBudget(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        if (!StillPresence.activeHaloMotifs(4, 0).isEmpty()) {
+            helper.fail("the first four Kalpas should add rings before motifs begin");
+            return;
+        }
+        if (StillPresence.activeHaloMotifs(5, 0).size() != 1
+                || StillPresence.activeHaloMotifs(12, 0).size() != 8
+                || StillPresence.activeHaloMotifs(30, 0).size() != 8) {
+            helper.fail("halo motifs should unlock after the ring cap and stay bounded at eight active motifs");
+            return;
+        }
+        if (StillPresence.unlockedHaloMotifs(100) != 96) {
+            helper.fail("high Kalpas should keep adding procedural halo motifs beyond the authored list");
+            return;
+        }
+        java.util.Set<String> motifIds = new java.util.HashSet<>();
+        for (int i = 0; i < 40; i++) {
+            var motif = StillPresence.haloMotif(i);
+            if (motif.particle() == null || motif.shape() == null || motif.radius() <= 0 || motif.speed() <= 0) {
+                helper.fail("halo motif " + i + " has invalid visual data");
+                return;
+            }
+            if (!motifIds.add(motif.id())) {
+                helper.fail("halo motif ids must be unique: " + motif.id());
+                return;
+            }
+        }
+        java.util.Set<String> rotated = new java.util.HashSet<>();
+        for (long tick = 0; tick < 26 * 5; tick += 5) {
+            for (var motif : StillPresence.activeHaloMotifs(30, tick)) {
+                rotated.add(motif.id());
+            }
+        }
+        if (rotated.size() != 26) {
+            helper.fail("all 26 motifs unlocked by Kalpa 30 should rotate through the halo, saw " + rotated.size());
+            return;
+        }
+        helper.succeed();
+    }
+
     /** rank 13 Quiet Sun: a real Empty Seat touch shares tier 1-9 passives only */
     @GameTest(maxTicks = 100)
     public void stillQuietSunSharesPassivesNotAbilities(GameTestHelper helper) {
