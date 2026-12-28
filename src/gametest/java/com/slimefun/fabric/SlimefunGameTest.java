@@ -23663,5 +23663,231 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // ---------------- Horizons megastructure engine (slice J9) ----------------
+
+    /** Builds the Thornium Crucible around {@code controller} (absolute pos).
+     *  Pattern math mirrors structures.json: rows -> +x, cols -> +z,
+     *  layer 0 is 3 below the controller. Returns the casing positions placed. */
+    private static java.util.List<BlockPos> buildCrucible(GameTestHelper helper,
+            SlimefunStorage st, String dim, BlockPos controller,
+            boolean includeOptional, BlockPos skipCasing) {
+        var level = helper.getLevel();
+        java.util.List<BlockPos> casings = new ArrayList<>();
+        var casingDef = SlimefunItems.get("HZ_CASING_T1");
+        BlockState casingBase = ((net.minecraft.world.item.BlockItem) casingDef.base())
+                .getBlock().defaultBlockState();
+        for (int layer = 0; layer < 4; layer++) {
+            int dy = layer - 3;
+            for (int row = 0; row < 5; row++) {
+                int dx = row - 2;
+                for (int col = 0; col < 5; col++) {
+                    int dz = col - 2;
+                    BlockPos pos = controller.offset(dx, dy, dz);
+                    boolean border = row == 0 || row == 4 || col == 0 || col == 4;
+                    boolean center = row == 2 && col == 2;
+                    if (layer == 0) {
+                        placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                    } else if (layer == 1 || layer == 2) {
+                        if (border) {
+                            placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                        } else {
+                            level.setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
+                        }
+                    } else {
+                        if (center) {
+                            continue; // controller cell
+                        }
+                        if (border) {
+                            if (includeOptional) {
+                                placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                            }
+                        }
+                        // inner non-center cells must stay air — nothing to place
+                    }
+                }
+            }
+        }
+        return casings;
+    }
+
+    private static void placeCasing(net.minecraft.server.level.ServerLevel level,
+            SlimefunStorage st, String dim, BlockPos pos, BlockState base,
+            java.util.List<BlockPos> casings, BlockPos skip) {
+        if (pos.equals(skip)) {
+            return;
+        }
+        level.setBlockAndUpdate(pos, base);
+        st.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "HZ_CASING_T1");
+        casings.add(pos);
+    }
+
+    private static BlockPos placeCrucibleController(GameTestHelper helper,
+            SlimefunStorage st, String dim, BlockPos rel) {
+        BlockPos abs = helper.absolutePos(rel);
+        var def = SlimefunItems.get("HZ_CRUCIBLE_CONTROLLER");
+        helper.assertTrue(def != null, "HZ_CRUCIBLE_CONTROLLER item should be registered");
+        helper.getLevel().setBlockAndUpdate(abs,
+                ((net.minecraft.world.item.BlockItem) def.base()).getBlock().defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "HZ_CRUCIBLE_CONTROLLER");
+        return abs;
+    }
+
+    /** Forms only when complete: a missing casing keeps the structure unformed. */
+    @GameTest(maxTicks = 60)
+    public void megastructureFormsOnlyWhenComplete(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.structureCount() > 0,
+                "structures.json should define at least one megastructure");
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        helper.assertTrue(st.machineStateOrNull(key).getBooleanOr("hz_formed", false),
+                "formed state must persist in machineState");
+
+        BlockPos c2 = placeCrucibleController(helper, st, dim, new BlockPos(10, 5, 3));
+        // skip one required bottom-corner casing
+        BlockPos missing = c2.offset(-2, -3, -2);
+        buildCrucible(helper, st, dim, c2, true, missing);
+        helper.assertFalse(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, c2),
+                "incomplete crucible must not form");
+        String key2 = dim + ";" + c2.getX() + ";" + c2.getY() + ";" + c2.getZ();
+        helper.assertFalse(st.machineStateOrNull(key2) != null
+                        && st.machineStateOrNull(key2).getBooleanOr("hz_formed", false),
+                "incomplete structure must not record formed state");
+        helper.succeed();
+    }
+
+    /** Unforms when broken: breaking one casing invalidates the structure and
+     *  the display-entity skin is cleaned up with no lingering entities. */
+    @GameTest(maxTicks = 60)
+    public void megastructureUnformsWhenBroken(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        java.util.List<BlockPos> casings = buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.skinCount(level, controller) > 0,
+                "formed structure should spawn display-entity skin");
+
+        BlockPos broken = casings.get(0);
+        level.setBlockAndUpdate(broken, Blocks.AIR.defaultBlockState());
+        st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
+        helper.assertFalse(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "broken casing must unform the structure");
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.skinCount(level, controller), 0,
+                "skin entities must be cleaned up on unform");
+        helper.succeed();
+    }
+
+    /** Parallels scale with casings: optional casings raise the parallel count,
+     *  and one processing pass executes exactly `parallels` batches. */
+    @GameTest(maxTicks = 80)
+    public void megastructureParallelsScaleWithCasings(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        // required casing only: 25 + 16 + 16 = 57 casings -> 57/4 = 14 parallels
+        buildCrucible(helper, st, dim, controller, false, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "required-only crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        int baseParallels = st.machineStateOrNull(key).getIntOr("hz_parallels", 0);
+        helper.assertValueEqual(baseParallels, 14, "57 casings / 4 per parallel");
+
+        // add 8 of the 16 optional top-ring casings: 65 casings -> 16 parallels (capped)
+        var casingDef = SlimefunItems.get("HZ_CASING_T1");
+        BlockState casingBase = ((net.minecraft.world.item.BlockItem) casingDef.base())
+                .getBlock().defaultBlockState();
+        int[][] ring = {{0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {0, 1}, {0, 2}, {0, 3}};
+        for (int[] cell : ring) {
+            BlockPos pos = controller.offset(cell[0] - 2, 0, cell[1] - 2);
+            level.setBlockAndUpdate(pos, casingBase);
+            st.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "HZ_CASING_T1");
+        }
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "crucible should still form with optional casings");
+        int scaledParallels = st.machineStateOrNull(key).getIntOr("hz_parallels", 0);
+        helper.assertTrue(scaledParallels > baseParallels,
+                "more casings must raise parallels: " + baseParallels + " -> " + scaledParallels);
+        helper.assertValueEqual(scaledParallels, 16, "65 casings / 4 per parallel");
+
+        // behavioral: feed 2 batches of netherite (2x50) and confirm exactly
+        // min(parallels, batches) = 2 singularities eject in one pass
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 64));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 64));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty()
+                        || player.getMainHandItem().getCount() < 64,
+                "the crucible should consume inserted netherite");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        var area = new AABB(controller).inflate(4, 4, 4);
+        long singularities = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                .filter(e -> "NETHERITE_SINGULARITY".equals(SlimefunItems.idOf(e.getItem())))
+                .mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertValueEqual((int) singularities, 2,
+                "one pass should execute min(parallels, stored/cost) = 2 batches");
+        helper.succeed();
+    }
+
+    /** Ghost preview: missing blocks are projected client-side and the tracking
+     *  table empties after expiry — nothing lingers server-side. */
+    @GameTest(maxTicks = 30)
+    public void megastructureGhostPreviewCleansUp(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        // half-built structure: bottom layer missing entirely
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        int before = com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest();
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        int projected = com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest() - before;
+        helper.assertTrue(projected > 0, "empty-hand click should project ghost blocks");
+        // no display/falling entities may be spawned for the preview
+        var area = new AABB(controller).inflate(6, 6, 6);
+        helper.assertTrue(level.getEntitiesOfClass(Display.BlockDisplay.class, area).isEmpty(),
+                "ghost preview must not spawn display entities");
+        // simulate lifetime expiry: every tracked ghost must revert and clear
+        com.slimefun.fabric.horizons.Megastructures.expireGhostsForTest(
+                level.getServer(), Long.MAX_VALUE);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest(), 0,
+                "expired ghosts must be reverted and forgotten");
+        helper.succeed();
+    }
+
 }
 

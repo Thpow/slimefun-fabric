@@ -1,7 +1,7 @@
 {
  "id": "horizons",
  "name": "Slimetech New Horizons",
- "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet).",
+ "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers.",
  "items": {
   "HZ_SEAL_FORGE": {
    "base": "NETHER_STAR",
@@ -614,6 +614,58 @@
     }
    ],
    "class": "SlimefunItem"
+  },
+  "HZ_CASING_T1": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Thornium Casing",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Thornium Casing",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-1 megastructure casing.",
+     "color": 11184810
+    },
+    {
+     "text": "Placeholder look \u2014 carrier pending.",
+     "color": 5592405
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CRUCIBLE_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Thornium Crucible Controller",
+    "color": 16733695
+   },
+   "name_en": {
+    "text": "Thornium Crucible Controller",
+    "color": 16733695
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Thornium Crucible (5x5x4).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 11184810
+    },
+    {
+     "text": "Feed it ingots: parallel batches scale with casings.",
+     "color": 11184810
+    },
+    {
+     "text": "Placeholder look \u2014 carrier pending.",
+     "color": 5592405
+    }
+   ],
+   "class": "SlimefunItem"
   }
  },
  "groups": {
@@ -625,6 +677,16 @@
    },
    "icon": {
     "sf": "HZ_SEAL_INFINITY"
+   }
+  },
+  "horizons_structures": {
+   "key": "horizons_structures",
+   "name": {
+    "text": "Horizons Megastructures",
+    "color": 16733695
+   },
+   "icon": {
+    "sf": "HZ_CRUCIBLE_CONTROLLER"
    }
   }
  },
@@ -1023,6 +1085,87 @@
      "sf": "SUPREME_SUPREME",
      "count": 1
     }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T1",
+   "outCount": 2,
+   "grid": [
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "LAVA_BUCKET"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    },
+    {
+     "item": "IRON_BLOCK"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CRUCIBLE_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "item": "BLAST_FURNACE"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    },
+    {
+     "sf": "HZ_CASING_T1"
+    }
+   ]
+  }
+ ],
+ "researches": [
+  {
+   "key": "horizons_thornium_crucible",
+   "id": 9001,
+   "name": "Thornium Crucible",
+   "cost": 0,
+   "items": [
+    "HZ_CASING_T1",
+    "HZ_CRUCIBLE_CONTROLLER"
    ]
   }
  ]
