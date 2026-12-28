@@ -258,6 +258,17 @@ public final class StillPath implements ModInitializer {
                     }
                     return InteractionResult.SUCCESS;
                 }
+                case "STILL_EMPTY_SEAT" -> {
+                    var held = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if (tryConsecrateWithSeal(sp, pos, held)) {
+                        // the seal named its tier
+                    } else if ("STILL_SURVEY_SCROLL".equals(held)) {
+                        StillHarmony.surveyOnUse(sp, pos, id);
+                    } else {
+                        StillMenu.openVows(sp);
+                    }
+                    return InteractionResult.SUCCESS;
+                }
                 case "STILL_BELL_BRONZE", "STILL_BELL_SILVER", "STILL_BELL_VOID" -> {
                     // survey scroll surveys; striker starts the bell round; a sneaking
                     // ringer attempts the Toll; anything else opens the vow menu
@@ -473,6 +484,16 @@ public final class StillPath implements ModInitializer {
         var def = StillData.sanctuaries.get(tier);
         if (def == null) {
             return false;
+        }
+        // the seal only takes on its own tier's core — a tier-7 seal waved at a
+        // cushion is wasted devotion, not a consecration
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        String dim = player.level().dimension().identifier().toString();
+        String clickedId = storage.idAt(dim, pos.getX(), pos.getY(), pos.getZ());
+        if (!def.core().equals(clickedId)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§7This seal is not for this seat."), true);
+            return true;
         }
         String result = StillSanctuary.consecrate(player, pos, def);
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(result));
