@@ -115,9 +115,8 @@ public final class StillChant implements StillPath.Practice {
             // its own pitch across the whole round so the player can tell them
             // apart, and the same pitch answers back on a strike
             if (!Boolean.getBoolean("slimefun.gametest")) {
-                int note = listenTicks / NOTE_TICKS;
-                int prev = (listenTicks - 1) / NOTE_TICKS;
-                if (note != prev && note < phrase.size()) {
+                int note = (listenTicks - 1) / NOTE_TICKS;
+                if (listenTicks % NOTE_TICKS == 1 && note < phrase.size()) {
                     ring(player, phrase.get(note));
                 }
             }
