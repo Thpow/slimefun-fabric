@@ -62,6 +62,17 @@ public final class StillLint {
             issues.add("kalpa: diminishing-return parameters must be positive");
         }
 
+        // garden wonders resolve to placeable blocks and have cosmetic rigs
+        if (StillData.wonderIds.isEmpty()) {
+            issues.add("wonders: list is empty");
+        }
+        for (String wonder : StillData.wonderIds) {
+            checkPlaceable(wonder, "garden wonder", issues);
+            if (com.slimefun.fabric.horizons.Rigs.rigFor(wonder) == null) {
+                issues.add("garden wonder " + wonder + " has no rig entry");
+            }
+        }
+
         // sanctuary tiers contiguous 1..n; cores and skeleton fixtures resolve and
         // are placeable
         int expectedTier = 1;
