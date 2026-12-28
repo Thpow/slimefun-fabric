@@ -49,7 +49,7 @@ public class HudMechanics implements ModInitializer {
         // rank-8 keepers read machine status at 16 blocks instead of 6
         double range = 6.0;
         try {
-            if (com.slimefun.fabric.still.StillPath.rank(storage, player.getUUID()) >= 8) {
+            if (com.slimefun.fabric.still.StillSiddhi.effectiveRank(player, storage) >= 8) {
                 range = 16.0;
             }
         } catch (Throwable ignored) {

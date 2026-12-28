@@ -264,6 +264,9 @@ public final class StillPath implements ModInitializer {
                         // the seal named its tier
                     } else if ("STILL_SURVEY_SCROLL".equals(held)) {
                         StillHarmony.surveyOnUse(sp, pos, id);
+                    } else if (sp.isShiftKeyDown() && player.getItemInHand(hand).isEmpty()
+                            && StillSiddhi.tryQuietSun(sp, pos)) {
+                        // the Quiet Sun took the touch
                     } else {
                         StillMenu.openVows(sp);
                     }

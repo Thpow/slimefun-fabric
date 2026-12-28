@@ -123,7 +123,7 @@ public final class StillSiddhi {
             return 1;
         }
         SlimefunStorage storage = SlimefunStorage.get(sp.level().getServer());
-        return StillPath.rank(storage, sp.getUUID()) >= 4 ? 2 : 1;
+        return effectiveRank(sp, storage) >= 4 ? 2 : 1;
     }
 
     /**
@@ -215,7 +215,7 @@ public final class StillSiddhi {
     private static final Map<UUID, long[]> bloomCooldown = new HashMap<>(); // last activation ms
     private static final Map<UUID, BloomRing> activeBlooms = new HashMap<>();
 
-    private record BloomRing(String dim, net.minecraft.core.BlockPos centre, long expiresAt) {}
+    private record BloomRing(String dim, net.minecraft.core.BlockPos centre, long expiresAt, int radius) {}
 
     static boolean tryBloom(ServerPlayer player, net.minecraft.server.level.ServerLevel level,
             net.minecraft.core.BlockPos pos) {
@@ -225,8 +225,10 @@ public final class StillSiddhi {
             return false; // on cooldown: fall through to a normal tend
         }
         bloomCooldown.put(player.getUUID(), new long[]{now});
+        int rank = StillPath.rank(SlimefunStorage.get(player.level().getServer()), player.getUUID());
+        int radius = auraRadius(12, rank);
         activeBlooms.put(player.getUUID(), new BloomRing(
-                level.dimension().identifier().toString(), pos.immutable(), now + 60_000L));
+                level.dimension().identifier().toString(), pos.immutable(), now + 60_000L, radius));
         player.sendSystemMessage(net.minecraft.network.chat.Component
                 .literal("§aThe garden blooms around you."), true);
         return true;
@@ -239,7 +241,7 @@ public final class StillSiddhi {
         }
         if (System.currentTimeMillis() > ring.expiresAt()
                 || !level.dimension().identifier().toString().equals(ring.dim())
-                || player.blockPosition().distSqr(ring.centre()) > 144) {
+                || player.blockPosition().distSqr(ring.centre()) > (double) ring.radius() * ring.radius()) {
             activeBlooms.remove(player.getUUID());
             return;
         }
@@ -247,8 +249,9 @@ public final class StillSiddhi {
         // never item creation
         var rng = level.getRandom();
         for (int i = 0; i < 6; i++) {
-            int dx = rng.nextInt(25) - 12;
-            int dz = rng.nextInt(25) - 12;
+            int span = ring.radius() * 2 + 1;
+            int dx = rng.nextInt(span) - ring.radius();
+            int dz = rng.nextInt(span) - ring.radius();
             int dy = rng.nextInt(7) - 3;
             var pos = ring.centre().offset(dx, dy, dz);
             var state = level.getBlockState(pos);
@@ -329,7 +332,8 @@ public final class StillSiddhi {
         tollCooldown.put(player.getUUID(), now);
         int cleared = 0;
         for (ServerPlayer other : player.level().players()) {
-            if (other.blockPosition().distSqr(bell) <= 256) {
+            int tollRadius = auraRadius(16, StillPath.rank(storage, player.getUUID()));
+            if (other.blockPosition().distSqr(bell) <= (double) tollRadius * tollRadius) {
                 var negatives = other.getActiveEffects().stream()
                         .filter(e -> !e.getEffect().value().isBeneficial())
                         .map(e -> e.getEffect())
@@ -380,14 +384,18 @@ public final class StillSiddhi {
         long now = System.currentTimeMillis();
         boolean inCombat = now - lastCombat.getOrDefault(id, 0L) < 5000;
         int c = calm(id);
-        if (player.isSprinting()) {
+        // rank 13: calm no longer decays outside combat. Sprinting and powered
+        // tools still cost calm for lower ranks; damage and kills always cost it.
+        boolean undecaying = rank >= 13 && !inCombat;
+        if (player.isSprinting() && !undecaying) {
             c = Math.max(0, c - 2);
         } else if (!inCombat) {
             c = Math.min(100, c + 4);
         }
         // powered tools cost calm while they are actively swung (design 9.1) —
         // the gadget table in electric.json is the powered-tool registry
-        if (now - lastSwing.getOrDefault(id, 0L) < 1500 && isPoweredTool(player.getMainHandItem())) {
+        if (!undecaying && now - lastSwing.getOrDefault(id, 0L) < 1500
+                && isPoweredTool(player.getMainHandItem())) {
             c = Math.max(0, c - 2);
         }
         calm.put(id, c);
@@ -395,7 +403,7 @@ public final class StillSiddhi {
         boolean calmAura = c > 50;
         // rank 5 Lantern: nearby hostile mobs lose aggro on the calm player
         if (rank >= 5 && calmAura) {
-            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(8);
+            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(auraRadius(8, rank));
             for (var mob : player.level().getEntitiesOfClass(
                     net.minecraft.world.entity.Mob.class, box)) {
                 if (mob.getTarget() == player) {
@@ -555,6 +563,92 @@ public final class StillSiddhi {
         return com.slimefun.fabric.SlimefunData.electric.getAsJsonObject("gadgets").has(id);
     }
 
+    // ---- rank 13 Quiet Sun ----
+
+    private static final long QUIET_SUN_COOLDOWN_MILLIS = 24L * 3600 * 1000;
+    private static final long QUIET_SUN_DURATION_MILLIS = 5L * 60 * 1000;
+
+    /** Radii of the path's auras double at rank 13 (design 9.1). */
+    public static int auraRadius(int base, int rank) {
+        return rank >= 13 ? base * 2 : base;
+    }
+
+    /** True while this player's Quiet Sun is inside its five-minute active window. */
+    public static boolean quietSunActive(ServerPlayer player, SlimefunStorage storage) {
+        if (StillPath.rank(storage, player.getUUID()) < 13 || calm(player.getUUID()) <= 50) {
+            return false;
+        }
+        long until = storage.still(player.getUUID()).getLongOr("quietSunUntil", 0);
+        return until > System.currentTimeMillis();
+    }
+
+    /** True when the player stands inside any active Quiet Sun radius. */
+    public static boolean quietSunAffected(ServerPlayer player, SlimefunStorage storage) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return false;
+        }
+        for (ServerPlayer source : level.players()) {
+            if (!quietSunActive(source, storage)) {
+                continue;
+            }
+            int radius = auraRadius(48, StillPath.rank(storage, source.getUUID()));
+            if (source.blockPosition().distSqr(player.blockPosition()) <= (double) radius * radius) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Effective rank for rank 1-9 passives only: Quiet Sun lends those, never abilities. */
+    public static int effectiveRank(ServerPlayer player, SlimefunStorage storage) {
+        int actual = StillPath.rank(storage, player.getUUID());
+        if (actual >= 9) {
+            return actual;
+        }
+        return quietSunAffected(player, storage) ? 9 : actual;
+    }
+
+    /** Sneak + empty hand on the Empty Seat: five minutes of shared tier 1-9 passives. */
+    public static boolean tryQuietSun(ServerPlayer player, net.minecraft.core.BlockPos seat) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        if (StillPath.rank(storage, player.getUUID()) < 13) {
+            return false;
+        }
+        if (calm(player.getUUID()) <= 50) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§8The sun does not rise in an unsettled mind."), true);
+            return true;
+        }
+        String seatKey = StillSanctuary.keyOf(player.level().dimension().identifier().toString(), seat);
+        var seatState = storage.machineStateOrNull(seatKey);
+        if (seatState == null || !seatState.getBooleanOr("consecrated", false)) {
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§8The seat has not yet been consecrated."), true);
+            return true;
+        }
+        long now = System.currentTimeMillis();
+        long last = storage.still(player.getUUID()).getLongOr("quietSunAt", 0);
+        if (now - last < QUIET_SUN_COOLDOWN_MILLIS) {
+            long hours = (QUIET_SUN_COOLDOWN_MILLIS - (now - last) + 3_599_000L) / 3_600_000L;
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§8The Quiet Sun has already risen today. About " + hours + "h remain."), true);
+            return true;
+        }
+        long until = now + QUIET_SUN_DURATION_MILLIS;
+        storage.stillUpdate(player.getUUID(), still -> {
+            still.putLong("quietSunAt", now);
+            still.putLong("quietSunUntil", until);
+        });
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§6The Quiet Sun rises. §fFor five minutes, the garden shares your peace."));
+        if (!Boolean.getBoolean("slimefun.gametest")
+                && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                    player.getX(), player.getY() + 1.6, player.getZ(), 48, 3.0, 1.0, 3.0, 0.01);
+        }
+        return true;
+    }
+
     /** rank 11: no oxygen need on Galactifun worlds while calm — consulted by
      *  GalactifunSpace's suit-oxygen step */
     public static boolean oxygenFree(ServerPlayer player) {
@@ -568,7 +662,7 @@ public final class StillSiddhi {
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
-            int rank = StillPath.rank(storage, player.getUUID());
+            int rank = effectiveRank(player, storage);
             tickCalmAndAuras(player, storage, rank);
             StillPresence.tick(player, storage, rank);
             com.slimefun.fabric.still.StillRituals.tickCeremony(player);
