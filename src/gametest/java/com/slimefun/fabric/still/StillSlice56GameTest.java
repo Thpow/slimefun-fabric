@@ -361,6 +361,26 @@ public final class StillSlice56GameTest {
         helper.assertTrue(result == InteractionResult.SUCCESS, "the ring must be handled");
         helper.assertTrue(!player.hasEffect(net.minecraft.world.effect.MobEffects.POISON),
                 "the toll must clear the poison");
+        helper.assertTrue(StillTollFx.activeAt(level, bell),
+                "a successful toll must start its expanding ground ring");
+        for (int i = 0; i < 110; i++) {
+            StillTollFx.tick(level.getServer());
+        }
+        helper.assertTrue(!StillTollFx.activeAt(level, bell),
+                "the toll ring must be finite instead of running forever");
+
+        helper.assertTrue(StillSiddhi.tryToll(player, bell),
+                "a cooldown repeat is still handled as a bell interaction");
+        helper.assertTrue(!StillTollFx.activeAt(level, bell),
+                "a cooldown repeat must not restart the toll ring");
+
+        ServerPlayer lowRank = survivalPlayer(helper);
+        lowRank.setPos(bell.getX() + 0.5, bell.getY() + 1.0, bell.getZ() + 1.5);
+        storage.stillUpdate(lowRank.getUUID(), still -> still.putInt("rank", 5));
+        helper.assertTrue(!StillSiddhi.tryToll(lowRank, bell),
+                "rank 5 must not trigger the rank-6 Toll");
+        helper.assertTrue(!StillTollFx.activeAt(level, bell),
+                "a failed toll must not start the cosmetic ring");
         helper.succeed();
     }
 
