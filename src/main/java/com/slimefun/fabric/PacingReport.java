@@ -40,9 +40,24 @@ public final class PacingReport {
 
     private record Edge(String type, List<Counted> inputs, List<Counted> outputs,
             double machineSeconds, double machineEnergy, int chance, List<Counted> catalysts) {
+        Edge {
+            inputs = mergeCounted(inputs);
+            catalysts = mergeCounted(catalysts);
+        }
+
         Edge(String type, List<Counted> inputs, List<Counted> outputs,
                 double machineSeconds, double machineEnergy, int chance) {
             this(type, inputs, outputs, machineSeconds, machineEnergy, chance, List.of());
+        }
+
+        private static List<Counted> mergeCounted(List<Counted> counted) {
+            Map<String, Integer> merged = new LinkedHashMap<>();
+            for (Counted entry : counted) {
+                merged.merge(entry.ref(), entry.count(), Integer::sum);
+            }
+            return merged.entrySet().stream()
+                    .map(entry -> new Counted(entry.getKey(), entry.getValue()))
+                    .toList();
         }
     }
 
@@ -75,9 +90,9 @@ public final class PacingReport {
             List<String> observed, double stillDailyInsight, double stillMinStep,
             double stillMaxStep, Set<String> stillRecipeExempt) {}
 
-    /** One report row. {@code progressionCost} includes reusable seal acquisition;
-     *  {@code rawUnits} also includes those seals' flattened raw inputs. */
-    public record Row(String id, double progressionCost, double rawUnits, Double stepRatio,
+    /** One report row. {@code progressionCost} is the flattened raw vanilla/GEO/drop
+     *  acquisition cost, including reusable catalyst infrastructure exactly once. */
+    public record Row(String id, double progressionCost, Double stepRatio,
             int depth, double machineSeconds, double energy, Map<String, Double> rawInputs) {}
 
     /** One Still Path ladder row: a rank or a sanctuary tier. {@code insightDays} is
@@ -104,21 +119,22 @@ public final class PacingReport {
 
     private record Aggregate(double resource, double machineSeconds, double energy) {}
 
-    /** Consumable raw leaves plus the distinct catalysts whose one-time
-     *  production a recipe dependency closure requires. Keeping those two
-     *  halves separate is what makes expansion memoizable: a catalyst is
-     *  needed once per acquisition plan, not once per recipe use. */
-    private record RawExpansion(Map<String, Double> raw, Set<String> catalysts) {
+    /** Consumable raw leaves plus the maximum simultaneous copies required of
+     *  each reusable catalyst. Keeping those two halves separate makes expansion
+     *  memoizable: reusable infrastructure is shared across the acquisition plan,
+     *  while every simultaneous physical copy still pays the catalyst's consumed
+     *  ingredients. */
+    private record RawExpansion(Map<String, Double> raw, Map<String, Integer> catalysts) {
         static RawExpansion single(String key) {
             Map<String, Double> raw = new LinkedHashMap<>();
             raw.put(key, 1.0);
-            return new RawExpansion(raw, Set.of());
+            return new RawExpansion(raw, Map.of());
         }
 
         static RawExpansion unresolved(String ref) {
             Map<String, Double> raw = new LinkedHashMap<>();
             raw.put("unresolved:" + displayRef(ref), 1.0);
-            return new RawExpansion(raw, Set.of());
+            return new RawExpansion(raw, Map.of());
         }
     }
 
@@ -149,14 +165,14 @@ public final class PacingReport {
         for (String milestone : config.milestones()) {
             String ref = canonicalLooseRef(milestone);
             Cost cost = graph.cost(ref);
-            double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
             expandRaw(ref, 1, graph, raw, rawMemo);
-            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
+            double progression = cost.finite()
+                    ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
                     ? progression / previous : null;
-            rows.add(new Row(milestone, progression, rawUnits, ratio,
+            rows.add(new Row(milestone, progression, ratio,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
             previous = progression;
         }
@@ -165,12 +181,12 @@ public final class PacingReport {
         for (String milestone : config.observed()) {
             String ref = canonicalLooseRef(milestone);
             Cost cost = graph.cost(ref);
-            double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
             expandRaw(ref, 1, graph, raw, rawMemo);
-            double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
-            observedRows.add(new Row(milestone, progression, rawUnits, null,
+            double progression = cost.finite()
+                    ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
+            observedRows.add(new Row(milestone, progression, null,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
             // Capstones form a dependency chain outside the ladder; make each
             // measured seal available as a catalyst estimate for the next one.
@@ -582,6 +598,15 @@ public final class PacingReport {
             depth = Math.max(depth, cost.depth());
             catalysts.addAll(cost.catalysts());
             catalysts.add(required.ref().substring(3));
+            // A structure needs all of its casing copies at once. One copy is the
+            // representative reusable infrastructure dependency; each additional
+            // physical copy still has to be manufactured, while shared catalysts
+            // such as the Infinity seal can gate every copy's production.
+            if (required.count() > 1) {
+                resource += cost.resource() * (required.count() - 1);
+                machineSeconds += cost.machineSeconds() * (required.count() - 1);
+                energy += cost.energy() * (required.count() - 1);
+            }
         }
         for (Counted input : edge.inputs()) {
             Cost cost = graph.cost(input.ref());
@@ -597,6 +622,14 @@ public final class PacingReport {
             // the one required seal fully.
             if (isCatalyst(input.ref())) {
                 catalysts.add(input.ref().substring(3));
+                // Repeated non-consumed seal slots are simultaneous physical copies.
+                // Keep one representative as the reusable catalyst dependency and
+                // charge the marginal production cost of the extra copies.
+                if (input.count() > 1) {
+                    resource += cost.resource() * (input.count() - 1);
+                    machineSeconds += cost.machineSeconds() * (input.count() - 1);
+                    energy += cost.energy() * (input.count() - 1);
+                }
             } else {
                 resource += cost.resource() * input.count();
                 machineSeconds += cost.machineSeconds() * input.count();
@@ -777,30 +810,42 @@ public final class PacingReport {
             raw.merge(entry.getKey(), entry.getValue() * amount, Double::sum);
         }
 
-        // Catalyst production is a closure problem, not a tree walk: the same
-        // seal/casing catalyst may be reached through thousands of shared
-        // recipe paths but only one physical copy is needed. Expanding the DAG
-        // directly grows exponentially at tiers 10-11 and effectively hangs the
-        // audit, so memoized per-item expansions are combined here once per
-        // distinct catalyst.
-        List<String> queue = new ArrayList<>(root.catalysts());
-        Set<String> expanded = new LinkedHashSet<>(root.catalysts());
-        for (int index = 0; index < queue.size(); index++) {
-            String catalyst = queue.get(index);
-            RawExpansion production = expandRawUnit(catalyst, graph, memo, new HashSet<>());
-            for (var entry : production.raw().entrySet()) {
-                raw.merge(entry.getKey(), entry.getValue(), Double::sum);
-            }
-            for (String nested : production.catalysts()) {
-                if (expanded.add(nested)) {
-                    queue.add(nested);
+        // Catalyst production is a closure problem, not a tree walk. Reusable
+        // catalyst requirements keep their simultaneous copy counts; copies of
+        // the same installation are shared to the maximum count needed anywhere
+        // in the plan, while consumable ingredients are paid once per copy.
+        Map<String, Integer> required = new LinkedHashMap<>();
+        mergeCatalysts(required, root.catalysts());
+        Map<String, Integer> expanded = new HashMap<>();
+        boolean changed = true;
+        while (changed) {
+            changed = false;
+            for (var requirement : new ArrayList<>(required.entrySet())) {
+                String catalyst = requirement.getKey();
+                int already = expanded.getOrDefault(catalyst, 0);
+                int copies = requirement.getValue() - already;
+                if (copies <= 0) {
+                    continue;
                 }
+                expanded.put(catalyst, requirement.getValue());
+                changed = true;
+                RawExpansion production = expandRawUnit(catalyst, graph, memo, new HashSet<>());
+                for (var entry : production.raw().entrySet()) {
+                    raw.merge(entry.getKey(), entry.getValue() * copies, Double::sum);
+                }
+                mergeCatalysts(required, production.catalysts());
             }
         }
     }
 
+    private static void mergeCatalysts(Map<String, Integer> into, Map<String, Integer> from) {
+        for (var entry : from.entrySet()) {
+            into.merge(entry.getKey(), entry.getValue(), Math::max);
+        }
+    }
+
     /** Raw leaves needed to craft one unit of {@code ref}, with reusable
-     *  catalysts recorded separately rather than expanded inline. */
+     *  catalyst copy requirements recorded separately rather than expanded inline. */
     private static RawExpansion expandRawUnit(String ref, Graph graph,
             Map<String, RawExpansion> memo, Set<String> visiting) {
         RawExpansion memoized = memo.get(ref);
@@ -831,13 +876,13 @@ public final class PacingReport {
         }
         double inputAmount = 100.0 / Math.max(1, edge.chance()) / outputCount;
         Map<String, Double> expandedRaw = new LinkedHashMap<>();
-        Set<String> catalysts = new LinkedHashSet<>();
+        Map<String, Integer> catalysts = new LinkedHashMap<>();
         for (Counted catalyst : edge.catalysts()) {
-            catalysts.add(catalyst.ref());
+            catalysts.merge(catalyst.ref(), catalyst.count(), Math::max);
         }
         for (Counted input : edge.inputs()) {
             if (isCatalyst(input.ref())) {
-                catalysts.add(input.ref());
+                catalysts.merge(input.ref(), input.count(), Math::max);
                 continue;
             }
             double scale = inputAmount * input.count();
@@ -854,10 +899,10 @@ public final class PacingReport {
             for (var entry : nested.raw().entrySet()) {
                 expandedRaw.merge(entry.getKey(), entry.getValue() * scale, Double::sum);
             }
-            catalysts.addAll(nested.catalysts());
+            mergeCatalysts(catalysts, nested.catalysts());
         }
         visiting.remove(ref);
-        RawExpansion out = new RawExpansion(Map.copyOf(expandedRaw), Set.copyOf(catalysts));
+        RawExpansion out = new RawExpansion(Map.copyOf(expandedRaw), Map.copyOf(catalysts));
         memo.put(ref, out);
         return out;
     }
@@ -870,8 +915,9 @@ public final class PacingReport {
     private static Extraction extract() {
         List<Edge> edges = new ArrayList<>();
         Map<String, String> leafKinds = new LinkedHashMap<>();
-        addGridRecipes(edges, leafKinds);
-        addMachineRecipes(edges, leafKinds);
+        Set<String> largeOutputs = largePatternOutputs();
+        addGridRecipes(edges, leafKinds, largeOutputs);
+        addMachineRecipes(edges, leafKinds, largeOutputs);
         addLiteXpansionCustomRecipes(edges);
         addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
@@ -883,7 +929,8 @@ public final class PacingReport {
         return new Extraction(List.copyOf(edges), Map.copyOf(leafKinds));
     }
 
-    private static void addGridRecipes(List<Edge> edges, Map<String, String> leafKinds) {
+    private static void addGridRecipes(List<Edge> edges, Map<String, String> leafKinds,
+            Set<String> largeOutputs) {
         if (SlimefunData.recipes == null) {
             return;
         }
@@ -910,6 +957,7 @@ public final class PacingReport {
                     }
                 }
             }
+            outputs.removeIf(output -> largeOutputs.contains(output.ref()));
             if (outputs.isEmpty()) {
                 continue;
             }
@@ -940,7 +988,8 @@ public final class PacingReport {
         }
     }
 
-    private static void addMachineRecipes(List<Edge> edges, Map<String, String> leafKinds) {
+    private static void addMachineRecipes(List<Edge> edges, Map<String, String> leafKinds,
+            Set<String> largeOutputs) {
         if (SlimefunData.electric == null || !SlimefunData.electric.has("machineConfig")) {
             return;
         }
@@ -975,6 +1024,7 @@ public final class PacingReport {
                         outputs.add(new Counted(ref, Math.max(1, ingredient.count())));
                     }
                 }
+                outputs.removeIf(output -> largeOutputs.contains(output.ref()));
                 if (outputs.isEmpty()) {
                     continue;
                 }
@@ -1042,8 +1092,10 @@ public final class PacingReport {
                     }
                     List<Counted> catalysts = new ArrayList<>();
                     if (structure.getValue().getAsJsonObject().has("casing")) {
-                        catalysts.add(new Counted(canonicalLooseRef(
-                                structure.getValue().getAsJsonObject().get("casing").getAsString()), 1));
+                        JsonObject structureDef = structure.getValue().getAsJsonObject();
+                        String casing = structureDef.get("casing").getAsString();
+                        catalysts.add(new Counted(canonicalLooseRef(casing),
+                                requiredCasingCount(structureDef, casing)));
                     }
                     edges.add(new Edge("megastructure:" + structure.getKey(),
                             List.of(new Counted(canonicalLooseRef(recipe.get("in").getAsString()),
@@ -1055,6 +1107,72 @@ public final class PacingReport {
         } catch (Exception e) {
             SlimefunMod.LOGGER.warn("Pacing report could not read horizons/structures.json", e);
         }
+    }
+
+    /** Required physical casing cells in a structure pattern. Optional casing
+     *  cells increase parallelism but are not part of the minimum first-build cost. */
+    private static int requiredCasingCount(JsonObject structure, String casing) {
+        Set<Character> required = new HashSet<>();
+        if (structure.has("legend") && structure.get("legend").isJsonObject()) {
+            for (var entry : structure.getAsJsonObject("legend").entrySet()) {
+                if (entry.getKey().length() != 1 || !entry.getValue().isJsonObject()) {
+                    continue;
+                }
+                JsonObject cell = entry.getValue().getAsJsonObject();
+                if (cell.has("sf") && casing.equals(cell.get("sf").getAsString())
+                        && (!cell.has("optional") || !cell.get("optional").getAsBoolean())) {
+                    required.add(entry.getKey().charAt(0));
+                }
+            }
+        }
+        int count = 0;
+        if (structure.has("layers") && structure.get("layers").isJsonArray()) {
+            for (JsonElement layer : structure.getAsJsonArray("layers")) {
+                if (!layer.isJsonArray()) {
+                    continue;
+                }
+                for (JsonElement row : layer.getAsJsonArray()) {
+                    String text = row.getAsString();
+                    for (int i = 0; i < text.length(); i++) {
+                        if (required.contains(text.charAt(i))) {
+                            count++;
+                        }
+                    }
+                }
+            }
+        }
+        return Math.max(1, count);
+    }
+
+    /** Outputs with a real large-pattern recipe. Their 3x3 recipe-table rows are
+     *  abbreviated guide previews and must not be chosen as cheaper production paths. */
+    private static Set<String> largePatternOutputs() {
+        Set<String> out = new HashSet<>();
+        if (SlimefunData.items == null) {
+            return out;
+        }
+        for (var item : SlimefunData.items.entrySet()) {
+            if (!item.getValue().isJsonObject()) {
+                continue;
+            }
+            JsonObject def = item.getValue().getAsJsonObject();
+            for (String field : new String[] {"infinityWorkbench", "assembly6"}) {
+                if (!def.has(field) || !def.get(field).isJsonObject()) {
+                    continue;
+                }
+                JsonObject book = def.getAsJsonObject(field);
+                JsonObject recipes = book.has("recipes") && book.get("recipes").isJsonObject()
+                        ? book.getAsJsonObject("recipes")
+                        : book.has("patterns") && book.get("patterns").isJsonObject()
+                        ? book.getAsJsonObject("patterns") : null;
+                if (recipes != null) {
+                    for (String output : recipes.keySet()) {
+                        out.add(canonicalLooseRef(output));
+                    }
+                }
+            }
+        }
+        return out;
     }
 
     private static void addWorkbenchRowInputs(String row, JsonObject key, List<Counted> inputs) {
@@ -1413,12 +1531,11 @@ public final class PacingReport {
         out.append("cyclic back-edges are not counted.\n\n");
         out.append("Step bounds: minimum ").append(format(config.minStepRatio()))
                 .append("x, maximum ").append(format(config.maxStepRatio())).append("x.\n\n");
-        out.append("| Milestone | Progression cost | Raw units | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
-        out.append("|---|---:|---:|---:|---:|---:|---:|---|\n");
+        out.append("| Milestone | Raw progression cost | Step | Depth | Machine s | Energy J | Largest raw inputs |\n");
+        out.append("|---|---:|---:|---:|---:|---:|---|\n");
         for (Row row : report.rows()) {
             out.append("| `").append(row.id()).append("` | ")
                     .append(format(row.progressionCost())).append(" | ")
-                    .append(format(row.rawUnits())).append(" | ")
                     .append(row.stepRatio() == null ? "—" : format(row.stepRatio()) + "x").append(" | ")
                     .append(row.depth() >= Integer.MAX_VALUE / 4 ? "—" : row.depth()).append(" | ")
                     .append(format(row.machineSeconds())).append(" | ")
@@ -1462,12 +1579,11 @@ public final class PacingReport {
             out.append("\n## Off-ladder capstone seal costs\n\n");
             out.append("These post-Infinity seals are one-time World Engine attunement offerings rather than ");
             out.append("ladder gates, so they are measured here but excluded from the ladder step-ratio curve.\n\n");
-            out.append("| Seal | Cost | Raw units | Depth | Machine s | Energy J |\n");
-            out.append("|---|---:|---:|---:|---:|---:|\n");
+            out.append("| Seal | Raw cost | Depth | Machine s | Energy J |\n");
+            out.append("|---|---:|---:|---:|---:|\n");
             for (Row row : report.observedRows()) {
                 out.append("| `").append(row.id()).append("` | ")
                         .append(format(row.progressionCost())).append(" | ")
-                        .append(format(row.rawUnits())).append(" | ")
                         .append(row.depth()).append(" | ")
                         .append(format(row.machineSeconds())).append(" | ")
                         .append(format(row.energy())).append(" |\n");
