@@ -359,7 +359,8 @@ public final class StillPresence {
             int rank = StillPath.rank(storage, id);
             boolean sneaking = player.isShiftKeyDown();
             boolean was = wasSneaking.getOrDefault(id, false);
-            if (sneaking && !was && rank >= 12 && !unbindUntil.containsKey(id)) {
+            if (sneaking && !was && rank >= 12 && !unbindUntil.containsKey(id)
+                        && !StillCloudStep.isActive(id)) {
                 long now = System.currentTimeMillis();
                 long[] presses = sneakPresses.computeIfAbsent(id, k -> new long[2]);
                 presses[0] = presses[1];

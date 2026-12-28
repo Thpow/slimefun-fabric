@@ -11,7 +11,8 @@
 			"com.slimefun.fabric.still.StillSlice34GameTest",
 			"com.slimefun.fabric.still.StillSlice56GameTest",
 			"com.slimefun.fabric.still.StillPolishGameTest",
-			"com.slimefun.fabric.still.StillLedgerGameTest"
+			"com.slimefun.fabric.still.StillLedgerGameTest",
+			"com.slimefun.fabric.still.StillCloudStepGameTest"
 		]
 	},
 	"depends": {
