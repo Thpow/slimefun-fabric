@@ -5320,6 +5320,49 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** J3: the note-block carrier's powered property is the machine's running
+     *  visual. A powered ELECTRIC_FURNACE with smeltable input flips
+     *  powered=true, going idle flips it back, and breaking the block still
+     *  drops the slimefun item. */
+    @GameTest(maxTicks = 200)
+    public void carrierPoweredFlipsWithMachineRunning(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
+        place.apply(new int[]{1, 3}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 3}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 3}, "ELECTRIC_FURNACE");
+        var genContainer = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        genContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_ORE, 8));
+        BlockPos machinePos = com.slimefun.fabric.electric.Electric.blockPos(machine);
+        boolean sawRunning = false;
+        for (int i = 0; i < 120 && !sawRunning; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            sawRunning = com.slimefun.fabric.horizons.CarrierState.isRunning(level, machinePos);
+        }
+        helper.assertTrue(sawRunning, "powered furnace with input must flip powered=true");
+        machineContainer.setItem(0, ItemStack.EMPTY);
+        boolean sawIdle = false;
+        for (int i = 0; i < 160 && !sawIdle; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            sawIdle = !com.slimefun.fabric.horizons.CarrierState.isRunning(level, machinePos);
+        }
+        helper.assertTrue(sawIdle, "idle furnace must drop powered back to false");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertTrue(player.gameMode.destroyBlock(machinePos), "carrier machine must break");
+        AABB area = AABB.ofSize(Vec3.atCenterOf(machinePos), 3, 3, 3);
+        boolean dropped = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                .anyMatch(e -> "ELECTRIC_FURNACE".equals(SlimefunItems.idOf(e.getItem())));
+        helper.assertTrue(dropped, "broken carrier machine must drop its slimefun item");
+        helper.succeed();
+    }
+
     /** Places a networked block {@code dy} above the test column, clear of other tests' nets. */
     private static String placeInColumn(GameTestHelper helper, int dx, int dy, String id) {
         var level = helper.getLevel();
