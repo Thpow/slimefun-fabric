@@ -13,7 +13,8 @@
 			"com.slimefun.fabric.still.StillPolishGameTest",
 			"com.slimefun.fabric.still.StillLedgerGameTest",
 			"com.slimefun.fabric.still.StillCloudStepGameTest",
-			"com.slimefun.fabric.still.StillLanternGameTest"
+			"com.slimefun.fabric.still.StillLanternGameTest",
+			"com.slimefun.fabric.still.StillLotusGameTest"
 		]
 	},
 	"depends": {
