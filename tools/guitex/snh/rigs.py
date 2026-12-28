@@ -47,7 +47,11 @@ def rig_texture(body_hex, frame_hex, accent_hex, glow_hex):
 
 
 def cube(x0, y0, z0, x1, y1, z1, zone, texture):
-    """One model element with every face uv-mapped to a solid 16x16 zone."""
+    """One model element with every face uv-mapped to a solid 16x16 zone.
+
+    Minecraft model uv units span the whole texture in 0-16 regardless of
+    resolution, so the 32x32 sheet's pixel offsets are halved: a 16x16 zone
+    is 8 uv units wide."""
     ux, uy = ZONE_UV[zone]
     faces = {}
     for face, (u0, v0, u1, v1) in {
@@ -55,7 +59,7 @@ def cube(x0, y0, z0, x1, y1, z1, zone, texture):
         "east": (z0, y0, z1, y1), "west": (z0, y0, z1, y1),
         "up": (x0, z0, x1, z1), "down": (x0, z0, x1, z1),
     }.items():
-        faces[face] = {"texture": "#all", "uv": [ux, uy, ux + 16, uy + 16]}
+        faces[face] = {"texture": "#all", "uv": [ux / 2, uy / 2, ux / 2 + 8, uy / 2 + 8]}
     return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": faces}
 
 
@@ -101,7 +105,7 @@ def ring_model(radius=7.0, thickness=1.0, zone="glow"):
 def write_model(out, name, elements, texture_name):
     model = {
         "parent": "minecraft:block/block",
-        "textures": {"all": "slimefun:rig/%s" % texture_name, "particle": "slimefun:rig/%s" % texture_name},
+        "textures": {"all": "slimefun:block/rig/%s" % texture_name, "particle": "slimefun:block/rig/%s" % texture_name},
         "elements": elements,
         "display": {
             "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
@@ -115,7 +119,7 @@ def write_model(out, name, elements, texture_name):
 
 
 def write_rigs(out):
-    os.makedirs(out + "/assets/slimefun/textures/rig", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/textures/block/rig", exist_ok=True)
     os.makedirs(out + "/assets/slimefun/models/rig", exist_ok=True)
     os.makedirs(out + "/assets/slimefun/items/rig", exist_ok=True)
     count = 0
@@ -138,7 +142,7 @@ def write_rigs(out):
     }
     for name, (body, frame, accent, glow) in shells.items():
         rig_texture(body, frame, accent, glow).save(
-            out + "/assets/slimefun/textures/rig/%s.png" % name)
+            out + "/assets/slimefun/textures/block/rig/%s.png" % name)
         write_model(out, name, frame_shell(), name)
         count += 1
 
