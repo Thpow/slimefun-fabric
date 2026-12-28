@@ -759,7 +759,9 @@ public final class Electric {
                             queue.add(pos);
                         }
                     } else if (com.slimefun.fabric.horizons.Megastructures.ENERGY_HATCH.equals(id)) {
-                        attachEnergyHatchController(storage, electric, net, scanned, claimed, pos);
+                        if (!attachEnergyHatchController(storage, electric, net, scanned, claimed, pos)) {
+                            continue; // unlinked or tier-incompatible hatches stay available to other grids
+                        }
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
@@ -793,26 +795,27 @@ public final class Electric {
      *  itself is only a casing endpoint, while the linked formed controller is
      *  the generator that joins the net. Direct controller attachment remains
      *  valid for hatch-free legacy structures. */
-    private static void attachEnergyHatchController(SlimefunStorage storage,
+    private static boolean attachEnergyHatchController(SlimefunStorage storage,
             Map<String, String> electric, Net net, Set<String> scanned, Set<String> claimed,
             String hatchKey) {
         CompoundTag hatchState = storage.machineStateOrNull(hatchKey);
         if (hatchState == null) {
-            return;
+            return false;
         }
         String controllerKey = hatchState.getStringOr("hz_controller", "");
         if (controllerKey.isEmpty() || claimed.contains(controllerKey)
                 || net.generators().contains(controllerKey)) {
-            return;
+            return false;
         }
         String controllerId = electric.get(controllerKey);
         GenCfg genCfg = GENERATORS.get(controllerId);
         if (genCfg == null || genCfg.tier() > net.tier()) {
-            return;
+            return false;
         }
         net.generators().add(controllerKey);
         scanned.add(controllerKey);
         net.positions().add(controllerKey);
+        return true;
     }
 
     private static void showStatus(MinecraftServer server, String regulator, String text) {

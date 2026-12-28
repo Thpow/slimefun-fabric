@@ -25397,6 +25397,10 @@ public final class SlimefunGameTest {
         BlockPos directMachine = directRegulator.east(6);
         placeHorizonsBlock(helper, st, dim, directRegulator, "HZ_REGULATOR_T2");
         placeHorizonsBlock(helper, st, dim, directMachine, "ELECTRIC_FURNACE");
+        BlockPos lowRegulator = hatch.south();
+        BlockPos lowMachine = lowRegulator.south(6);
+        placeHorizonsBlock(helper, st, dim, lowRegulator, "HZ_REGULATOR_T1");
+        placeHorizonsBlock(helper, st, dim, lowMachine, "ELECTRIC_FURNACE");
         com.slimefun.fabric.electric.Electric.tick(level.getServer());
         helper.assertValueEqual((int) st.charge(
                 com.slimefun.fabric.electric.Electric.posKey(dim, machine)), 0,
@@ -25413,6 +25417,9 @@ public final class SlimefunGameTest {
         helper.assertValueEqual((int) st.charge(
                 com.slimefun.fabric.electric.Electric.posKey(dim, directMachine)), 0,
                 "a hatched controller must not bypass the hatch through direct network contact");
+        helper.assertValueEqual((int) st.charge(
+                com.slimefun.fabric.electric.Electric.posKey(dim, lowMachine)), 0,
+                "a lower-tier grid must not claim the tier-2 hatch or receive its power");
         helper.succeed();
     }
 
