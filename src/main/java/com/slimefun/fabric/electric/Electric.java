@@ -155,6 +155,32 @@ public final class Electric {
         }
     }
 
+    /** Stable identity of a recipe across data reloads that reorder the machine's list. */
+    private static String recipeFingerprint(MRecipe recipe) {
+        return recipe.seconds() + ":" + recipe.chance() + ":"
+                + ingredientFingerprint(recipe.in()) + ">" + ingredientFingerprint(recipe.out());
+    }
+
+    private static String ingredientFingerprint(List<Ingredient> ingredients) {
+        List<String> parts = new ArrayList<>();
+        for (Ingredient ingredient : ingredients) {
+            String id = ingredient.sfId() != null ? "sf:" + ingredient.sfId()
+                    : "mc:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ingredient.item());
+            parts.add(id + "x" + ingredient.count() + "w" + ingredient.weight());
+        }
+        java.util.Collections.sort(parts);
+        return String.join("+", parts);
+    }
+
+    private static int recipeIndexByFingerprint(List<MRecipe> recipes, String fingerprint) {
+        for (int i = 0; i < recipes.size(); i++) {
+            if (recipeFingerprint(recipes.get(i)).equals(fingerprint)) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     public record Fuel(Ingredient item, TagKey<net.minecraft.world.item.Item> tag, Ingredient byproduct,
             int seconds) {}
 
@@ -1529,6 +1555,22 @@ public final class Electric {
 
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
+            String fingerprint = state.getStringOr("recipe_fingerprint", "");
+            if (!fingerprint.isEmpty()) {
+                int fingerprintIndex = recipeIndexByFingerprint(recipes, fingerprint);
+                if (fingerprintIndex < 0) {
+                    // A changed or removed recipe cannot honestly complete after its
+                    // inputs were consumed; never substitute whichever recipe now
+                    // occupies the old list index.
+                    state.putInt("active", -1);
+                    state.putInt("progress", 0);
+                    return false;
+                }
+                if (fingerprintIndex != active) {
+                    active = fingerprintIndex;
+                    state.putInt("active", active);
+                }
+            }
             if (active >= recipes.size()) {
                 state.putInt("active", -1);
                 return false;
@@ -1618,6 +1660,7 @@ public final class Electric {
             }
             consumeInputs(state, recipe.in());
             state.putInt("active", bestIdx);
+            state.putString("recipe_fingerprint", recipeFingerprint(recipe));
             state.putInt("progress", 0);
             if (id.endsWith("MINERALIZED_APIARY")) {
                 state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
