@@ -102,7 +102,7 @@ public final class StillPolishGameTest {
             return;
         }
         var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
-                helper.getLevel(), player, net.minecraft.world.item.ItemStack.EMPTY);
+                helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
         snowball.setDeltaMovement(0.0, 0.0, 1.0);
         helper.getLevel().addFreshEntity(snowball);
         var source = player.damageSources().thrown(snowball, null);
@@ -117,7 +117,7 @@ public final class StillPolishGameTest {
         }
         // cooldown: a second projectile inside thirty seconds is not reflected
         var second = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
-                helper.getLevel(), player, net.minecraft.world.item.ItemStack.EMPTY);
+                helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
         second.setDeltaMovement(0.0, 0.0, 1.0);
         helper.getLevel().addFreshEntity(second);
         boolean again = StillPresence.tryMirrorReflect(player, player.damageSources().thrown(second, null));
