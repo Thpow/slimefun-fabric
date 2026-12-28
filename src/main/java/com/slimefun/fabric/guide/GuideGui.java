@@ -171,27 +171,33 @@ public final class GuideGui {
             actions.put(slot, () -> visit(player, cheat, new Chapter(chapter.id())));
         }
 
-        // 15 chapters spill one slot into row three; the age rail shifts right
-        // by the overflow so chapter and age badges never collide.
-        int step = 28 + Math.max(0, index - 14);
+        // rows 3-4 inner slots form one rail shared by chapter overflow, the age
+        // badges and the pinned designs: each section starts where the previous
+        // ended, so a longer journey can never collide with the pins row.
+        int[] rail = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
+        int railIndex = Math.max(0, index - 14);
         for (var age : GuideIndex.AGES) {
+            if (railIndex >= rail.length) break;
+            int step = rail[railIndex++];
             var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
                     .filter(java.util.Objects::nonNull).distinct().toList();
             long done = topics.stream().filter(topic -> learned.contains(topic.key())).count();
             var badge = card(age.icon(), age.name(), done + " / " + topics.size() + " studies", age.hint());
             if (done == topics.size()) badge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
             c.setItem(step, badge);
-            actions.put(step++, () -> visit(player, cheat, new Journey(age)));
+            actions.put(step, () -> visit(player, cheat, new Journey(age)));
         }
 
-        int next = 37;
+        // pins fill the rail slots left after the ages — never overwriting a badge
+        int pinStart = Math.max(37, railIndex < rail.length ? rail[railIndex] : 44);
+        int next = pinStart;
         for (String id : storage.guidePins(player.getUUID())) {
-            if (!visible(player, cheat, id)) continue;
+            if (!visible(player, cheat, id) || next > 43) continue;
             c.setItem(next, preview(id, learned, cheat));
             actions.put(next++, () -> visit(player, cheat, new Recipe(id, 0)));
         }
-        if (next == 37) {
-            c.setItem(37, card(Items.NAME_TAG, "Pinned designs", "Keep seven designs here",
+        if (next == pinStart) {
+            c.setItem(pinStart, card(Items.NAME_TAG, "Pinned designs", "Keep designs here",
                     "Select the name tag on a recipe to pin it."));
         }
         c.setItem(48, card(Items.BOOK, "Field journal", learned.size() + " / " + Researches.all().size()
