@@ -8146,6 +8146,29 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void galactifunAssemblyTableOpensSixBySixMenu(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "GF_ASSEMBLY_TABLE");
+        var pos = Electric.blockPos(key);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.0);
+
+        var result = UseBlockCallback.EVENT.invoker().interact(player, level, InteractionHand.MAIN_HAND,
+                new BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos),
+                        net.minecraft.core.Direction.UP, pos, false));
+
+        helper.assertTrue(result == net.minecraft.world.InteractionResult.FAIL,
+                "the assembly table interaction must be claimed");
+        helper.assertTrue(player.containerMenu instanceof GalactifunAssembly,
+                "the assembly table must open its upstream 6x6 assembly menu");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void galactifunAssemblyThumbnailsAreNotAutocrafted(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
