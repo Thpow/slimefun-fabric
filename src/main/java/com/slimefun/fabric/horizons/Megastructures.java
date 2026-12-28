@@ -1053,6 +1053,9 @@ public final class Megastructures implements ModInitializer {
             if (s.voidAnchor()) {
                 frontier += ", void mass " + state.getIntOr("hz_void_mass", 0);
             }
+            if (WORLD_ENGINE.equals(s.key())) {
+                retryBlockedGenesisCompletion(level, pos, state, st, scan);
+            }
             int remaining = state.getIntOr("hz_ceremony_remaining", 0);
             boolean ceremonyActive = WORLD_ENGINE.equals(s.key()) && remaining > 0;
             Component panel = statusPanel(s, parallels, scan.casings, frontier, attuned);
@@ -1328,6 +1331,25 @@ public final class Megastructures implements ModInitializer {
         return remaining.isEmpty();
     }
 
+    /** Controller validation is the retry point for a backpressured final
+     *  Genesis tick. This deliberately runs before the attunement gate: the
+     *  ceremony is already active state, and a full bus must not become a
+     *  permanent power sink if later attunement data is missing. */
+    private static void retryBlockedGenesisCompletion(ServerLevel level, BlockPos pos,
+            CompoundTag state, SlimefunStorage st, Scan scan) {
+        if (!state.getBooleanOr("hz_ceremony_output_blocked", false)) {
+            return;
+        }
+        if (scan.outputBuses.isEmpty()) {
+            // Replacing the bus with an ordinary casing restores hatch-free
+            // behavior, so the final ceremony tick may complete as a drop.
+            state.remove("hz_ceremony_output_blocked");
+            st.touchMachines();
+            return;
+        }
+        completeGenesisCeremony(level, pos, state, st);
+    }
+
     /** The World Engine does not craft instantly: its buffered offering starts
      *  the Genesis ceremony. While formed, the network must supply the 8 G J/t
      *  ceremony draw or the countdown pauses (see Electric.tickNet). */
@@ -1336,19 +1358,6 @@ public final class Megastructures implements ModInitializer {
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         state.put("hz_buffer", buffer);
         drainInputBuses(level, s, st, scan.inputBuses, buffer);
-        if (state.getBooleanOr("hz_ceremony_output_blocked", false)) {
-            if (scan.outputBuses.isEmpty()) {
-                // Replacing the bus with an ordinary casing restores hatch-free
-                // behavior, so the final ceremony tick may complete as a drop.
-                state.remove("hz_ceremony_output_blocked");
-                st.touchMachines();
-            } else {
-                // Controller validation is the retry point for a backpressured
-                // final tick; no network power is drawn while this flag is set.
-                completeGenesisCeremony(level, pos, state, st);
-                return;
-            }
-        }
         if (state.getIntOr("hz_ceremony_remaining", 0) > 0) {
             return;
         }
