@@ -60,6 +60,8 @@ public final class DataLint {
         }
         lintCrystamae();
         lintGeoResources();
+        lintHorizonsFx();
+        lintHorizonsRigs();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
         }
@@ -850,6 +852,103 @@ public final class DataLint {
 
     /** geo_resources.json: every entry needs a resolvable item, sane numbers,
      * well-formed biome/dimension keys, and at least one supply entry. */
+    /** Horizons fx.json (art direction 4.5): particles/sounds must resolve,
+     *  colours must resolve in the palette, budgets must hold. */
+    private static void lintHorizonsFx() {
+        try {
+            var root = com.slimefun.fabric.horizons.FxTimeline.data();
+            var timelines = root.getAsJsonObject("timelines");
+            if (timelines == null || timelines.size() == 0) {
+                error("fx", "horizons", "fx.json has no timelines");
+                return;
+            }
+            for (var e : timelines.entrySet()) {
+                for (String issue : com.slimefun.fabric.horizons.FxTimeline.validate(
+                        e.getKey(), e.getValue().getAsJsonObject())) {
+                    error("fx/" + e.getKey(), "horizons", issue);
+                }
+            }
+        } catch (RuntimeException ex) {
+            error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
+        }
+    }
+
+    /** Horizons rigs.json (art direction 4.2 / 6): assigned item ids must exist,
+     *  part items must be vanilla items or pack item_model ids, part counts
+     *  and bound variables stay inside the rig budget. */
+    private static void lintHorizonsRigs() {
+        java.util.Set<String> boundVariables = java.util.Set.of("energyFraction", "progress", "fill");
+        try {
+            var root = com.slimefun.fabric.horizons.Rigs.data();
+            java.util.Set<String> assigned = new java.util.HashSet<>();
+            for (var e : root.entrySet()) {
+                String rigName = e.getKey();
+                var rig = e.getValue().getAsJsonObject();
+                if (!rig.has("items") || rig.getAsJsonArray("items").isEmpty()) {
+                    error("rigs/" + rigName, "horizons", "rig has no items");
+                } else {
+                    for (var item : rig.getAsJsonArray("items")) {
+                        String id = item.getAsString();
+                        if (!SlimefunData.items.has(id)) {
+                            error("rigs/" + rigName, "horizons", "unknown item id '" + id + "'");
+                        }
+                        if (!assigned.add(id)) {
+                            error("rigs/" + rigName, "horizons", "item '" + id + "' has more than one rig");
+                        }
+                    }
+                }
+                var parts = rig.getAsJsonArray("parts");
+                if (parts == null || parts.isEmpty()) {
+                    error("rigs/" + rigName, "horizons", "rig has no parts");
+                    continue;
+                }
+                if (parts.size() > 9) {
+                    error("rigs/" + rigName, "horizons",
+                            parts.size() + " parts, budget 9 (1 shell + up to 8 parts)");
+                }
+                for (var partEl : parts) {
+                    var part = partEl.getAsJsonObject();
+                    if (!part.has("item")) {
+                        error("rigs/" + rigName, "horizons", "part without item");
+                        continue;
+                    }
+                    String item = part.get("item").getAsString();
+                    if (item.startsWith("slimefun:")) {
+                        // pack item_model ids are generated with the pack; they
+                        // must carry the rig namespace prefix so they can be audited
+                        if (!item.startsWith("slimefun:rig/")) {
+                            error("rigs/" + rigName, "horizons",
+                                    "pack item_model '" + item + "' must live under slimefun:rig/");
+                        }
+                    } else {
+                        Item base = item.contains(":")
+                                ? BuiltInRegistries.ITEM.getValue(Identifier.parse(item))
+                                : vanillaItem(item);
+                        if (base == null) {
+                            error("rigs/" + rigName, "horizons", "part item '" + item + "' does not exist");
+                        }
+                    }
+                    if (part.has("scale") && part.get("scale").getAsDouble() <= 0) {
+                        error("rigs/" + rigName, "horizons", "part scale must be positive");
+                    }
+                    if (part.has("scaleFrom")
+                            && !boundVariables.contains(part.get("scaleFrom").getAsString())) {
+                        error("rigs/" + rigName, "horizons",
+                                "unknown bound variable '" + part.get("scaleFrom").getAsString() + "'");
+                    }
+                    if (part.has("brightness")) {
+                        int b = part.get("brightness").getAsInt();
+                        if (b < 0 || b > 15) {
+                            error("rigs/" + rigName, "horizons", "brightness must be 0-15");
+                        }
+                    }
+                }
+            }
+        } catch (RuntimeException ex) {
+            error("rigs", "horizons", "rigs.json failed to load: " + ex.getMessage());
+        }
+    }
+
     private static void lintGeoResources() {
         JsonObject root;
         try (var in = DataLint.class.getResourceAsStream("/slimefun/geo_resources.json")) {
