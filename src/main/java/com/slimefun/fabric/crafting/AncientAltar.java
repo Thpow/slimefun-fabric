@@ -298,7 +298,16 @@ public final class AncientAltar {
         if (inputs.size() != 8 || inputs.stream().anyMatch(ItemStack::isEmpty)) return null;
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
             Ingredient cat = recipe.grid()[4];
-            if (cat == null || !cat.matches(catalyst)) {
+            if (cat == null) {
+                continue;
+            }
+            // The ascension catalyst is exact even for seals: the ingredient ladder
+            // exists for gated crafts, and spending a higher seal on a lower rite
+            // would silently destroy progression.
+            boolean catalystMatches = Ingredient.isSeal(cat.sfId())
+                    ? cat.sfId().equals(SlimefunItems.idOf(catalyst))
+                    : cat.matches(catalyst);
+            if (!catalystMatches) {
                 continue;
             }
             int[] ring = {0, 1, 2, 5, 8, 7, 6, 3}; // AltarRecipe's pedestal order

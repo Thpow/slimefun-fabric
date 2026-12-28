@@ -23944,5 +23944,157 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
-}
+    /** Seal ladder: a gateway craft naming HZ_SEAL_FORGE accepts the higher-tier
+     *  HZ_SEAL_CURRENT, and the higher seal is still not consumed. */
+    @GameTest(maxTicks = 40)
+    public void horizonsSealLadderCraftsWithHigherSeal(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
 
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        dispenser.setItem(0, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(1, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(2, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(3, SlimefunItems.stack("HZ_SEAL_CURRENT"));
+        dispenser.setItem(4, SlimefunItems.stack("ELECTRO_MAGNET"));
+        dispenser.setItem(6, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(7, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(8, SlimefunItems.stack("COPPER_WIRE"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "a higher-tier seal must satisfy the gateway recipe");
+        helper.assertTrue("HZ_SEAL_CURRENT".equals(SlimefunItems.idOf(dispenser.getItem(3))),
+                "the higher seal must not be consumed");
+        helper.succeed();
+    }
+
+    /** Auto Enhanced Crafting Table: the seal catalyzes automated gateway crafts
+     *  without being consumed, and the machine refuses to craft without it. */
+    @GameTest(maxTicks = 40)
+    public void horizonsAutoCrafterTreatsSealAsCatalyst(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "AUTO_ENHANCED_CRAFTING_TABLE");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("AUTO_ENHANCED_CRAFTING_TABLE");
+        helper.assertTrue(cfg != null, "AUTO_ENHANCED_CRAFTING_TABLE should resolve in machineConfig");
+        var state = storage.machineState(key);
+        state.putBoolean("enabled", true);
+
+        java.util.function.Supplier<net.minecraft.nbt.ListTag> loadGrid = () -> {
+            var inv = new net.minecraft.nbt.ListTag();
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 0, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 1, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 2, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 4, SlimefunItems.stack("ELECTRO_MAGNET").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 6, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 7, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, 8, SlimefunItems.stack("COPPER_WIRE").copyWithCount(2));
+            return inv;
+        };
+
+        // no seal in slot 3: the machine must not craft
+        state.put("in", loadGrid.get());
+        com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, "AUTO_ENHANCED_CRAFTING_TABLE", cfg, state);
+        helper.assertTrue(fluffySlot(state, "out", 0).isEmpty(),
+                "the auto crafter must refuse the gateway recipe without a seal");
+
+        // higher-tier seal in slot 3: crafts once, keeps the seal and the template items
+        var inv2 = loadGrid.get();
+        com.slimefun.fabric.electric.Electric.writeSlot(inv2, 3, SlimefunItems.stack("HZ_SEAL_CURRENT"));
+        state.put("in", inv2);
+        boolean worked = com.slimefun.fabric.electric.MachineSpecials.tick(
+                storage, level, key, "AUTO_ENHANCED_CRAFTING_TABLE", cfg, state);
+        helper.assertTrue(worked, "the auto crafter should craft with a high-enough seal present");
+        helper.assertTrue("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0))),
+                "the motor should be crafted");
+        helper.assertTrue("HZ_SEAL_CURRENT".equals(SlimefunItems.idOf(fluffySlot(state, "in", 3)))
+                && fluffySlot(state, "in", 3).getCount() == 1,
+                "the seal must not be consumed by the auto crafter");
+        helper.assertTrue(fluffySlot(state, "in", 4).getCount() == 1,
+                "ordinary ingredients are still consumed one per craft");
+        helper.succeed();
+    }
+
+    /** Smart Factory: seal-gated targets need a high-enough seal present as a
+     *  non-consumed catalyst on top of the raw materials. */
+    @GameTest(maxTicks = 60)
+    public void horizonsSmartFactoryRequiresSealCatalyst(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 2, 2, "SMART_FACTORY");
+        var cfg = com.slimefun.fabric.electric.Electric.machine("SMART_FACTORY");
+        helper.assertTrue(cfg != null, "SMART_FACTORY should resolve in machineConfig");
+        var state = storage.machineState(key);
+        state.putString("recipe", "ELECTRIC_MOTOR");
+
+        // supply generous amounts of every decomposed raw material
+        var materials = com.slimefun.fabric.electric.MachineSpecials.smartRecipes()
+                .get("ELECTRIC_MOTOR").get(0);
+        helper.assertTrue(!materials.isEmpty(), "ELECTRIC_MOTOR should have a factory decomposition");
+        var inv = new net.minecraft.nbt.ListTag();
+        int slot = 3;
+        for (var e : materials.entrySet()) {
+            ItemStack supply;
+            if (e.getKey().startsWith("sf:")) {
+                supply = SlimefunItems.stack(e.getKey().substring(3)).copyWithCount(e.getValue() + 1);
+            } else {
+                Item vanillaItem = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        net.minecraft.resources.Identifier.withDefaultNamespace(
+                                e.getKey().substring(3).toLowerCase(java.util.Locale.ROOT)));
+                supply = new ItemStack(vanillaItem, e.getValue() + 1);
+            }
+            com.slimefun.fabric.electric.Electric.writeSlot(inv, slot++, supply);
+        }
+
+        java.util.function.IntConsumer runTicks = ticks -> {
+            for (int t = 0; t < ticks; t++) {
+                com.slimefun.fabric.electric.MachineSpecials.tick(storage, level, key, "SMART_FACTORY", cfg, state);
+            }
+        };
+        java.util.function.Supplier<Integer> motors = () -> {
+            int count = 0;
+            for (var out0 : state.getListOrEmpty("out")) {
+                ItemStack outStack = com.slimefun.fabric.electric.Electric.decodeStack(
+                        (net.minecraft.nbt.CompoundTag) out0);
+                if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(outStack))) {
+                    count += outStack.getCount();
+                }
+            }
+            return count;
+        };
+
+        // without any seal the factory must not produce, however long it runs
+        state.put("in", inv.copy());
+        runTicks.accept(14);
+        helper.assertTrue(motors.get() == 0, "the factory must not craft a seal-gated target without a seal");
+        helper.assertTrue(state.getIntOr("progress", 0) == 0, "progress must not even start without the seal");
+
+        // a high-tier seal in a free input slot catalyzes the craft and is kept
+        int sealSlot = slot;
+        com.slimefun.fabric.electric.Electric.writeSlot(inv, sealSlot, SlimefunItems.stack("HZ_SEAL_VOID"));
+        state.put("in", inv.copy());
+        runTicks.accept(14);
+        helper.assertTrue(motors.get() == 1, "exactly one motor should be produced, got " + motors.get());
+        ItemStack sealAfter = com.slimefun.fabric.electric.Electric.decodeStack(
+                state.getListOrEmpty("in").getCompoundOrEmpty(sealSlot));
+        helper.assertTrue("HZ_SEAL_VOID".equals(SlimefunItems.idOf(sealAfter))
+                && sealAfter.getCount() == 1, "the catalyst seal must not be consumed");
+        helper.succeed();
+    }
+
+}
