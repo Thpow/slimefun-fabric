@@ -126,6 +126,20 @@ def item_dispatches(pack, carrier_map, model_data):
                        "slimefun:item/mat/%s" % mat_id.lower())
         print("material dispatches:", len(materials))
 
+    # animated seal icons (HZ_SEAL_* in addons/horizons.json): same re-pointing
+    seals_path = ROOT / "src/main/resources/slimefun/addons/horizons.json"
+    if seals_path.exists():
+        seal_items = json.loads(seals_path.read_text()).get("items", {})
+        nseals = 0
+        for seal_id in sorted(k for k in seal_items if k.startswith("HZ_SEAL_")):
+            if seal_id not in model_data:
+                print("WARNING: seal", seal_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(seal_items[seal_id].get("base", "NETHER_STAR").lower()),
+                       model_data[seal_id], "slimefun:item/seal/%s" % seal_id.lower())
+            nseals += 1
+        print("seal dispatches:", nseals)
+
     print("note_block dispatch:", len(entries(note_block)), "entries,",
           sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),
           "upstream-art")
