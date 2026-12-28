@@ -15016,6 +15016,10 @@ public final class SlimefunGameTest {
         p.closeContainer();
         FluffyMachinesElevator.step(p);
         helper.assertTrue(p.containerMenu.getSlot(1).getItem().getHoverName().getString().contains("Lobby"), "named lower floor");
+        var openMenu = p.containerMenu;
+        FluffyMachinesElevator.step(p);
+        helper.assertTrue(p.containerMenu == openMenu,
+                "standing still on the plate must not rebuild the elevator menu every tick");
         p.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
         helper.assertTrue(p.blockPosition().equals(pos.above(3)), "top floor travel");
         for (var plate : java.util.List.of(pos, pos.above(3))) storage.removeBlock(dim, plate.getX(), plate.getY(), plate.getZ());

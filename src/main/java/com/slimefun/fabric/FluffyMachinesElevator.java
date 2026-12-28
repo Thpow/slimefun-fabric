@@ -18,6 +18,7 @@ import net.minecraft.world.item.Items;
 final class FluffyMachinesElevator {
     static final String ID = "ALTERNATE_ELEVATOR_PLATE";
     private static final Map<ServerPlayer, BlockPos> ON_PLATE = new WeakHashMap<>();
+    private static final Map<ServerPlayer, BlockPos> LAST_CHECKED_POS = new WeakHashMap<>();
 
     private static boolean owner(ServerPlayer p, BlockPos pos) {
         return ID.equals(SlimefunBlocks.idAt(p.level(), pos)) && p.getUUID().toString().equals(
@@ -52,9 +53,18 @@ final class FluffyMachinesElevator {
     static void step(ServerPlayer p) {
         var level = p.level();
         BlockPos pos = p.blockPosition();
-        if (p.isSpectator() || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE)
-                || !ID.equals(SlimefunBlocks.idAt(level, pos)) || !Addons.isEnabled("fluffymachines")
-                || SlimefunItems.disabledFor(level.getServer(), ID)) {
+        // Elevator plates are edge-triggered. Without this position cache the
+        // per-player tick performed a chunk lookup for every stationary player;
+        // large test batches (and busy servers) spent the whole server thread
+        // rechecking players who had not moved.
+        if (pos.equals(LAST_CHECKED_POS.get(p))) {
+            return;
+        }
+        LAST_CHECKED_POS.put(p, pos);
+        if (p.isSpectator() || !ID.equals(SlimefunBlocks.idAt(level, pos))
+                || !Addons.isEnabled("fluffymachines")
+                || SlimefunItems.disabledFor(level.getServer(), ID)
+                || !level.getBlockState(pos).is(net.minecraft.world.level.block.Blocks.POLISHED_BLACKSTONE_PRESSURE_PLATE)) {
             ON_PLATE.remove(p);
             return;
         }
