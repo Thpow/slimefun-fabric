@@ -238,6 +238,48 @@
    "tier": 11,
    "discipline": "dawn",
    "base": "prismarine_crystals"
+  },
+  "HZ_GENESIS_SEED": {
+   "form": "core",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "heart_of_the_sea"
+  },
+  "HZ_COSMIC_WEAVE": {
+   "form": "wire",
+   "material": "#8C5AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "phantom_membrane"
+  },
+  "HZ_STARSTEEL_INGOT": {
+   "form": "ingot",
+   "material": "#5AC8E6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_EON_CRYSTAL": {
+   "form": "crystal",
+   "material": "#5AE6D9",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "amethyst_shard"
+  },
+  "HZ_ETERNIUM_INGOT": {
+   "form": "ingot",
+   "material": "#E6A45A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_scrap"
+  },
+  "HZ_REALITY_SHARD": {
+   "form": "shard",
+   "material": "#E6C85A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "prismarine_shard"
   }
  }
 }

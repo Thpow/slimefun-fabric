@@ -164,16 +164,12 @@ public final class Electric {
 
     private static final List<String> COMPONENTS = List.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
             "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3",
-            "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6");
+            "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6",
+            "HZ_REGULATOR_T7", "HZ_REGULATOR_T8", "HZ_REGULATOR_T9");
 
     private static boolean isRegulator(String id) {
         return "ENERGY_REGULATOR".equals(id)
-                || "HZ_REGULATOR_T1".equals(id)
-                || "HZ_REGULATOR_T2".equals(id)
-                || "HZ_REGULATOR_T3".equals(id)
-                || "HZ_REGULATOR_T4".equals(id)
-                || "HZ_REGULATOR_T5".equals(id)
-                || "HZ_REGULATOR_T6".equals(id);
+                || id.matches("HZ_REGULATOR_T[1-9]");
     }
 
     private static int regulatorTier(String id) {
@@ -184,6 +180,9 @@ public final class Electric {
             case "HZ_REGULATOR_T4" -> 4;
             case "HZ_REGULATOR_T5" -> 5;
             case "HZ_REGULATOR_T6" -> 6;
+            case "HZ_REGULATOR_T7" -> 7;
+            case "HZ_REGULATOR_T8" -> 8;
+            case "HZ_REGULATOR_T9" -> 9;
             default -> 0;
         };
     }
@@ -1152,7 +1151,9 @@ public final class Electric {
             state.putInt("zpm_decay", decay + 1);
             return g.production();
         }
-        if ("HZPenroseEngine".equals(g.kind()) && !state.getBooleanOr("hz_formed", false)) {
+        if (("HZPenroseEngine".equals(g.kind()) || "HZWorldEngine".equals(g.kind())
+                || "HZCelestialLoom".equals(g.kind()) || "HZOmegaSpire".equals(g.kind()))
+                && !state.getBooleanOr("hz_formed", false)) {
             return 0; // the controller only generates while the megastructure shell is formed
         }
         if ("InfinityReactor".equals(g.kind())) {

@@ -208,7 +208,8 @@ public final class PacingReport {
         }
         requireCoverage(errors, milestones, "INFINITE_INGOT");
         for (String id : SlimefunData.items.keySet()) {
-            if ((id.startsWith("HZ_SEAL_") || id.matches("HZ_CASING_T\\d+"))
+            if (((id.startsWith("HZ_SEAL_") && Ingredient.sealTier(id) >= 0)
+                    || id.matches("HZ_CASING_T\\d+"))
                     && !milestones.contains(id)) {
                 errors.add("milestones omits progression item '" + id + "'");
             }
