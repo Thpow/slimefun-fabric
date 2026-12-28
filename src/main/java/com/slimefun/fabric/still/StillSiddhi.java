@@ -32,6 +32,7 @@ public final class StillSiddhi {
     private static final Identifier SNEAK_MOD =
             Identifier.fromNamespaceAndPath("slimefun", "still_sneak_speed");
     private static final Map<UUID, Integer> lastFood = new HashMap<>();
+    private static final Map<UUID, Long> lastSwing = new HashMap<>();
     private static int tick = 0;
 
     private static boolean eventsRegistered = false;
@@ -67,18 +68,45 @@ public final class StillSiddhi {
             }
         });
         // rank 11: immune to void and suffocation damage
+        net.fabricmc.fabric.api.event.player.AttackBlockCallback.EVENT.register(
+                (player, world, hand, pos, direction) -> {
+                    if (player instanceof ServerPlayer sp) {
+                        lastSwing.put(sp.getUUID(), System.currentTimeMillis());
+                    }
+                    return net.minecraft.world.InteractionResult.PASS;
+                });
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register(
+                (player, world, hand, entity, hit) -> {
+                    if (player instanceof ServerPlayer sp) {
+                        lastSwing.put(sp.getUUID(), System.currentTimeMillis());
+                    }
+                    return net.minecraft.world.InteractionResult.PASS;
+                });
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
                 (entity, source, amount) -> {
                     if (!(entity instanceof ServerPlayer sp)) {
                         return true;
                     }
+                    // rank 8 Mirror: a calm keeper turns the first hostile
+                    // projectile of every half minute back at its shooter
+                    if (StillPresence.tryMirrorReflect(sp, source)) {
+                        return false;
+                    }
                     SlimefunStorage storage = SlimefunStorage.get(sp.level().getServer());
                     if (StillPath.rank(storage, sp.getUUID()) < 11) {
                         return true;
                     }
-                    return !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
-                            && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
-                            && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING);
+                    boolean voidHit = source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD);
+                    if (!voidHit && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
+                            && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING)) {
+                        return true;
+                    }
+                    if (voidHit) {
+                        // immunity without a way back would trap the player falling
+                        // forever — the void returns them to their consecrated seat
+                        rescueFromVoid(sp, storage);
+                    }
+                    return false;
                 });
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, base, taken, blocked) -> {
@@ -357,6 +385,11 @@ public final class StillSiddhi {
         } else if (!inCombat) {
             c = Math.min(100, c + 4);
         }
+        // powered tools cost calm while they are actively swung (design 9.1) —
+        // the gadget table in electric.json is the powered-tool registry
+        if (now - lastSwing.getOrDefault(id, 0L) < 1500 && isPoweredTool(player.getMainHandItem())) {
+            c = Math.max(0, c - 2);
+        }
         calm.put(id, c);
 
         boolean calmAura = c > 50;
@@ -400,11 +433,6 @@ public final class StillSiddhi {
             }
         }
         // rank 10: creative-style flight inside any consecrated sanctuary radius
-        // rank 11: no oxygen need on Galactifun worlds while calm
-        if (rank >= 11 && calm(player.getUUID()) > 50
-                && player.level().dimension().identifier().toString().contains("galactifun")) {
-            player.setAirSupply(player.getMaxAirSupply());
-        }
         boolean inSanctuary = rank >= 10 && insideSanctuary(player, storage);
         var abilities = player.getAbilities();
         if (inSanctuary && !abilities.mayfly) {
@@ -490,6 +518,50 @@ public final class StillSiddhi {
         }
     }
 
+    /** rank 11 void immunity rescue: a player falling out of the world is put
+     *  back on their consecrated seat (or their respawn point without one). */
+    private static void rescueFromVoid(ServerPlayer player, SlimefunStorage storage) {
+        String seatKey = storage.still(player.getUUID()).getStringOr("seat", "");
+        net.minecraft.core.BlockPos target = null;
+        if (!seatKey.isEmpty()) {
+            target = StillSanctuary.parseKey(seatKey,
+                    player.level().dimension().identifier().toString());
+        }
+        if (target == null && player.getRespawnConfig() != null) {
+            var respawn = player.getRespawnConfig().respawnData();
+            if (respawn.dimension().equals(player.level().dimension())) {
+                target = respawn.pos();
+            }
+        }
+        if (target == null && player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            target = sl.getRespawnData().pos();
+        }
+        if (target != null) {
+            player.teleportTo(target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5);
+            player.resetFallDistance();
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§7The void declines. You are set back on your feet."), true);
+        }
+    }
+
+    /** true for the powered gadgets of electric.json — jetpacks, powered tools
+     *  and armor pieces with a joule capacity */
+    static boolean isPoweredTool(net.minecraft.world.item.ItemStack stack) {
+        String id = com.slimefun.fabric.SlimefunItems.idOf(stack);
+        if (id == null || com.slimefun.fabric.SlimefunData.electric == null
+                || !com.slimefun.fabric.SlimefunData.electric.has("gadgets")) {
+            return false;
+        }
+        return com.slimefun.fabric.SlimefunData.electric.getAsJsonObject("gadgets").has(id);
+    }
+
+    /** rank 11: no oxygen need on Galactifun worlds while calm — consulted by
+     *  GalactifunSpace's suit-oxygen step */
+    public static boolean oxygenFree(ServerPlayer player) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        return StillPath.rank(storage, player.getUUID()) >= 11 && calm(player.getUUID()) > 50;
+    }
+
     public static void tickPassives(MinecraftServer server) {
         if (++tick % 20 != 0) {
             return;
@@ -498,6 +570,8 @@ public final class StillSiddhi {
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             int rank = StillPath.rank(storage, player.getUUID());
             tickCalmAndAuras(player, storage, rank);
+            StillPresence.tick(player, storage, rank);
+            com.slimefun.fabric.still.StillRituals.tickCeremony(player);
             if (rank >= 1) {
                 hungerPassive(player);
             }

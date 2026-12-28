@@ -47,6 +47,7 @@ public final class SoulboundKeep {
             "ESSENCE_OF_AFTERLIFE");
 
     private static final Map<UUID, List<ItemStack>> PENDING = new HashMap<>();
+    private static final Map<UUID, Map<Integer, ItemStack>> PENDING_SLOTS = new HashMap<>();
 
     public static boolean isSoulbound(ItemStack stack) {
         if (TinkerTools.cannotDrop(stack)) {
@@ -64,23 +65,45 @@ public final class SoulboundKeep {
         PENDING.computeIfAbsent(player, k -> new ArrayList<>()).addAll(stacks);
     }
 
+    /** Slot-indexed variant: full-inventory keeps (rank 12) must restore armor
+     *  and the offhand to their own slots — a flat add() overflows a full
+     *  inventory and scatters the overflow on the ground. */
+    public static void stashSlotted(UUID player, Map<Integer, ItemStack> slots) {
+        PENDING_SLOTS.computeIfAbsent(player, k -> new HashMap<>()).putAll(slots);
+    }
+
     public static void register() {
         ServerPlayerEvents.COPY_FROM.register((oldPlayer, newPlayer, alive) -> {
             if (alive) {
                 return;
             }
             List<ItemStack> kept = PENDING.remove(oldPlayer.getUUID());
-            if (kept == null
+            Map<Integer, ItemStack> slotted = PENDING_SLOTS.remove(oldPlayer.getUUID());
+            if ((kept == null && slotted == null)
                     || !(newPlayer.level() instanceof net.minecraft.server.level.ServerLevel sl)
                     || sl.getGameRules().get(GameRules.KEEP_INVENTORY)) {
                 return;
             }
-            for (ItemStack stack : kept) {
-                if (!newPlayer.getInventory().add(stack)) {
-                    ServerPlayer sp = newPlayer;
-                    sp.level()
-                            .addFreshEntity(new ItemEntity(
-                                    sp.level(), sp.getX(), sp.getY() + 0.5, sp.getZ(), stack));
+            if (slotted != null) {
+                for (var entry : slotted.entrySet()) {
+                    if (entry.getKey() >= 0
+                            && entry.getKey() < newPlayer.getInventory().getContainerSize()) {
+                        newPlayer.getInventory().setItem(entry.getKey(), entry.getValue());
+                    } else if (!newPlayer.getInventory().add(entry.getValue())) {
+                        newPlayer.level().addFreshEntity(new ItemEntity(
+                                newPlayer.level(), newPlayer.getX(), newPlayer.getY() + 0.5,
+                                newPlayer.getZ(), entry.getValue()));
+                    }
+                }
+            }
+            if (kept != null) {
+                for (ItemStack stack : kept) {
+                    if (!newPlayer.getInventory().add(stack)) {
+                        ServerPlayer sp = newPlayer;
+                        sp.level()
+                                .addFreshEntity(new ItemEntity(
+                                        sp.level(), sp.getX(), sp.getY() + 0.5, sp.getZ(), stack));
+                    }
                 }
             }
         });
