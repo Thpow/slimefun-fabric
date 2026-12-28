@@ -623,7 +623,11 @@ public final class Electric {
                 continue;
             }
             ServerLevel level = levelFor(server, entry.getKey());
-            if (level != null) {
+            // skip unloaded positions: reading their blockstate would load the
+            // chunk synchronously inside the tick loop. The block keeps its
+            // stale visual until the chunk is loaded and the next rebuild —
+            // same trade-off phantom reconciliation already makes.
+            if (level != null && level.isLoaded(blockPos(entry.getKey()))) {
                 com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(entry.getKey()), false);
             }
         }
