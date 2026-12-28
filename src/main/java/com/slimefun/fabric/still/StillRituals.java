@@ -111,7 +111,11 @@ public final class StillRituals {
                 && player.level() instanceof ServerLevel level0
                 && (com.slimefun.fabric.SlimefunItems.disabledFor(level0.getServer(), id)
                         || !com.slimefun.fabric.Researches.isUnlocked(player, id))) {
-            return false;
+            // the egg stays in hand — returning true here keeps it out of the
+            // offering slot, where it would be destroyed with its captured mob
+            player.sendSystemMessage(Component.literal(
+                    "§8The bowl will not take this creature."), true);
+            return true;
         }
         String mobId = null;
         boolean jar = false;
