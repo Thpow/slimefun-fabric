@@ -1,6 +1,6 @@
 {
  "id": "alchimiavitae",
- "name": "Alchimia Vitae",
+ "name": "Vital Alchemy",
  "description": "Apeiros-46B's Alchimia Vitae: soul harvesting, magic plants and essences, EXP crystallization, illumium/darksteel ingots, the Divine Altar (transmutation + crafter), Cosmic Cauldron potions and 9 gear infusions. The Plant Infusion Chamber and EXP Crystallizer are real electric machines (recipes keyed to the machine). Divine Altar, Ornate (Cosmic) Cauldron and Altar of Infusion are working crafter stations upstream-verified against the CraftingBlock model: right-click opens the 27-slot menu (left 3x3 input grid, center-column craft button, right 3x3 output), click to craft; infusions apply to player-supplied center gear with upstream gear-type gating. Deviations: crafting is instant (upstream ritual animation/timing is cosmetic), menu contents return to the player on close instead of persisting in the block, infusion state is visible lore instead of hidden PDC per the vanilla-client rule. Source-implemented mechanics: Soul Collector soul drops and PvP protection, plus Condensed Soul dye protection. Not implemented: 3x EXP on the Soul Collector, plants/essences acquisition loop. The AV_ transmutation entries are guide-only; the Divine Altar yields the Slimefun ingot itself, as upstream does.",
  "items": {
   "AV_SOUL_COLLECTOR": {
@@ -1050,7 +1050,7 @@
   "av_general": {
    "key": "av_general",
    "name": {
-    "text": "Alchimia Vitae - General",
+    "text": "General",
     "color": 16755200
    },
    "icon": {
@@ -1060,7 +1060,7 @@
   "av_transmutation": {
    "key": "av_transmutation",
    "name": {
-    "text": "Alchimia Vitae - Transmutation",
+    "text": "Transmutation",
     "color": 11141237
    },
    "icon": {
@@ -1070,7 +1070,7 @@
   "av_infusions": {
    "key": "av_infusions",
    "name": {
-    "text": "Alchimia Vitae - Infusion",
+    "text": "Infusion",
     "color": 16733695
    },
    "icon": {

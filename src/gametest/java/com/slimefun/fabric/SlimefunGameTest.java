@@ -6902,23 +6902,23 @@ public final class SlimefunGameTest {
         var commands = helper.getLevel().getServer().getCommands();
         var nonOp = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
         var op = nonOp.withPermission(PermissionSet.ALL_PERMISSIONS);
-        commands.performPrefixedCommand(nonOp, "slimetinker GenerateItem Tool pick iron string iron");
-        commands.performPrefixedCommand(op, "slimetinker GenerateItem Tool pick bogus string iron");
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(nonOp, "toolcraft GenerateItem Tool pick iron string iron");
+        commands.performPrefixedCommand(op, "toolcraft GenerateItem Tool pick bogus string iron");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(player.getInventory().isEmpty(), "invalid or unauthorized commands granted items");
-        commands.performPrefixedCommand(op, "st GenerateItem Tool pick iron string iron");
+        commands.performPrefixedCommand(op, "toolcraft GenerateItem Tool pick iron string iron");
         ItemStack tool = player.getInventory().getItem(0);
         helper.assertTrue("TOOL_PICKAXE".equals(SlimefunItems.idOf(tool)), "tool command did not create a pick");
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
-        commands.performPrefixedCommand(nonOp, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(nonOp, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 0, "non-operator added experience");
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 25, "tool XP was not added");
         commands.performPrefixedCommand(op, "tinker GenerateItem Armour helmet iron string aluminum");
         ItemStack armour = player.getInventory().getItem(1);
         helper.assertTrue("ARMOUR_HELM".equals(SlimefunItems.idOf(armour)), "armour command did not create a helmet");
         player.setItemInHand(InteractionHand.MAIN_HAND, armour);
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(armour).exp() == 25, "armour XP was not added");
         helper.succeed();
     }
@@ -9244,8 +9244,8 @@ public final class SlimefunGameTest {
         clickClaytechLauncher(helper, player, launcher);
         var earthPicker = player.containerMenu;
         assertClaytechPlanetButton(helper, player, 12, "Earth", 25, "Current planet");
-        assertClaytechPlanetButton(helper, player, 13, "CMoon", 125, "Habitable: No", "Gravity: 1/3", "Harm level: 1");
-        assertClaytechPlanetButton(helper, player, 14, "CMars", 125, "Habitable: Yes", "Gravity: 1/1", "Harm level: 0");
+        assertClaytechPlanetButton(helper, player, 13, "Celadon", 125, "Habitable: No", "Gravity: 1/3", "Harm level: 1");
+        assertClaytechPlanetButton(helper, player, 14, "Terracotta", 125, "Habitable: Yes", "Gravity: 1/1", "Harm level: 0");
         earthPicker.clicked(12, 0, ContainerInput.PICKUP, player);
         earthPicker.clicked(13, 0, ContainerInput.PICKUP, player);
         helper.assertTrue(player.containerMenu == earthPicker && claytechFuel(rocket).equals("Current Fuel Level: 124/125"),
@@ -9280,8 +9280,8 @@ public final class SlimefunGameTest {
             ClayTechPlanets.tickPlayer(player, ClayTechPlanets.MOON, moon.getServer().getTickCount());
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.JUMP_BOOST, 400, 0));
             clickClaytechLauncher(helper, player, moonLauncher);
-            assertClaytechPlanetButton(helper, player, 12, "CMoon", 25, "Current planet");
-            assertClaytechPlanetButton(helper, player, 13, "CMars", 25);
+            assertClaytechPlanetButton(helper, player, 12, "Celadon", 25, "Current planet");
+            assertClaytechPlanetButton(helper, player, 13, "Terracotta", 25);
             assertClaytechPlanetButton(helper, player, 14, "Earth", 125);
             player.containerMenu.clicked(13, 0, ContainerInput.PICKUP, player);
             helper.runAfterDelay(235, () -> {
@@ -9304,8 +9304,8 @@ public final class SlimefunGameTest {
                 var marsLauncher = marsBase.east().above();
                 claytechPlacePlanetBlock(player, mars, marsLauncher, "CT_ROCKET_LAUNCHER", Blocks.IRON_BLOCK);
                 clickClaytechLauncher(helper, player, marsLauncher);
-                assertClaytechPlanetButton(helper, player, 12, "CMoon", 25);
-                assertClaytechPlanetButton(helper, player, 13, "CMars", 25, "Current planet");
+                assertClaytechPlanetButton(helper, player, 12, "Celadon", 25);
+                assertClaytechPlanetButton(helper, player, 13, "Terracotta", 25, "Current planet");
                 assertClaytechPlanetButton(helper, player, 14, "Earth", 125);
                 helper.succeed();
             });

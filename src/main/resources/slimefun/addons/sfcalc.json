@@ -1,5 +1,5 @@
 {
  "id": "sfcalc",
- "name": "SFCalc",
+ "name": "Forge Calculator",
  "description": "Use /sfcalc <item id> [amount] or /sfc to total raw materials. A shared ledger reuses surplus batches and applies the upstream default blacklist, including Carbon. Results use Fabric's recipe data and leave cyclic dependencies unexpanded."
 }

@@ -567,7 +567,7 @@ public final class SupremeMobTechCards implements ModInitializer {
         lines.add(typeLore(type, tier));
         lines.add(amountLore(type, tier));
         lines.add(lorePart("", net.minecraft.ChatFormatting.GRAY));
-        lines.add(lorePart("Supreme Component", net.minecraft.ChatFormatting.DARK_AQUA));
+        lines.add(lorePart("Fabrication Component", net.minecraft.ChatFormatting.DARK_AQUA));
         return lines;
     }
 

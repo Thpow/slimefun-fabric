@@ -1,6 +1,6 @@
 {
  "id": "extragear",
- "name": "ExtraGear",
+ "name": "Field Gear",
  "description": "Swords and armor sets forged from Slimefun ingots, with built-in enchantments. Crafted in the Enhanced Crafting Table (swords) and the Armor Forge (armor).",
  "items": {
   "COPPER_SWORD": {
@@ -1222,7 +1222,7 @@
   "extragear": {
    "key": "extragear",
    "name": {
-    "text": "ExtraGear",
+    "text": "Field Gear",
     "color": 16755200
    },
    "icon": {

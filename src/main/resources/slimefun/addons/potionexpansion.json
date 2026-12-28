@@ -1,6 +1,6 @@
 {
  "id": "potionexpansion",
- "name": "PotionExpansion",
+ "name": "Potioncraft",
  "description": "PotionExpansion ore paths via server-only particles (2:00 duration, 10-block radius).",
  "sight_radius": 10,
  "sight_duration_seconds": 120,
@@ -412,7 +412,7 @@
   "potionexpansion": {
    "key": "potionexpansion",
    "name": {
-    "text": "Potion Expansion",
+    "text": "Potioncraft",
     "color": 5636090
    },
    "icon": {

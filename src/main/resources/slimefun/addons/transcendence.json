@@ -1,16 +1,16 @@
 {
  "id": "transcendence",
- "name": "TranscEndence",
+ "name": "Transcendence",
  "description": "End-game particle physics: quirps, zots and daxis (port of Sfiguz7's TranscEndence). The Quirp Oscillator and Zot Overloader bank power from EnergyNet and spend it only when they produce a quirp or charge a zot. The oscillator has a dedicated polarizer slot. Overloader and polarizer settings use the upstream defaults; machine processing that requires The End uses the vanilla End dimension. Daxi effects refresh when effects change and every 15 seconds; four distinct SlimeTinker Daxi plates protect them on death. The activation animation uses non-interactive item displays instead of armor stands. Quirp Scatterer generates 678 J per Slimefun tick into a 65536 J buffer, burning a Quirp Condensate for 8s or a single Quirp for 1s (upstream QuirpScatterer).",
  "items": {
   "TE_INFO": {
    "base": "WRITTEN_BOOK",
    "name": {
-    "text": "TranscEndence Info",
+    "text": "Transcendence Primer",
     "color": 11141290
    },
    "name_en": {
-    "text": "TranscEndence Info",
+    "text": "Transcendence Primer",
     "color": 11141290
    },
    "lore_en": [
@@ -18,7 +18,7 @@
      "text": ""
     },
     {
-     "text": "TranscEndence",
+     "text": "Transcendence",
      "color": 16777045
     },
     {
@@ -1084,7 +1084,7 @@
   "te_transcendence": {
    "key": "te_transcendence",
    "name": {
-    "text": "TranscEndence",
+    "text": "Transcendence",
     "color": 11141290
    },
    "icon": {

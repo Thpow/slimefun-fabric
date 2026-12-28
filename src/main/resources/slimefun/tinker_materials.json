@@ -1896,9 +1896,9 @@
    ]
   },
   "CORE_ANNIVERSARIUM_PLATES": {
-   "name": "10 Years of (Slime)fun!",
+   "name": "Ten Years of Horizons!",
    "lore": [
-    "10 Years of (Slime)fun!",
+    "Ten Years of Horizons!",
     "",
     "Requires all four armor pieces."
    ]
@@ -2508,7 +2508,7 @@
    "name": "Cleave",
    "lore": [
     "Damage all nearby mobs when you attack.",
-    "Cleave damage does not trigger Tinker's effects."
+    "Cleave damage does not trigger assembled tool effects."
    ]
   },
   "LITE_ADVANCED_ALLOY_ROD": {

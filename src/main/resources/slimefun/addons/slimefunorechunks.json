@@ -1,6 +1,6 @@
 {
  "id": "slimefunorechunks",
- "name": "SlimefunOreChunks",
+ "name": "Ore Chunks",
  "description": "Adds ore chunks for every Slimefun metal, mined by the GEO Miner and crushed or smelted into dusts/ingots. Overworld GEO supplies use each upstream amplifier's exact [2a, 18+4a) range and are zero in other dimensions.",
  "items": {
   "IRON_ORE_CHUNK": {
