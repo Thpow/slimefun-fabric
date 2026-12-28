@@ -225,8 +225,9 @@ public final class StillSiddhi {
             return false; // on cooldown: fall through to a normal tend
         }
         bloomCooldown.put(player.getUUID(), new long[]{now});
-        int rank = StillPath.rank(SlimefunStorage.get(player.level().getServer()), player.getUUID());
-        int radius = auraRadius(12, rank);
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        int rank = StillPath.rank(storage, player.getUUID());
+        int radius = auraRadius(12, rank, storage.still(player.getUUID()).getIntOr("kalpa", 0));
         activeBlooms.put(player.getUUID(), new BloomRing(
                 level.dimension().identifier().toString(), pos.immutable(), now + 60_000L, radius));
         player.sendSystemMessage(net.minecraft.network.chat.Component
@@ -332,7 +333,8 @@ public final class StillSiddhi {
         tollCooldown.put(player.getUUID(), now);
         int cleared = 0;
         for (ServerPlayer other : player.level().players()) {
-            int tollRadius = auraRadius(16, StillPath.rank(storage, player.getUUID()));
+            int tollRadius = auraRadius(16, StillPath.rank(storage, player.getUUID()),
+                    storage.still(player.getUUID()).getIntOr("kalpa", 0));
             if (other.blockPosition().distSqr(bell) <= (double) tollRadius * tollRadius) {
                 var negatives = other.getActiveEffects().stream()
                         .filter(e -> !e.getEffect().value().isBeneficial())
@@ -403,7 +405,8 @@ public final class StillSiddhi {
         boolean calmAura = c > 50;
         // rank 5 Lantern: nearby hostile mobs lose aggro on the calm player
         if (rank >= 5 && calmAura) {
-            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(auraRadius(8, rank));
+            var box = new net.minecraft.world.phys.AABB(player.blockPosition()).inflate(
+                    auraRadius(8, rank, storage.still(player.getUUID()).getIntOr("kalpa", 0)));
             for (var mob : player.level().getEntitiesOfClass(
                     net.minecraft.world.entity.Mob.class, box)) {
                 if (mob.getTarget() == player) {
@@ -568,9 +571,15 @@ public final class StillSiddhi {
     private static final long QUIET_SUN_COOLDOWN_MILLIS = 24L * 3600 * 1000;
     private static final long QUIET_SUN_DURATION_MILLIS = 5L * 60 * 1000;
 
-    /** Radii of the path's auras double at rank 13 (design 9.1). */
+    /** Radii of the path's auras double at rank 13 (design 9.1); Kalpas add
+     *  the small diminishing radius bonus of design 9.3. */
     public static int auraRadius(int base, int rank) {
-        return rank >= 13 ? base * 2 : base;
+        return auraRadius(base, rank, 0);
+    }
+
+    public static int auraRadius(int base, int rank, int kalpaCount) {
+        int radius = rank >= 13 ? base * 2 : base;
+        return rank >= 13 ? radius + StillData.kalpaAuraBonus(kalpaCount) : radius;
     }
 
     /** True while this player's Quiet Sun is inside its five-minute active window. */
@@ -591,7 +600,8 @@ public final class StillSiddhi {
             if (!quietSunActive(source, storage)) {
                 continue;
             }
-            int radius = auraRadius(48, StillPath.rank(storage, source.getUUID()));
+            int radius = auraRadius(48, StillPath.rank(storage, source.getUUID()),
+                    storage.still(source.getUUID()).getIntOr("kalpa", 0));
             if (source.blockPosition().distSqr(player.blockPosition()) <= (double) radius * radius) {
                 return true;
             }

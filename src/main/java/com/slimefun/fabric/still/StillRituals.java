@@ -216,7 +216,7 @@ public final class StillRituals {
         int current = view.getIntOr("rank", 0);
         StillData.RankDef next = StillData.rank(current + 1);
         if (next == null) {
-            return false;
+            return tryKalpa(player, seat);
         }
         Map<String, Integer> needed = new HashMap<>();
         for (StillData.RenounceItem cost : next.renunciation()) {
@@ -327,6 +327,79 @@ public final class StillRituals {
             }
             player.sendSystemMessage(Component.literal("§6The offering rises and is gone. "
                     + "§fYou are now " + next.name() + "§6, rank " + next.rank() + "."));
+            return true;
+        }
+        return false;
+    }
+
+    /**
+     * Post-rank-13 Kalpa ritual (design 9.3): same alms-bowl renunciation
+     * grammar as ranks, but the single demanded high-tier offering is chosen
+     * deterministically by the server from data. No new power is granted —
+     * only the prestige count whose small cosmetic effects are read elsewhere.
+     */
+    private static boolean tryKalpa(ServerPlayer player, BlockPos seat) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        var view = storage.still(player.getUUID());
+        if (view.getIntOr("rank", 0) < 13) {
+            return false;
+        }
+        int currentKalpa = view.getIntOr("kalpa", 0);
+        StillData.RenounceItem demand = StillData.kalpaRenunciation(player.getUUID(), currentKalpa);
+        if (demand == null) {
+            return false;
+        }
+        Map<String, Integer> needed = Map.of(demand.sfId(), demand.count());
+        String dim = player.level().dimension().identifier().toString();
+        int radius = 48;
+        for (String key : storage.keysWithId("STILL_ALMS_BOWL")) {
+            BlockPos bowl = StillSanctuary.parseKey(key, dim);
+            if (bowl == null || bowl.distSqr(seat) > (double) radius * radius) {
+                continue;
+            }
+            CompoundTag state = storage.machineState(key);
+            if (!offerings(state).equals(needed)) {
+                continue;
+            }
+            long costInsight = StillData.kalpaCost(currentKalpa);
+            if (view.getLongOr("insight", 0) < costInsight) {
+                player.sendSystemMessage(Component.literal(
+                        "§8The offering is complete, but the Insight is not — "
+                                + costInsight + " needed."), true);
+                return false;
+            }
+            String seatKey = view.getStringOr("seat", "");
+            var seatState = seatKey.isEmpty() ? null : storage.machineStateOrNull(seatKey);
+            int seatTier = seatState != null && seatState.getBooleanOr("consecrated", false)
+                    ? seatState.getIntOr("tier", 0) : 0;
+            if (seatTier < 7) {
+                player.sendSystemMessage(Component.literal(
+                        "§8A Kalpa needs the consecrated Empty Seat."), true);
+                return false;
+            }
+            state.remove("offerings");
+            storage.touchMachines();
+            int completed = currentKalpa + 1;
+            storage.stillUpdate(player.getUUID(), still -> {
+                still.putLong("insight", still.getLongOr("insight", 0) - costInsight);
+                still.putInt("kalpa", completed);
+                still.putInt("wonderSlots", completed);
+                still.putString("name", player.getName().getString());
+                still.putLong("lastKalpaAt", System.currentTimeMillis());
+            });
+            if (player.level() instanceof ServerLevel sl) {
+                FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
+                FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_rank_up");
+            }
+            player.sendSystemMessage(Component.literal("§6The offering falls silent. "
+                    + "§fKalpa " + completed + " §6is inscribed."));
+            for (ServerPlayer other : player.level().players()) {
+                if (other != player && other.blockPosition().distSqr(seat) <= 48.0 * 48.0) {
+                    other.sendSystemMessage(Component.literal("§6" + player.getName().getString()
+                            + " has completed Kalpa " + completed + "."));
+                }
+            }
+            StillHall.updateHolograms(player.level().getServer());
             return true;
         }
         return false;

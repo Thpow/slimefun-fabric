@@ -214,6 +214,11 @@ public final class SlimefunStorage extends SavedData {
         return data.getCompoundOrEmpty("still").getCompoundOrEmpty(player.toString());
     }
 
+    /** All persisted Still Path records, keyed by player UUID string. */
+    public CompoundTag allStill() {
+        return data.getCompoundOrEmpty("still");
+    }
+
     /** Mutates the player's Still Path state in place and marks the save dirty. */
     public void stillUpdate(UUID player, java.util.function.Consumer<CompoundTag> edit) {
         CompoundTag all = data.getCompoundOrEmpty("still");
