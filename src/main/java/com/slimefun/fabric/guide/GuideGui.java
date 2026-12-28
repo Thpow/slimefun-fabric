@@ -60,6 +60,7 @@ public final class GuideGui {
     private record Main() implements GuideEntry {}
     private record Chapter(String id) implements GuideEntry {}
     private record Journey(GuideIndex.Age age) implements GuideEntry {}
+    private record JourneyIndex() implements GuideEntry {}
     private enum Listing { SHELF, SEARCH, USES, SOURCES }
     private record Results(Listing listing, String key, int page) implements GuideEntry {
         Results at(int newPage) {
@@ -136,6 +137,7 @@ public final class GuideGui {
             case Main home -> openMain(player, cheat);
             case Chapter chapter -> openChapter(player, cheat, GuideIndex.chapter(chapter.id()));
             case Journey journey -> openJourney(player, cheat, journey.age());
+            case JourneyIndex index -> openJourneyIndex(player, cheat);
             case Results results -> openResults(player, cheat, results);
             case Recipe recipe -> openRecipe(player, recipe, cheat);
         }
@@ -159,14 +161,6 @@ public final class GuideGui {
         });
     }
 
-    /** Home-screen pin capacity: the rows 3-4 rail (14 inner slots) shared by
-     *  chapter overflow and the age badges leaves the rest for pinned designs. */
-    private static int pinCapacity() {
-        int chapterCount = 0;
-        for (var chapter : GuideIndex.chapters()) chapterCount++;
-        return 14 - Math.max(0, chapterCount - 14) - GuideIndex.AGES.size();
-    }
-
     private static void openMain(ServerPlayer player, boolean cheat) {
         var c = new SimpleContainer(54);
         Map<Integer, Runnable> actions = new HashMap<>();
@@ -179,33 +173,33 @@ public final class GuideGui {
             actions.put(slot, () -> visit(player, cheat, new Chapter(chapter.id())));
         }
 
-        // rows 3-4 inner slots form one rail shared by chapter overflow, the age
-        // badges and the pinned designs: each section starts where the previous
-        // ended, so a longer journey can never collide with the pins row.
-        int[] rail = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
-        int railIndex = Math.max(0, index - 14);
+        // the journey gets a dedicated page so the home rail stays fixed no
+        // matter how many ages the pack grows: one badge summarizing progress,
+        // then the pinned designs row, which is promised as seven slots.
+        int totalTopics = 0;
+        int doneTopics = 0;
         for (var age : GuideIndex.AGES) {
-            if (railIndex >= rail.length) break;
-            int step = rail[railIndex++];
             var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
                     .filter(java.util.Objects::nonNull).distinct().toList();
-            long done = topics.stream().filter(topic -> learned.contains(topic.key())).count();
-            var badge = card(age.icon(), age.name(), done + " / " + topics.size() + " studies", age.hint());
-            if (done == topics.size()) badge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
-            c.setItem(step, badge);
-            actions.put(step, () -> visit(player, cheat, new Journey(age)));
+            totalTopics += topics.size();
+            doneTopics += (int) topics.stream().filter(topic -> learned.contains(topic.key())).count();
         }
+        int journeySlot = 28 + Math.max(0, index - 14);
+        var journeyBadge = card(Items.CLOCK, "The Journey",
+                doneTopics + " / " + totalTopics + " studies across " + GuideIndex.AGES.size() + " ages",
+                "Follow the milestones from first fire to infinity.");
+        if (doneTopics == totalTopics) journeyBadge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        c.setItem(journeySlot, journeyBadge);
+        actions.put(journeySlot, () -> visit(player, cheat, new JourneyIndex()));
 
-        // pins fill the rail slots left after the ages — never overwriting a badge
-        int pinStart = Math.max(37, railIndex < rail.length ? rail[railIndex] : 44);
-        int next = pinStart;
+        int next = 37;
         for (String id : storage.guidePins(player.getUUID())) {
-            if (!visible(player, cheat, id) || next > 43) continue;
+            if (!visible(player, cheat, id)) continue;
             c.setItem(next, preview(id, learned, cheat));
             actions.put(next++, () -> visit(player, cheat, new Recipe(id, 0)));
         }
-        if (next == pinStart) {
-            c.setItem(pinStart, card(Items.NAME_TAG, "Pinned designs", "Keep designs here",
+        if (next == 37) {
+            c.setItem(37, card(Items.NAME_TAG, "Pinned designs", "Keep seven designs here",
                     "Select the name tag on a recipe to pin it."));
         }
         c.setItem(48, card(Items.BOOK, "Field journal", learned.size() + " / " + Researches.all().size()
@@ -242,6 +236,28 @@ public final class GuideGui {
     private static Component chapterTitle(GuideIndex.Chapter chapter) {
         String discipline = com.slimefun.fabric.horizons.Visuals.chapterDiscipline(chapter.id());
         return ComputerGui.windowTitle(chapter.title(), "guide", 6, 2, discipline, chapter.id());
+    }
+
+    /** All ages of the journey with per-age progress — the home screen links here
+     *  so the rail never constrains how many ages the pack can grow. */
+    private static void openJourneyIndex(ServerPlayer player, boolean cheat) {
+        var c = new SimpleContainer(54);
+        Map<Integer, Runnable> actions = new HashMap<>();
+        var learned = SlimefunStorage.get(player.level().getServer()).unlocked(player.getUUID());
+        int index = 0;
+        for (var age : GuideIndex.AGES) {
+            var topics = age.projects().stream().map(project -> Researches.ofItem(project.id()))
+                    .filter(java.util.Objects::nonNull).distinct().toList();
+            long done = topics.stream().filter(topic -> learned.contains(topic.key())).count();
+            var badge = card(age.icon(), age.name(), done + " / " + topics.size() + " studies", age.hint());
+            if (done == topics.size()) badge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            int slot = INNER_SLOTS[index++];
+            c.setItem(slot, badge);
+            actions.put(slot, () -> visit(player, cheat, new Journey(age)));
+        }
+        addBackAndHome(player, c, actions, cheat);
+        addSearch(player, cheat, c, actions);
+        open(player, c, actions, title("The Journey"));
     }
 
     private static void openJourney(ServerPlayer player, boolean cheat, GuideIndex.Age age) {
@@ -408,11 +424,8 @@ public final class GuideGui {
         boolean pinned = storage.guidePins(player.getUUID()).contains(itemId);
         c.setItem(6, navItem(Items.NAME_TAG, pinned ? "Unpin design" : "Pin to guide home"));
         actions.put(6, () -> {
-            if (!pinned && storage.guidePins(player.getUUID()).size() >= pinCapacity()) {
-                player.sendSystemMessage(Component.literal(
-                        "Unpin a design first. Your guide home holds " + pinCapacity() + "."));
-            } else if (!storage.toggleGuidePin(player.getUUID(), itemId)) {
-                player.sendSystemMessage(Component.literal("Unpin a design first."));
+            if (!storage.toggleGuidePin(player.getUUID(), itemId)) {
+                player.sendSystemMessage(Component.literal("Unpin a design first. Your guide holds seven."));
             }
             openRecipe(player, entry, cheat);
         });
