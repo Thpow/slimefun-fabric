@@ -111,6 +111,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
@@ -152,6 +153,8 @@ import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
@@ -2590,6 +2593,175 @@ public final class SlimefunGameTest {
         stored.set(enchantment, level);
         book.set(DataComponents.STORED_ENCHANTMENTS, stored.toImmutable());
         return book;
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksVanillaAnvilMatrix(GameTestHelper helper) {
+        var anvil = bookAnvil(helper);
+        var first = anvil.combine(anvil.book(Enchantments.UNBREAKING), anvil.book(Enchantments.MENDING));
+        var second = anvil.combine(anvil.book(Enchantments.UNBREAKING), anvil.book(Enchantments.EFFICIENCY));
+        var withSingle = anvil.combine(first, anvil.book(Enchantments.EFFICIENCY));
+        var withCombined = anvil.combine(first, second);
+        for (var output : List.of(withSingle, withCombined)) {
+            anvil.assertEnchanted(output, Enchantments.UNBREAKING, Enchantments.MENDING, Enchantments.EFFICIENCY);
+        }
+        helper.assertTrue(EnchantmentHelper.getEnchantmentsForCrafting(withCombined)
+                .getLevel(anvil.registry().getOrThrow(Enchantments.UNBREAKING)) == 2,
+                "matching enchantments must upgrade when combining two previously combined books");
+
+        for (var gear : Map.of(
+                Items.DIAMOND_CHESTPLATE, Enchantments.PROTECTION,
+                Items.DIAMOND_PICKAXE, Enchantments.EFFICIENCY,
+                Items.BOW, Enchantments.POWER,
+                Items.ELYTRA, Enchantments.MENDING,
+                Items.TRIDENT, Enchantments.LOYALTY).entrySet()) {
+            var book = anvil.combine(anvil.book(Enchantments.UNBREAKING), anvil.book(gear.getValue()));
+            var fresh = new ItemStack(gear.getKey());
+            var worked = anvil.combine(fresh, anvil.book(Enchantments.UNBREAKING));
+            anvil.assertEnchanted(anvil.combine(fresh, book), Enchantments.UNBREAKING, gear.getValue());
+            anvil.assertEnchanted(anvil.combine(worked, book), Enchantments.UNBREAKING, gear.getValue());
+        }
+
+        var pickaxe = new ItemStack(Items.DIAMOND_PICKAXE);
+        anvil.inputs(pickaxe, first);
+        int cost = anvil.menu().getCost();
+        pickaxe.set(DataComponents.REPAIR_COST, 39 - cost);
+        anvil.combine(pickaxe, first);
+        pickaxe.set(DataComponents.REPAIR_COST, 40 - cost);
+        anvil.inputs(pickaxe, first);
+        helper.assertTrue(anvil.menu().getCost() == 40 && !anvil.menu().getSlot(AnvilMenu.RESULT_SLOT).hasItem(),
+                "the vanilla 40-level cap applies to combined books in survival");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksVanillaAnvilShiftClick(GameTestHelper helper) {
+        var anvil = bookAnvil(helper);
+        var first = anvil.book(Enchantments.UNBREAKING);
+        var marker = new CompoundTag();
+        marker.putBoolean("test_marker", true);
+        first.set(DataComponents.CUSTOM_DATA, net.minecraft.world.item.component.CustomData.of(marker));
+        var combined = anvil.combine(first, anvil.book(Enchantments.MENDING));
+        helper.assertTrue(combined.has(DataComponents.CUSTOM_DATA), "combined book retains ordinary custom data");
+
+        var inventory = anvil.player().getInventory();
+        anvil.inputs(new ItemStack(Items.ELYTRA), ItemStack.EMPTY);
+        inventory.setItem(0, combined.copy());
+        int hotbarSlot = anvil.menu().slots.stream()
+                .filter(slot -> slot.container == inventory && slot.getContainerSlot() == 0)
+                .findFirst().orElseThrow().index;
+        anvil.menu().clicked(hotbarSlot, 0, ContainerInput.QUICK_MOVE, anvil.player());
+        helper.assertTrue(ItemStack.isSameItemSameComponents(
+                anvil.menu().getSlot(AnvilMenu.ADDITIONAL_SLOT).getItem(), combined),
+                "shift-click must move the combined book into the anvil");
+        anvil.menu().clicked(AnvilMenu.RESULT_SLOT, 0, ContainerInput.QUICK_MOVE, anvil.player());
+        var elytra = anvil.menu().slots.stream().filter(slot -> slot.container == inventory && slot.getItem().is(Items.ELYTRA))
+                .findFirst().orElseThrow().getItem();
+        anvil.assertEnchanted(elytra, Enchantments.UNBREAKING, Enchantments.MENDING);
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
+    public void combinedBooksMachineMatrix(GameTestHelper helper) {
+        var anvil = bookAnvil(helper);
+        var levels = List.of(Enchantments.SHARPNESS, Enchantments.FIRE_ASPECT, Enchantments.LOOTING,
+                Enchantments.UNBREAKING, Enchantments.MENDING);
+        var sword = anvil.combine(new ItemStack(Items.DIAMOND_SWORD), anvil.book(Enchantments.UNBREAKING));
+        sword.setDamageValue(120);
+        var binderBook = anvil.combine(anvil.book(Enchantments.KNOCKBACK), anvil.book(Enchantments.SWEEPING_EDGE));
+        var tape = SlimefunItems.stack("DUCT_TAPE");
+        var book = anvil.book(levels.getFirst());
+        for (int size = 2; size <= levels.size(); size++) {
+            book = anvil.combine(book, anvil.book(levels.get(size - 1)));
+            for (String id : List.of("AUTO_ENCHANTER", "AUTO_ENCHANTER_2")) {
+                var state = runCombinedBookMachine(helper, id, size, sword, book);
+                var enchanted = fluffySlot(state, "out", 0);
+                helper.assertTrue(enchanted.is(Items.DIAMOND_SWORD) && fluffySlot(state, "out", 1).is(Items.BOOK),
+                        id + " must enchant the sword and return a plain book with " + size + " stored enchantments");
+                for (var enchantment : levels.subList(0, size)) {
+                    anvil.assertEnchanted(enchanted, enchantment);
+                }
+                helper.assertTrue(enchanted.get(DataComponents.REPAIR_COST).equals(sword.get(DataComponents.REPAIR_COST)),
+                        id + " must preserve prior work on the target");
+            }
+            var bound = fluffySlot(runCombinedBookMachine(helper, "BOOK_BINDER", size, book, binderBook), "out", 0);
+            helper.assertTrue(bound.is(Items.ENCHANTED_BOOK)
+                    && EnchantmentHelper.getEnchantmentsForCrafting(bound).size() == size + 2
+                    && bound.getOrDefault(DataComponents.REPAIR_COST, 0) == 0,
+                    "Book Binder must merge both combined books into one fresh book");
+            anvil.combine(new ItemStack(Items.DIAMOND_SWORD), bound);
+
+            for (String id : List.of("AUTO_ANVIL", "AUTO_ANVIL_2")) {
+                var noTape = runCombinedBookMachine(helper, id, size, sword, book);
+                var noGear = runCombinedBookMachine(helper, id, size + levels.size(), book, tape);
+                helper.assertTrue(!noTape.contains("special_operation") && fluffySlot(noTape, "out", 0).isEmpty()
+                        && ItemStack.isSameItemSameComponents(fluffySlot(noTape, "in", 1), book)
+                        && !noGear.contains("special_operation") && fluffySlot(noGear, "out", 0).isEmpty()
+                        && ItemStack.isSameItemSameComponents(fluffySlot(noGear, "in", 0), book),
+                        id + " must not use a combined book as duct tape or treat it as damaged gear");
+            }
+        }
+        for (String id : List.of("AUTO_ANVIL", "AUTO_ANVIL_2")) {
+            var repaired = fluffySlot(runCombinedBookMachine(helper, id, 0, sword, tape), "out", 0);
+            helper.assertTrue(repaired.is(Items.DIAMOND_SWORD) && repaired.getDamageValue() < sword.getDamageValue(),
+                    id + " must repair damaged gear with duct tape");
+        }
+        helper.succeed();
+    }
+
+    private static CompoundTag runCombinedBookMachine(GameTestHelper helper, String id, int run, ItemStack... inputs) {
+        String key = "combined-book-matrix:" + helper.absolutePos(BlockPos.ZERO) + ":" + id + ":" + run;
+        var state = SlimefunStorage.get(helper.getLevel().getServer()).machineState(key);
+        state.put("in", fluffyList(inputs));
+        fluffyTick(helper, key, id);
+        int ticks = state.getIntOr("progress_max", 0);
+        for (int i = 0; i <= ticks; i++) {
+            fluffyTick(helper, key, id);
+        }
+        return state;
+    }
+
+    private static BookAnvil bookAnvil(GameTestHelper helper) {
+        var player = (ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        player.giveExperienceLevels(1000);
+        var pos = new BlockPos(1, 2, 1);
+        return new BookAnvil(helper, player, pos, new AnvilMenu(1, player.getInventory(),
+                ContainerLevelAccess.create(helper.getLevel(), helper.absolutePos(pos))),
+                helper.getLevel().registryAccess().lookupOrThrow(Registries.ENCHANTMENT));
+    }
+
+    private record BookAnvil(GameTestHelper helper, ServerPlayer player, BlockPos pos, AnvilMenu menu,
+            net.minecraft.core.HolderGetter<Enchantment> registry) {
+        private ItemStack book(ResourceKey<Enchantment> enchantment) {
+            return enchantmentBook(registry.getOrThrow(enchantment), 1);
+        }
+
+        private void inputs(ItemStack left, ItemStack right) {
+            helper.setBlock(pos, Blocks.ANVIL);
+            menu.getSlot(AnvilMenu.INPUT_SLOT).set(left.copy());
+            menu.getSlot(AnvilMenu.ADDITIONAL_SLOT).set(right.copy());
+        }
+
+        private ItemStack combine(ItemStack left, ItemStack right) {
+            inputs(left, right);
+            int cost = menu.getCost();
+            menu.clicked(AnvilMenu.RESULT_SLOT, 0, ContainerInput.PICKUP, player);
+            var result = menu.getCarried();
+            helper.assertTrue(result.is(left.getItem()) && result.getOrDefault(DataComponents.REPAIR_COST, 0) > 0,
+                    "anvil must combine " + left + " and " + right + " at cost " + cost + " and record prior work");
+            menu.setCarried(ItemStack.EMPTY);
+            return result;
+        }
+
+        @SafeVarargs
+        private final void assertEnchanted(ItemStack stack, ResourceKey<Enchantment>... enchantments) {
+            var applied = EnchantmentHelper.getEnchantmentsForCrafting(stack);
+            for (var enchantment : enchantments) {
+                helper.assertTrue(applied.getLevel(registry.getOrThrow(enchantment)) > 0,
+                        stack + " is missing " + enchantment.identifier());
+            }
+        }
     }
 
     @GameTest(maxTicks = 20)
