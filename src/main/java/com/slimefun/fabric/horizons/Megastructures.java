@@ -584,6 +584,7 @@ public final class Megastructures implements ModInitializer {
         // unformation collapse must fire here before the state is wiped
         if (state.getBooleanOr("hz_formed", false)) {
             FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "collapse");
+            SnhSounds.play(level, pos, "megastructure_collapse");
         }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         state.remove("hz_buffer");
@@ -955,6 +956,7 @@ public final class Megastructures implements ModInitializer {
                 // controller ignition in the tier's glow colour, fully data-driven
                 FxTimeline.start(level, Vec3.atBottomCenterOf(pos),
                         "formation_t" + s.tier(), Map.of("tier", (double) s.tier()));
+                SnhSounds.play(level, pos, "megastructure_form");
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
             // per-tier casing shimmer (art direction 4.5): formed structures
@@ -1008,6 +1010,7 @@ public final class Megastructures implements ModInitializer {
         } else {
             if (wasFormed) {
                 FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "collapse");
+            SnhSounds.play(level, pos, "megastructure_collapse");
             }
             if (wasFormed || state.contains("hz_formed")) {
                 state.remove("hz_formed");
@@ -1266,6 +1269,10 @@ public final class Megastructures implements ModInitializer {
                             : !state.getBooleanOr("hz_ceremony_powered", false) ? " (unpowered)" : "")));
             for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
                 bar.addPlayer(sp);
+            }
+            // countdown tick: one ambience cue per second while the ceremony runs hot
+            if (formed && state.getBooleanOr("hz_ceremony_powered", false) && remaining % 20 == 0) {
+                SnhSounds.play(level, pos, "genesis_tick");
             }
             sky |= formed;
         }

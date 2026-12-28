@@ -290,6 +290,52 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void audioCuesFireThroughRealPaths(GameTestHelper helper) {
+        // ore crusher craft -> the craft_complete flourish emits through the
+        // real Machines.interact path and is counted in the chunk budget
+        var crusher = Machines.get("OreCrusher");
+        BlockPos fence = new BlockPos(1, 2, 1);
+        BlockPos below = fence.below();
+        helper.setBlock(fence, Blocks.NETHER_BRICK_FENCE);
+        helper.setBlock(below, Blocks.DISPENSER);
+        helper.setBlock(below.west(), Blocks.IRON_BARS);
+        helper.setBlock(below.east(), Blocks.IRON_BARS);
+        var dispenser = helper.getBlockEntity(below, DispenserBlockEntity.class);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absFence = helper.absolutePos(fence);
+        BlockPos absDispenser = helper.absolutePos(below);
+        var level = helper.getLevel();
+
+        int beforeEmissions = com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser);
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        Machines.interact(crusher, player, level, absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.SAND), "the craft itself must succeed");
+        helper.assertTrue(com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser) > beforeEmissions,
+                "a successful craft must emit the discipline craft-complete cue");
+
+        // cue resolution: custom keys produce playable unregistered events,
+        // unknown keys are silent no-ops
+        helper.assertTrue(com.slimefun.fabric.horizons.SnhSounds.eventFor("slimefun:craft.complete.works") != null,
+                "custom cue keys must resolve to playable events");
+        helper.assertTrue(!com.slimefun.fabric.horizons.SnhSounds.play(level, absDispenser, "no_such_cue"),
+                "unknown cues must not emit");
+
+        // chunk budget: ambience emissions saturate at the data budget per window
+        int emitted = 0;
+        for (int i = 0; i < 40; i++) {
+            if (com.slimefun.fabric.horizons.SnhSounds.play(level, absDispenser, "machine_run.works")) {
+                emitted++;
+            }
+        }
+        int budget = com.slimefun.fabric.horizons.SnhSounds.data().get("chunkBudget").getAsInt();
+        int total = com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser);
+        helper.assertTrue(total <= budget,
+                "chunk emissions " + total + " must never exceed the budget " + budget);
+        helper.assertTrue(emitted < 40, "the budget must actually gate a 40-cue flood");
+        helper.succeed();
+    }
+
     @GameTest
     public void genesisPrestigeArtAndCountdownGlyphs(GameTestHelper helper) {
         // worn Atlas Crown: the prestige helmet re-points its equippable asset

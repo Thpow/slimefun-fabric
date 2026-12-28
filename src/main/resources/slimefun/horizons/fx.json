@@ -426,6 +426,12 @@
           "sound": "minecraft:block.bell.resonate",
           "volume": 0.9,
           "pitch": 1.0
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
+          "pitch": 1.0
         }
       ]
     },
@@ -1104,7 +1110,10 @@
           "particle": "dust",
           "colour": "t7_glow",
           "count": 24,
-          "r": {"from": 1.0, "to": 5.0},
+          "r": {
+            "from": 1.0,
+            "to": 5.0
+          },
           "y": 0.6
         },
         {
@@ -1277,6 +1286,12 @@
           "count": 10,
           "r": 0.8,
           "y": 1.8
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
+          "pitch": 1.0
         }
       ]
     },
