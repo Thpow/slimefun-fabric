@@ -3869,6 +3869,7 @@
   },
   "RELIC_DROP_TYPE": {
    "base": "PLAYER_HEAD",
+   "guideHidden": true,
    "texture": "7406e45318e9a4a6bfe132f202fe3ceac15d11eaedbef1eb06a376db433090a8",
    "name": {
     "text": "Drop type",

@@ -26130,6 +26130,7 @@
  },
  "DEBUG_FISH": {
   "base": "SALMON",
+  "guideHidden": true,
   "name": {
    "text": "Debug Fish",
    "color": 43690
@@ -32784,6 +32785,7 @@
  },
  "SNH_CASING_T0": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "First Fire Casing",
    "color": 16733525
@@ -32810,6 +32812,7 @@
  },
  "SNH_CASING_T1": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Alloys & Runes Casing",
    "color": 16733525
@@ -32836,6 +32839,7 @@
  },
  "SNH_CASING_T2": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Current Casing",
    "color": 16733525
@@ -32862,6 +32866,7 @@
  },
  "SNH_CASING_T3": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Factory Floor Casing",
    "color": 16733525
@@ -32888,6 +32893,7 @@
  },
  "SNH_CASING_T4": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Deep Space Casing",
    "color": 16733525
@@ -32914,6 +32920,7 @@
  },
  "SNH_CASING_T5": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Infinity Casing",
    "color": 16733525
@@ -32940,6 +32947,7 @@
  },
  "SNH_CASING_T6": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Starlight Casing",
    "color": 16733525
@@ -32966,6 +32974,7 @@
  },
  "SNH_CASING_T7": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Resonance Casing",
    "color": 16733525
@@ -32992,6 +33001,7 @@
  },
  "SNH_CASING_T8": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Singularity Casing",
    "color": 16733525
@@ -33018,6 +33028,7 @@
  },
  "SNH_CASING_T9": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Event Horizon Casing",
    "color": 16733525
@@ -33044,6 +33055,7 @@
  },
  "SNH_CASING_T10": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Continuum Casing",
    "color": 16733525
@@ -33070,6 +33082,7 @@
  },
  "SNH_CASING_T11": {
   "base": "NOTE_BLOCK",
+  "guideHidden": true,
   "name": {
    "text": "Horizon Casing",
    "color": 16733525
