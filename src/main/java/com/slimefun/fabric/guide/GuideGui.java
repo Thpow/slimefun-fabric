@@ -185,7 +185,7 @@ public final class GuideGui {
             doneTopics += (int) topics.stream().filter(topic -> learned.contains(topic.key())).count();
         }
         int journeySlot = 28 + Math.max(0, index - 14);
-        var journeyBadge = card(Items.CLOCK, "The Journey",
+        var journeyBadge = card(Items.RECOVERY_COMPASS, "The Journey",
                 doneTopics + " / " + totalTopics + " studies across " + GuideIndex.AGES.size() + " ages",
                 "Follow the milestones from first fire to infinity.");
         if (doneTopics == totalTopics) journeyBadge.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);

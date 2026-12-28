@@ -841,7 +841,7 @@ public final class SlimefunGameTest {
             player.setGameMode(GameType.SURVIVAL);
             var storage = SlimefunStorage.get(player.level().getServer());
             GuideGui.open(player);
-            clickGuideSlot(helper, player, stack -> stack.is(Items.CLOCK), "journey badge");
+            clickGuideSlot(helper, player, stack -> stack.is(Items.RECOVERY_COMPASS), "journey badge");
             clickGuideSlot(helper, player, stack -> stack.is(Items.FLINT_AND_STEEL), "first age badge");
             clickGuideSlot(helper, player, stack -> "GOLD_PAN".equals(SlimefunItems.idOf(stack)), "first panning project");
             var page = guideScreen(helper, player);
@@ -947,8 +947,17 @@ public final class SlimefunGameTest {
 
     private static void clickGuideSlot(GameTestHelper helper, ServerPlayer player,
             java.util.function.Predicate<ItemStack> matches, String label) {
-        int slot = findGuideSlot(guideScreen(helper, player), matches);
-        helper.assertTrue(slot >= 0, "could not find " + label);
+        var screen = guideScreen(helper, player);
+        int slot = findGuideSlot(screen, matches);
+        if (slot < 0) {
+            StringBuilder dump = new StringBuilder();
+            for (int i = 0; i < screen.getContainerSize(); i++) {
+                if (!screen.getItem(i).isEmpty()) {
+                    dump.append(i).append(':').append(screen.getItem(i).getItem().toString()).append(' ');
+                }
+            }
+            helper.assertTrue(false, "could not find " + label + " — screen holds: " + dump);
+        }
         clickGuideSlot(helper, player, slot);
     }
 
