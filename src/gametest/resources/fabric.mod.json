@@ -15,7 +15,8 @@
 			"com.slimefun.fabric.still.StillLedgerGameTest",
 			"com.slimefun.fabric.still.StillCloudStepGameTest",
 			"com.slimefun.fabric.still.StillLanternGameTest",
-			"com.slimefun.fabric.still.StillLotusGameTest"
+			"com.slimefun.fabric.still.StillLotusGameTest",
+			"com.slimefun.fabric.still.StillVisualsGameTest"
 		]
 	},
 	"depends": {

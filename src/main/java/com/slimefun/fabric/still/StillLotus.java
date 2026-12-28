@@ -129,7 +129,7 @@ final class StillLotus {
         }
         int rank = StillSiddhi.effectiveRank(player, storage);
         Tracker tracker = TRACKERS.get(id);
-        if (rank < 9) {
+        if (rank < 9 || !StillVisuals.on(storage, id, StillVisuals.Visual.LOTUS)) {
             if (tracker != null) {
                 endLotus(tracker);
                 TRACKERS.remove(id);
@@ -301,6 +301,15 @@ final class StillLotus {
         Quaternionf flat = new Quaternionf().rotateX((float) Math.toRadians(90));
         return new Transformation(new Vector3f(0.0f, 0.0f, 0.0f), flat,
                 new Vector3f(scale, scale, scale), new Quaternionf());
+    }
+
+    /** Switch-off teardown: discard the keeper's live bloom immediately; the
+     *  hidden gate removes the tracker on the next poll. */
+    static void clearForSwitch(ServerPlayer player) {
+        Tracker tracker = TRACKERS.get(player.getUUID());
+        if (tracker != null) {
+            endLotus(tracker);
+        }
     }
 
     /** Test hook: discard every cosmetic entity and wipe tracking state. */

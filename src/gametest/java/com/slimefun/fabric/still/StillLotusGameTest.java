@@ -267,4 +267,40 @@ public final class StillLotusGameTest {
         cleanup(helper, player);
         helper.succeed();
     }
+    /** The siddhi switch suppresses both the walking trail and the stop bloom,
+     *  while the rank-9 Bloom ability itself remains untouched. */
+    @GameTest(maxTicks = 120)
+    public void lotusSwitchSuppressesAndRestoresBloom(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillLotus.resetForTests();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer player = survivalPlayer(helper);
+        try {
+            rank(storage, player, 9);
+            StillVisuals.set(storage, player.getUUID(), StillVisuals.Visual.LOTUS, false);
+            place(helper, player, 2, 2);
+            poll(helper, 1);
+            for (int i = 0; i < 8; i++) {
+                step(helper, player, i % 2 == 0 ? 0.05 : -0.05);
+            }
+            standStill(helper, player, 2);
+            if (StillLotus.trailBursts(player.getUUID()) != 0
+                    || StillLotus.lotusCount(player.getUUID()) != 0) {
+                helper.fail("a hidden lotus must leave neither trail nor bloom");
+                return;
+            }
+            StillVisuals.set(storage, player.getUUID(), StillVisuals.Visual.LOTUS, true);
+            step(helper, player, 0.05);
+            standStill(helper, player, 1);
+            if (StillLotus.lotusCount(player.getUUID()) == 0) {
+                helper.fail("re-showing must restore the stop bloom");
+                return;
+            }
+        } finally {
+            StillVisuals.set(storage, player.getUUID(), StillVisuals.Visual.LOTUS, true);
+            cleanup(helper, player);
+        }
+        helper.succeed();
+    }
+
 }

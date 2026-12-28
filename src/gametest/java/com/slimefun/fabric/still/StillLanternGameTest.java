@@ -237,4 +237,35 @@ public final class StillLanternGameTest {
         }
         helper.succeed();
     }
+    /** The siddhi switch hides only the carried light: the aura remains governed
+     *  by rank and calm, and re-showing restores the same single lantern. */
+    @GameTest(maxTicks = 100)
+    public void lanternSwitchSuppressesAndRestoresDisplay(GameTestHelper helper) {
+        init();
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        ServerPlayer keeper = survivalPlayer(helper, 2, 2);
+        try {
+            rank(storage, keeper, 5);
+            StillLantern.tick(server);
+            helper.assertTrue(lanterns(helper, keeper) == 1, "lantern must appear before hiding it");
+            StillVisuals.set(storage, keeper.getUUID(), StillVisuals.Visual.LANTERN, false);
+            StillVisuals.clearLive(keeper, StillVisuals.Visual.LANTERN);
+            StillLantern.tick(server);
+            helper.assertTrue(lanterns(helper, keeper) == 0,
+                    "hiding the lantern must discard its live display");
+            StillLantern.tick(server);
+            helper.assertTrue(lanterns(helper, keeper) == 0,
+                    "the hidden lantern must stay hidden on later ticks");
+            StillVisuals.set(storage, keeper.getUUID(), StillVisuals.Visual.LANTERN, true);
+            StillLantern.tick(server);
+            helper.assertTrue(lanterns(helper, keeper) == 1,
+                    "re-showing must restore exactly one lantern");
+        } finally {
+            StillVisuals.set(storage, keeper.getUUID(), StillVisuals.Visual.LANTERN, true);
+            cleanup(server, keeper);
+        }
+        helper.succeed();
+    }
+
 }

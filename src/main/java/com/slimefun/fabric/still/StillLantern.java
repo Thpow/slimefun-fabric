@@ -128,6 +128,7 @@ public final class StillLantern {
      *  and not a spectator. */
     private static boolean eligible(ServerPlayer player, SlimefunStorage storage) {
         return StillSiddhi.effectiveRank(player, storage) >= 5
+                && StillVisuals.on(storage, player.getUUID(), StillVisuals.Visual.LANTERN)
                 && StillSiddhi.calm(player.getUUID()) > 50
                 && player.isAlive()
                 && !player.isSpectator();
@@ -200,6 +201,11 @@ public final class StillLantern {
         display.addTag(OWNER_TAG + owner);
         level.addFreshEntity(display);
         return display;
+    }
+
+    /** Switch-off teardown: remove this keeper's live lantern immediately. */
+    static void clearForSwitch(ServerPlayer player) {
+        dropLantern(player.level().getServer(), player.getUUID());
     }
 
     private static void dropLantern(MinecraftServer server, UUID player) {

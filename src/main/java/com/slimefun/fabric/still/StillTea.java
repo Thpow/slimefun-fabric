@@ -156,7 +156,8 @@ public final class StillTea implements StillPath.Practice {
                     if (player.level() instanceof ServerLevel sl) {
                         com.slimefun.fabric.horizons.SnhSounds.play(sl, table, "still_breath");
                         var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
-                        if (quality() >= 0.99 && StillPath.rank(storage, player.getUUID()) >= 4) {
+                        if (quality() >= 0.99 && StillPath.rank(storage, player.getUUID()) >= 4
+                                && StillVisuals.on(storage, player.getUUID(), StillVisuals.Visual.WISPS)) {
                             StillWisps.spawnFlawless(sl, table);
                         }
                     }

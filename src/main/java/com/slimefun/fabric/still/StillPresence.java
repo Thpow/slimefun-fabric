@@ -387,6 +387,11 @@ public final class StillPresence {
         if (Boolean.getBoolean("slimefun.gametest") || !(player.level() instanceof ServerLevel level)) {
             return;
         }
+        // the siddhi switch hides the halo and motes only — calm and the
+        // rank powers underneath are untouched
+        if (!StillVisuals.on(storage0(player), player.getUUID(), StillVisuals.Visual.HALO)) {
+            return;
+        }
         if (StillSiddhi.calm(player.getUUID()) <= 50) {
             return;
         }
