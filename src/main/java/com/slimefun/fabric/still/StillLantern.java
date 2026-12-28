@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.UUID;
-import net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -38,11 +37,10 @@ import org.joml.Vector3f;
  * pack does not have; the closest vanilla light-source items stand in for it
  * — the mapping is documented in the pack description.
  *
- * <p>The entity is tagged with its keeper's UUID; a chunk-load sweep discards
- * any tagged lantern that is not in the live table, so a save/reload (which
- * clears the table) can never leave cosmetic entities permanently in the
- * world. Logout, death, dimension change, rank loss and calm loss all reap
- * through the same per-tick pass.
+ * <p>The entity is tagged with its keeper's UUID and never written to the
+ * world save, so reloads cannot leave permanent cosmetic clutter. Logout,
+ * death, dimension change, rank loss and calm loss all reap through the same
+ * per-tick pass.
  */
 public final class StillLantern {
 
@@ -69,14 +67,15 @@ public final class StillLantern {
             0xFFC94D, 0xFFC94D, 0xFFD75E, 0x8FCE6B, 0x46B5B5, 0xB07FE0, 0xDCE9F5, 0xFFF3C4
     };
 
-    /** Idempotent self-wiring: chunk-load reaper and disconnect cleanup. Called
-     *  from {@link #tick} — StillPath's END_SERVER_TICK is the only wiring point. */
+    /** Idempotent self-wiring for disconnect cleanup. Called from {@link #tick}
+     *  — StillPath's END_SERVER_TICK is the only wiring point. The lantern itself
+     *  is never saved, so no chunk-load sweep is needed or safe to run inside the
+     *  chunk-loading callback. */
     private static synchronized void registerOnce() {
         if (registered) {
             return;
         }
         registered = true;
-        ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> sweepChunk(level, chunk));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 dropLantern(server, handler.getPlayer().getUUID()));
     }
@@ -214,31 +213,6 @@ public final class StillLantern {
         ServerLevel level = levelFor(server, ref.dim());
         if (level != null && level.getEntity(ref.uuid()) != null) {
             level.getEntity(ref.uuid()).discard();
-        }
-    }
-
-    /** On chunk load, discard every tagged lantern that is not in the live
-     *  table. After a restart the table is empty, so persisted cosmetic
-     *  entities are always reaped; a live lantern is never inside a loading
-     *  chunk (it hugs its keeper), and if it somehow is, the next tick
-     *  respawns it. */
-    private static void sweepChunk(ServerLevel level, net.minecraft.world.level.chunk.ChunkAccess chunk) {
-        int chunkX = chunk.getPos().x();
-        int chunkZ = chunk.getPos().z();
-        AABB box = new AABB(chunkX * 16, level.getMinY(), chunkZ * 16,
-                chunkX * 16 + 16, level.getMaxY(), chunkZ * 16 + 16);
-        for (Display.ItemDisplay display : level.getEntitiesOfClass(Display.ItemDisplay.class, box,
-                entity -> entity.entityTags().contains(TAG))) {
-            boolean live = false;
-            for (LanternRef ref : ACTIVE.values()) {
-                if (ref.uuid().equals(display.getUUID())) {
-                    live = true;
-                    break;
-                }
-            }
-            if (!live) {
-                display.discard();
-            }
         }
     }
 
