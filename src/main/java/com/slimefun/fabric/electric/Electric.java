@@ -62,9 +62,21 @@ public final class Electric {
 
     /** Horizons overclock rule: N network tiers above the machine run it 2^N
      *  faster for 4^N J per tick. Buffer capacity scales by the same energy
-     *  factor so the overclocked tick cost remains reachable. */
+     *  factor so the overclocked tick cost remains reachable. Material generators
+     *  use speed as one physical output batch, so their effective overclock stops
+     *  at 256 items — the largest power-of-two batch the six 64-stack output slots
+     *  can always accept — instead of stalling on an impossible 512-item batch. */
     private static MachineCfg overclocked(MachineCfg cfg, int networkTier) {
         int diff = networkTier - cfg.tier();
+        if (diff > 0 && cfg.cls() != null && cfg.cls().startsWith("MaterialGenerator")) {
+            int maxDiff = 0;
+            long batch = Math.max(1, cfg.speed());
+            while (batch * 2 <= 256 && maxDiff < 30) {
+                batch *= 2;
+                maxDiff++;
+            }
+            diff = Math.min(diff, maxDiff);
+        }
         if (diff <= 0) {
             return cfg;
         }

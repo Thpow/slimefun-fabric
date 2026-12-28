@@ -25656,6 +25656,32 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Material generators use speed as a physical batch size. Tier 9 still
+     *  overclocks them to the largest output batch that fits instead of stalling. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTier9NetworkDoesNotStallMaterialGenerator(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T9");
+        String machine = placeInColumn(helper, 0, 7, "BASIC_OBSIDIAN_GEN");
+        st.setCharge(cap, 40_000_000L);
+        Electric.tick(server);
+        int obsidian = 0;
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        for (int slot = 2; slot < 8; slot++) {
+            if (container.getItem(slot).is(Items.OBSIDIAN)) {
+                obsidian += container.getItem(slot).getCount();
+            }
+        }
+        helper.assertValueEqual(obsidian, 256,
+                "tier-9 overclock should emit the largest fittable power-of-two batch"
+                        + " (machineCharge=" + st.charge(machine) + ", capCharge=" + st.charge(cap)
+                        + ", state=" + st.machineState(machine) + ")");
+        removeFromColumn(helper, reg, cap, machine);
+        helper.succeed();
+    }
+
     /** Special-machine overclocking is real too: a tier-1 network speeds up a
      *  Supreme quarry instead of only raising its energy price. */
     @GameTest(maxTicks = 40)
