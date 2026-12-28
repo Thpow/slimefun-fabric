@@ -433,6 +433,11 @@ public final class Megastructures implements ModInitializer {
                     "The " + s.name() + " has no use for this item."));
             return InteractionResult.SUCCESS_SERVER;
         }
+        if (s.consumeAttunement() && !validateAndUpdate(level, pos, s)) {
+            player.sendSystemMessage(Component.literal(
+                    "Complete the " + s.name() + " before making its attunement offering."));
+            return InteractionResult.SUCCESS_SERVER;
+        }
         CompoundTag state = st.machineState(key);
         if (!attune(player, st, state, s)) {
             return InteractionResult.SUCCESS_SERVER;
