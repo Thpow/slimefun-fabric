@@ -671,7 +671,7 @@ public final class SlimefunGameTest {
             player.setGameMode(GameType.SURVIVAL);
             var storage = SlimefunStorage.get(player.level().getServer());
             GuideGui.open(player);
-            clickGuideSlot(helper, player, 28);
+            clickGuideSlot(helper, player, stack -> stack.is(Items.FLINT_AND_STEEL), "first age badge");
             clickGuideSlot(helper, player, stack -> "GOLD_PAN".equals(SlimefunItems.idOf(stack)), "first panning project");
             var page = guideScreen(helper, player);
             helper.assertTrue(page.getItem(25).is(Items.EXPERIENCE_BOTTLE), "study is offered on the design");

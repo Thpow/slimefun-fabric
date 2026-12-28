@@ -848,7 +848,7 @@
    "group": "still_sanctuaries"
   },
   "STILL_WIND_CHIME": {
-   "base": "CHAIN",
+   "base": "IRON_CHAIN",
    "name": {
     "text": "Wind Chime",
     "color": 16777215
