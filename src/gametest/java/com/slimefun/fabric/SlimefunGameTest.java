@@ -25481,9 +25481,6 @@ public final class SlimefunGameTest {
         String dim = level.dimension().identifier().toString();
         BlockPos controller = helper.absolutePos(new BlockPos(12, 8, 12));
         placeHorizonsBlock(helper, st, dim, controller, "HZ_WORLD_ENGINE");
-        buildHorizonsStructure(helper, st, dim, controller, "HZ_WORLD_ENGINE", false);
-        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
-                "complete World Engine should form");
 
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
@@ -25494,13 +25491,40 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
                 InteractionHand.MAIN_HAND);
         helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
-                "World Engine must refuse input before the sixteen-seal offering");
+                "unfinished World Engine must refuse input before attunement");
 
         String[] seals = {"HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT",
                 "HZ_SEAL_INDUSTRY", "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT",
                 "HZ_SEAL_VOID", "HZ_SEAL_INFINITY", "HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION",
                 "HZ_SEAL_CRYO", "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE",
                 "HZ_SEAL_GENESIS"};
+        for (int i = 0; i < seals.length; i++) {
+            player.getInventory().setItem(10 + i, SlimefunItems.stack(seals[i]));
+        }
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
+                "unfinished World Engine must not bank input while consuming its offering");
+        int sealsBeforeFormation = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            String id = SlimefunItems.idOf(player.getInventory().getItem(slot));
+            if (id != null && id.startsWith("HZ_SEAL_")) {
+                sealsBeforeFormation += player.getInventory().getItem(slot).getCount();
+            }
+        }
+        helper.assertValueEqual(sealsBeforeFormation, seals.length,
+                "an unfinished World Engine must leave every offering seal in the inventory");
+        for (int i = 0; i < seals.length; i++) {
+            player.getInventory().setItem(10 + i, ItemStack.EMPTY);
+        }
+
+        buildHorizonsStructure(helper, st, dim, controller, "HZ_WORLD_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete World Engine should form");
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertValueEqual(player.getMainHandItem().getCount(), 2,
+                "formed World Engine must refuse input before the sixteen-seal offering");
         for (int i = 0; i < seals.length; i++) {
             player.getInventory().setItem(10 + i, SlimefunItems.stack(seals[i]));
         }
