@@ -484,6 +484,11 @@ public final class StillSiddhi {
                 }
             }
         }
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            int fxRadius = auraRadius(16, StillPath.rank(storage, player.getUUID()),
+                    storage.still(player.getUUID()).getIntOr("kalpa", 0));
+            StillTollFx.start(level, bell, fxRadius);
+        }
         player.sendSystemMessage(net.minecraft.network.chat.Component
                 .literal("§6The toll carries. " + cleared + " afflictions lifted."), true);
         return true;
