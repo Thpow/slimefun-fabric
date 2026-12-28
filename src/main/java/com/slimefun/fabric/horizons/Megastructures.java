@@ -1,0 +1,809 @@
+package com.slimefun.fabric.horizons;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.slimefun.fabric.Holograms;
+import com.slimefun.fabric.Researches;
+import com.slimefun.fabric.SlimefunBlocks;
+import com.slimefun.fabric.SlimefunItems;
+import com.slimefun.fabric.SlimefunMod;
+import com.slimefun.fabric.SlimefunStorage;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Display;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Horizons megastructure engine (design doc slice J9, §4.1/§5.2).
+ *
+ * Multi-layer 3D block patterns from {@code horizons/structures.json} are
+ * validated around a placed controller slimefun block. Valid casing blocks
+ * set the controller's parallel batch count; formed state, parallels, input
+ * buffer and skin-entity uuid live in the controller's {@code machineState}
+ * (position-keyed, save-compatible). Formed structures wear display-entity
+ * skins (§5.2 "Frame + Skin"); right-clicking the controller with an empty
+ * hand projects the missing blocks as client-side ghost blocks visible only
+ * to that player — packets, not entities, so nothing can linger.
+ *
+ * Server cost is bounded: controllers are revalidated round-robin, at most
+ * {@link #VALIDATIONS_PER_TICK} per server tick, and each validation is a
+ * fixed-size box scan of at most {@code width*depth*height} block lookups.
+ *
+ * Wiring need: {@code new Megastructures().onInitialize();} in SlimefunMod
+ * (not yet wired — see PR description). GameTests self-register through
+ * {@link #ensureRegistered()}, which is idempotent, so production wiring
+ * never double-registers the handlers.
+ */
+public final class Megastructures implements ModInitializer {
+
+    private static final int VALIDATIONS_PER_TICK = 2;
+    private static final int GHOST_LIFETIME_TICKS = 100;
+    private static final int MAX_GHOST_BLOCKS = 128;
+    private static final String SKIN_TAG = "slimefun:hz_skin";
+    private static final String RESOURCE = "/slimefun/horizons/structures.json";
+
+    // ---------------- data ----------------
+
+    private record Cell(String sfId, Block block, boolean controller, boolean air,
+                        boolean any, boolean optional) {}
+
+    private record Recipe(String input, int cost, String out) {
+        boolean sfInput() { return input.indexOf(':') < 0; }
+        boolean sfOutput() { return out.indexOf(':') < 0; }
+    }
+
+    private record Structure(String key, String name, String controller, String casing,
+                             int parallelPerCasing, int maxParallels,
+                             int anchorLayer, int anchorRow, int anchorCol,
+                             List<String[]> layers, Map<Character, Cell> legend,
+                             List<Recipe> recipes, Block skinBlock, float skinScale,
+                             double skinHeight) {
+        int height() { return layers.size(); }
+        int rows() { return layers.get(0).length; }
+        int cols() { return layers.get(0)[0].length(); }
+    }
+
+    private static final Map<String, Structure> STRUCTURES = new HashMap<>();
+    private static final Map<String, Structure> BY_CONTROLLER = new HashMap<>();
+
+    private static void load() {
+        STRUCTURES.clear();
+        BY_CONTROLLER.clear();
+        try (var reader = new InputStreamReader(
+                Megastructures.class.getResourceAsStream(RESOURCE), StandardCharsets.UTF_8)) {
+            JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
+            for (Map.Entry<String, JsonElement> e : root.entrySet()) {
+                JsonObject d = e.getValue().getAsJsonObject();
+                List<String[]> layers = new ArrayList<>();
+                for (JsonElement layer : d.getAsJsonArray("layers")) {
+                    List<String> rows = new ArrayList<>();
+                    for (JsonElement row : layer.getAsJsonArray()) {
+                        rows.add(row.getAsString());
+                    }
+                    layers.add(rows.toArray(new String[0]));
+                }
+                Map<Character, Cell> legend = new HashMap<>();
+                for (Map.Entry<String, JsonElement> le : d.getAsJsonObject("legend").entrySet()) {
+                    JsonObject c = le.getValue().getAsJsonObject();
+                    legend.put(le.getKey().charAt(0), new Cell(
+                            c.has("sf") ? c.get("sf").getAsString() : null,
+                            c.has("block") ? BuiltInRegistries.BLOCK.getValue(
+                                    Identifier.parse(c.get("block").getAsString())) : null,
+                            c.has("controller") && c.get("controller").getAsBoolean(),
+                            c.has("air") && c.get("air").getAsBoolean(),
+                            c.has("any") && c.get("any").getAsBoolean(),
+                            c.has("optional") && c.get("optional").getAsBoolean()));
+                }
+                List<Recipe> recipes = new ArrayList<>();
+                if (d.has("recipes")) {
+                    for (JsonElement r : d.getAsJsonArray("recipes")) {
+                        JsonObject ro = r.getAsJsonObject();
+                        recipes.add(new Recipe(ro.get("in").getAsString(),
+                                ro.get("cost").getAsInt(), ro.get("out").getAsString()));
+                    }
+                }
+                Block skinBlock = Blocks.MAGMA_BLOCK;
+                float skinScale = 0.6f;
+                double skinHeight = 1.4;
+                if (d.has("skin")) {
+                    JsonObject skin = d.getAsJsonObject("skin");
+                    if (skin.has("block")) {
+                        Block b = BuiltInRegistries.BLOCK.getValue(
+                                Identifier.parse(skin.get("block").getAsString()));
+                        if (b != null) skinBlock = b;
+                    }
+                    if (skin.has("scale")) skinScale = skin.get("scale").getAsFloat();
+                    if (skin.has("height")) skinHeight = skin.get("height").getAsDouble();
+                }
+                JsonObject anchor = d.getAsJsonObject("anchor");
+                Structure s = new Structure(e.getKey(),
+                        d.has("name") ? d.get("name").getAsString() : e.getKey(),
+                        d.get("controller").getAsString(),
+                        d.get("casing").getAsString(),
+                        d.has("parallelPerCasing") ? d.get("parallelPerCasing").getAsInt() : 4,
+                        d.has("maxParallels") ? d.get("maxParallels").getAsInt() : 16,
+                        anchor.get("layer").getAsInt(), anchor.get("row").getAsInt(),
+                        anchor.get("col").getAsInt(),
+                        layers, legend, recipes, skinBlock, skinScale, skinHeight);
+                STRUCTURES.put(s.key(), s);
+                BY_CONTROLLER.put(s.controller(), s);
+            }
+        } catch (Exception ex) {
+            throw new IllegalStateException("Could not read " + RESOURCE, ex);
+        }
+    }
+
+    /** DataLint hook: validates structures.json against registries and the item catalog. */
+    public static List<String> validateData() {
+        if (STRUCTURES.isEmpty()) {
+            load();
+        }
+        List<String> errors = new ArrayList<>();
+        for (Structure s : STRUCTURES.values()) {
+            if (SlimefunItems.get(s.controller()) == null) {
+                errors.add(s.key() + ": controller '" + s.controller() + "' is not a slimefun item");
+            }
+            if (SlimefunItems.get(s.casing()) == null) {
+                errors.add(s.key() + ": casing '" + s.casing() + "' is not a slimefun item");
+            }
+            if (s.maxParallels() < 1) {
+                errors.add(s.key() + ": maxParallels must be positive");
+            }
+            if (s.parallelPerCasing() < 1) {
+                errors.add(s.key() + ": parallelPerCasing must be positive");
+            }
+            if (s.anchorLayer() < 0 || s.anchorLayer() >= s.height()
+                    || s.anchorRow() < 0 || s.anchorRow() >= s.rows()
+                    || s.anchorCol() < 0 || s.anchorCol() >= s.cols()) {
+                errors.add(s.key() + ": anchor outside layer bounds");
+                continue;
+            }
+            int controllerCells = 0;
+            boolean casingDefined = false;
+            for (int l = 0; l < s.height(); l++) {
+                if (s.layers().get(l).length != s.rows()) {
+                    errors.add(s.key() + ": layer " + l + " is ragged");
+                    break;
+                }
+                for (int r = 0; r < s.rows(); r++) {
+                    String row = s.layers().get(l)[r];
+                    if (row.length() != s.cols()) {
+                        errors.add(s.key() + ": layer " + l + " row " + r + " is ragged");
+                        break;
+                    }
+                    for (int c = 0; c < row.length(); c++) {
+                        char ch = row.charAt(c);
+                        Cell cell = s.legend().get(ch);
+                        if (cell == null) {
+                            errors.add(s.key() + ": unknown pattern char '" + ch + "'");
+                        } else {
+                            if (cell.controller()) controllerCells++;
+                            if (cell.sfId() != null) {
+                                if (SlimefunItems.get(cell.sfId()) == null) {
+                                    errors.add(s.key() + ": legend '" + ch + "' references"
+                                            + " unknown slimefun item '" + cell.sfId() + "'");
+                                }
+                                if (cell.sfId().equals(s.casing())) casingDefined = true;
+                            }
+                        }
+                    }
+                }
+            }
+            if (controllerCells != 1) {
+                errors.add(s.key() + ": pattern must contain exactly one controller cell, found "
+                        + controllerCells);
+            }
+            Cell anchorCell = s.legend().get(
+                    s.layers().get(s.anchorLayer())[s.anchorRow()].charAt(s.anchorCol()));
+            if (anchorCell == null || !anchorCell.controller()) {
+                errors.add(s.key() + ": anchor cell is not the controller");
+            }
+            if (!casingDefined) {
+                errors.add(s.key() + ": casing '" + s.casing() + "' never appears in the pattern");
+            }
+            for (Recipe r : s.recipes()) {
+                if (r.cost() < 1) {
+                    errors.add(s.key() + ": recipe cost must be positive for " + r.input());
+                }
+                if (r.sfInput()) {
+                    if (SlimefunItems.get(r.input()) == null) {
+                        errors.add(s.key() + ": unknown recipe input '" + r.input() + "'");
+                    }
+                } else if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        Identifier.parse(r.input())) == null) {
+                    errors.add(s.key() + ": unknown recipe input '" + r.input() + "'");
+                }
+                if (r.sfOutput()) {
+                    if (SlimefunItems.get(r.out()) == null) {
+                        errors.add(s.key() + ": unknown recipe output '" + r.out() + "'");
+                    }
+                } else if (net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                        Identifier.parse(r.out())) == null) {
+                    errors.add(s.key() + ": unknown recipe output '" + r.out() + "'");
+                }
+            }
+        }
+        return errors;
+    }
+
+    // ---------------- registration ----------------
+
+    private static boolean registered = false;
+
+    @Override
+    public void onInitialize() {
+        ensureRegistered();
+    }
+
+    /** Idempotent registration: safe for the integrator's wiring and for tests. */
+    public static synchronized void ensureRegistered() {
+        if (registered) {
+            return;
+        }
+        registered = true;
+        load();
+        UseBlockCallback.EVENT.register(Megastructures::onUse);
+        // skin entities are cleaned positionally the moment a controller breaks,
+        // before storage wipes the uuid-keyed machineState — no lingering entities
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.BEFORE.register(
+                (level, player, pos, state, blockEntity) -> {
+            if (level instanceof ServerLevel sl) {
+                String id = SlimefunBlocks.idAt(sl, pos);
+                if (id != null && BY_CONTROLLER.containsKey(id)) {
+                    clearSkinEntities(sl, pos);
+                }
+            }
+            return true;
+        });
+        ServerTickEvents.END_SERVER_TICK.register(Megastructures::tick);
+    }
+
+    /** Test hook: number of registered structure types. */
+    public static int structureCount() {
+        if (STRUCTURES.isEmpty()) {
+            load();
+        }
+        return STRUCTURES.size();
+    }
+
+    /** Test hook: the structure definition for a controller slimefun id, or null. */
+    public static String structureKeyForController(String controllerId) {
+        if (STRUCTURES.isEmpty()) {
+            load();
+        }
+        Structure s = BY_CONTROLLER.get(controllerId);
+        return s == null ? null : s.key();
+    }
+
+    // ---------------- interaction ----------------
+
+    private static InteractionResult onUse(Player player, Level level, InteractionHand hand,
+            BlockHitResult hit) {
+        if (level.isClientSide() || hand != InteractionHand.MAIN_HAND
+                || !(level instanceof ServerLevel sl)) {
+            return InteractionResult.PASS;
+        }
+        BlockPos pos = hit.getBlockPos();
+        String id = SlimefunBlocks.idAt(level, pos);
+        if (id == null || !BY_CONTROLLER.containsKey(id)) {
+            return InteractionResult.PASS;
+        }
+        if (SlimefunBlocks.bypassesInteraction(player, hand)) {
+            return InteractionResult.PASS;
+        }
+        return useController(player, sl, pos, hand);
+    }
+
+    /** The real interaction path, exercised directly by GameTests. */
+    public static InteractionResult useController(Player player, ServerLevel level, BlockPos pos,
+            InteractionHand hand) {
+        String id = SlimefunBlocks.idAt(level, pos);
+        Structure s = id == null ? null : BY_CONTROLLER.get(id);
+        if (s == null) {
+            return InteractionResult.PASS;
+        }
+        String key = key(level, pos);
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        ItemStack held = player.getItemInHand(hand);
+
+        if (held.isEmpty()) {
+            validateAndUpdate(level, pos, s);
+            if (!player.isCrouching()) {
+                projectGhostPreview(player, level, pos, s);
+            }
+            return InteractionResult.SUCCESS_SERVER;
+        }
+
+        String inputKey = inputKeyOf(held);
+        Recipe recipe = inputKey == null ? null : findRecipe(s, inputKey);
+        if (recipe == null) {
+            validateAndUpdate(level, pos, s);
+            player.sendSystemMessage(Component.literal(
+                    "The " + s.name() + " has no use for this item."));
+            return InteractionResult.SUCCESS_SERVER;
+        }
+        CompoundTag state = st.machineState(key);
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        buffer.putInt(inputKey, buffer.getIntOr(inputKey, 0) + held.getCount());
+        state.put("hz_buffer", buffer);
+        st.touchMachines();
+        if (!player.isCreative()) {
+            held.shrink(held.getCount());
+        }
+        int stored = buffer.getIntOr(inputKey, 0);
+        player.sendSystemMessage(Component.literal(s.name() + ": stored " + stored + "/"
+                + recipe.cost() + " " + inputKey));
+        level.playSound(null, pos, SoundEvents.LAVA_POP, SoundSource.BLOCKS, 0.6f, 1.2f);
+        return InteractionResult.SUCCESS_SERVER;
+    }
+
+    private static Recipe findRecipe(Structure s, String inputKey) {
+        for (Recipe r : s.recipes()) {
+            if (r.input().equals(inputKey)) {
+                return r;
+            }
+        }
+        return null;
+    }
+
+    /** Unified input key: slimefun id for sf items, vanilla key otherwise. */
+    private static String inputKeyOf(ItemStack stack) {
+        String sf = SlimefunItems.idOf(stack);
+        if (sf != null) {
+            return sf;
+        }
+        var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return key == null ? null : key.toString();
+    }
+
+    // ---------------- ghost preview (client-side packets only) ----------------
+
+    private record Ghost(String dim, BlockPos pos, long expireTick) {}
+
+    private static final List<Ghost> GHOSTS = new ArrayList<>();
+    private static long serverTick = 0;
+
+    /**
+     * Sends the required-but-missing pattern blocks to the interacting player
+     * as client-only block updates. The server world is never mutated; after
+     * {@link #GHOST_LIFETIME_TICKS} ticks the real state is re-sent, so there
+     * is nothing to clean up beyond one packet per block.
+     */
+    private static void projectGhostPreview(Player player, ServerLevel level, BlockPos controller,
+            Structure s) {
+        if (!(player instanceof ServerPlayer sp) || sp.connection == null) {
+            return;
+        }
+        Scan scan = scan(level, controller, s);
+        if (scan == null) {
+            return;
+        }
+        String dim = level.dimension().identifier().toString();
+        int sent = 0;
+        for (Missing missing : scan.missing) {
+            if (sent >= MAX_GHOST_BLOCKS) {
+                break;
+            }
+            BlockState ghostState = ghostStateFor(missing.cell());
+            if (ghostState == null) {
+                continue;
+            }
+            sp.connection.send(new ClientboundBlockUpdatePacket(missing.pos(), ghostState));
+            GHOSTS.add(new Ghost(dim, missing.pos().immutable(), serverTick + GHOST_LIFETIME_TICKS));
+            sent++;
+        }
+        if (sent > 0) {
+            sp.sendSystemMessage(Component.literal(s.name() + ": " + scan.missing.size()
+                    + " block(s) missing — ghost preview for " + (GHOST_LIFETIME_TICKS / 20) + "s."));
+        } else if (scan.valid) {
+            sp.sendSystemMessage(Component.literal(s.name() + " is complete."));
+        }
+    }
+
+    private static BlockState ghostStateFor(Cell cell) {
+        if (cell.sfId() != null) {
+            var def = SlimefunItems.get(cell.sfId());
+            if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
+                return bi.getBlock().defaultBlockState();
+            }
+            return Blocks.TINTED_GLASS.defaultBlockState();
+        }
+        if (cell.block() != null) {
+            return cell.block().defaultBlockState();
+        }
+        return null;
+    }
+
+    /** Test hook: number of ghost blocks still awaiting reversion. */
+    public static int pendingGhostCountForTest() {
+        return GHOSTS.size();
+    }
+
+    /** Test hook: force-expire every ghost whose deadline is at or below {@code tick}. */
+    public static void expireGhostsForTest(net.minecraft.server.MinecraftServer server, long tick) {
+        long saved = serverTick;
+        serverTick = tick;
+        expireGhosts(server);
+        serverTick = saved;
+    }
+
+    private static void expireGhosts(net.minecraft.server.MinecraftServer server) {
+        Iterator<Ghost> it = GHOSTS.iterator();
+        while (it.hasNext()) {
+            Ghost g = it.next();
+            if (g.expireTick() > serverTick) {
+                continue;
+            }
+            it.remove();
+            ServerLevel level = levelFor(server, g.dim());
+            if (level == null) {
+                continue;
+            }
+            BlockState real = level.getBlockState(g.pos());
+            for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
+                if (sp.level() == level) {
+                    sp.connection.send(new ClientboundBlockUpdatePacket(g.pos(), real));
+                }
+            }
+        }
+    }
+
+    private static ServerLevel levelFor(net.minecraft.server.MinecraftServer server, String dim) {
+        for (ServerLevel level : server.getAllLevels()) {
+            if (level.dimension().identifier().toString().equals(dim)) {
+                return level;
+            }
+        }
+        return null;
+    }
+
+    // ---------------- validation ----------------
+
+    private record Missing(BlockPos pos, Cell cell) {}
+
+    private static final class Scan {
+        boolean valid = true;
+        int casings = 0;
+        final List<Missing> missing = new ArrayList<>();
+        Rotation rotation = Rotation.NONE;
+    }
+
+    private enum Rotation {
+        NONE, CW, HALF, CCW;
+
+        /** Rotates (x, z) pattern offsets around Y. */
+        BlockPos apply(int x, int y, int z) {
+            return switch (this) {
+                case NONE -> new BlockPos(x, y, z);
+                case CW -> new BlockPos(-z, y, x);
+                case HALF -> new BlockPos(-x, y, -z);
+                case CCW -> new BlockPos(z, y, -x);
+            };
+        }
+    }
+
+    /**
+     * Scans the full pattern box anchored at the controller in all four Y
+     * rotations and returns the best (first fully valid, or least-missing)
+     * result. Fixed-size scan: height×rows×cols block lookups.
+     */
+    private static Scan scan(ServerLevel level, BlockPos controller, Structure s) {
+        Scan best = null;
+        for (Rotation rot : Rotation.values()) {
+            Scan scan = scanRotated(level, controller, s, rot);
+            if (scan.valid) {
+                return scan;
+            }
+            if (best == null || scan.missing.size() < best.missing.size()) {
+                best = scan;
+            }
+        }
+        return best;
+    }
+
+    private static Scan scanRotated(ServerLevel level, BlockPos controller, Structure s,
+            Rotation rot) {
+        Scan scan = new Scan();
+        scan.rotation = rot;
+        for (int l = 0; l < s.height(); l++) {
+            int dy = l - s.anchorLayer();
+            for (int r = 0; r < s.rows(); r++) {
+                int dx = r - s.anchorRow();
+                for (int c = 0; c < s.cols(); c++) {
+                    int dz = c - s.anchorCol();
+                    Cell cell = s.legend().get(s.layers().get(l)[r].charAt(c));
+                    if (cell == null || cell.any()) {
+                        continue;
+                    }
+                    BlockPos pos = controller.offset(rot.apply(dx, dy, dz));
+                    if (cell.controller()) {
+                        continue; // the controller itself — we're anchored on it
+                    }
+                    boolean matches = matches(level, pos, cell);
+                    if (matches && cell.sfId() != null && cell.sfId().equals(s.casing())) {
+                        scan.casings++;
+                    }
+                    if (!matches && !cell.optional()) {
+                        scan.valid = false;
+                        scan.missing.add(new Missing(pos, cell));
+                    }
+                }
+            }
+        }
+        return scan;
+    }
+
+    private static boolean matches(ServerLevel level, BlockPos pos, Cell cell) {
+        if (cell.air()) {
+            return level.getBlockState(pos).isAir();
+        }
+        if (cell.block() != null) {
+            return level.getBlockState(pos).is(cell.block());
+        }
+        if (cell.sfId() != null) {
+            return cell.sfId().equals(SlimefunBlocks.idAt(level, pos));
+        }
+        return false;
+    }
+
+    /**
+     * Validates the structure around a controller and applies the result:
+     * formed/unformed state in {@code machineState}, casing-derived parallels,
+     * display-entity skin spawn/cleanup, hologram status. This is the real
+     * path run by the server tick loop; GameTests call it directly.
+     *
+     * @return true when the structure is formed after the update.
+     */
+    public static boolean validateAndUpdate(ServerLevel level, BlockPos pos, Structure s) {
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String key = key(level, pos);
+        Scan scan = scan(level, pos, s);
+        boolean formed = scan != null && scan.valid;
+        CompoundTag state = st.machineState(key);
+        boolean wasFormed = state.getBooleanOr("hz_formed", false);
+
+        if (formed) {
+            int parallels = Math.max(1, Math.min(s.maxParallels(),
+                    scan.casings / s.parallelPerCasing()));
+            state.putBoolean("hz_formed", true);
+            state.putString("hz_structure", s.key());
+            state.putInt("hz_parallels", parallels);
+            state.putInt("hz_casings", scan.casings);
+            st.touchMachines();
+            if (!wasFormed) {
+                level.playSound(null, pos, SoundEvents.END_PORTAL_SPAWN,
+                        SoundSource.BLOCKS, 0.4f, 1.6f);
+            }
+            spawnOrRefreshSkin(level, pos, s, state, st);
+            Holograms.setText(level, pos, key, Component.literal(
+                    s.name() + " — formed, " + parallels + " parallels, "
+                            + scan.casings + " casings"));
+            processRecipes(level, pos, s, state, st, parallels);
+        } else {
+            if (wasFormed || state.contains("hz_formed")) {
+                state.remove("hz_formed");
+                state.remove("hz_structure");
+                state.remove("hz_parallels");
+                state.remove("hz_casings");
+                st.touchMachines();
+            }
+            clearSkin(level, pos, state, st);
+        }
+        return formed;
+    }
+
+    /** Overload resolving the structure from the placed controller id. */
+    public static boolean validateAndUpdate(ServerLevel level, BlockPos pos) {
+        String id = SlimefunBlocks.idAt(level, pos);
+        Structure s = id == null ? null : BY_CONTROLLER.get(id);
+        if (s == null) {
+            return false;
+        }
+        return validateAndUpdate(level, pos, s);
+    }
+
+    // ---------------- parallel recipe execution ----------------
+
+    private static void processRecipes(ServerLevel level, BlockPos pos, Structure s,
+            CompoundTag state, SlimefunStorage st, int parallels) {
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        if (buffer.isEmpty()) {
+            return;
+        }
+        boolean changed = false;
+        for (Recipe r : s.recipes()) {
+            int stored = buffer.getIntOr(r.input(), 0);
+            int batches = Math.min(parallels, stored / r.cost());
+            if (batches <= 0) {
+                continue;
+            }
+            buffer.putInt(r.input(), stored - batches * r.cost());
+            changed = true;
+            ItemStack out = outputStack(r, batches);
+            if (!out.isEmpty()) {
+                Vec3 at = Vec3.atCenterOf(pos.above());
+                ItemEntity drop = new ItemEntity(level, at.x, at.y + 0.4, at.z, out);
+                drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
+                        0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
+                level.addFreshEntity(drop);
+                level.playSound(null, pos, SoundEvents.BLAZE_SHOOT, SoundSource.BLOCKS, 0.5f, 0.8f);
+            }
+        }
+        if (changed) {
+            state.put("hz_buffer", buffer);
+            st.touchMachines();
+        }
+    }
+
+    private static ItemStack outputStack(Recipe r, int count) {
+        if (r.sfOutput()) {
+            ItemStack stack = SlimefunItems.stack(r.out());
+            if (stack != null) {
+                stack.setCount(count);
+                return stack;
+            }
+            return ItemStack.EMPTY;
+        }
+        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(r.out()));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item, count);
+    }
+
+    // ---------------- display-entity skins ----------------
+
+    private static void spawnOrRefreshSkin(ServerLevel level, BlockPos pos, Structure s,
+            CompoundTag state, SlimefunStorage st) {
+        String existing = state.getStringOr("hz_skin", "");
+        if (!existing.isEmpty()) {
+            Entity e = level.getEntity(java.util.UUID.fromString(existing));
+            if (e instanceof Display.BlockDisplay bd && e.isAlive()) {
+                // one transform packet per animation step: slow spin, bounded cost
+                bd.setYRot((bd.getYRot() + 6f) % 360f);
+                return;
+            }
+        }
+        clearSkinEntities(level, pos);
+        @SuppressWarnings("unchecked")
+        EntityType<Display.BlockDisplay> type = (EntityType<Display.BlockDisplay>)
+                (EntityType<?>) com.slimefun.fabric.EntityLookup.byId("block_display");
+        Display.BlockDisplay bd = new Display.BlockDisplay(type, level);
+        bd.setBlockState(s.skinBlock().defaultBlockState());
+        bd.snapTo(pos.getX() + 0.5, pos.getY() + s.skinHeight(), pos.getZ() + 0.5);
+        float half = s.skinScale() / 2f;
+        bd.setTransformation(new com.mojang.math.Transformation(
+                new org.joml.Vector3f(-half, 0f, -half),
+                new org.joml.Quaternionf(),
+                new org.joml.Vector3f(s.skinScale(), s.skinScale(), s.skinScale()),
+                new org.joml.Quaternionf()));
+        bd.setNoGravity(true);
+        bd.addTag(SKIN_TAG);
+        level.addFreshEntity(bd);
+        state.putString("hz_skin", bd.getUUID().toString());
+        st.touchMachines();
+    }
+
+    private static void clearSkin(ServerLevel level, BlockPos pos, CompoundTag state,
+            SlimefunStorage st) {
+        if (!state.getStringOr("hz_skin", "").isEmpty()) {
+            state.remove("hz_skin");
+            st.touchMachines();
+        }
+        clearSkinEntities(level, pos);
+    }
+
+    /**
+     * Positional cleanup: discards every skin display entity inside the
+     * structure's bounding box. Does not depend on machineState surviving,
+     * so breaking the controller (which wipes state) still never leaves
+     * entities behind.
+     */
+    private static void clearSkinEntities(ServerLevel level, BlockPos pos) {
+        AABB box = new AABB(pos).inflate(4.0, 5.0, 4.0);
+        for (Display.BlockDisplay e : level.getEntitiesOfClass(Display.BlockDisplay.class, box)) {
+            if (e.entityTags().contains(SKIN_TAG)) {
+                e.discard();
+            }
+        }
+    }
+
+    /** Test hook: number of live skin entities near a controller. */
+    public static int skinCount(ServerLevel level, BlockPos pos) {
+        AABB box = new AABB(pos).inflate(4.0, 5.0, 4.0);
+        int n = 0;
+        for (Display.BlockDisplay e : level.getEntitiesOfClass(Display.BlockDisplay.class, box)) {
+            if (e.entityTags().contains(SKIN_TAG)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
+    // ---------------- tick loop ----------------
+
+    private static final Deque<String> PENDING = new ArrayDeque<>();
+
+    private static void tick(net.minecraft.server.MinecraftServer server) {
+        serverTick++;
+        expireGhosts(server);
+        if (STRUCTURES.isEmpty()) {
+            return;
+        }
+        if (PENDING.isEmpty()) {
+            SlimefunStorage st = SlimefunStorage.get(server);
+            for (String controllerId : BY_CONTROLLER.keySet()) {
+                PENDING.addAll(st.keysWithId(controllerId));
+            }
+            if (PENDING.isEmpty()) {
+                return;
+            }
+        }
+        for (int i = 0; i < VALIDATIONS_PER_TICK && !PENDING.isEmpty(); i++) {
+            String key = PENDING.poll();
+            int[] parts = parseKey(key);
+            if (parts == null) {
+                continue;
+            }
+            ServerLevel level = levelFor(server, key.substring(0, key.indexOf(';')));
+            if (level == null || !level.isLoaded(new BlockPos(parts[0], parts[1], parts[2]))) {
+                continue;
+            }
+            BlockPos pos = new BlockPos(parts[0], parts[1], parts[2]);
+            String id = SlimefunBlocks.idAt(level, pos);
+            Structure s = id == null ? null : BY_CONTROLLER.get(id);
+            if (s == null) {
+                // controller gone or replaced: positional cleanup still applies
+                clearSkinEntities(level, pos);
+                continue;
+            }
+            validateAndUpdate(level, pos, s);
+        }
+    }
+
+    private static int[] parseKey(String key) {
+        try {
+            String[] split = key.split(";");
+            return new int[] {Integer.parseInt(split[1]), Integer.parseInt(split[2]),
+                    Integer.parseInt(split[3])};
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    private static String key(Level level, BlockPos pos) {
+        return level.dimension().identifier().toString() + ";" + pos.getX() + ";" + pos.getY()
+                + ";" + pos.getZ();
+    }
+}
