@@ -26905,6 +26905,161 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    // ---- post-Infinity walk: one real-path test per tier T2-T11 entry. Formation
+    // and the gated first recipe *run* are covered end-to-end by the existing
+    // postInfinityTierN...RunsAndEnforcesGate tests; these cover the entry path:
+    // the casing crafts through the real ECT match, its whole ingredient chain
+    // resolves to real production, the structure definition resolves, and the
+    // gated first machine recipe's input is survival-walkable. ----
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier2UplinkEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_UPLINK", "HZ_CASING_T2", "HZ_UPLINK_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier3ElevatorEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_ELEVATOR", "HZ_CASING_T3", "HZ_ELEVATOR_BASE");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier4SynchrotronEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_SYNCHROTRON", "HZ_CASING_T4", "HZ_SYNCHROTRON_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier5StargateArrayEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_STARGATE_ARRAY", "HZ_CASING_T5", "HZ_GATE_STABILIZER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier6PenroseEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_PENROSE", "HZ_CASING_T6", "HZ_PENROSE_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier7WorldEngineEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_WORLD_ENGINE", "HZ_CASING_T7", "HZ_WORLD_ENGINE");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier8CelestialLoomEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_CELESTIAL_LOOM", "HZ_CASING_T8", "HZ_LOOM_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier9OmegaSpireEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_OMEGA_SPIRE", "HZ_CASING_T9", "HZ_OMEGA_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier10ContinuumEngineEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_CONTINUUM_ENGINE", "HZ_CASING_T10", "HZ_CONTINUUM_CONTROLLER");
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 60)
+    public void horizonsTier11HorizonEngineEntryWalkable(GameTestHelper helper) {
+        walkPostInfinityTier(helper, "HZ_HORIZON_ENGINE", "HZ_CASING_T11", "HZ_HORIZON_CONTROLLER");
+        helper.succeed();
+    }
+
+    /** The Genesis ceremony: the World Engine consumes all sixteen seals, so every
+     *  one of them must be survival-craftable with an unbroken ladder — each seal's
+     *  recipe must consume its predecessor, and every ingredient chain must resolve
+     *  to real production. */
+    @GameTest(maxTicks = 80)
+    public void horizonsGenesisCeremonyAllSealsCraftable(GameTestHelper helper) {
+        String[] ladder = {"HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT",
+                "HZ_SEAL_INDUSTRY", "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT",
+                "HZ_SEAL_VOID", "HZ_SEAL_INFINITY", "HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION",
+                "HZ_SEAL_CRYO", "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE", "HZ_SEAL_GENESIS"};
+        for (int i = 0; i < ladder.length; i++) {
+            String sealId = ladder[i];
+            SlimefunRecipes.GridRecipe recipe = null;
+            String type = null;
+            for (String candidate : new String[] {"ANCIENT_ALTAR", "ENHANCED_CRAFTING_TABLE"}) {
+                for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes(candidate)) {
+                    if (r.out() != null && sealId.equals(r.out().sfId())) {
+                        recipe = r;
+                        type = candidate;
+                        break;
+                    }
+                }
+                if (recipe != null) break;
+            }
+            helper.assertTrue(recipe != null, sealId + " must have an altar or ECT recipe");
+            if (i > 0) {
+                boolean consumesPredecessor = false;
+                for (Ingredient in : recipe.grid()) {
+                    if (in != null && ladder[i - 1].equals(in.sfId())) {
+                        consumesPredecessor = true;
+                        break;
+                    }
+                }
+                helper.assertTrue(consumesPredecessor,
+                        sealId + " must consume the previous seal " + ladder[i - 1] + " (ladder continuity)");
+            }
+            walkItemChain(helper, sealId);
+        }
+        // seals 10-16 are ECT-shaped: behavioral match through the real crafting call
+        for (String sealId : new String[] {"HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION", "HZ_SEAL_CRYO",
+                "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE", "HZ_SEAL_GENESIS"}) {
+            assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", sealId);
+        }
+        helper.succeed();
+    }
+
+    private static void walkPostInfinityTier(GameTestHelper helper, String structureKey,
+            String casingId, String controllerId) {
+        // the tier casing crafts through the real shaped ECT match, and every
+        // ingredient in its chain (the tier metal ladder, previous casings, the
+        // infinity seal) resolves to real production
+        assertGridCraftable(helper, "ENHANCED_CRAFTING_TABLE", casingId);
+        walkItemChain(helper, casingId);
+        // the structure definition must resolve end-to-end: controller and casing
+        // are the expected real items, attunement inputs are real items, and the
+        // gated first machine recipe's input is itself survival-walkable — a typo
+        // or dead input here strands the tier even with perfect casings
+        try (var in = SlimefunGameTest.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+            com.google.gson.JsonObject structures = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8)).getAsJsonObject();
+            com.google.gson.JsonObject structure = structures.getAsJsonObject(structureKey);
+            helper.assertTrue(structure != null, structureKey + " structure must exist");
+            helper.assertTrue(controllerId.equals(structure.get("controller").getAsString()),
+                    structureKey + " controller must be " + controllerId);
+            helper.assertTrue(casingId.equals(structure.get("casing").getAsString()),
+                    structureKey + " casing must be " + casingId);
+            for (String field : new String[] {"controller", "casing"}) {
+                helper.assertTrue(SlimefunItems.get(structure.get(field).getAsString()) != null,
+                        structureKey + " " + field + " must be a real item");
+            }
+            for (com.google.gson.JsonElement seal : structure.getAsJsonArray("attunement")) {
+                helper.assertTrue(SlimefunItems.get(seal.getAsString()) != null,
+                        structureKey + " attunement must be a real item: " + seal.getAsString());
+            }
+            com.google.gson.JsonArray machineRecipes = structure.getAsJsonArray("machineRecipes");
+            helper.assertTrue(machineRecipes != null && !machineRecipes.isEmpty(),
+                    structureKey + " must gate at least one machine recipe");
+            String firstInput = machineRecipes.get(0).getAsJsonObject().get("in").getAsString();
+            if (!firstInput.startsWith("minecraft:")) {
+                helper.assertTrue(SlimefunItems.get(firstInput) != null,
+                        structureKey + " first recipe input must be a real item: " + firstInput);
+                walkItemChain(helper, firstInput);
+            }
+        } catch (java.io.IOException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     /** Walk the production closure of any craftable item — every sf ingredient must
      *  resolve through real recipe/machine lookups or lint-proven mechanics. */
     private static void walkItemChain(GameTestHelper helper, String sfId) {
