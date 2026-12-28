@@ -2,6 +2,7 @@ package com.slimefun.fabric;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.slimefun.fabric.item.PortableCrafter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -301,13 +302,7 @@ public final class HotbarPetMechanics implements ModInitializer {
                                             net.minecraft.world.inventory.MenuType.GENERIC_9x3,
                                             id, inventory, player.getEnderChestInventory(), 3),
                             net.minecraft.network.chat.Component.literal("Ender Chest")));
-            case "open_workbench" -> player.openMenu(
-                    new net.minecraft.world.SimpleMenuProvider(
-                            (id, inventory, user) ->
-                                    new net.minecraft.world.inventory.CraftingMenu(
-                                            id, inventory,
-                                            net.minecraft.world.inventory.ContainerLevelAccess.NULL),
-                            net.minecraft.network.chat.Component.literal("Crafting")));
+            case "open_workbench" -> PortableCrafter.openMenu(player);
             case "patriot" -> {
                 player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0));
                 player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 200, 0));
