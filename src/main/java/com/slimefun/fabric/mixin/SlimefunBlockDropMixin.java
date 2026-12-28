@@ -74,6 +74,9 @@ public abstract class SlimefunBlockDropMixin {
             }
             ItemStack drop = CultivationMechanics.blockDrop(dropId, machineState);
             com.slimefun.fabric.InfinityStorageMechanics.decorateDrop(drop, id, machineState);
+            if ("HZ_ZERO_POINT_MODULE".equals(id)) {
+                drop = com.slimefun.fabric.electric.Electric.decorateZeroPointDrop(drop, machineState);
+            }
             Block.popResource(level, pos, drop);
             // vanilla keeps Silk-Touched bees in the block item this drop replaces
             if (blockEntity instanceof BeehiveBlockEntity hive

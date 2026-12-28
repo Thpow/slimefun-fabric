@@ -514,6 +514,16 @@ public final class Electric {
         return g == null ? List.of() : CLASS_FUELS.getOrDefault(g.kind(), List.of());
     }
 
+    /** True when right-clicking this electric device should open an inventory menu.
+     *  Megastructure controllers use this to yield non-structure clicks instead of
+     *  hard-coding the same machine/generator/capacitor tables. */
+    public static boolean opensInventoryMenu(String id) {
+        return id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                && !TranscendenceMachines.isConsumer(id)
+                && !NO_MENU.contains(id)
+                && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id));
+    }
+
     /** Right-click a machine/generator -> open its inventory GUI; track breaks. */
     public static void register() {
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -532,10 +542,7 @@ public final class Electric {
                     && com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
-                    && !TranscendenceMachines.isConsumer(id)
-                    && !NO_MENU.contains(id)
-                    && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
+            if (opensInventoryMenu(id)) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
                 String title = def != null ? def.name().getString() : id;
@@ -709,25 +716,32 @@ public final class Electric {
                 for (int i = 1; i <= RANGE + 1; i++) {
                     String pos = posKey(dim, from.relative(direction, i));
                     String id = electric.get(pos);
-                    if (!scanned.add(pos) || id == null || claimed.contains(pos)) {
+                    if (scanned.contains(pos) || id == null || claimed.contains(pos)) {
                         continue;
                     }
                     if (CAPACITORS.containsKey(id)) {
                         CapCfg capCfg = CAPACITORS.get(id);
                         if (capCfg.tier() > net.tier()) {
-                            continue; // incompatible capacitors are endpoints, never network edges
+                            continue; // incompatible capacitors stay available to a higher-tier grid
                         }
                         net.capacitors().add(pos);
                         queue.add(pos);
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
+                        if (GENERATORS.get(id).tier() > net.tier()) {
+                            continue; // incompatible generators stay available to a higher-tier grid
+                        }
                         net.generators().add(pos);
                     } else if (MACHINES.containsKey(id)) {
+                        if (MACHINES.get(id).tier() > net.tier()) {
+                            continue; // incompatible machines stay available to a higher-tier grid
+                        }
                         net.consumers().add(pos);
-                    } else {
-                        continue; // another regulator is not a node
+                    } else if (!isRegulator(id)) {
+                        continue;
                     }
+                    scanned.add(pos);
                     net.positions().add(pos);
                 }
             }
@@ -1128,7 +1142,7 @@ public final class Electric {
                 return 0;
             }
             int decay = state.getIntOr("zpm_decay", 0);
-            if (decay >= 4096) {
+            if (decay >= ZPM_CHARGE_TICKS) {
                 Fuel rebuild = findFuel(state, id);
                 if (rebuild == null) {
                     return 0;
@@ -1544,6 +1558,59 @@ public final class Electric {
      * Drop every item stored in a machineState tag (SF4 drops machine inventory
      * contents on break). Scans every ListTag for decodable stacks.
      */
+    public static final int ZPM_CHARGE_TICKS = 4096;
+    private static final java.util.regex.Pattern ZPM_LORE = java.util.regex.Pattern.compile(
+            "Zero-point charge: (\\d+) / " + ZPM_CHARGE_TICKS);
+
+    /** Reads the ZPM's vanilla-visible remaining charge lore; full when absent. */
+    public static int zeroPointRemaining(net.minecraft.world.item.ItemStack stack) {
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore != null) {
+            for (net.minecraft.network.chat.Component line : lore.lines()) {
+                var matcher = ZPM_LORE.matcher(line.getString());
+                if (matcher.matches()) {
+                    return Integer.parseInt(matcher.group(1));
+                }
+            }
+        }
+        return ZPM_CHARGE_TICKS;
+    }
+
+    /** Writes the ZPM's remaining charge solely into visible lore (vanilla-client rule). */
+    public static void writeZeroPointRemaining(net.minecraft.world.item.ItemStack stack, int remaining) {
+        remaining = Math.max(0, Math.min(ZPM_CHARGE_TICKS, remaining));
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore != null) {
+            lines.addAll(lore.lines());
+        }
+        net.minecraft.network.chat.Component line = net.minecraft.network.chat.Component.literal(
+                "Zero-point charge: " + remaining + " / " + ZPM_CHARGE_TICKS).withColor(0xAA00FF);
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            if (ZPM_LORE.matcher(lines.get(i).getString()).matches()) {
+                lines.set(i, line);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            lines.add(line);
+        }
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+    }
+
+    /** ZPM drops carry their decay visibly on the item, so moving one cannot reset it. */
+    public static net.minecraft.world.item.ItemStack decorateZeroPointDrop(
+            net.minecraft.world.item.ItemStack drop, CompoundTag state) {
+        int decay = state == null ? 0 : state.getIntOr("zpm_decay", 0);
+        if (decay > 0) {
+            writeZeroPointRemaining(drop, ZPM_CHARGE_TICKS - decay);
+        }
+        return drop;
+    }
+
     public static void dropStateItems(Level level, BlockPos pos, CompoundTag state) {
         for (String k : state.keySet()) {
             var list = state.getList(k);
