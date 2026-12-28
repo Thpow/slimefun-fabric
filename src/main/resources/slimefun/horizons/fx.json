@@ -19,9 +19,12 @@
     "seal_orbit": "#8FC7EA",
     "seal_void": "#5A4A8A",
     "seal_infinity": "#FFC57A",
-    "t7_glow": "#B8FFF1",
-    "t8_glow": "#FFB3E6",
-    "t9_glow": "#F2F6FF"
+    "t7_glow": "#F4E7A1",
+    "t8_glow": "#E9EEF7",
+    "t9_glow": "#FFD9A0",
+    "t7_wave": "#8CC06A",
+    "t8_wave": "#D7A6FF",
+    "t9_wave": "#8FA2FF"
   },
   "timelines": {
     "altar_offer": {
@@ -894,7 +897,7 @@
           "every": 3,
           "shape": "ring",
           "particle": "dust",
-          "colour": "t7_glow",
+          "colour": "t7_wave",
           "count": 14,
           "r": {
             "from": 0.6,
@@ -908,7 +911,7 @@
           "every": 6,
           "shape": "helix",
           "particle": "dust",
-          "colour": "t7_glow",
+          "colour": "t7_wave",
           "count": 8,
           "r": 1.2,
           "h": 2.6,
@@ -960,7 +963,7 @@
           "every": 3,
           "shape": "ring",
           "particle": "dust",
-          "colour": "t8_glow",
+          "colour": "t8_wave",
           "count": 14,
           "r": {
             "from": 0.6,
@@ -974,7 +977,7 @@
           "every": 6,
           "shape": "helix",
           "particle": "dust",
-          "colour": "t8_glow",
+          "colour": "t8_wave",
           "count": 8,
           "r": 1.2,
           "h": 2.6,
@@ -1026,7 +1029,7 @@
           "every": 3,
           "shape": "ring",
           "particle": "dust",
-          "colour": "t9_glow",
+          "colour": "t9_wave",
           "count": 14,
           "r": {
             "from": 0.6,
@@ -1040,7 +1043,7 @@
           "every": 6,
           "shape": "helix",
           "particle": "dust",
-          "colour": "t9_glow",
+          "colour": "t9_wave",
           "count": 8,
           "r": 1.2,
           "h": 2.6,

@@ -209,7 +209,8 @@ public final class SlimefunGameTest {
         String dim = level.dimension().identifier().toString();
         int i = 0;
         for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER",
-                "HZ_UPLINK_CONTROLLER", "HZ_SYNCHROTRON_CONTROLLER", "HZ_PENROSE_CONTROLLER"}) {
+                "HZ_UPLINK_CONTROLLER", "HZ_SYNCHROTRON_CONTROLLER", "HZ_PENROSE_CONTROLLER",
+                "HZ_WORLD_ENGINE", "HZ_LOOM_CONTROLLER", "HZ_OMEGA_CONTROLLER"}) {
             String key = placePhysical(helper, st, dim, 1 + (i % 3) * 2, 3 + (i / 3) * 2, id);
             i++;
             com.slimefun.fabric.horizons.Rigs.onPlaced(
