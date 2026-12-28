@@ -312,7 +312,10 @@ public final class PacingReport {
             // renunciation sets are design-fixed and their flattened costs
             // legitimately wiggle — but a strong inversion means a mispriced
             // recipe (the seal-7 pattern), so anything below half is a violation
-            if (row.materialStep() != null && row.materialStep() < 0.5) {
+            // an inversion only signals a mispriced recipe when material is a
+            // real gate — below the significance floor both steps are flavor-cost
+            if (row.materialStep() != null && row.materialStep() < 0.5
+                    && priorMaterial(stillRows, i) >= 1000) {
                 violations.add(row.id() + ": material cost inverts ("
                         + format(row.materialStep()) + "x)");
             }
@@ -604,6 +607,17 @@ public final class PacingReport {
         }
         return Math.abs(candidate.energy() - existing.energy()) <= 1.0e-9
                 && candidate.depth() < existing.depth();
+    }
+
+    /** material cost of the previous row of the same kind in the ladder, or 0 */
+    private static double priorMaterial(List<StillRow> rows, int index) {
+        String kind = rows.get(index).kind();
+        for (int i = index - 1; i >= 0; i--) {
+            if (rows.get(i).kind().equals(kind) && rows.get(i).materialCost() < INFINITE / 2) {
+                return rows.get(i).materialCost();
+            }
+        }
+        return 0;
     }
 
     /** flattened progression cost of {@code count} of one sf or vanilla item */
