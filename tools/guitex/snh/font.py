@@ -278,6 +278,6 @@ public final class Glyphs {
 
 def write_glyphs_java(repo):
     path = repo + "/src/main/java/com/slimefun/fabric/Glyphs.java"
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(GLYPHS_JAVA)
     return path

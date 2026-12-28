@@ -72,7 +72,7 @@ def allocate(ids, path=MAP_INPUT):
         carrier_map[mid] = [t, bits]
         used.add((t, bits))
     if carrier_map != committed:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(carrier_map, f, indent=1)
         print("mushroom_carrier_map.json: extended to", len(carrier_map), "entries (append-only)")
     return carrier_map
@@ -162,7 +162,7 @@ def write_carriers_java(carrier_map, repo):
         entries.append('            Map.entry("%s", new Carrier("%s", %d))%s'
                        % (mid, t, bits, comma))
     path = os.path.join(repo, "src/main/java/com/slimefun/fabric/MushroomCarriers.java")
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         if entries:
             f.write(JAVA_TEMPLATE % "\n".join(entries))
         else:
@@ -180,7 +180,7 @@ def write_blockstates(carrier_map, out):
     for block, doc in docs.items():
         path = os.path.join(out, "assets/minecraft/blockstates", block + ".json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(doc, f, indent=1)
         count += len(doc["multipart"])
     for t in TYPE_ORDER:

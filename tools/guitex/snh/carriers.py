@@ -50,7 +50,7 @@ def allocate(ids, path=MAP_INPUT):
         carrier_map[mid] = [inst, note]
         used.add((inst, note))
     if carrier_map != committed:
-        with open(path, "w") as f:
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
             json.dump(carrier_map, f, indent=1)
         print("carrier_map.json: extended to", len(carrier_map), "entries (append-only)")
     return carrier_map
@@ -78,6 +78,6 @@ def write_carriers_java(carrier_map, repo):
         entries.append('            Map.entry("%s", new Carrier("%s", %d))%s'
                        % (mid, inst, note, comma))
     path = os.path.join(repo, "src/main/java/com/slimefun/fabric/Carriers.java")
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(JAVA_TEMPLATE % "\n".join(entries))
     print("Carriers.java:", len(carrier_map), "entries")
