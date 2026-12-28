@@ -144,6 +144,9 @@ public final class PacingReport {
             double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
             observedRows.add(new Row(milestone, progression, rawUnits, null,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
+            // Capstones form a dependency chain outside the ladder; make each
+            // measured seal available as a catalyst estimate for the next one.
+            sealEstimates.put(milestone, progression);
         }
 
         List<String> violations = new ArrayList<>();
