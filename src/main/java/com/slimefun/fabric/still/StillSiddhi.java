@@ -66,6 +66,20 @@ public final class StillSiddhi {
                 dropCalm(sp.getUUID(), 10);
             }
         });
+        // rank 11: immune to void and suffocation damage
+        net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register(
+                (entity, source, amount) -> {
+                    if (!(entity instanceof ServerPlayer sp)) {
+                        return true;
+                    }
+                    SlimefunStorage storage = SlimefunStorage.get(sp.level().getServer());
+                    if (StillPath.rank(storage, sp.getUUID()) < 11) {
+                        return true;
+                    }
+                    return !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
+                            && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
+                            && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING);
+                });
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, base, taken, blocked) -> {
                     if (entity instanceof ServerPlayer sp && taken > 0) {
@@ -386,6 +400,11 @@ public final class StillSiddhi {
             }
         }
         // rank 10: creative-style flight inside any consecrated sanctuary radius
+        // rank 11: no oxygen need on Galactifun worlds while calm
+        if (rank >= 11 && calm(player.getUUID()) > 50
+                && player.level().dimension().identifier().toString().contains("galactifun")) {
+            player.setAirSupply(player.getMaxAirSupply());
+        }
         boolean inSanctuary = rank >= 10 && insideSanctuary(player, storage);
         var abilities = player.getAbilities();
         if (inSanctuary && !abilities.mayfly) {

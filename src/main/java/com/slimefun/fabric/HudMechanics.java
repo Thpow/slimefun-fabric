@@ -46,7 +46,15 @@ public class HudMechanics implements ModInitializer {
     private static void show(SlimefunStorage storage, ServerPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Vec3 end = eye.add(look.scale(6.0));
+        // rank-8 keepers read machine status at 16 blocks instead of 6
+        double range = 6.0;
+        try {
+            if (com.slimefun.fabric.still.StillPath.rank(storage, player.getUUID()) >= 8) {
+                range = 16.0;
+            }
+        } catch (Throwable ignored) {
+        }
+        Vec3 end = eye.add(look.scale(range));
         var hit = player.level().clip(new ClipContext(eye, end,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) {
