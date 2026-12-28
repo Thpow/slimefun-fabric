@@ -290,6 +290,24 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 20)
+    public void mushroomCarrierGuardDoesNotLoadUnloadedChunks(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        SlimefunStorage st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos far = helper.absolutePos(new BlockPos(1, 80, 1)).offset(100_000, 0, 0);
+        helper.assertFalse(level.hasChunkAt(far), "far carrier fixture must start unloaded");
+        st.putBlock(dim, far.getX(), far.getY(), far.getZ(), "HZ_INPUT_BUS");
+        helper.runAfterDelay(6, () -> {
+            boolean loaded = level.hasChunkAt(far);
+            st.removeBlock(dim, far.getX(), far.getY(), far.getZ());
+            helper.assertFalse(loaded,
+                    "mushroom carrier guard must skip unloaded positions instead of loading their chunks");
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 30)
     public void megastructureHatchesPlaceAllocatedMushroomCarrierStates(GameTestHelper helper) {
         var level = helper.getLevel();
