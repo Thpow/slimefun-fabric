@@ -26,5 +26,29 @@
       { "name": "core", "item": "minecraft:nether_star", "offset": [0, 1.1, 0], "scale": 0.7,
         "brightness": 15, "spin": { "axis": "y", "period": -140 } }
     ]
+  }  ,
+  "energy_regulator_shell": {
+    "items": ["ENERGY_REGULATOR"],
+    "parts": [
+      { "name": "shell", "item": "slimefun:rig/regulator_shell", "offset": [0, 0.5, 0], "scale": 1.04 },
+      { "name": "ring", "item": "slimefun:rig/status_ring", "offset": [0, 1.25, 0], "scale": 1.0,
+        "brightness": 15, "spin": { "axis": "y", "period": 100 } }
+    ]
+  },
+  "cargo_manager_shell": {
+    "items": ["CARGO_MANAGER"],
+    "parts": [
+      { "name": "shell", "item": "slimefun:rig/cargo_shell", "offset": [0, 0.5, 0], "scale": 1.04 },
+      { "name": "ring", "item": "slimefun:rig/status_ring", "offset": [0, 1.25, 0], "scale": 0.9,
+        "brightness": 15, "spin": { "axis": "y", "period": -140 } }
+    ]
+  },
+  "crucible_controller_shell": {
+    "items": ["HZ_CRUCIBLE_CONTROLLER"],
+    "parts": [
+      { "name": "shell", "item": "slimefun:rig/crucible_shell", "offset": [0, 0.5, 0], "scale": 1.04 },
+      { "name": "heat_ring", "item": "slimefun:rig/crucible_ring", "offset": [0, 1.15, 0], "scale": 1.1,
+        "brightness": 15, "spin": { "axis": "y", "period": 80 } }
+    ]
   }
 }

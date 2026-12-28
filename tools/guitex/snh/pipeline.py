@@ -155,6 +155,13 @@ def main():
         nw = widgets.write_widgets(OUT)
         nt = tooltips.write_tooltips(OUT)
         ng = guide_pages.write_guide_assets(OUT)
+        from . import rigs as rigsmod
+        nr = rigsmod.write_rigs(OUT)
+        print("rigs: %d shell models" % nr)
+        from . import icons as iconmod
+        materials = iconmod.load_materials(REPO)
+        if materials is not None:
+            print("icons: %d material x form icons" % iconmod.write_icons(OUT, materials))
         print("gui layers: %d frames, %d layouts, %d strips, %d widgets, %d tooltip sprites, %d guide assets"
               % (nf, nl, ns, nw, nt, ng))
         families = gui_frames.FAMILIES

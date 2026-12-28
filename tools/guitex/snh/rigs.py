@@ -1,0 +1,156 @@
+"""Bespoke rig shell models + textures (art direction 4.2 / 5.1 rigs.py).
+
+A shell wraps a hero machine's carrier/head block in a thin frame so the
+machine reads as tiered equipment instead of a bare head. Models are item
+models (elements may extend past the block), shown through item displays
+with item_model slimefun:rig/<name>; the holder item is paper server-side,
+so pack-less clients see a small floating paper — ugly but harmless, and the
+block itself stays the click/break target.
+
+Texture layout: one 32x32 sheet per rig, four 16x16 zones:
+  [0,0]  body material      [16,0]  frame/edge
+  [0,16] accent             [16,16] glow (emissive-looking bright)
+"""
+import json
+import os
+
+from PIL import Image, ImageDraw
+
+from . import palette
+
+ZONE_UV = {
+    "body": (0, 0),
+    "frame": (16, 0),
+    "accent": (0, 16),
+    "glow": (16, 16),
+}
+
+
+def _hex(color):
+    return tuple(int(color[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def rig_texture(body_hex, frame_hex, accent_hex, glow_hex):
+    img = Image.new("RGBA", (32, 32), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    zones = {"body": body_hex, "frame": frame_hex, "accent": accent_hex, "glow": glow_hex}
+    for zone, (zx, zy) in ZONE_UV.items():
+        base = _hex(zones[zone])
+        d.rectangle((zx, zy, zx + 15, zy + 15), fill=base)
+        # brushed-metal grain: alternating rows a few shades off
+        for y in range(zy, zy + 16, 2):
+            d.line((zx, y, zx + 15, y), fill=palette.shade(base, 6 if y % 4 else -6))
+        # edge shading so small parts read as solids
+        d.line((zx, zy, zx + 15, zy), fill=palette.shade(base, 28))
+        d.line((zx, zy + 15, zx + 15, zy + 15), fill=palette.shade(base, -28))
+    return img
+
+
+def cube(x0, y0, z0, x1, y1, z1, zone, texture):
+    """One model element with every face uv-mapped to a solid 16x16 zone.
+
+    Minecraft model uv units span the whole texture in 0-16 regardless of
+    resolution, so the 32x32 sheet's pixel offsets are halved: a 16x16 zone
+    is 8 uv units wide."""
+    ux, uy = ZONE_UV[zone]
+    faces = {}
+    for face, (u0, v0, u1, v1) in {
+        "north": (x0, y0, x1, y1), "south": (x0, y0, x1, y1),
+        "east": (z0, y0, z1, y1), "west": (z0, y0, z1, y1),
+        "up": (x0, z0, x1, z1), "down": (x0, z0, x1, z1),
+    }.items():
+        faces[face] = {"texture": "#all", "uv": [ux / 2, uy / 2, ux / 2 + 8, uy / 2 + 8]}
+    return {"from": [x0, y0, z0], "to": [x1, y1, z1], "faces": faces}
+
+
+def frame_shell(accent_corners=True, seam_zone="accent"):
+    """Open frame wrapping a 16px block: four corner posts, a base plate and a
+    top rim, middle open so the machine block shows through."""
+    elements = []
+    for x in (0, 14):
+        for z in (0, 14):
+            elements.append(cube(x, 0, z, x + 2, 16, z + 2, "frame", None))
+    elements.append(cube(2, 0, 2, 14, 1, 14, "body", None))      # base plate
+    elements.append(cube(2, 15, 2, 14, 16, 14, "body", None))    # top rim plate
+    # accent seams along the top rim edges
+    for x0, z0, x1, z1 in ((2, 2, 14, 3), (2, 13, 14, 14), (2, 2, 3, 14), (13, 2, 14, 14)):
+        elements.append(cube(x0, 14.5, z0, x1, 15.5, z1, seam_zone, None))
+    # corner rivet caps
+    if accent_corners:
+        for x in (0, 14):
+            for z in (0, 14):
+                elements.append(cube(x, 15, z, x + 2, 17, z + 2, "glow", None))
+    return elements
+
+
+def ring_model(radius=7.0, thickness=1.0, zone="glow"):
+    """Flat octagonal ring lying in the XZ plane (a status ring spinning above
+    the machine). Centered on (8, 8, 8)."""
+    import math
+    elements = []
+    cx, cz = 8.0, 8.0
+    y0, y1 = 8 - thickness / 2, 8 + thickness / 2
+    seglen = 2 * radius * math.sin(math.pi / 8)
+    for i in range(8):
+        ang = math.pi / 8 + i * math.pi / 4
+        x = cx + radius * math.cos(ang)
+        z = cz + radius * math.sin(ang)
+        # approximate each octant edge as a thin box aligned to axes pairs;
+        # 8 small cubes read as a ring at display scale
+        elements.append(cube(x - thickness, y0, z - thickness,
+                             x + thickness, y1, z + thickness, zone, None))
+    return elements
+
+
+def write_model(out, name, elements, texture_name):
+    model = {
+        "parent": "minecraft:block/block",
+        "textures": {"all": "slimefun:block/rig/%s" % texture_name, "particle": "slimefun:block/rig/%s" % texture_name},
+        "elements": elements,
+        "display": {
+            "gui": {"rotation": [30, 225, 0], "translation": [0, 0, 0], "scale": [0.625, 0.625, 0.625]},
+        },
+    }
+    path = out + "/assets/slimefun/models/rig/%s.json" % name
+    with open(path, "w") as f:
+        json.dump(model, f, indent=1)
+    with open(out + "/assets/slimefun/items/rig/%s.json" % name, "w") as f:
+        json.dump({"model": {"type": "minecraft:model", "model": "slimefun:rig/%s" % name}}, f, indent=1)
+
+
+def write_rigs(out):
+    os.makedirs(out + "/assets/slimefun/textures/block/rig", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/models/rig", exist_ok=True)
+    os.makedirs(out + "/assets/slimefun/items/rig", exist_ok=True)
+    count = 0
+
+    grid = palette.DISCIPLINES["grid"]["accent"]
+    route = palette.DISCIPLINES["route"]["accent"]
+    forge = palette.DISCIPLINES["forge"]["accent"]
+    steel = palette.TIERS[2]["body"]
+    steel_frame = palette.TIERS[2]["frame"]
+
+    shells = {
+        # ENERGY_REGULATOR: steel pedestal frame, grid-gold seams + glow caps
+        "regulator_shell": (steel, steel_frame, grid, palette.TIERS[2]["glow"]),
+        # CARGO_MANAGER: darker factory frame, route-blue seams
+        "cargo_shell": (palette.TIERS[3]["body"], palette.TIERS[3]["frame"],
+                        route, palette.TIERS[3]["glow"]),
+        # HZ_CRUCIBLE_CONTROLLER: bronze/thornium frame, forge-orange seams
+        "crucible_shell": (palette.TIERS[1]["body"], palette.TIERS[1]["frame"],
+                           "#FF8C2B", palette.TIERS[1]["glow"]),
+    }
+    for name, (body, frame, accent, glow) in shells.items():
+        rig_texture(body, frame, accent, glow).save(
+            out + "/assets/slimefun/textures/block/rig/%s.png" % name)
+        write_model(out, name, frame_shell(), name)
+        count += 1
+
+    # shared spinning status ring, glow zone on the regulator texture
+    write_model(out, "status_ring", ring_model(), "regulator_shell")
+    count += 1
+
+    # crucible heat ring in thornium
+    write_model(out, "crucible_ring", ring_model(radius=6.0, zone="accent"), "crucible_shell")
+    count += 1
+    return count

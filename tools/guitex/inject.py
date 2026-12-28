@@ -113,6 +113,19 @@ def item_dispatches(pack, carrier_map, model_data):
             target = previous.get(cmd, harvested.get(cmd, target))
         set_target(note_block, cmd, target)
     changed[note_block_path] = note_block
+    # material x form icons (horizons/materials.json): re-point each item's
+    # custom-model-data dispatch entry on its vanilla base to the generated icon
+    materials_path = ROOT / "src/main/resources/slimefun/horizons/materials.json"
+    if materials_path.exists():
+        materials = json.loads(materials_path.read_text())["items"]
+        for mat_id, spec in sorted(materials.items()):
+            if mat_id not in model_data:
+                print("WARNING: material", mat_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(spec["base"]), model_data[mat_id],
+                       "slimefun:item/mat/%s" % mat_id.lower())
+        print("material dispatches:", len(materials))
+
     print("note_block dispatch:", len(entries(note_block)), "entries,",
           sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),
           "upstream-art")
