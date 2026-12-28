@@ -407,7 +407,7 @@ public final class StillSlice34GameTest {
                 BlockPos abs = helper.absolutePos(new BlockPos(x, 1, z));
                 for (int safety = 0; safety < 6; safety++) {
                     int current = StillRake.stateIndex(level.getBlockState(abs));
-                    if (current == rake.targetIndex()) {
+                    if (current == rake.targetIndex(abs)) {
                         break;
                     }
                     click(helper, player, abs, InteractionHand.MAIN_HAND);
@@ -419,6 +419,67 @@ public final class StillSlice34GameTest {
         long gain = storage.still(player.getUUID()).getLongOr("insight", 0) - insightBefore;
         helper.assertTrue(gain >= 6,
                 "a correctly raked court must pay most of the base 8, got " + gain);
+        helper.succeed();
+    }
+
+    /** Rake templates: twelve distinct logical layouts, plus rotation/mirroring. */
+    @GameTest(maxTicks = 20)
+    public void stillRakeTemplatesAreDistinctAndTransformPerCell(GameTestHelper helper) {
+        init();
+        java.util.Set<String> signatures = new java.util.HashSet<>();
+        for (int template = 0; template < 12; template++) {
+            StringBuilder signature = new StringBuilder();
+            for (int z = 0; z < 5; z++) {
+                for (int x = 0; x < 5; x++) {
+                    int target = StillRake.templateCell(template, x, z);
+                    if (target < 1 || target > 4) {
+                        helper.fail("template " + template + " produced invalid visual state " + target);
+                        return;
+                    }
+                    signature.append(target);
+                }
+            }
+            signatures.add(signature.toString());
+        }
+        helper.assertTrue(signatures.size() == 12,
+                "the rake practice must have twelve distinct templates, got " + signatures.size());
+
+        int template = 11;
+        int x = 1;
+        int z = 3;
+        helper.assertTrue(StillRake.transformedTarget(template, x, z, 0, false)
+                        == StillRake.templateCell(template, x, z),
+                "unrotated/unmirrored sampling must use the base template");
+        helper.assertTrue(StillRake.transformedTarget(template, x, z, 0, true)
+                        == StillRake.templateCell(template, 4 - x, z),
+                "mirroring must flip the template horizontally");
+        helper.assertTrue(StillRake.transformedTarget(template, x, z, 1, false)
+                        == StillRake.templateCell(template, z, 4 - x),
+                "rotation must rotate the sampled template cell");
+        helper.assertTrue(StillRake.transformedTarget(template, x, z, 1, true)
+                        == StillRake.templateCell(template, z, x),
+                "mirroring must compose with rotation");
+
+        java.util.List<BlockPos> court = new java.util.ArrayList<>();
+        for (int cx = 0; cx < 5; cx++) {
+            for (int cz = 0; cz < 5; cz++) {
+                court.add(new BlockPos(cx, 0, cz));
+            }
+        }
+        StillRake rake = new StillRake(court, "test", 42, 100, null);
+        helper.assertTrue(rake.template() >= 0 && rake.template() < 12,
+                "selected template out of range: " + rake.template());
+        helper.assertTrue(rake.rotation() >= 0 && rake.rotation() < 4,
+                "selected rotation out of range: " + rake.rotation());
+        java.util.Set<Integer> selectedTargets = new java.util.HashSet<>();
+        for (BlockPos pos : court) {
+            int target = rake.targetIndex(pos);
+            helper.assertTrue(target >= 1 && target <= 4,
+                    "per-cell target out of range: " + target);
+            selectedTargets.add(target);
+        }
+        helper.assertTrue(selectedTargets.size() > 1,
+                "a five-by-five court must use a spatial pattern rather than one uniform target");
         helper.succeed();
     }
 

@@ -17,18 +17,19 @@ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.NoteBlockInstrument;
 
 /**
- * Raking practice (design 4.3 {@code rake}): the server picks one of the four
- * raked-line patterns at random and shows it as ghost motes over every court
- * block that does not yet show it. Raking a block ({@code STILL_RAKE} click)
+ * Raking practice (design 4.3 {@code rake}): the server picks one of twelve
+ * line templates at random, rotates or mirrors it, and shows its per-cell
+ * target motifs as ghost motes over every unfinished court block. Raking a
+ * block ({@code STILL_RAKE} click)
  * cycles it through unraked and the four patterns; a click that lands a block
  * on the target pattern is a hit. Quality is the share of court blocks in the
  * target pattern when the practice ends.
  *
  * <p>The physical patterns are the synthetic carriers
  * {@code STILL_SAND_COURT_LINES_1..4} — swapped note-block states, never items
- * (owner decision 5). Deviation from the design's template overlay: one whole-
- * court target pattern per practice instead of twelve rotated templates; the
- * prompt is still server-random per practice.
+ * (owner decision 5). The twelve logical court templates are compositions of
+ * those four cell motifs; each sitting also rotates and sometimes mirrors the
+ * chosen template, so the same court does not solve identically twice.
  */
 public final class StillRake implements StillPath.Practice {
 
@@ -40,7 +41,13 @@ public final class StillRake implements StillPath.Practice {
     private final List<BlockPos> court;
     private final String dim;
     private final int lengthTicks;
-    private final int targetIndex;
+    private final int template;
+    private final int rotation;
+    private final boolean mirrored;
+    private final int minX;
+    private final int maxX;
+    private final int minZ;
+    private final int maxZ;
     private final StillPractice.Breath.Listener stats;
     private final java.util.Set<BlockPos> done = new java.util.HashSet<>();
     private int tick;
@@ -63,12 +70,113 @@ public final class StillRake implements StillPath.Practice {
         this.court = new ArrayList<>(court);
         this.dim = dim;
         this.lengthTicks = lengthTicks;
-        this.targetIndex = 1 + new Random(seed).nextInt(4);
+        Random rng = new Random(seed);
+        this.template = rng.nextInt(12);
+        this.rotation = rng.nextInt(4);
+        this.mirrored = rng.nextBoolean();
+        int loX = 0;
+        int hiX = 0;
+        int loZ = 0;
+        int hiZ = 0;
+        if (!court.isEmpty()) {
+            loX = hiX = court.get(0).getX();
+            loZ = hiZ = court.get(0).getZ();
+            for (BlockPos pos : court) {
+                loX = Math.min(loX, pos.getX());
+                hiX = Math.max(hiX, pos.getX());
+                loZ = Math.min(loZ, pos.getZ());
+                hiZ = Math.max(hiZ, pos.getZ());
+            }
+        }
+        this.minX = loX;
+        this.maxX = hiX;
+        this.minZ = loZ;
+        this.maxZ = hiZ;
         this.stats = stats;
     }
 
-    public int targetIndex() {
-        return targetIndex;
+    /** Which of the twelve base templates this sitting selected. Test-visible. */
+    public int template() {
+        return template;
+    }
+
+    /** Clockwise quarter-turns applied to the base template. Test-visible. */
+    public int rotation() {
+        return rotation;
+    }
+
+    /** Whether the base template is mirrored before rotation. Test-visible. */
+    public boolean mirrored() {
+        return mirrored;
+    }
+
+    /** Target visual state for one court cell after template rotation/mirroring. */
+    public int targetIndex(BlockPos pos) {
+        int x = grid(pos.getX(), minX, maxX);
+        int z = grid(pos.getZ(), minZ, maxZ);
+        return transformedTarget(template, x, z, rotation, mirrored);
+    }
+
+    /** Rotation/mirroring contract for one 5x5 template cell. Package-visible for tests. */
+    static int transformedTarget(int template, int x, int z, int rotation, boolean mirrored) {
+        if (mirrored) {
+            x = 4 - x;
+        }
+        for (int i = 0; i < rotation; i++) {
+            int oldX = x;
+            x = z;
+            z = 4 - oldX;
+        }
+        return templateCell(template, x, z);
+    }
+
+    private static int grid(int value, int min, int max) {
+        if (max <= min) {
+            return 2;
+        }
+        double scaled = (value - min) * 5.0 / (max - min + 1);
+        return Math.max(0, Math.min(4, (int) Math.floor(scaled)));
+    }
+
+    /** Base-template cell before rotation/mirroring. Package-visible for tests. */
+    static int templateCell(int template, int x, int z) {
+        int cx = x - 2;
+        int cz = z - 2;
+        int ringDistance = Math.max(Math.abs(cx), Math.abs(cz));
+        int manhattan = Math.abs(cx) + Math.abs(cz);
+        return switch (Math.floorMod(template, 12)) {
+            case 0 -> z % 2 == 0 ? 1 : 3;          // horizontal wake
+            case 1 -> x % 2 == 0 ? 1 : 3;          // vertical wake
+            case 2 -> (x + z) % 2 == 0 ? 3 : 1;    // diagonal current
+            case 3 -> ringDistance == 2 ? 2 : ringDistance == 1 ? 1 : 2;
+            case 4 -> cx == 0 || cz == 0 ? 2 : 4;  // cardinal halo
+            case 5 -> (x + z) % 2 == 0 ? 2 : 4;    // ring/hatch checker
+            case 6 -> cx * cz >= 0 ? 1 : 4;        // opposing quadrants
+            case 7 -> Math.abs(cx) == Math.abs(cz) ? 2 : 3;
+            case 8 -> manhattan <= 1 ? 2 : z < 2 ? 1 : 3;
+            case 9 -> ringDistance == 0 ? 2 : x < 2 ? 3 : 4;
+            case 10 -> x == 0 || x == 4 || z == 0 || z == 4 ? 2 : (x + z) % 2 == 0 ? 1 : 4;
+            default -> spiralCell(x, z);
+        };
+    }
+
+    private static int spiralCell(int x, int z) {
+        if (z == 0) {
+            return 1;
+        }
+        if (x == 4 || z == 4) {
+            return 3;
+        }
+        if (x == 0) {
+            return 1;
+        }
+        if (z == 1) {
+            return 4;
+        }
+        if (x == 3 || z == 3) {
+            return 2;
+        }
+        return 1;
     }
 
     /** Current visual state index of a court block, 0 when unraked or unreadable. */
@@ -112,7 +220,7 @@ public final class StillRake implements StillPath.Practice {
         int current = stateIndex(sl.getBlockState(pos));
         int next = (current + 1) % STATES.size();
         writeState(sl, pos, next);
-        boolean correct = next == targetIndex;
+        boolean correct = next == targetIndex(pos);
         if (correct) {
             done.add(pos.immutable());
         } else {
@@ -148,15 +256,28 @@ public final class StillRake implements StillPath.Practice {
         tick++;
         if (!Boolean.getBoolean("slimefun.gametest") && tick % 15 == 0
                 && player.level() instanceof ServerLevel sl) {
-            // ghost motes over blocks that do not yet carry the target pattern
+            // ghost motes sketch the per-cell target over unfinished court blocks
             for (BlockPos pos : court) {
-                if (done.contains(pos)) {
-                    continue;
+                if (!done.contains(pos)) {
+                    sendTargetMotes(sl, pos, targetIndex(pos));
                 }
-                sl.sendParticles(ParticleTypes.END_ROD,
-                        pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5,
-                        1, 0.15, 0.0, 0.15, 0);
             }
+        }
+    }
+
+    private static void sendTargetMotes(ServerLevel level, BlockPos pos, int target) {
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY() + 1.02 + target * 0.025;
+        double cz = pos.getZ() + 0.5;
+        double[][] offsets = switch (target) {
+            case 1 -> new double[][]{{-0.22, 0}, {0.22, 0}};
+            case 2 -> new double[][]{{0, -0.2}, {0.2, 0}, {0, 0.2}, {-0.2, 0}};
+            case 3 -> new double[][]{{-0.2, -0.2}, {0, 0}, {0.2, 0.2}};
+            default -> new double[][]{{-0.2, -0.2}, {0.2, 0.2}, {-0.2, 0.2}, {0.2, -0.2}};
+        };
+        for (double[] offset : offsets) {
+            level.sendParticles(ParticleTypes.END_ROD,
+                    cx + offset[0], cy, cz + offset[1], 1, 0, 0, 0, 0);
         }
     }
 
