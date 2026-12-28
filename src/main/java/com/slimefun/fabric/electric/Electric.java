@@ -96,7 +96,7 @@ public final class Electric {
             return true;
         }
         return switch (kind) {
-            case "buffer", "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
+            case "buffer", "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor", "HZDysonUplink",
             "windmill", "watermill", "eggmill", "ChippingGenerator",
                     "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
                     "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
@@ -162,14 +162,18 @@ public final class Electric {
     private static final Map<String, String> CLASSES = new HashMap<>();
     private static final Map<String, List<MRecipe>> TYPE_RECIPES = new HashMap<>();
 
-    private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
-            "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3");
+    private static final List<String> COMPONENTS = List.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
+            "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3",
+            "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6");
 
     private static boolean isRegulator(String id) {
         return "ENERGY_REGULATOR".equals(id)
                 || "HZ_REGULATOR_T1".equals(id)
                 || "HZ_REGULATOR_T2".equals(id)
-                || "HZ_REGULATOR_T3".equals(id);
+                || "HZ_REGULATOR_T3".equals(id)
+                || "HZ_REGULATOR_T4".equals(id)
+                || "HZ_REGULATOR_T5".equals(id)
+                || "HZ_REGULATOR_T6".equals(id);
     }
 
     private static int regulatorTier(String id) {
@@ -177,6 +181,9 @@ public final class Electric {
             case "HZ_REGULATOR_T1" -> 1;
             case "HZ_REGULATOR_T2" -> 2;
             case "HZ_REGULATOR_T3" -> 3;
+            case "HZ_REGULATOR_T4" -> 4;
+            case "HZ_REGULATOR_T5" -> 5;
+            case "HZ_REGULATOR_T6" -> 6;
             default -> 0;
         };
     }
@@ -637,6 +644,7 @@ public final class Electric {
             }
         }
         regulators.sort(Comparator.<String, Boolean>comparing(r -> !established.contains(r))
+                .thenComparingInt(r -> regulatorTier(electric.get(r)))
                 .thenComparing(Comparator.naturalOrder()));
 
         List<Net> nets = new ArrayList<>();
@@ -701,10 +709,14 @@ public final class Electric {
                 for (int i = 1; i <= RANGE + 1; i++) {
                     String pos = posKey(dim, from.relative(direction, i));
                     String id = electric.get(pos);
-                    if (!scanned.add(pos) || id == null) {
+                    if (!scanned.add(pos) || id == null || claimed.contains(pos)) {
                         continue;
                     }
                     if (CAPACITORS.containsKey(id)) {
+                        CapCfg capCfg = CAPACITORS.get(id);
+                        if (capCfg.tier() > net.tier()) {
+                            continue; // incompatible capacitors are endpoints, never network edges
+                        }
                         net.capacitors().add(pos);
                         queue.add(pos);
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
@@ -1092,6 +1104,43 @@ public final class Electric {
             return g.production();
         }
         CompoundTag state = storage.machineState(pos);
+        if ("HZDysonUplink".equals(g.kind())) {
+            if (!state.getBooleanOr("hz_formed", false)) {
+                return 0;
+            }
+            String dim = pos.substring(0, pos.indexOf(';'));
+            BlockPos bp = blockPos(pos);
+            String owner = storage.blockOwner(dim, bp.getX(), bp.getY(), bp.getZ());
+            if (owner.isEmpty()) {
+                return 0;
+            }
+            try {
+                return storage.orbitalSails(java.util.UUID.fromString(owner)) * 8_000L;
+            } catch (IllegalArgumentException badUuid) {
+                return 0;
+            }
+        }
+        if ("HZZeroPointModule".equals(g.kind())) {
+            // Horizons ZPMs are fuel-free while charged, decay after a long run,
+            // and are rebuilt in place with one qubit rather than burning continuously.
+            long zpmCharge = storage.charge(pos);
+            if (g.capacity() - zpmCharge < g.production()) {
+                return 0;
+            }
+            int decay = state.getIntOr("zpm_decay", 0);
+            if (decay >= 4096) {
+                Fuel rebuild = findFuel(state, id);
+                if (rebuild == null) {
+                    return 0;
+                }
+                decay = 0;
+            }
+            state.putInt("zpm_decay", decay + 1);
+            return g.production();
+        }
+        if ("HZPenroseEngine".equals(g.kind()) && !state.getBooleanOr("hz_formed", false)) {
+            return 0; // the controller only generates while the megastructure shell is formed
+        }
         if ("InfinityReactor".equals(g.kind())) {
             return infinityReactor(state, g);
         }
@@ -1319,7 +1368,7 @@ public final class Electric {
             return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
         }
         if (SupremeMechanics.isQuarry(id)) {
-            return SupremeMechanics.tick(storage, level, pos, id);
+            return SupremeMechanics.tick(storage, level, pos, id, cfg.speed());
         }
         if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
             return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)

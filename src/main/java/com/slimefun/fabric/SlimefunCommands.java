@@ -397,6 +397,9 @@ public final class SlimefunCommands {
         int pct = total == 0 ? 100 : (int) (unlocked * 100.0 / total);
         player.sendSystemMessage(Component.literal("Researches unlocked: "
                 + unlocked + "/" + total + " (" + pct + "%)"));
+        player.sendSystemMessage(Component.literal("Solar sails in Earth orbit: "
+                + SlimefunStorage.get(player.level().getServer()).orbitalSails(player.getUUID())
+                + "/1000"));
         return 1;
     }
 

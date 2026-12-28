@@ -297,6 +297,7 @@ public final class Megastructures implements ModInitializer {
                 String id = SlimefunBlocks.idAt(sl, pos);
                 if (id != null && BY_CONTROLLER.containsKey(id)) {
                     clearSkinEntities(sl, pos);
+                    onBroken(sl, pos);
                 }
             }
             return true;
@@ -377,8 +378,10 @@ public final class Megastructures implements ModInitializer {
         ItemStack held = player.getItemInHand(hand);
 
         if (held.isEmpty()) {
-            validateAndUpdate(level, pos, s);
-            if (!player.isCrouching()) {
+            boolean formed = validateAndUpdate(level, pos, s);
+            if (player.isCrouching() && "HZ_ELEVATOR".equals(s.key())) {
+                useElevatorTravel(player, level, pos, formed);
+            } else if (!player.isCrouching()) {
                 projectGhostPreview(player, level, pos, s);
             }
             return InteractionResult.SUCCESS_SERVER;
@@ -410,6 +413,67 @@ public final class Megastructures implements ModInitializer {
         return InteractionResult.SUCCESS_SERVER;
     }
 
+    /** Space Elevator frontier travel: a formed, attuned elevator carries the
+     *  crouch-clicking player to Earth Orbit. If no asteroid or station surface
+     *  exists in the arrival column, the elevator anchors a small vanilla dock
+     *  platform there; the dock is deliberately not valuable casing or loot. */
+    private static void useElevatorTravel(Player player, ServerLevel level, BlockPos pos,
+            boolean formed) {
+        CompoundTag state = SlimefunStorage.get(level.getServer()).machineState(key(level, pos));
+        if (!formed) {
+            player.sendSystemMessage(Component.literal("The Space Elevator is incomplete."));
+            return;
+        }
+        if (!state.getBooleanOr("hz_attuned", false)) {
+            player.sendSystemMessage(Component.literal("The Space Elevator requires attunement first."));
+            return;
+        }
+        if (!(player instanceof ServerPlayer sp)) {
+            return;
+        }
+        var orbitKey = net.minecraft.resources.ResourceKey.create(
+                net.minecraft.core.registries.Registries.DIMENSION,
+                Identifier.fromNamespaceAndPath("slimefun", "earth_orbit"));
+        ServerLevel orbit = level.getServer().getLevel(orbitKey);
+        if (orbit == null) {
+            player.sendSystemMessage(Component.literal("Earth Orbit is not available on this server."));
+            return;
+        }
+        travelToOrbit(sp, pos, orbit);
+    }
+
+    /** Public for GameTests: the harness cannot instantiate datapack dimensions,
+     *  so tests pass their level while production passes Earth Orbit. */
+    public static void travelToOrbit(ServerPlayer player, BlockPos origin, ServerLevel orbit) {
+        int x = origin.getX();
+        int z = origin.getZ();
+        orbit.getChunkAt(new BlockPos(x, 80, z));
+        int arrivalY = -1;
+        for (int y = orbit.getMaxY() - 1; y > orbit.getMinY() + 4; y--) {
+            BlockPos probe = new BlockPos(x, y, z);
+            if (!orbit.getBlockState(probe).isAir()
+                    && orbit.getBlockState(probe).isSolidRender()
+                    && orbit.getBlockState(probe.above()).isAir()) {
+                arrivalY = y + 1;
+                break;
+            }
+        }
+        if (arrivalY < 0) {
+            arrivalY = 81;
+            for (int dx = -1; dx <= 1; dx++) {
+                for (int dz = -1; dz <= 1; dz++) {
+                    BlockPos dock = new BlockPos(x + dx, 80, z + dz);
+                    if (orbit.getBlockState(dock).isAir()) {
+                        orbit.setBlockAndUpdate(dock, Blocks.POLISHED_BLACKSTONE.defaultBlockState());
+                    }
+                }
+            }
+        }
+        player.teleportTo(orbit, x + 0.5, arrivalY, z + 0.5,
+                java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+        player.sendSystemMessage(Component.literal("Space Elevator: arrived in Earth Orbit."));
+    }
+
     private static Recipe findRecipe(Structure s, String inputKey) {
         for (Recipe r : s.recipes()) {
             if (r.input().equals(inputKey)) {
@@ -427,6 +491,45 @@ public final class Megastructures implements ModInitializer {
         }
         var key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return key == null ? null : key.toString();
+    }
+
+    /** Drops unprocessed buffered inputs when a controller is dismantled. */
+    public static void onBroken(ServerLevel level, BlockPos pos) {
+        String id = SlimefunBlocks.idAt(level, pos);
+        Structure s = id == null ? null : BY_CONTROLLER.get(id);
+        if (s == null) {
+            return;
+        }
+        CompoundTag state = SlimefunStorage.get(level.getServer())
+                .machineStateOrNull(key(level, pos));
+        if (state == null) {
+            return;
+        }
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        state.remove("hz_buffer");
+        SlimefunStorage.get(level.getServer()).touchMachines();
+        for (String input : buffer.keySet()) {
+            int remaining = buffer.getIntOr(input, 0);
+            while (remaining > 0) {
+                ItemStack stack = inputStack(input);
+                if (stack.isEmpty()) {
+                    break;
+                }
+                int amount = Math.min(remaining, Math.max(1, stack.getMaxStackSize()));
+                stack.setCount(amount);
+                Block.popResource(level, pos, stack);
+                remaining -= amount;
+            }
+        }
+    }
+
+    private static ItemStack inputStack(String input) {
+        if (input.indexOf(':') < 0) {
+            ItemStack stack = SlimefunItems.stack(input);
+            return stack == null ? ItemStack.EMPTY : stack;
+        }
+        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(input));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
     }
 
     // ---------------- ghost preview (client-side packets only) ----------------
@@ -649,9 +752,23 @@ public final class Megastructures implements ModInitializer {
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
             boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
+            String frontier = "";
+            if ("HZ_UPLINK".equals(s.key())) {
+                String owner = st.blockOwner(level.dimension().identifier().toString(),
+                        pos.getX(), pos.getY(), pos.getZ());
+                int sails = 0;
+                if (!owner.isEmpty()) {
+                    try {
+                        sails = st.orbitalSails(java.util.UUID.fromString(owner));
+                    } catch (IllegalArgumentException badUuid) {
+                        sails = 0;
+                    }
+                }
+                frontier = ", " + sails + "/1000 orbital sails";
+            }
             Holograms.setText(level, pos, key, Component.literal(
                     s.name() + " — formed, " + parallels + " parallels, "
-                            + scan.casings + " casings"
+                            + scan.casings + " casings" + frontier
                             + (attuned ? "" : ", requires attunement")));
             if (attuned) {
                 processRecipes(level, pos, s, state, st, parallels);

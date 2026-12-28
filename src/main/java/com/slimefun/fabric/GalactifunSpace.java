@@ -883,9 +883,20 @@ public final class GalactifunSpace {
         int ticks;
         final List<ItemStack> cargo;
         final ItemStack fuelLeft;
+        final UUID owner;
+        final boolean earthOrbit;
 
         Launch(String rocketKey, String rocketId, ServerLevel destLevel, BlockPos destPos,
-                int ticks, List<ItemStack> cargo, ItemStack fuelLeft) {
+                int ticks, List<ItemStack> cargo, ItemStack fuelLeft, UUID owner) {
+            this(rocketKey, rocketId, destLevel, destPos, ticks, cargo, fuelLeft, owner,
+                    "slimefun:earth_orbit".equals(destLevel.dimension().identifier().toString()));
+        }
+
+        /** GameTest hook: the harness cannot instantiate datapack dimensions, so a
+         *  test can mark the destination as orbital while still executing the real
+         *  landing/cargo path. Production launches use the constructor above. */
+        Launch(String rocketKey, String rocketId, ServerLevel destLevel, BlockPos destPos,
+                int ticks, List<ItemStack> cargo, ItemStack fuelLeft, UUID owner, boolean earthOrbit) {
             this.rocketKey = rocketKey;
             this.rocketId = rocketId;
             this.destLevel = destLevel;
@@ -893,6 +904,8 @@ public final class GalactifunSpace {
             this.ticks = ticks;
             this.cargo = cargo;
             this.fuelLeft = fuelLeft;
+            this.owner = owner;
+            this.earthOrbit = earthOrbit;
         }
     }
 
@@ -1759,7 +1772,8 @@ public final class GalactifunSpace {
         // actual column) — measuring here races chunk generation in the target
         // dimension and embeds the landing chest underground
         BlockPos destPos = new BlockPos(x, destLevel.getMinY(), z);
-        LAUNCHES.add(new Launch(key, rocketId, destLevel, destPos, 200, cargo, fuelLeft));
+        LAUNCHES.add(new Launch(key, rocketId, destLevel, destPos, 200, cargo, fuelLeft,
+                player.getUUID()));
         for (int delay : new int[]{40, 80, 120, 160}) {
             final int d = delay;
             serverLater(level.getServer(), delay, () -> player.sendSystemMessage(
@@ -1800,6 +1814,40 @@ public final class GalactifunSpace {
         }
     }
 
+    /** Horizons frontier: solar sails sent as rocket cargo to Earth Orbit are
+     *  consumed into the player's permanent orbital swarm instead of landing in
+     *  the chest. Overflow beyond the 1,000-sail cap remains ordinary cargo. */
+    private static void deploySolarSails(SlimefunStorage storage, Launch launch) {
+        if (!launch.earthOrbit) {
+            return;
+        }
+        int remaining = 1000 - storage.orbitalSails(launch.owner);
+        if (remaining <= 0) {
+            return;
+        }
+        int deployed = 0;
+        for (int i = launch.cargo.size() - 1; i >= 0 && deployed < remaining; i--) {
+            ItemStack stack = launch.cargo.get(i);
+            if (!"HZ_SOLAR_SAIL".equals(SlimefunItems.idOf(stack))) {
+                continue;
+            }
+            int take = Math.min(stack.getCount(), remaining - deployed);
+            stack.shrink(take);
+            deployed += take;
+            if (stack.isEmpty()) {
+                launch.cargo.remove(i);
+            }
+        }
+        int added = storage.addOrbitalSails(launch.owner, deployed);
+        if (added > 0) {
+            ServerPlayer ownerPlayer = launch.destLevel.getServer().getPlayerList().getPlayer(launch.owner);
+            if (ownerPlayer != null) {
+                ownerPlayer.sendSystemMessage(Component.literal("Deployed " + added
+                        + " solar sail(s): " + storage.orbitalSails(launch.owner) + "/1000 in Earth orbit."));
+            }
+        }
+    }
+
     static void executeLaunch(net.minecraft.server.MinecraftServer server, Launch launch) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         String[] parts = launch.rocketKey.split(";");
@@ -1826,6 +1874,8 @@ public final class GalactifunSpace {
                 break;
             }
         }
+        deploySolarSails(storage, launch);
+
         BlockPos chestPos = new BlockPos(scanX, surfaceY, scanZ);
         if (!launch.destLevel.getBlockState(chestPos).is(Blocks.CHEST)) {
             launch.destLevel.setBlockAndUpdate(chestPos, Blocks.CHEST.defaultBlockState());
