@@ -110,6 +110,11 @@ public final class StillGaze implements StillPath.Practice {
         }
     }
 
+    /** True while the mote is blinked out — package-visible for GameTest driving. */
+    boolean blinking() {
+        return tick < blinkUntil;
+    }
+
     @Override
     public boolean finished() {
         return tick >= lengthTicks;

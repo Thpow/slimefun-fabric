@@ -561,10 +561,6 @@ public final class StillPath implements ModInitializer {
             } else {
                 session.idleTicks++;
             }
-            if (session.idleTicks > 400) {
-                endSession(player, session, it, "§8The mind wanders. The practice ends.");
-                continue;
-            }
             session.logic.tick(player, session);
             session.bar.setProgress((float) session.logic.progress());
             double quality = session.logic.quality();

@@ -132,12 +132,12 @@ public final class StillSlice56GameTest {
                 return;
             }
             // humanlike bowing: dip a few ticks late, hold, rise when the bow is done
-            if (offer.bowPhase == 0) {
-                player.setXRot(15 + jitter.nextInt(10));
-            } else if (offer.bowPhase == 1) {
+            if (offer.cueActive() || offer.bowPhase == 1) {
                 player.setXRot(70 + jitter.nextInt(15));
-            } else {
+            } else if (offer.bowPhase == 2) {
                 player.setXRot(5 + jitter.nextInt(10));
+            } else {
+                player.setXRot(15 + jitter.nextInt(10));
             }
         });
         player.setXRot(0);
@@ -178,7 +178,10 @@ public final class StillSlice56GameTest {
             Vec3 to = gaze.mote.subtract(eye);
             double yaw = Math.toDegrees(Math.atan2(-to.x, to.z));
             double pitch = Math.toDegrees(Math.atan2(-to.y, Math.sqrt(to.x * to.x + to.z * to.z)));
-            // only re-aim every few ticks, and imperfectly
+            // only re-aim every few ticks, and imperfectly; blinks are held through
+            if (gaze.blinking()) {
+                return;
+            }
             if (jitter.nextInt(4) == 0) {
                 player.setYRot((float) yaw + (jitter.nextFloat() - 0.5f) * 4.0f);
                 player.setXRot((float) pitch + (jitter.nextFloat() - 0.5f) * 4.0f);
@@ -252,7 +255,7 @@ public final class StillSlice56GameTest {
         long before = storage.still(player.getUUID()).getLongOr("insight", 0);
         give(player, "FILLED_CHICKEN_SOUL_JAR", 1);
         var result = click(helper, player, bowl, InteractionHand.MAIN_HAND);
-        helper.assertTrue(result == InteractionResult.SUCCESS, "the jar must open at the bowl");
+        helper.assertTrue(result == InteractionResult.SUCCESS, "the jar must open at the bowl, got " + result);
         var box = new net.minecraft.world.phys.AABB(bowl).inflate(4);
         boolean chickenFreed = !level.getEntitiesOfClass(
                 net.minecraft.world.entity.animal.chicken.Chicken.class, box).isEmpty();

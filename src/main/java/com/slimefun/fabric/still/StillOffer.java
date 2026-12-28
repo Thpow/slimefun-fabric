@@ -100,6 +100,11 @@ public final class StillOffer implements StillPath.Practice {
         return offeringValue;
     }
 
+    /** True while a bow cue is sounding and unanswered — package-visible for GameTest driving. */
+    boolean cueActive() {
+        return step == Step.BOWS && bowPhase == 0 && tick >= cueAt;
+    }
+
     private void record(double millis, boolean correct) {
         if (stats != null) {
             stats.onResponse(millis, correct);
