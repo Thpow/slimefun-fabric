@@ -54,6 +54,16 @@ public final class StillPolishGameTest {
                 .interact(player, helper.getLevel(), InteractionHand.MAIN_HAND, hit);
     }
 
+    private static InteractionResult placeBlockItem(ServerPlayer player, String id,
+            BlockPos support, Direction face) {
+        var stack = SlimefunItems.stack(id);
+        player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+        var hit = new BlockHitResult(Vec3.atCenterOf(support), face, support, false);
+        return ((net.minecraft.world.item.BlockItem) stack.getItem()).place(
+                new net.minecraft.world.item.context.BlockPlaceContext(
+                        player, InteractionHand.MAIN_HAND, stack, hit));
+    }
+
     /** a powered gadget in a swinging hand drains calm; a plain stick does not */
     @GameTest(maxTicks = 60)
     public void stillPoweredToolDrainsCalm(GameTestHelper helper) {
@@ -317,8 +327,91 @@ public final class StillPolishGameTest {
             helper.fail("the completed Kalpa should enter the Hall of Stillness");
             return;
         }
-        if (!StillHall.leaderboardText(storage).getString().contains("Kalpa 1")) {
-            helper.fail("the Hall hologram text should include the completed Kalpa");
+        var topEntry = StillHall.leaderboard(storage).stream().findFirst().orElse(null);
+        if (topEntry == null || !StillHall.leaderboardText(storage).getString()
+                .contains("Kalpa " + topEntry.kalpa())) {
+            helper.fail("the Hall hologram text should render the top leaderboard entry");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** garden wonders consume Kalpa slots only inside the keeper's sanctuary,
+     *  count as harmony fixtures, and free the slot when broken */
+    @GameTest(maxTicks = 120)
+    public void stillGardenWonderUsesAndFreesKalpaSlot(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        String seatKey = placePhysical(helper, storage, dim, 2, 2, 2, "STILL_EMPTY_SEAT");
+        BlockPos seat = helper.absolutePos(new BlockPos(2, 2, 2));
+        var seatState = storage.machineState(seatKey);
+        seatState.putBoolean("consecrated", true);
+        seatState.putInt("tier", 7);
+        storage.stillUpdate(player.getUUID(), still -> {
+            still.putInt("rank", 13);
+            still.putString("seat", seatKey);
+        });
+        player.setPos(seat.getX() + 8.0, seat.getY() + 1.0, seat.getZ() + 8.0);
+
+        BlockPos support = helper.absolutePos(new BlockPos(5, 1, 5));
+        helper.getLevel().setBlockAndUpdate(support, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var denied = placeBlockItem(player, "STILL_WONDER_FLOATING_ISLAND", support, Direction.UP);
+        BlockPos wonderPos = support.above();
+        if (denied != InteractionResult.FAIL || !helper.getLevel().getBlockState(wonderPos).isAir()) {
+            helper.fail("a wonder without an open Kalpa slot must not place: " + denied);
+            return;
+        }
+
+        storage.stillUpdate(player.getUUID(), still -> {
+            still.putInt("kalpa", 1);
+            still.putInt("wonderSlots", 1);
+        });
+        int craftBefore = StillHarmony.craftScore(storage, dim, seat, 5, seat);
+        var placed = placeBlockItem(player, "STILL_WONDER_FLOATING_ISLAND", support, Direction.UP);
+        if (!placed.consumesAction()) {
+            helper.fail("the first Kalpa wonder should place: " + placed);
+            return;
+        }
+        String wonderKey = dim + ";" + wonderPos.getX() + ";" + wonderPos.getY() + ";" + wonderPos.getZ();
+        if (!"STILL_WONDER_FLOATING_ISLAND".equals(storage.idAt(dim,
+                wonderPos.getX(), wonderPos.getY(), wonderPos.getZ()))) {
+            helper.fail("the placed wonder should be tracked at its exact position");
+            return;
+        }
+        var wonderState = storage.machineState(wonderKey);
+        if (!wonderState.getBooleanOr("wonder", false)
+                || wonderState.getStringOr("rig", "").isEmpty()) {
+            helper.fail("the placed wonder should record wonder state and its cosmetic rig");
+            return;
+        }
+        if (StillWonders.usedSlots(storage, player.getUUID()) != 1) {
+            helper.fail("the placed wonder should consume one Kalpa slot");
+            return;
+        }
+        int craftAfter = StillHarmony.craftScore(storage, dim, seat, 5, seat);
+        if (craftAfter <= craftBefore) {
+            helper.fail("a wonder should count as a harmony fixture: before " + craftBefore
+                    + " after " + craftAfter);
+            return;
+        }
+
+        BlockPos secondSupport = helper.absolutePos(new BlockPos(7, 1, 7));
+        helper.getLevel().setBlockAndUpdate(secondSupport, net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        var second = placeBlockItem(player, "STILL_WONDER_ORBITING_MOON", secondSupport, Direction.UP);
+        if (second != InteractionResult.FAIL || !helper.getLevel().getBlockState(secondSupport.above()).isAir()) {
+            helper.fail("a second wonder should fail while every Kalpa slot is occupied: " + second);
+            return;
+        }
+
+        if (!player.gameMode.destroyBlock(wonderPos)) {
+            helper.fail("breaking the placed wonder should succeed");
+            return;
+        }
+        if (StillWonders.usedSlots(storage, player.getUUID()) != 0) {
+            helper.fail("breaking the wonder should free its Kalpa slot");
             return;
         }
         helper.succeed();

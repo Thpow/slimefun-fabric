@@ -267,6 +267,7 @@ public final class SlimefunBlocks {
                                 owner.toString());
                         if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
                             com.slimefun.fabric.horizons.Rigs.onPlaced(serverLevel, pos, sfId);
+                            com.slimefun.fabric.still.StillWonders.onPlaced(serverLevel, pos, sfId);
                         }
                         if ("CARGO_NODE_INPUT".equals(sfId) || "CARGO_NODE_OUTPUT_ADVANCED".equals(sfId)) {
                             var cargo = get(level).machineState("cargo:" + key);

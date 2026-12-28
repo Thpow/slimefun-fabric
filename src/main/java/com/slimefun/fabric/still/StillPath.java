@@ -145,6 +145,7 @@ public final class StillPath implements ModInitializer {
         initialized = true;
         StillData.load();
         StillSiddhi.registerEvents();
+        StillWonders.registerOnce();
 
         // still blocks are unknown to every other mechanic — routing the clicks
         // here first stops generic FAIL guards (item-use defenses in other

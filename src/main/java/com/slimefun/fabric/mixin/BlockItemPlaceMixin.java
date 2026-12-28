@@ -49,6 +49,13 @@ public abstract class BlockItemPlaceMixin {
             CallbackInfoReturnable<InteractionResult> cir) {
         var stack = context.getItemInHand();
         String id = SlimefunItems.idOf(stack);
+        if (!context.getLevel().isClientSide()
+                && context.getPlayer() instanceof ServerPlayer wonderPlacer
+                && com.slimefun.fabric.still.StillWonders.isWonder(id)
+                && !com.slimefun.fabric.still.StillWonders.canPlace(wonderPlacer, context, id)) {
+            cir.setReturnValue(InteractionResult.FAIL);
+            return;
+        }
         if (!context.getLevel().isClientSide() && FluffyMachinesMechanics.isEnderNode(id)
                 && !FluffyMachinesMechanics.canPlaceEnderNode(context)) {
             cir.setReturnValue(InteractionResult.FAIL);

@@ -78,7 +78,9 @@ public final class StillMenu {
                         "§7Cost: §f" + cost + " Insight",
                         "§7Offering: §f" + demand.count() + "x " + demand.sfId(),
                         "§7Aura radius after completion: §f+" + auraBonus,
-                        "§7Garden wonder slots: §f" + (kalpa + 1),
+                        "§7Garden wonders after completion: §f"
+                                + StillWonders.usedSlots(storage, player.getUUID())
+                                + " / " + (kalpa + 1),
                         "§7Place the offering in the alms bowl,",
                         "§7then complete one sitting."));
             }

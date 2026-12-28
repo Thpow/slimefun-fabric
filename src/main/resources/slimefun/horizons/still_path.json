@@ -264,6 +264,11 @@
    {"sf": "HZ_HORIZON_CONTROLLER", "count": 1}
   ]
  },
+ "wonders": [
+  "STILL_WONDER_FLOATING_ISLAND",
+  "STILL_WONDER_ORBITING_MOON",
+  "STILL_WONDER_UPWARD_WATERFALL"
+ ],
  "vows": [
   {
    "id": "quiet_hands"
