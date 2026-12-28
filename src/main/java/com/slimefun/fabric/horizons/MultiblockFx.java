@@ -73,8 +73,13 @@ public final class MultiblockFx {
         if (entry.has("rig")) {
             SlimefunStorage storage = SlimefunStorage.get(level.getServer());
             CompoundTag state = storage.machineStateOrNull(key);
-            if (state == null || !state.contains(Rigs.KEY)) {
-                Rigs.retarget(level, corePos, entry.get("rig").getAsString());
+            String rigName = entry.get("rig").getAsString();
+            // a dispenser rebuilt into a different multiblock must trade its
+            // sigil: the core is shared vanilla, so the recorded rig — not the
+            // block — decides which machine the accent belongs to
+            String recorded = state != null ? state.getStringOr(Rigs.KEY, "") : "";
+            if (!rigName.equals(recorded)) {
+                Rigs.retarget(level, corePos, rigName);
             }
         }
     }
