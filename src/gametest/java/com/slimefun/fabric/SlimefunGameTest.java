@@ -290,14 +290,36 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 30)
+    public void megastructureHatchesPlaceAllocatedMushroomCarrierStates(GameTestHelper helper) {
+        var level = helper.getLevel();
+        String[] ids = {"HZ_INPUT_BUS", "HZ_OUTPUT_BUS", "HZ_ENERGY_HATCH"};
+        for (int i = 0; i < ids.length; i++) {
+            BlockPos pos = helper.absolutePos(new BlockPos(1 + i, 2, 1));
+            var def = SlimefunItems.get(ids[i]);
+            helper.assertTrue(def != null && def.base() instanceof net.minecraft.world.item.BlockItem,
+                    ids[i] + " must use a mushroom block item base");
+            level.setBlockAndUpdate(pos, ((net.minecraft.world.item.BlockItem) def.base())
+                    .getBlock().defaultBlockState());
+            com.slimefun.fabric.SlimefunBlocks.onExactPlacement(level, pos, ids[i],
+                    java.util.UUID.randomUUID(), null, 0, null, null);
+            var expected = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor(ids[i]);
+            helper.assertTrue(expected != null, ids[i] + " must have a mushroom carrier allocation");
+            helper.assertTrue(level.getBlockState(pos).equals(expected),
+                    ids[i] + " placement must rewrite to its allocated carrier state");
+            helper.assertTrue(ids[i].equals(SlimefunBlocks.idAt(level, pos)),
+                    ids[i] + " placement must register its slimefun id");
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 90)
     public void mushroomCarrierStatesSurviveNeighborUpdates(GameTestHelper helper) {
         // mushroom multipart carriers: vanilla HugeMushroomBlock.updateShape
         // permanently drops the face toward a same-type neighbour, so the guard
-        // must reassert the allocated face bits. uses a manually registered
-        // expectation because no live ids allocate from the family yet; the
-        // corruption itself is genuine vanilla behaviour (the mixin protects
-        // only allocated states, and none exist yet)
+        // must reassert the allocated face bits. uses manually registered
+        // unallocated bits so the corruption itself remains genuine vanilla
+        // behaviour; exact live carrier states are protected by the mixin
         BlockPos pos = new BlockPos(1, 2, 1);
         BlockPos absPos = helper.absolutePos(pos);
         BlockPos absNeighbor = helper.absolutePos(pos.east());
