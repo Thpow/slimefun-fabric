@@ -1336,6 +1336,19 @@ public final class Megastructures implements ModInitializer {
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         state.put("hz_buffer", buffer);
         drainInputBuses(level, s, st, scan.inputBuses, buffer);
+        if (state.getBooleanOr("hz_ceremony_output_blocked", false)) {
+            if (scan.outputBuses.isEmpty()) {
+                // Replacing the bus with an ordinary casing restores hatch-free
+                // behavior, so the final ceremony tick may complete as a drop.
+                state.remove("hz_ceremony_output_blocked");
+                st.touchMachines();
+            } else {
+                // Controller validation is the retry point for a backpressured
+                // final tick; no network power is drawn while this flag is set.
+                completeGenesisCeremony(level, pos, state, st);
+                return;
+            }
+        }
         if (state.getIntOr("hz_ceremony_remaining", 0) > 0) {
             return;
         }
@@ -1479,6 +1492,8 @@ public final class Megastructures implements ModInitializer {
                 // Genesis ignition is already in progress, so backpressure holds
                 // the final tick instead of spilling or voiding its recipe product.
                 state.putInt("hz_ceremony_remaining", 1);
+                state.putBoolean("hz_ceremony_output_blocked", true);
+                state.putBoolean("hz_ceremony_powered", false);
                 st.touchMachines();
                 return;
             }
@@ -1487,6 +1502,7 @@ public final class Megastructures implements ModInitializer {
         state.remove("hz_ceremony_remaining");
         state.remove("hz_ceremony_total");
         state.remove("hz_ceremony_tick");
+        state.remove("hz_ceremony_output_blocked");
         String owner = state.getStringOr("hz_ceremony_owner", "");
         String ownerName = state.getStringOr("hz_ceremony_name", "Unknown Architect");
         state.remove("hz_ceremony_owner");

@@ -26793,6 +26793,67 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A backpressured final Genesis tick holds completion without repeatedly
+     *  burning 8G J; controller validation retries once bus space exists. */
+    @GameTest(maxTicks = 100)
+    public void genesisBlockedOutputBusDoesNotDrainNetwork(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        var server = level.getServer();
+        SlimefunStorage st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(12, 8, 12));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_WORLD_ENGINE");
+        buildHorizonsStructure(helper, st, dim, controller, "HZ_WORLD_ENGINE", false);
+        BlockPos outputBus = controller.offset(2, -4, 1);
+        BlockPos energyHatch = controller.offset(-1, -4, -2);
+        placeHorizonsBlock(helper, st, dim, outputBus, "HZ_OUTPUT_BUS");
+        placeHorizonsBlock(helper, st, dim, energyHatch, "HZ_ENERGY_HATCH");
+        BlockPos regulator = energyHatch.north();
+        BlockPos capacitor = regulator.north();
+        placeHorizonsBlock(helper, st, dim, regulator, "HZ_REGULATOR_T9");
+        placeHorizonsBlock(helper, st, dim, capacitor, "HZ_CAPACITOR_T9");
+        String controllerKey = Electric.posKey(dim, controller);
+        String outputKey = Electric.posKey(dim, outputBus);
+        String capKey = Electric.posKey(dim, capacitor);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "World Engine with output and energy hatches should form");
+
+        var full = new net.minecraft.nbt.ListTag();
+        for (int slot = 0; slot < 9; slot++) {
+            Electric.writeSlot(full, slot, SlimefunItems.stack("HZ_GENESIS_SEED", 64));
+        }
+        st.machineState(outputKey).put("out", full);
+        st.machineState(controllerKey).putInt("hz_ceremony_remaining", 1);
+        st.machineState(controllerKey).putInt("hz_ceremony_total", 72_000);
+        st.setCharge(capKey, 20_000_000_000L);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(capKey), 12_000_000_000L,
+                "the attempted final tick may draw its one ceremony pulse");
+        com.slimefun.fabric.horizons.Megastructures.tickGenesisCeremoniesForTest(server);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller), 1,
+                "a full output bus should hold the final Genesis tick");
+        helper.assertTrue(st.machineState(controllerKey)
+                        .getBooleanOr("hz_ceremony_output_blocked", false),
+                "the backpressured final tick should be marked output-blocked");
+
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(capKey), 12_000_000_000L,
+                "a blocked completion must not burn another 8G J pulse");
+        helper.assertFalse(st.machineState(controllerKey).getBooleanOr("hz_ceremony_powered", true),
+                "a blocked completion should not count as ceremony-powered");
+
+        st.machineState(outputKey).remove("out");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.genesisCeremonyRemaining(level, controller), 0,
+                "validation should retry and complete once output bus space exists");
+        helper.assertValueEqual(countMachineList(st, outputKey, "out", "HZ_GENESIS_SEED"), 1,
+                "the retried completion should insert the Genesis Seed into the output bus");
+        helper.succeed();
+    }
+
     /** `/st hall` opens the real vanilla chest ledger, not just a storage blob. */
     @GameTest(maxTicks = 40)
     public void hallCommandOpensPermanentLedger(GameTestHelper helper) {

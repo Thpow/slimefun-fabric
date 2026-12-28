@@ -893,6 +893,9 @@ public final class Electric {
             if (ceremonyState == null || ceremonyState.getIntOr("hz_ceremony_remaining", 0) <= 0) {
                 continue;
             }
+            if (ceremonyState.getBooleanOr("hz_ceremony_output_blocked", false)) {
+                continue; // backpressured final completion retries without burning ceremony power
+            }
             if (!ceremonyState.getBooleanOr("hz_formed", false)) {
                 ceremonyState.putBoolean("hz_ceremony_powered", false);
                 continue;
