@@ -59,10 +59,20 @@ public final class StillData {
 
     private StillData() {}
 
+    private static JsonObject rawPath;
+
+    /** The raw still_path.json root, exposed for lint validation of fields the
+     *  runtime does not parse. */
+    public static JsonObject rawPath() {
+        load();
+        return rawPath;
+    }
+
     public static synchronized void load() {
         if (loaded) return;
         loaded = true;
         JsonObject root = loadResource("/slimefun/horizons/still_path.json");
+        rawPath = root;
         if (root.has("budget")) {
             JsonObject b = root.getAsJsonObject("budget");
             budget = new Budget(b.get("base").getAsInt(), b.get("halfRate").getAsInt(),

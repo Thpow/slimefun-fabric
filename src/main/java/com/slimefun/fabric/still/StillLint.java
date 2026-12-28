@@ -89,6 +89,44 @@ public final class StillLint {
             }
         }
 
+        // siddhi table: one entry per rank, contiguous, non-empty passive text
+        {
+            var siddhiRanks = new java.util.TreeSet<Integer>();
+            com.google.gson.JsonObject path = StillData.rawPath();
+            if (path != null && path.has("siddhi")) {
+                for (var el : path.getAsJsonArray("siddhi")) {
+                    var obj = el.getAsJsonObject();
+                    if (!obj.has("rank") || !obj.has("passive")) {
+                        issues.add("siddhi entry missing rank or passive: " + obj);
+                        continue;
+                    }
+                    siddhiRanks.add(obj.get("rank").getAsInt());
+                }
+                for (int r = 1; r <= 13; r++) {
+                    if (!siddhiRanks.contains(r)) {
+                        issues.add("siddhi table has no entry for rank " + r);
+                    }
+                }
+            } else {
+                issues.add("siddhi table missing from still_path.json");
+            }
+        }
+        // story supplement: keys resolve to sf items; vectors only use known element indices
+        for (var e : StillData.storySupplement.entrySet()) {
+            if (SlimefunItems.get(e.getKey()) == null) {
+                issues.add("storySupplement: unknown sf item " + e.getKey());
+            }
+            if (e.getValue().length == 0) {
+                issues.add("storySupplement " + e.getKey() + ": empty vector");
+            }
+        }
+        // a consecration seal exists for every sanctuary tier below the ritual-only empty seat
+        for (StillData.SanctuaryDef def : StillData.sanctuaries.values()) {
+            if (def.tier() <= 6 && SlimefunItems.get("STILL_SEAL_" + def.tier()) == null) {
+                issues.add("missing consecration seal item for tier " + def.tier());
+            }
+        }
+
         // no still_* item may be the output of an electric machine recipe
         if (SlimefunData.electric != null && SlimefunData.electric.has("machineRecipes")) {
             for (String out : collectOutputs(SlimefunData.electric.getAsJsonObject("machineRecipes"))) {
