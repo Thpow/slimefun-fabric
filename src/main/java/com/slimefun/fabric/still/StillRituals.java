@@ -251,8 +251,15 @@ public final class StillRituals {
                 // granted only when the player stays with it to the end
                 storage.stillUpdate(player.getUUID(), still ->
                         still.putLong("insight", still.getLongOr("insight", 0) - costInsight));
+                BlockPos anchor = seat;
+                var seatPos = seatKey.isEmpty() ? null
+                        : StillSanctuary.parseKey(seatKey,
+                                player.level().dimension().identifier().toString());
+                if (seatPos != null) {
+                    anchor = seatPos;
+                }
                 ceremonies.put(player.getUUID(), new Ceremony(
-                        player.tickCount + 200, seat.immutable(), bowl.immutable(), next));
+                        player.tickCount + 200, anchor.immutable(), bowl.immutable(), next));
                 if (player.level() instanceof ServerLevel sl) {
                     FxTimeline.start(sl, Vec3.atCenterOf(seat), "still_ascension");
                     FxTimeline.start(sl, Vec3.atCenterOf(bowl), "still_renunciation");
