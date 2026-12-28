@@ -1744,19 +1744,7 @@
    "count": 1
   },
   {
-   "sf": "STABLEINGOT",
-   "count": 1
-  },
-  {
-   "sf": "GF_TUNGSTEN_INGOT",
-   "count": 1
-  },
-  {
-   "sf": "NTW_OPTIC_STAR",
-   "count": 1
-  },
-  {
-   "item": "PAPER",
+   "sf": "STABLEBLOCK",
    "count": 1
   },
   {
@@ -1764,39 +1752,7 @@
    "count": 1
   },
   {
-   "sf": "STABLEINGOT",
-   "count": 1
-  },
-  {
-   "sf": "GF_TUNGSTEN_INGOT",
-   "count": 1
-  },
-  {
-   "sf": "NTW_OPTIC_STAR",
-   "count": 1
-  }
- ]
-} ,
-{
- "type": "ANCIENT_ALTAR",
- "group": "still_sanctuaries",
- "out": "STILL_SEAL_7",
- "outCount": 1,
- "grid": [
-  {
    "sf": "ZOT_OVERLOADER",
-   "count": 1
-  },
-  {
-   "sf": "STABLEBLOCK",
-   "count": 1
-  },
-  {
-   "sf": "ZOT_OVERLOADER",
-   "count": 1
-  },
-  {
-   "sf": "STABLEBLOCK",
    "count": 1
   },
   {
@@ -1804,19 +1760,19 @@
    "count": 1
   },
   {
-   "sf": "STABLEBLOCK",
-   "count": 1
-  },
-  {
    "sf": "ZOT_OVERLOADER",
    "count": 1
   },
   {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
    "sf": "STABLEBLOCK",
    "count": 1
   },
   {
-   "sf": "ZOT_OVERLOADER",
+   "sf": "INFINITE_INGOT",
    "count": 1
   }
  ]

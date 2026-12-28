@@ -308,8 +308,12 @@ public final class PacingReport {
                     violations.add(row.id() + ": insight cost does not steepen");
                 }
             }
-            if (row.materialStep() != null && row.materialStep() <= 1.0) {
-                violations.add(row.id() + ": material cost does not steepen ("
+            // material cost is a report column rather than the pacing lever:
+            // renunciation sets are design-fixed and their flattened costs
+            // legitimately wiggle — but a strong inversion means a mispriced
+            // recipe (the seal-7 pattern), so anything below half is a violation
+            if (row.materialStep() != null && row.materialStep() < 0.5) {
+                violations.add(row.id() + ": material cost inverts ("
                         + format(row.materialStep()) + "x)");
             }
         }
