@@ -18,6 +18,11 @@ public final class SlimefunCommands {
             var root = dispatcher.register(Commands.literal("slimetech")
                         .executes(c -> fieldGuide(c.getSource()))
                         .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
+                        .then(Commands.literal("path").executes(c -> {
+                            if (!(c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return 0;
+                            com.slimefun.fabric.still.StillMenu.open(p);
+                            return 1;
+                        }))
                         .then(Commands.literal("cheat").requires(SlimefunCommands::operator).executes(c -> cheat(c.getSource())))
                         .then(Commands.literal("items").executes(c -> list(c.getSource())))
                         .then(Commands.literal("research").requires(SlimefunCommands::operator)

@@ -6,7 +6,8 @@
 	"environment": "*",
 	"entrypoints": {
 		"fabric-gametest": [
-			"com.slimefun.fabric.SlimefunGameTest"
+			"com.slimefun.fabric.SlimefunGameTest",
+			"com.slimefun.fabric.still.StillPathGameTest"
 		]
 	},
 	"depends": {

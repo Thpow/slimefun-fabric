@@ -227,5 +227,15 @@
       "Horizons Power": ["horizons_power"],
       "Megastructures": ["horizons_structures"]
     }
+  },
+  {
+    "id": "stillness",
+    "title": "The Still Path",
+    "icon": "amethyst_cluster",
+    "hint": "Give abundance away and grow quiet.",
+    "shelves": {
+      "The Still Path": ["still_practice", "still_offerings"],
+      "Sanctuaries": ["still_fixtures", "still_sanctuaries"]
+    }
   }
 ]

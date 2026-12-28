@@ -321,6 +321,9 @@ public final class SlimefunMod implements ModInitializer {
                 });
         new SimpleMaterialGeneratorsMechanics().onInitialize();
         new com.slimefun.fabric.horizons.Megastructures().onInitialize();
+        new com.slimefun.fabric.horizons.Rigs().onInitialize();
+        new com.slimefun.fabric.horizons.FxTimeline().onInitialize();
+        new com.slimefun.fabric.still.StillPath().onInitialize();
         LOGGER.info(
                 "Slimetech New Horizons initialized: {} items, {} recipes, {} machines, {} researches",
                 SlimefunItems.count(),

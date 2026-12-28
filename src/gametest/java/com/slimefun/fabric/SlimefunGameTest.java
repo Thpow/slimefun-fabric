@@ -671,7 +671,7 @@ public final class SlimefunGameTest {
             player.setGameMode(GameType.SURVIVAL);
             var storage = SlimefunStorage.get(player.level().getServer());
             GuideGui.open(player);
-            clickGuideSlot(helper, player, 28);
+            clickGuideSlot(helper, player, stack -> stack.is(Items.FLINT_AND_STEEL), "first age badge");
             clickGuideSlot(helper, player, stack -> "GOLD_PAN".equals(SlimefunItems.idOf(stack)), "first panning project");
             var page = guideScreen(helper, player);
             helper.assertTrue(page.getItem(25).is(Items.EXPERIENCE_BOTTLE), "study is offered on the design");
@@ -5317,6 +5317,49 @@ public final class SlimefunGameTest {
         helper.assertTrue(capCharge <= 128, "capacitor must never exceed 128, got " + capCharge);
         // overflow energy should accumulate in the capacitor once the machine is full
         helper.assertTrue(capCharge > 0, "capacitor should bank overflow energy, got " + capCharge);
+        helper.succeed();
+    }
+
+    /** J3: the note-block carrier's powered property is the machine's running
+     *  visual. A powered ELECTRIC_FURNACE with smeltable input flips
+     *  powered=true, going idle flips it back, and breaking the block still
+     *  drops the slimefun item. */
+    @GameTest(maxTicks = 200)
+    public void carrierPoweredFlipsWithMachineRunning(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
+        place.apply(new int[]{1, 3}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 3}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 3}, "ELECTRIC_FURNACE");
+        var genContainer = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        genContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_ORE, 8));
+        BlockPos machinePos = com.slimefun.fabric.electric.Electric.blockPos(machine);
+        boolean sawRunning = false;
+        for (int i = 0; i < 120 && !sawRunning; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            sawRunning = com.slimefun.fabric.horizons.CarrierState.isRunning(level, machinePos);
+        }
+        helper.assertTrue(sawRunning, "powered furnace with input must flip powered=true");
+        machineContainer.setItem(0, ItemStack.EMPTY);
+        boolean sawIdle = false;
+        for (int i = 0; i < 160 && !sawIdle; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            sawIdle = !com.slimefun.fabric.horizons.CarrierState.isRunning(level, machinePos);
+        }
+        helper.assertTrue(sawIdle, "idle furnace must drop powered back to false");
+        var player = helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        helper.assertTrue(player.gameMode.destroyBlock(machinePos), "carrier machine must break");
+        AABB area = AABB.ofSize(Vec3.atCenterOf(machinePos), 3, 3, 3);
+        boolean dropped = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                .anyMatch(e -> "ELECTRIC_FURNACE".equals(SlimefunItems.idOf(e.getItem())));
+        helper.assertTrue(dropped, "broken carrier machine must drop its slimefun item");
         helper.succeed();
     }
 
@@ -23609,6 +23652,124 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons rigs (J4): placing a rigged machine records the rig in machine
+     *  state; breaking it removes the record and leaves zero display entities. */
+    @GameTest(maxTicks = 60)
+    public void rigRecordedOnPlaceRemovedOnBreak(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Blocks.BEACON.defaultBlockState());
+        com.slimefun.fabric.SlimefunBlocks.onExactPlacement(
+                level, pos, "INFINITY_REACTOR", player.getUUID(), null, 0f, null, null);
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        var state = storage.machineStateOrNull(key);
+        helper.assertTrue(state != null && state.contains("rig"),
+                "placing an INFINITY_REACTOR must record its rig");
+        helper.assertValueEqual(state.getStringOr("rig", ""), "infinity_reactor",
+                "the recorded rig name");
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(6);
+        helper.assertTrue(level.getEntitiesOfClass(
+                net.minecraft.world.entity.Display.ItemDisplay.class, box).isEmpty(),
+                "gametest must not spawn rig entities without opt-in");
+
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the reactor must work");
+        var after = storage.machineStateOrNull(key);
+        helper.assertTrue(after == null || !after.contains("rig"),
+                "breaking the machine must remove the rig record");
+        helper.assertTrue(level.getEntitiesOfClass(
+                net.minecraft.world.entity.Display.ItemDisplay.class, box).isEmpty(),
+                "breaking the machine must leave zero leftover display entities");
+        helper.succeed();
+    }
+
+    /** Rigs opt-in path: with slimefun.gametest.rigs the placement spawns part
+     *  entities, and the break removes every one of them. */
+    @GameTest(maxTicks = 60)
+    public void rigEntitiesSpawnAndCleanUpWhenOptedIn(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
+        forceClientLoaded(player);
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        level.setBlockAndUpdate(pos, Blocks.RESPAWN_ANCHOR.defaultBlockState());
+        System.setProperty("slimefun.gametest.rigs", "true");
+        try {
+            com.slimefun.fabric.SlimefunBlocks.onExactPlacement(
+                    level, pos, "INFINITY_FORGE", player.getUUID(), null, 0f, null, null);
+        } finally {
+            System.clearProperty("slimefun.gametest.rigs");
+        }
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        var state = storage.machineStateOrNull(key);
+        helper.assertTrue(state != null && !state.getStringOr("rig_parts", "").isEmpty(),
+                "opted-in placement must record rig part entities");
+        var box = new net.minecraft.world.phys.AABB(pos).inflate(6);
+        int spawned = level.getEntitiesOfClass(
+                net.minecraft.world.entity.Display.ItemDisplay.class, box).size();
+        helper.assertTrue(spawned >= 2, "the forge rig should spawn at least 2 parts, got " + spawned);
+
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "breaking the forge must work");
+        helper.runAfterDelay(2, () -> {
+            int leftover = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.Display.ItemDisplay.class, box).size();
+            helper.assertTrue(leftover == 0,
+                    "break must remove every rig entity, " + leftover + " left over");
+            helper.succeed();
+        });
+    }
+
+    /** Horizons fx lint (J5): over-budget and unknown-particle timelines fail
+     *  validation; every shipped timeline passes. */
+    @GameTest(maxTicks = 20)
+    public void fxTimelineBudgetLint(GameTestHelper helper) {
+        var overBudget = com.google.gson.JsonParser.parseString(
+                "{\"duration\":10,\"cues\":[{\"at\":0,\"shape\":\"ring\",\"particle\":\"glow\",\"count\":50,\"r\":1.0}]}")
+                .getAsJsonObject();
+        helper.assertFalse(com.slimefun.fabric.horizons.FxTimeline.validate("test_over", overBudget).isEmpty(),
+                "a 50-particle single-tick cue must fail the 40-per-tick budget");
+
+        var overTotal = com.google.gson.JsonParser.parseString(
+                "{\"duration\":50,\"cues\":[{\"at\":0,\"every\":5,\"shape\":\"burst\",\"particle\":\"glow\",\"count\":39}]}")
+                .getAsJsonObject();
+        helper.assertFalse(com.slimefun.fabric.horizons.FxTimeline.validate("test_total", overTotal).isEmpty(),
+                "a timeline exceeding 400 total particles must fail");
+
+        var unknownParticle = com.google.gson.JsonParser.parseString(
+                "{\"duration\":10,\"cues\":[{\"at\":0,\"shape\":\"ring\",\"particle\":\"not_a_particle\",\"count\":4}]}")
+                .getAsJsonObject();
+        helper.assertFalse(com.slimefun.fabric.horizons.FxTimeline.validate("test_unknown", unknownParticle).isEmpty(),
+                "an unknown particle must fail validation");
+
+        var unknownSound = com.google.gson.JsonParser.parseString(
+                "{\"duration\":10,\"cues\":[{\"at\":0,\"sound\":\"minecraft:not.a.sound\"}]}")
+                .getAsJsonObject();
+        helper.assertFalse(com.slimefun.fabric.horizons.FxTimeline.validate("test_sound", unknownSound).isEmpty(),
+                "an unknown sound must fail validation");
+
+        var valid = com.google.gson.JsonParser.parseString(
+                "{\"duration\":10,\"cues\":[{\"at\":0,\"shape\":\"ring\",\"particle\":\"glow\",\"count\":8,\"r\":1.0}]}")
+                .getAsJsonObject();
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.validate("test_valid", valid).isEmpty(),
+                "an in-budget timeline must pass");
+
+        for (String name : java.util.List.of("altar_craft", "altar_finish", "altar_start",
+                "altar_cancel", "altar_offer", "altar_consume", "altar_sparkle")) {
+            var def = com.slimefun.fabric.horizons.FxTimeline.timeline(name);
+            helper.assertTrue(def != null, "shipped timeline " + name + " must exist");
+            helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.validate(name, def).isEmpty(),
+                    "shipped timeline " + name + " must pass budget lint: "
+                            + com.slimefun.fabric.horizons.FxTimeline.validate(name, def));
+        }
+        helper.succeed();
+    }
+
     /** Horizons gateway override: the Enhanced Crafting Table refuses the
      *  post-override ELECTRIC_MOTOR grid without HZ_SEAL_FORGE, crafts it with
      *  the seal, and does not consume the seal. */
@@ -24546,5 +24707,6 @@ public final class SlimefunGameTest {
         removeFromColumn(helper, reg, cap, machine);
         helper.succeed();
     }
+
 
 }

@@ -3,6 +3,7 @@
   "package": "com.slimefun.fabric.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "StillTrampleMixin",
     "AbstractArrowAccessor",
     "GametestNoPlayerSaveMixin",
     "GametestNoAdvancementSaveMixin",

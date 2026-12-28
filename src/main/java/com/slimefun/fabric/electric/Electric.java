@@ -737,6 +737,7 @@ public final class Electric {
             long generated = tickGenerator(storage, level, pos, id);
             providers.add(pos);
             supply += generated;
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), generated > 0);
             if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
         }
         long remaining = supply;
@@ -785,6 +786,7 @@ public final class Electric {
                 if (!mobTech && !MachineSpecials.isCoreTimed(registered)
                         && !("ELECTRIC_GOLD_REFINERY".equals(registered)
                                 && com.slimefun.fabric.FoxyProduction.refineryReady(unpoweredState))) {
+                    com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), false);
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -805,9 +807,11 @@ public final class Electric {
             }
             worked.add(pos);
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
+            boolean didWork = tickMachine(storage, level, pos, registered, cfg, powered);
+            if (didWork) {
                 storage.setCharge(pos, charge - energy);
             }
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), powered && didWork);
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
 

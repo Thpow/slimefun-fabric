@@ -84,4 +84,56 @@ public final class Holograms {
             state.remove(KEY);
         }
     }
+
+    /**
+     * Slimetech New Horizons panel style (art direction 4.6 / J6): a status
+     * hologram with the ink background at 75 %, paper text and line width 120.
+     * Same storage key and dedup behaviour as {@link #setText}.
+     */
+    public static void panel(ServerLevel level, BlockPos pos, String key, Component text) {
+        styled(level, pos, key, text, Display.BillboardConstraints.CENTER, 0.75, 1.0f);
+    }
+
+    /**
+     * Wall screen (art direction 4.6): a fixed-billboard readout mounted just
+     * off the front face of a carrier block at scale 0.35, so it reads as part
+     * of the block itself. Facing is the horizontal direction the screen is
+     * visible from.
+     */
+    public static void wallScreen(ServerLevel level, BlockPos pos, String key, Component text,
+            net.minecraft.core.Direction facing) {
+        styled(level, pos.relative(facing), key, text, Display.BillboardConstraints.FIXED, 0.01, 0.35f);
+    }
+
+    private static void styled(ServerLevel level, BlockPos pos, String key, Component text,
+            Display.BillboardConstraints billboard, double lift, float scale) {
+        if (Boolean.getBoolean("slimefun.gametest")) {
+            return;
+        }
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        CompoundTag state = st.machineState(key);
+        String existing = state.getStringOr(KEY, "");
+        if (!existing.isEmpty()) {
+            var e = level.getEntity(java.util.UUID.fromString(existing));
+            if (e instanceof Display.TextDisplay td) {
+                td.setText(text);
+                return;
+            }
+        }
+        @SuppressWarnings("unchecked")
+        EntityType<Display.TextDisplay> type = (EntityType<Display.TextDisplay>)
+                (EntityType<?>) EntityLookup.byId("text_display");
+        Display.TextDisplay td = new Display.TextDisplay(type, level);
+        td.setPos(pos.getX() + 0.5, pos.getY() + lift, pos.getZ() + 0.5);
+        td.setText(text);
+        td.setBillboardConstraints(billboard);
+        td.setBackgroundColor(0xC012141A); // ink at 75%
+        td.setLineWidth(120);
+        td.setTransformation(new com.mojang.math.Transformation(
+                new org.joml.Vector3f(), new org.joml.Quaternionf(),
+                new org.joml.Vector3f(scale, scale, scale), new org.joml.Quaternionf()));
+        level.addFreshEntity(td);
+        state.putString(KEY, td.getUUID().toString());
+        st.touchMachines();
+    }
 }

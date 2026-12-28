@@ -6,6 +6,7 @@ import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.horizons.FxTimeline;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -48,7 +49,7 @@ public final class AncientAltar {
 
     private record Offering(BlockPos pos, String display, ItemStack stack) {}
 
-    private record Ritual(ResourceKey<Level> dim, BlockPos altar, List<Offering> offerings, ItemStack output, int step) {}
+    private record Ritual(ResourceKey<Level> dim, BlockPos altar, List<Offering> offerings, ItemStack output, int step, int fx) {}
 
     private static final List<Ritual> RITUALS = new ArrayList<>();
 
@@ -93,9 +94,7 @@ public final class AncientAltar {
                 dropAt(level, pos.above(), held);
             }
             if (level instanceof ServerLevel sl) {
-                sl.sendParticles(ParticleTypes.REVERSE_PORTAL,
-                        pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 10, 0.15, 0.15, 0.15, 0.02);
-                RitualFx.sound(sl, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.5f, 0.7f);
+                FxTimeline.start(sl, Vec3.atBottomCenterOf(pos), "altar_takeback");
             }
             return InteractionResult.FAIL;
         }
@@ -145,8 +144,6 @@ public final class AncientAltar {
      * constellation preview pulses once over that altar — the "ready" hint.
      */
     private static void offeringFeedback(ServerLevel level, SlimefunStorage storage, String dim, BlockPos pos) {
-        RitualFx.helix(level, Vec3.atBottomCenterOf(pos.above()).add(0, 0.1, 0),
-                0.45, 1.0, 10, level.getGameTime() * 0.35, ParticleTypes.GLOW);
         int filled = 0;
         BlockPos ringAltar = null;
         for (BlockPos off : PEDESTAL_OFFSETS) {
@@ -169,11 +166,10 @@ public final class AncientAltar {
                 ringAltar = altar;
             }
         }
-        RitualFx.sound(level, pos, SoundEvents.AMETHYST_BLOCK_CHIME, 0.7f, 0.9f + filled * 0.12f);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "altar_offer",
+                java.util.Map.of("filled", (double) filled));
         if (ringAltar != null) {
-            Vec3 center = Vec3.atBottomCenterOf(ringAltar).add(0, 2.3, 0);
-            RitualFx.constellation(level, center, 2.2, 8, 8, 0.4, ParticleTypes.END_ROD, ParticleTypes.ENCHANT);
-            RitualFx.sound(level, ringAltar, SoundEvents.AMETHYST_BLOCK_RESONATE, 0.8f, 1.2f);
+            FxTimeline.start(level, Vec3.atBottomCenterOf(ringAltar), "altar_ready");
         }
     }
 
@@ -230,15 +226,13 @@ public final class AncientAltar {
         if (!player.isCreative()) {
             player.getMainHandItem().shrink(1);
         }
-        level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
+        int fx = -1;
         if (level instanceof ServerLevel sl) {
-            Vec3 center = Vec3.atBottomCenterOf(altarPos).add(0, 1.4, 0);
-            RitualFx.shockwave(sl, center, 2.6, ParticleTypes.END_ROD);
-            RitualFx.constellation(sl, center.add(0, 0.9, 0), 2.2, 8, 1, 0.0,
-                    ParticleTypes.END_ROD, ParticleTypes.ENCHANT);
-            RitualFx.sound(sl, altarPos, SoundEvents.BEACON_ACTIVATE, 0.5f, 1.6f);
+            Vec3 center = Vec3.atBottomCenterOf(altarPos);
+            FxTimeline.start(sl, center, "altar_start");
+            fx = FxTimeline.start(sl, center, "altar_craft");
         }
-        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
+        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0, fx));
         return InteractionResult.FAIL;
     }
 
@@ -247,9 +241,7 @@ public final class AncientAltar {
         if (!(level instanceof ServerLevel sl)) {
             return;
         }
-        Vec3 center = Vec3.atBottomCenterOf(altarPos).add(0, 1.3, 0);
-        RitualFx.orbit(sl, center, 1.6, 10, 0.0, ParticleTypes.LARGE_SMOKE);
-        RitualFx.sound(sl, altarPos, SoundEvents.BEACON_DEACTIVATE, 0.4f, 0.6f);
+        FxTimeline.start(sl, Vec3.atBottomCenterOf(altarPos), "altar_reject");
     }
 
     /** A broken spawner for a Bukkit entity enum name, or empty if there is no such entity. */
@@ -342,20 +334,20 @@ public final class AncientAltar {
             }
 
             int step = r.step() + 1;
-            rituals.set(new Ritual(r.dim(), r.altar(), r.offerings(), r.output(), step));
+            rituals.set(new Ritual(r.dim(), r.altar(), r.offerings(), r.output(), step, r.fx()));
 
             // The altar block itself being broken cancels the ritual instead of
             // silently consuming the remaining offerings into nothing.
             if (!"ANCIENT_ALTAR".equals(SlimefunBlocks.idAt(level, r.altar()))) {
+                FxTimeline.stop(r.fx());
                 cancelFx(level, r.altar());
                 rituals.remove();
                 continue;
             }
 
             int stage = step / STEP_DELAY;
-            int consumed = Math.max(0, (stage - 1) / 4);
-            double progress = Math.min(1.0, (double) step / (TOTAL_STEPS * STEP_DELAY));
-            orbitFx(level, r.altar(), step, progress, consumed);
+            // Continuous choreography (orbit ring, constellation assembly) runs
+            // on the altar_craft FxTimeline started with the ritual, not here.
 
             if (step % STEP_DELAY != 0) {
                 continue;
@@ -364,6 +356,7 @@ public final class AncientAltar {
             // One ritual stage every STEP_DELAY ticks; a pedestal is consumed every
             // 4 stages (8 pedestals by stage 32), and the output drops at stage 36.
             if (!lockedItemsPresent(level, r, (stage - 1) / 4)) {
+                FxTimeline.stop(r.fx());
                 cancelFx(level, r.altar());
                 rituals.remove();
                 continue;
@@ -375,6 +368,7 @@ public final class AncientAltar {
                 sparkle(level, r.altar(), stage);
             }
             if (step >= TOTAL_STEPS * STEP_DELAY) {
+                FxTimeline.stop(r.fx());
                 dropAt(level, r.altar().above(), r.output().copy());
                 level.playSound(null, r.altar(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.BLOCKS, 1.0f, 1.0f);
                 finishFx(level, r.altar());
@@ -383,43 +377,14 @@ public final class AncientAltar {
         }
     }
 
-    /**
-     * Continuous ritual choreography, bounded at a dozen particles per tick:
-     * a teal orbit ring contracting toward the altar as the ritual progresses,
-     * plus the constellation of consumed offerings assembling overhead.
-     */
-    private static void orbitFx(ServerLevel level, BlockPos altar, int step, double progress, int consumed) {
-        Vec3 center = Vec3.atBottomCenterOf(altar);
-        double radius = 3.2 - progress * 2.0;
-        double phase = step * 0.22;
-        double height = 1.15 + Math.sin(step * 0.05) * 0.15;
-        RitualFx.orbit(level, center.add(0, height, 0), radius, 8, phase, ParticleTypes.GLOW);
-        if (step % 2 == 0) {
-            RitualFx.constellation(level, center.add(0, 2.3, 0), 2.2, 8, Math.min(8, consumed + 1),
-                    step * 0.02, ParticleTypes.END_ROD, ParticleTypes.ENCHANT);
-        }
-    }
-
-    /** Cancellation: the constellation collapses inward in dark smoke and the beacon dies. */
+    /** Cancellation runs on the altar_cancel timeline: collapsing smoke and a dying beacon. */
     private static void cancelFx(ServerLevel level, BlockPos altar) {
-        Vec3 center = Vec3.atBottomCenterOf(altar).add(0, 1.4, 0);
-        RitualFx.shockwave(level, center, 2.4, ParticleTypes.LARGE_SMOKE);
-        RitualFx.orbit(level, center.add(0, 0.9, 0), 2.2, 8, 0.3, ParticleTypes.SQUID_INK);
-        level.sendParticles(ParticleTypes.ASH, center.x, center.y + 0.8, center.z, 30, 1.4, 0.5, 1.4, 0.01);
-        RitualFx.sound(level, altar, SoundEvents.BEACON_DEACTIVATE, 0.8f, 0.8f);
-        RitualFx.sound(level, altar, SoundEvents.GLASS_BREAK, 0.5f, 0.5f);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_cancel");
     }
 
-    /** Completion: ascending amethyst arpeggio, flash ring and a full constellation burst. */
+    /** Completion runs on the altar_finish timeline: flash ring, full constellation, arpeggio. */
     private static void finishFx(ServerLevel level, BlockPos altar) {
-        Vec3 center = Vec3.atBottomCenterOf(altar).add(0, 1.4, 0);
-        RitualFx.shockwave(level, center, 3.0, ParticleTypes.END_ROD);
-        RitualFx.constellation(level, center.add(0, 0.9, 0), 2.2, 8, 8, 0.0,
-                ParticleTypes.GLOW, ParticleTypes.END_ROD);
-        RitualFx.helix(level, center, 0.8, 2.4, 16, 0.0, ParticleTypes.GLOW);
-        RitualFx.sound(level, altar, SoundEvents.AMETHYST_BLOCK_RESONATE, 1.0f, 1.5f);
-        RitualFx.sound(level, altar, SoundEvents.BEACON_POWER_SELECT, 0.7f, 1.8f);
-        RitualFx.sound(level, altar, SoundEvents.END_PORTAL_FRAME_FILL, 0.8f, 1.2f);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_finish");
     }
 
     private static boolean lockedItemsPresent(ServerLevel level, Ritual ritual, int consumed) {
@@ -456,21 +421,17 @@ public final class AncientAltar {
         removeDisplay(level, storage.pedestalDisplay(dim, pos.getX(), pos.getY(), pos.getZ()));
         storage.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
         // The offering streams along a beam from the pedestal into the altar core.
-        RitualFx.beam(level,
-                Vec3.atBottomCenterOf(pos).add(0, 1.2, 0),
-                Vec3.atBottomCenterOf(altar).add(0, 1.5, 0),
-                ParticleTypes.SCULK_SOUL);
-        RitualFx.consumeBurst(level, pos, ParticleTypes.WITCH);
-        RitualFx.consumeBurst(level, altar.above(), ParticleTypes.GLOW);
-        level.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.BLOCKS, 0.6f, 1.3f);
+        Vec3 core = Vec3.atBottomCenterOf(altar).add(0, 1.5, 0);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "altar_consume", java.util.Map.of(
+                "targetX", core.x, "targetY", core.y, "targetZ", core.z));
         // Pitch climbs with each consumed offering so progress is audible.
-        RitualFx.sound(level, altar, SoundEvents.AMETHYST_CLUSTER_BREAK, 0.6f, 0.9f + consumedCount * 0.12f);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_consume_core",
+                java.util.Map.of("consumed", (double) consumedCount));
     }
 
     private static void sparkle(ServerLevel level, BlockPos altar, int stage) {
-        level.sendParticles(ParticleTypes.ENCHANT,
-                altar.getX() + 0.5, altar.getY() + 1.3, altar.getZ() + 0.5,
-                12 + stage * 3, 1.2, 0.4, 1.2, 0.05);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_sparkle",
+                java.util.Map.of("stage", (double) stage));
     }
 
     private static void removeDisplay(Level level, String uuid) {

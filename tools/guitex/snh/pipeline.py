@@ -64,9 +64,14 @@ def write_reskin_casings(out, machine_ids, resolved):
         from . import vendor_casings
         write_casing = vendor_casings.write_casing
         print("casings: using vendored copy")
+    from . import identity
+    overlaid = 0
     for mid in machine_ids:
         look = resolved[mid]
         write_casing(out, mid, look["family"], look["tier"] + 1)
+        if identity.overlay_identity(out, mid):
+            overlaid += 1
+    print("identity overlay: %d machines carry legacy panel art" % overlaid)
 
 
 def write_pips(out):
@@ -131,6 +136,11 @@ def main():
     for mid, (inst, note) in carrier_map.items():
         key = "instrument=%s,note=%d,powered=false" % (inst, note)
         nb["variants"][key] = {"model": "slimefun:block/%s" % mid.lower()}
+    if vis is not None:
+        from . import running
+        on_count = running.write_on_variants(OUT, machine_ids)
+        nb["variants"].update(running.powered_variants(carrier_map))
+        print("running variants: %d _on models (powered=true)" % on_count)
     with open(OUT + "/assets/minecraft/blockstates/note_block.json", "w") as f:
         json.dump(nb, f)
 
