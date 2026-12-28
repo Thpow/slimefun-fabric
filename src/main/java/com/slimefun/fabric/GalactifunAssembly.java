@@ -321,7 +321,17 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
 
         @Override public void setChanged() {
             super.setChanged();
-            if (!loading) save();
+            if (loading) return;
+            // Cargo can write the backing machine inventory while this menu is
+            // open. User interactions resynchronize before mutating, so a changed
+            // backing fingerprint here means the cached view is stale; refreshing
+            // it must take precedence over flushing stale slots on close.
+            if (!storedFingerprint().equals(fingerprint)) {
+                fingerprint = "";
+                sync();
+            } else {
+                save();
+            }
         }
     }
 }
