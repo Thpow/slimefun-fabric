@@ -64,6 +64,7 @@ public final class DataLint {
         lintHorizonsRigs();
         lintHorizonsMaterials();
         lintMaterialFamilies();
+        lintMushroomCarriers();
         lintModelData();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
@@ -1309,6 +1310,50 @@ public final class DataLint {
             }
         } catch (RuntimeException | java.io.IOException ex) {
             error("material_families", "horizons", "could not validate material_families.json: " + ex.getMessage());
+        }
+    }
+
+    /** Mushroom multipart carrier allocations: ids must be real items whose
+     *  vanilla base matches the allocated mushroom block type (placement rewrite
+     *  keys off the placed base), face bits must stay inside 0-62 (63 is the
+     *  all-true vanilla default state, never allocated), and (type, bits) pairs
+     *  must be unique. */
+    private static void lintMushroomCarriers() {
+        var typeBases = Map.of(
+                "brown", "BROWN_MUSHROOM_BLOCK",
+                "red", "RED_MUSHROOM_BLOCK",
+                "stem", "MUSHROOM_STEM");
+        var combos = new java.util.HashSet<String>();
+        for (var e : com.slimefun.fabric.MushroomCarriers.MAP.entrySet()) {
+            String id = e.getKey();
+            var carrier = e.getValue();
+            if (!SlimefunData.items.has(id)) {
+                error("mushroom_carriers/" + id, "horizons", "unknown item id");
+                continue;
+            }
+            if (!typeBases.containsKey(carrier.block())) {
+                error("mushroom_carriers/" + id, "horizons", "unknown mushroom type '" + carrier.block() + "'");
+                continue;
+            }
+            String base = SlimefunData.items.get(id).getAsJsonObject().has("base")
+                    ? SlimefunData.items.get(id).getAsJsonObject().get("base").getAsString() : "";
+            if (!typeBases.get(carrier.block()).equals(base)) {
+                error("mushroom_carriers/" + id, "horizons",
+                        "base '" + base + "' does not match allocated type " + carrier.block()
+                                + " (" + typeBases.get(carrier.block()) + ")");
+            }
+            if (carrier.bits() < 0 || carrier.bits() > 62) {
+                error("mushroom_carriers/" + id, "horizons",
+                        "face bits " + carrier.bits() + " outside 0-62 (63 is the vanilla default state)");
+            }
+            if (!combos.add(carrier.block() + ";" + carrier.bits())) {
+                error("mushroom_carriers/" + id, "horizons",
+                        "duplicate allocation " + carrier.block() + "/" + carrier.bits());
+            }
+            if (com.slimefun.fabric.Carriers.MAP.containsKey(id)) {
+                error("mushroom_carriers/" + id, "horizons",
+                        "id is allocated in both the note-block and mushroom carrier families");
+            }
         }
     }
 
