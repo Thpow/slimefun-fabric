@@ -13,7 +13,7 @@ from PIL import Image
 
 
 def _boost(channel, gain):
-    return min(255, int(channel * gain + 8))
+    return min(255, int(channel * gain + 4))
 
 
 def make_on_strip(idle_path):
@@ -21,8 +21,13 @@ def make_on_strip(idle_path):
     proportion to its saturation (grey hull barely changes, accent/glow
     pixels light up), plus a white-hot pass over the identity panel."""
     strip = Image.open(idle_path).convert("RGBA")
+    frames = strip.height // 16
     out = Image.new("RGBA", strip.size)
     for y in range(strip.height):
+        frame = y // 16
+        # running machines breathe: later frames glow harder, so even a
+        # paused animation reads as energized.
+        pulse = 0.5 + 0.5 * math.sin(2 * math.pi * frame / max(frames, 1))
         in_panel = 3 <= (y % 16) <= 10
         for x in range(strip.width):
             in_panel_x = 4 <= x <= 11
@@ -30,9 +35,11 @@ def make_on_strip(idle_path):
             if a == 0:
                 continue
             sat = max(r, g, b) - min(r, g, b)
-            gain = 1.0 + 0.004 * sat
+            gain = 1.0 + 0.0025 * sat
             if in_panel and in_panel_x:
-                gain += 0.35
+                # glow colored pixels harder than the grey panel backing so
+                # the identity art stays readable instead of washing white
+                gain += 0.10 + 0.10 * pulse + 0.0018 * sat
             out.putpixel((x, y), (_boost(r, gain), _boost(g, gain), _boost(b, gain), a))
     return out
 
