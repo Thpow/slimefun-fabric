@@ -58,7 +58,7 @@ public final class GuideIndex {
                     new Project("DYNATECH_GROWTH_CHAMBER", "Grow crops indoors, no soil required."),
                     new Project("MOB_EGG_COW", "Capture a cow in a mob egg to relocate your herd."),
                     new Project("GCE_DIAMOND_CHICKEN", "Breed chickens upward through the genetic chain."),
-                    new Project("CLT_PINEAPPLE", "Cross-breed crop sticks for tropical cultivars."),
+                    new Project("CLT_PINEAPPLE", "Grow exotic trees for tropical produce."),
                     new Project("HZ_SEAL_VERDANT", "Offer the harvest at the altar, the Seal of Current in hand. It opens the age of industry."))),
             new Age("Factory floor", Items.HOPPER, "Connect production, transport and storage.", List.of(
                     new Project("ELECTRIC_ORE_GRINDER", "Process ores on the grid."),
@@ -73,7 +73,7 @@ public final class GuideIndex {
                     new Project("AV_ILLUMIUM", "Alloy luminous metal for the magic workshop."),
                     new Project("FILLED_BLAZE_SOUL_JAR", "Catch a blaze in an empty soul jar."),
                     new Project("PIXIE_QUEEN_HEART", "Fae hearts come from the rarest wild spirits."),
-                    new Project("EQUANIMOUS_GEM", "Crafted at the Ancient Altar from gems and essence."),
+                    new Project("EQUANIMOUS_GEM", "Crafted at the altar from an emerald ringed by shards."),
                     new Project("HZ_SEAL_ARCANE", "Offer the arcane artifacts at the altar, the Seal of Industry in hand. It opens the age of matter."))),
             new Age("Matter", Items.NETHERITE_INGOT, "Master fission, replication and rare alloys.", List.of(
                     new Project("ENRICHED_URANIUM", "Enrich uranium in the smeltery for reactor fuel."),
