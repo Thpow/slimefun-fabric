@@ -178,6 +178,9 @@ public final class SpecialMachines {
             if (level instanceof ServerLevel server) {
                 server.sendParticles(ParticleTypes.SPLASH, clicked.getX() + .5, clicked.getY() + .5,
                         clicked.getZ() + .5, 12, .25, .25, .25, .1);
+                // SNH multiblock dressing: the washer is a SPECIAL-mode machine,
+                // so its craft fx + sigil accent are hooked here rather than in Machines
+                com.slimefun.fabric.horizons.MultiblockFx.crafted(machine.name(), server, dispPos);
             }
             return InteractionResult.FAIL;
         }
