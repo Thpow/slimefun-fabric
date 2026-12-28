@@ -4214,6 +4214,129 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** A tampered ritual cancels instead of completing: no output is produced
+     *  and the offerings not yet consumed remain on their pedestals. */
+    @GameTest(maxTicks = 400)
+    public void ancientAltarCancelKeepsUnconsumedOfferings(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        String[] pedestalRecipeOrder = {
+            "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE", "ESSENCE_OF_AFTERLIFE",
+            "FILLED_FLASK_OF_KNOWLEDGE", "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE",
+            "ESSENCE_OF_AFTERLIFE", "FILLED_FLASK_OF_KNOWLEDGE"
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(),
+                    SlimefunItems.stack(pedestalRecipeOrder[i]), "");
+        }
+
+        ItemStack broken = SlimefunItems.stack("BROKEN_SPAWNER");
+        Consumables.applySpawnerEntity(broken, "minecraft:zombie");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, broken);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "altar interaction should start the repair ritual");
+
+        // Mid-ritual, tamper with the fourth pedestal (consumption order index 3):
+        // breaking or emptying a pedestal must cancel the ritual.
+        BlockPos tampered = altar.offset(offsets[3]);
+        helper.runAfterDelay(100, () -> {
+            storage.clearPedestal(dim, tampered.getX(), tampered.getY(), tampered.getZ());
+        });
+
+        helper.runAfterDelay(310, () -> {
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                helper.assertFalse("REINFORCED_SPAWNER".equals(SlimefunItems.idOf(drop.getItem())),
+                        "a cancelled ritual must not produce its output");
+            }
+            int remaining = 0;
+            for (int i = 4; i < offsets.length; i++) {
+                BlockPos pedestal = altar.offset(offsets[i]);
+                if (!storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).isEmpty()) {
+                    remaining++;
+                }
+            }
+            helper.assertTrue(remaining == 4,
+                    "unconsumed offerings past the tampered pedestal must remain, got " + remaining);
+            helper.assertTrue(storage.pedestalItem(dim, tampered.getX(), tampered.getY(), tampered.getZ()).isEmpty(),
+                    "the tampered pedestal should still be empty (no duplication)");
+            helper.succeed();
+        });
+    }
+
+    /** Placing an offering on a pedestal consumes exactly one item and taking
+     *  it back returns exactly one — no dupes, no losses, display cleaned up. */
+    @GameTest(maxTicks = 40)
+    public void ancientPedestalPlaceAndTakeBackConservesItems(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pedestal = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+        storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+
+        ItemStack offering = SlimefunItems.stack("ANCIENT_RUNE_ENDER");
+        offering.setCount(3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, offering);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pedestal),
+                net.minecraft.core.Direction.UP, pedestal, false);
+        var placed = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(placed != net.minecraft.world.InteractionResult.PASS,
+                "pedestal interaction should be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2,
+                "placing should consume exactly one item, hand has "
+                        + player.getMainHandItem().getCount());
+        ItemStack stored = storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ());
+        helper.assertTrue(!stored.isEmpty() && stored.getCount() == 1,
+                "pedestal should hold exactly one offering");
+        int displays = level.getEntitiesOfClass(
+                net.minecraft.world.entity.Display.ItemDisplay.class,
+                new net.minecraft.world.phys.AABB(pedestal).inflate(1.5)).size();
+        helper.assertTrue(displays == 1, "expected exactly one pedestal display, got " + displays);
+
+        var taken = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(taken != net.minecraft.world.InteractionResult.PASS,
+                "take-back interaction should be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 3,
+                "take-back should return exactly one item, hand has "
+                        + player.getMainHandItem().getCount());
+        helper.assertTrue(storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).isEmpty(),
+                "pedestal storage should be cleared after take-back");
+        helper.runAfterDelay(2, () -> {
+            int remainingDisplays = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.Display.ItemDisplay.class,
+                    new net.minecraft.world.phys.AABB(pedestal).inflate(1.5)).size();
+            helper.assertTrue(remainingDisplays == 0,
+                    "take-back must remove the display entity, found " + remainingDisplays);
+            helper.succeed();
+        });
+    }
+
     /** SlimeTinker Tool Table: the real block interaction opens the upstream-style
      *  chest UI, valid head/binder/rod parts assemble into a material-composed
      *  vanilla-based tool whose composition is visible in name and lore. */
