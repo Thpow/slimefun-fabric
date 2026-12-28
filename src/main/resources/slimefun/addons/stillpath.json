@@ -1556,6 +1556,271 @@
     }
    ]
   }
+ ,
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_1",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "sf": "STONE",
+   "count": 1
+  },
+  {
+   "sf": "WHITE_WOOL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "sf": "STONE",
+   "count": 1
+  },
+  {
+   "sf": "WHITE_WOOL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_2",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_3",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_4",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_EPIC_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "DYNATECH_STAR_DUST",
+   "count": 1
+  },
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_5",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_6",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEINGOT",
+   "count": 1
+  },
+  {
+   "sf": "GF_TUNGSTEN_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEINGOT",
+   "count": 1
+  },
+  {
+   "sf": "GF_TUNGSTEN_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  }
+ ]
+}
  ],
  "researches": [
   {
