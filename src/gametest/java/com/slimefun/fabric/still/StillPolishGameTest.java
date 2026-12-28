@@ -680,4 +680,146 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+
+    /** Rank 3 hand bonemeal bypasses the random failure roll on a tracked sf plant. */
+    @GameTest(maxTicks = 100)
+    public void stillRank3BonemealNeverFailsOnTrackedPlants(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 3));
+
+        BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(sapling.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        level.setBlockAndUpdate(sapling, net.minecraft.world.level.block.Blocks.OAK_SAPLING.defaultBlockState());
+        storage.putBlock(dim, sapling.getX(), sapling.getY(), sapling.getZ(), "LEMON_SAPLING");
+        player.setItemInHand(InteractionHand.MAIN_HAND,
+                new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.BONE_MEAL, 2));
+
+        var first = click(helper, player, sapling);
+        if (first != InteractionResult.SUCCESS) {
+            helper.fail("rank-3 bonemeal click should be consumed as a success, got " + first);
+            return;
+        }
+        if (player.getMainHandItem().getCount() != 1) {
+            helper.fail("the first infallible application should consume exactly one bonemeal, left "
+                    + player.getMainHandItem().getCount());
+            return;
+        }
+        var state = level.getBlockState(sapling);
+        if (!state.hasProperty(net.minecraft.world.level.block.SaplingBlock.STAGE)
+                || state.getValue(net.minecraft.world.level.block.SaplingBlock.STAGE) != 1) {
+            helper.fail("the first application must deterministically advance the tracked sapling to stage 1, got " + state);
+            return;
+        }
+
+        var second = click(helper, player, sapling);
+        if (second != InteractionResult.SUCCESS || !player.getMainHandItem().isEmpty()) {
+            helper.fail("the second infallible application should succeed and consume the second bonemeal");
+            return;
+        }
+        if (!level.getBlockState(sapling).isAir()
+                && level.getBlockState(sapling).is(net.minecraft.world.level.block.Blocks.OAK_SAPLING)) {
+            helper.fail("the second application must consume the sapling growth attempt");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** Rank 3 hand harvests yield +1 only inside the keeper's own consecrated sanctuary. */
+    @GameTest(maxTicks = 120)
+    public void stillRank3HandHarvestBonusRespectsOwnGarden(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+
+        BlockPos seat = helper.absolutePos(new BlockPos(4, 1, 4));
+        String seatKey = dim + ";" + seat.getX() + ";" + seat.getY() + ";" + seat.getZ();
+        var seatState = storage.machineState(seatKey);
+        seatState.putBoolean("consecrated", true);
+        seatState.putInt("tier", 1);
+        storage.stillUpdate(player.getUUID(), still -> {
+            still.putInt("rank", 3);
+            still.putString("seat", seatKey);
+        });
+
+        BlockPos firstCrop = matureCrop(helper, storage, dim, 2, 2, 2, "GRAPE_BUSH");
+        player.setItemInHand(InteractionHand.MAIN_HAND, net.minecraft.world.item.ItemStack.EMPTY);
+        int before = produceCount(level, firstCrop, "GRAPE");
+        var harvest = click(helper, player, firstCrop);
+        int gained = produceCount(level, firstCrop, "GRAPE") - before;
+        if (harvest != InteractionResult.SUCCESS || gained != 2) {
+            helper.fail("rank-3 own-garden harvest should drop two grapes; result " + harvest
+                    + ", gained " + gained);
+            return;
+        }
+
+        // Cultivation flora use the generic Mechanics plant harvest path rather
+        // than the ExoticGarden crop harvester; both paths receive the passive.
+        BlockPos cltCrop = helper.absolutePos(new BlockPos(6, 2, 6));
+        level.setBlockAndUpdate(cltCrop.below(), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        placePhysical(helper, storage, dim, 6, 2, 6, "CLT_BUSH_GRAPE");
+        String cltKey = dim + ";" + cltCrop.getX() + ";" + cltCrop.getY() + ";" + cltCrop.getZ();
+        storage.machineState("plant:" + cltKey).putLong("t", level.getGameTime() - 200);
+        int cltBefore = produceCount(level, cltCrop, "CLT_GRAPE");
+        var cltHarvest = click(helper, player, cltCrop);
+        int cltGained = produceCount(level, cltCrop, "CLT_GRAPE") - cltBefore;
+        if (cltHarvest != InteractionResult.SUCCESS || cltGained != 2) {
+            helper.fail("rank-3 generic plant harvest should drop two cultivation grapes; result "
+                    + cltHarvest + ", gained " + cltGained);
+            return;
+        }
+
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 2));
+        BlockPos lowRankCrop = matureCrop(helper, storage, dim, 2, 2, 6, "GRAPE_BUSH");
+        int lowBefore = produceCount(level, lowRankCrop, "GRAPE");
+        click(helper, player, lowRankCrop);
+        int lowGained = produceCount(level, lowRankCrop, "GRAPE") - lowBefore;
+        if (lowGained != 1) {
+            helper.fail("rank 2 should not receive the extra hand harvest, gained " + lowGained);
+            return;
+        }
+
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 3));
+        seatState.putBoolean("consecrated", false);
+        BlockPos noGardenCrop = matureCrop(helper, storage, dim, 6, 2, 2, "GRAPE_BUSH");
+        int noGardenBefore = produceCount(level, noGardenCrop, "GRAPE");
+        click(helper, player, noGardenCrop);
+        int noGardenGained = produceCount(level, noGardenCrop, "GRAPE") - noGardenBefore;
+        if (noGardenGained != 1) {
+            helper.fail("rank 3 outside a consecrated own garden should not receive the bonus, gained "
+                    + noGardenGained);
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static BlockPos matureCrop(GameTestHelper helper, SlimefunStorage storage,
+            String dim, int x, int y, int z, String id) {
+        BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
+        helper.getLevel().setBlockAndUpdate(pos.below(),
+                net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState());
+        placePhysical(helper, storage, dim, x, y, z, id);
+        if (!com.slimefun.fabric.ExoticGardenPlants.mature(helper.getLevel(), pos, id)) {
+            helper.fail("test crop " + id + " should mature");
+        }
+        return pos;
+    }
+
+    private static int produceCount(net.minecraft.server.level.ServerLevel level, BlockPos pos, String id) {
+        int total = 0;
+        for (var entity : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                new net.minecraft.world.phys.AABB(pos).inflate(1.25))) {
+            if (id.equals(SlimefunItems.idOf(entity.getItem()))) {
+                total += entity.getItem().getCount();
+            }
+        }
+        return total;
+    }
 }

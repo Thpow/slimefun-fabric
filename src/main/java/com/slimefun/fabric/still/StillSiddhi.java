@@ -18,10 +18,12 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  *   shank lost, so it never creates food, only slows the drain.
  * Rank 2: +50% sneaking speed while sneaking; farmland trample protection lives
  *   in {@code mixin/StillTrampleMixin} (integrator wiring).
- * Rank 3: Tend — right-clicking a plant with an empty hand gives it one growth
- *   tick, at most 30 per server day; tending also feeds the {@code tendStreak}
- *   vow counter. Vanilla bonemealable plants get a real growth tick; ExoticGarden
- *   plants get their ripening timer advanced. Neither creates items.
+ * Rank 3: bonemeal used by hand never spends itself on a failed roll for a
+ *   tracked slimefun plant, hand harvests inside the keeper's own sanctuary
+ *   yield one extra produce, and Tend — right-clicking a plant with an empty
+ *   hand gives it one growth tick, at most 30 per server day; tending also
+ *   feeds the {@code tendStreak} vow counter. Vanilla bonemealable plants get
+ *   a real growth tick; ExoticGarden plants get their ripening timer advanced.
  * Rank 4: hand-brewed tea buffs last 2x — applied where the ceremonial tea's
  *   effects are granted ({@link #teaDurationFactor}).
  */
@@ -43,6 +45,22 @@ public final class StillSiddhi {
             return;
         }
         eventsRegistered = true;
+        // Bonemeal has to be intercepted before the generic plant/harvest
+        // handlers: those own the same click but must not swallow a rank-3
+        // infallible growth use. This phase ordering is local to Still Path
+        // wiring and does not touch shared startup files.
+        var bonemealPhase = Identifier.fromNamespaceAndPath("slimefun", "still_bonemeal");
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.addPhaseOrdering(
+                bonemealPhase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register(bonemealPhase,
+                (player, level, hand, hit) -> {
+                    if (!level.isClientSide() && player instanceof ServerPlayer sp
+                            && level instanceof net.minecraft.server.level.ServerLevel sl
+                            && tryInfallibleBonemeal(sp, sl, hit.getBlockPos(), hand)) {
+                        return net.minecraft.world.InteractionResult.SUCCESS;
+                    }
+                    return net.minecraft.world.InteractionResult.PASS;
+                });
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
             if (level.isClientSide() || !(player instanceof ServerPlayer sp)
                     || !(level instanceof net.minecraft.server.level.ServerLevel sl)) {
@@ -128,6 +146,57 @@ public final class StillSiddhi {
         }
         SlimefunStorage storage = SlimefunStorage.get(sp.level().getServer());
         return effectiveRank(sp, storage) >= 4 ? 2 : 1;
+    }
+
+    /** Extra hand-harvest produce granted at rank 3 inside the keeper's own
+     *  consecrated sanctuary. This is the design's explicit garden passive,
+     *  not machine/item generation. */
+    public static int handHarvestBonus(ServerPlayer player, net.minecraft.core.BlockPos pos) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel)) {
+            return 0;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        return effectiveRank(player, storage) >= 3
+                && StillSanctuary.insideOwnSanctuary(player, pos, storage) ? 1 : 0;
+    }
+
+    /** Rank-3 infallible hand bonemeal on a tracked slimefun plant. Vanilla
+     *  still decides what one successful application means (usually a stage
+     *  advance); this only removes the random no-op outcome and consumes the
+     *  one use through the same survival rules. */
+    public static boolean tryInfallibleBonemeal(ServerPlayer player,
+            net.minecraft.server.level.ServerLevel level, net.minecraft.core.BlockPos pos,
+            net.minecraft.world.InteractionHand hand) {
+        var held = player.getItemInHand(hand);
+        if (!held.is(net.minecraft.world.item.Items.BONE_MEAL)) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        if (effectiveRank(player, storage) < 3) {
+            return false;
+        }
+        String sfId = com.slimefun.fabric.SlimefunBlocks.idAt(level, pos);
+        if (sfId == null) {
+            return false;
+        }
+        var data = com.slimefun.fabric.SlimefunData.items.getAsJsonObject(sfId);
+        if (data == null || !data.has("plant")) {
+            return false;
+        }
+        var state = level.getBlockState(pos);
+        if (!(state.getBlock() instanceof net.minecraft.world.level.block.BonemealableBlock bonemealable)
+                || !bonemealable.isValidBonemealTarget(level, pos, state,
+                        net.minecraft.world.level.block.BonemealSource.INTERACTION)) {
+            return false;
+        }
+        bonemealable.performBonemeal(level, level.getRandom(), pos, state,
+                net.minecraft.world.level.block.BonemealSource.INTERACTION);
+        if (!player.getAbilities().instabuild) {
+            held.shrink(1);
+        }
+        // vanilla bonemeal's client particles/sound event
+        level.levelEvent(1505, pos, 0);
+        return true;
     }
 
     /**
