@@ -3257,6 +3257,50 @@
    },
    null
  ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_7",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "SUPREME_CORE_OF_ALLOY",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "SUPREME_CORE_OF_ALLOY",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  }
+ ]
 }
  ],
  "researches": [
