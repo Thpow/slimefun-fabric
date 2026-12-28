@@ -484,7 +484,7 @@ public final class StillSlice34GameTest {
     }
 
     /** Tea ceremony: the full five-step sequence at the table. */
-    @GameTest(maxTicks = 100)
+    @GameTest(maxTicks = 120)
     public void stillTeaCeremonyPaysAndBrews(GameTestHelper helper) {
         init();
         var level = helper.getLevel();
@@ -493,7 +493,7 @@ public final class StillSlice34GameTest {
         BlockPos table = helper.absolutePos(new BlockPos(2, 1, 2));
         placePhysical(helper, storage, dim, 2, 1, 2, "STILL_TEA_TABLE");
         ServerPlayer player = playerNear(helper, table);
-        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 3));
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 4));
 
         long teaInsightBefore = storage.still(player.getUUID()).getLongOr("insight", 0);
         player.getInventory().setItem(player.getInventory().getSelectedSlot(), ItemStack.EMPTY);
@@ -552,7 +552,68 @@ public final class StillSlice34GameTest {
             }
         }
         helper.assertTrue(hasTea, "a flawless ceremony must produce the ceremonial tea");
+        helper.assertTrue(StillWisps.countNearby(level, table) == 3,
+                "a flawless rank-4 ceremony must project three steam wisps");
+        helper.runAfterDelay(90, () -> {
+            helper.assertTrue(StillWisps.countNearby(level, table) == 0,
+                    "tea steam wisps must expire instead of accumulating");
+            helper.succeed();
+        });
+    }
+
+    /** Direct ceremony sequences prove the wisp flourish is gated on both
+     *  flawless quality and the rank-4 tea-keeper unlock. */
+    @GameTest(maxTicks = 40)
+    public void stillTeaWispsRequireFlawlessRank4(GameTestHelper helper) {
+        init();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos table = helper.absolutePos(new BlockPos(2, 1, 2));
+
+        ServerPlayer rank3 = playerNear(helper, table);
+        storage.stillUpdate(rank3.getUUID(), still -> still.putInt("rank", 3));
+        StillTea flawlessLowRank = runDirectTea(rank3, table, true);
+        helper.assertTrue(flawlessLowRank.quality() >= 0.99,
+                "the direct flawless ceremony control must be flawless");
+        helper.assertTrue(StillWisps.countNearby(level, table) == 0,
+                "rank 3 must not project the rank-4 steam wisps");
+
+        ServerPlayer rank4 = playerNear(helper, table);
+        storage.stillUpdate(rank4.getUUID(), still -> still.putInt("rank", 4));
+        StillTea imperfect = runDirectTea(rank4, table, false);
+        helper.assertTrue(imperfect.quality() < 0.99,
+                "the unbowed direct ceremony control must be imperfect");
+        helper.assertTrue(StillWisps.countNearby(level, table) == 0,
+                "an imperfect rank-4 ceremony must not project steam wisps");
         helper.succeed();
+    }
+
+    /** Drives the real StillTea step machine directly with correct timing.
+     *  {@code bowed} controls only the final serve quality. */
+    private static StillTea runDirectTea(ServerPlayer player, BlockPos table, boolean bowed) {
+        StillTea tea = new StillTea(table, 7L, 10_000, null);
+        tea.onTableUse(player, SlimefunItems.stack("STILL_HANDPICKED_LEAF", 1));
+        var bottle = new ItemStack(Items.POTION);
+        bottle.set(net.minecraft.core.component.DataComponents.POTION_CONTENTS,
+                net.minecraft.world.item.alchemy.PotionContents.EMPTY.withPotion(
+                        net.minecraft.world.item.alchemy.Potions.WATER));
+        tea.onTableUse(player, bottle);
+        int guard = 0;
+        while (tea.step() == StillTea.Step.STEEP && guard++ < 600) {
+            tea.tick(player, null);
+        }
+        for (int i = 0; i < tea.chimes(); i++) {
+            tea.onTableUse(player, SlimefunItems.stack("STILL_WHISK", 1));
+            tea.tick(player, null);
+        }
+        guard = 0;
+        while (tea.step() == StillTea.Step.WHISK && guard++ < 400) {
+            tea.tick(player, null);
+        }
+        player.setShiftKeyDown(bowed);
+        tea.onTableUse(player, ItemStack.EMPTY);
+        player.setShiftKeyDown(false);
+        return tea;
     }
 
     /** Walk refusal: fewer than three lanterns means no practice. */
