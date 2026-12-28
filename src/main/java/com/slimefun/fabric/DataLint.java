@@ -63,6 +63,7 @@ public final class DataLint {
         lintHorizonsFx();
         lintHorizonsRigs();
         lintHorizonsMaterials();
+        lintMaterialFamilies();
         lintModelData();
         for (String issue : com.slimefun.fabric.horizons.Visuals.validate()) {
             error("visual", "horizons", issue);
@@ -1203,6 +1204,62 @@ public final class DataLint {
             }
         } catch (RuntimeException | java.io.IOException ex) {
             error("materials", "horizons", "could not validate materials.json: " + ex.getMessage());
+        }
+    }
+
+    /** Horizons material_families.json (unified material families): every entry
+     *  is a real item whose base matches, the form is in the icon vocabulary,
+     *  the material hue is a hex colour, and the item carries custom model data
+     *  (the dispatch re-point targets the same value — ids/CMDs append-only). */
+    private static void lintMaterialFamilies() {
+        java.util.Set<String> forms = java.util.Set.of(
+                "ingot", "dust", "shard", "crystal", "core", "cell", "plate", "circuit", "wire");
+        try {
+            JsonObject root;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/horizons/material_families.json")) {
+                if (in == null) {
+                    error("material_families", "horizons", "material_families.json missing");
+                    return;
+                }
+                root = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            JsonObject modelData;
+            try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                modelData = com.google.gson.JsonParser.parseReader(
+                        new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                        .getAsJsonObject();
+            }
+            for (var e : root.getAsJsonObject("items").entrySet()) {
+                String id = e.getKey();
+                var spec = e.getValue().getAsJsonObject();
+                if (!SlimefunData.items.has(id)) {
+                    error("material_families/" + id, "horizons", "unknown item id");
+                    continue;
+                }
+                if (!forms.contains(spec.get("form").getAsString())) {
+                    error("material_families/" + id, "horizons",
+                            "unknown form '" + spec.get("form").getAsString() + "'");
+                }
+                String realBase = SlimefunData.items.getAsJsonObject(id).get("base").getAsString().toLowerCase();
+                if (!realBase.equals(spec.get("base").getAsString())) {
+                    error("material_families/" + id, "horizons",
+                            "base '" + spec.get("base").getAsString() + "' != item base '" + realBase + "'");
+                }
+                if (!spec.get("material").getAsString().matches("#[0-9A-Fa-f]{6}")) {
+                    error("material_families/" + id, "horizons",
+                            "material hue '" + spec.get("material").getAsString() + "' is not a hex colour");
+                }
+                if (!modelData.has(id)) {
+                    error("material_families/" + id, "horizons", "no custom model data entry in model_data.json");
+                }
+                if (id.startsWith("HZ_SEAL_") || id.startsWith("STILL_")) {
+                    error("material_families/" + id, "horizons", "seal/still-path items must not enter the material grid");
+                }
+            }
+        } catch (RuntimeException | java.io.IOException ex) {
+            error("material_families", "horizons", "could not validate material_families.json: " + ex.getMessage());
         }
     }
 
