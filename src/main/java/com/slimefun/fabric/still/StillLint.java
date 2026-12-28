@@ -73,6 +73,24 @@ public final class StillLint {
             }
         }
 
+        // bonsai: exactly the design's twelve species, real cultivation-tree
+        // inputs, placeable flower-pot outputs and species rigs
+        if (StillData.bonsaiPrunings < 1) {
+            issues.add("bonsai: prunings must be positive");
+        }
+        if (StillData.bonsaiSpecies.size() != 12) {
+            issues.add("bonsai: expected 12 species, found " + StillData.bonsaiSpecies.size());
+        }
+        for (var e : StillData.bonsaiSpecies.entrySet()) {
+            if (!com.slimefun.fabric.CultivationTrees.isTreeSapling(e.getKey())) {
+                issues.add("bonsai species input is not a cultivation tree sapling: " + e.getKey());
+            }
+            checkPlaceable(e.getValue(), "bonsai species", issues);
+            if (com.slimefun.fabric.horizons.Rigs.rigFor(e.getValue()) == null) {
+                issues.add("bonsai species " + e.getValue() + " has no rig entry");
+            }
+        }
+
         // sanctuary tiers contiguous 1..n; cores and skeleton fixtures resolve and
         // are placeable
         int expectedTier = 1;

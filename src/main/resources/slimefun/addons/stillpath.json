@@ -1,7 +1,7 @@
 {
  "id": "stillpath",
  "name": "The Still Path",
- "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); rank abilities Listen/raking are not yet implemented, only the rank passives plus the practices themselves; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species are deferred to slice 8; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.  Slice 5-6 deviations: offer payouts value each offered item at 1 (cap 10) since the design does not price items, and the offering is destroyed at insertion rather than held in the bowl; stone groupings in harmony part 3 are approximated on a coarse 2x2 grid and light spacing in part 7 as coverage density; cloud-step is reduced to the calm gravity modifier (no true air-walking), the moving personal light, mirror-reflect and unbind abilities and the personal-sky packet layer are deferred to the polish slice; the sutra shelf ledger is recorded in machine state without the visible slot projection; emptiness starts at the mirror and chant at the striker since the design leaves starters open; bloom activates through the sneaking tend click; gaze marking is a sneaking empty-hand click. Seal recipes 5-6 use the Ancient Altar rather than the Infinity Forge because the forge's shaped-recipe book lives in the core items.json entry owned by other slices. Calm does not yet drain on powered-tool use specifically; sprint and combat drains carry the anti-combat lever until the polish slice.  Polish-slice deviations: the mirror-reflect is always polished while calm rather than armed for a two-second window — the design never names the arming gesture, and the thirty-second cooldown already bounds it; unbind is the literal spectator game mode for ten seconds (spectator already forbids pickup and interaction) activated by a double-sneak within one second; the personal sky is sent as a frozen-clock packet at dawn plus clear-sky game events while the sky-seat is held (sneaking airborne without flight) and restores the real overworld clock state on standing; the moving personal light is painted only into air so real blocks are never hidden, and restored one step behind the keeper. Powered-tool calm drain keys on the gadget registry in electric.json (any jetpack, powered tool or armor piece with a joule capacity) while a swing is in progress. The rank-13 ascension is a ten-breath ceremony at the seat — offering and Insight are spent at the start and the rank is granted only if the keeper stays near the seat to the end; leaving early forfeits the offering without the rank.  Pacing-slice deviations: the Empty Seat itself is deliberately humble — its cost is carried by the Seal of the Empty Seat, built around an Infinity Singularity so the final sanctuary steepens past the sky hermitage; fixtures, tools, roof and mandala tiles and incense are ordinary enhanced/magic-workbench crafts priced as construction pieces, while the ceremonial tea, hand-picked leaf and written sutras stay practice products with no recipe by design. The pacing audit (horizons/pacing.json) measures material cost per rank and tier and treats inversions below the flavor-cost floor as design wiggle rather than violations. Reachability fix: STILL_SEAL_7 uses five single INFINITE_INGOT cells instead of INFINITY_SINGULARITY (altar slots are always single items) because the singularity has no production recipe anywhere in the ported catalog. Quiet Sun activation is a sneaking empty-hand touch on the Empty Seat (the design leaves the gesture open); it shares only the rank 1-9 passives, never the active abilities, and its golden-hour sky is per-player packets only. Kalpa implementation: the first Kalpa uses k=0 and the cost then multiplies by the data factor; the renunciation is deterministic per keeper and Kalpa from the data pool so restarts cannot reroll it; aura-radius growth becomes half-rate after Kalpa 10; wonder slots are recorded and surfaced; the first three wonders are one-block anchors whose large silhouettes are display rigs plus ambient particle motion, and slot use is derived from tracked block ownership so breaking or exploding a wonder frees the slot.",
+ "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); rank abilities Listen/raking are not yet implemented, only the rank passives plus the practices themselves; the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species use flower-pot anchors with species-specific vanilla-item rigs; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.  Slice 5-6 deviations: offer payouts value each offered item at 1 (cap 10) since the design does not price items, and the offering is destroyed at insertion rather than held in the bowl; stone groupings in harmony part 3 are approximated on a coarse 2x2 grid and light spacing in part 7 as coverage density; cloud-step is reduced to the calm gravity modifier (no true air-walking), the moving personal light, mirror-reflect and unbind abilities and the personal-sky packet layer are deferred to the polish slice; the sutra shelf ledger is recorded in machine state without the visible slot projection; emptiness starts at the mirror and chant at the striker since the design leaves starters open; bloom activates through the sneaking tend click; gaze marking is a sneaking empty-hand click. Seal recipes 5-6 use the Ancient Altar rather than the Infinity Forge because the forge's shaped-recipe book lives in the core items.json entry owned by other slices. Calm does not yet drain on powered-tool use specifically; sprint and combat drains carry the anti-combat lever until the polish slice.  Polish-slice deviations: the mirror-reflect is always polished while calm rather than armed for a two-second window — the design never names the arming gesture, and the thirty-second cooldown already bounds it; unbind is the literal spectator game mode for ten seconds (spectator already forbids pickup and interaction) activated by a double-sneak within one second; the personal sky is sent as a frozen-clock packet at dawn plus clear-sky game events while the sky-seat is held (sneaking airborne without flight) and restores the real overworld clock state on standing; the moving personal light is painted only into air so real blocks are never hidden, and restored one step behind the keeper. Powered-tool calm drain keys on the gadget registry in electric.json (any jetpack, powered tool or armor piece with a joule capacity) while a swing is in progress. The rank-13 ascension is a ten-breath ceremony at the seat — offering and Insight are spent at the start and the rank is granted only if the keeper stays near the seat to the end; leaving early forfeits the offering without the rank.  Pacing-slice deviations: the Empty Seat itself is deliberately humble — its cost is carried by the Seal of the Empty Seat, built around an Infinity Singularity so the final sanctuary steepens past the sky hermitage; fixtures, tools, roof and mandala tiles and incense are ordinary enhanced/magic-workbench crafts priced as construction pieces, while the ceremonial tea, hand-picked leaf and written sutras stay practice products with no recipe by design. The pacing audit (horizons/pacing.json) measures material cost per rank and tier and treats inversions below the flavor-cost floor as design wiggle rather than violations. Reachability fix: STILL_SEAL_7 uses five single INFINITE_INGOT cells instead of INFINITY_SINGULARITY (altar slots are always single items) because the singularity has no production recipe anywhere in the ported catalog. Quiet Sun activation is a sneaking empty-hand touch on the Empty Seat (the design leaves the gesture open); it shares only the rank 1-9 passives, never the active abilities, and its golden-hour sky is per-player packets only. Kalpa implementation: the first Kalpa uses k=0 and the cost then multiplies by the data factor; the renunciation is deterministic per keeper and Kalpa from the data pool so restarts cannot reroll it; aura-radius growth becomes half-rate after Kalpa 10; wonder slots are recorded and surfaced; the first three wonders are one-block anchors whose large silhouettes are display rigs plus ambient particle motion, and slot use is derived from tracked block ownership so breaking or exploding a wonder frees the slot. Bonsai training is pruning a planted Cultivation fruit-tree sapling with Tea Shears once per real day; three prunings convert it in place, the training state suppresses full-tree growth, and acquisition is documented as a HARVEST_TREE recipe even though the real mechanism is the repeated interaction.",
  "items": {
   "STILL_CUSHION": {
    "base": "MOSS_CARPET",
@@ -65,6 +65,10 @@
     },
     {
      "text": "Hand-pick tea leaves.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune fruit-tree saplings into bonsai.",
      "color": 11184810
     }
    ],
@@ -937,6 +941,354 @@
       }
     ],
     "group": "still_sanctuaries"
+  },
+  "STILL_BONSAI_BANANA": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Banana Bonsai",
+    "color": 10633663
+   },
+   "name_en": {
+    "text": "Banana Bonsai",
+    "color": 10633663
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_BANANA with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_LEMON": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Lemon Bonsai",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Lemon Bonsai",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_LEMON with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_ORANGE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Orange Bonsai",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Orange Bonsai",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_ORANGE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_GREEN_APPLE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Green Apple Bonsai",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Green Apple Bonsai",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_GREEN_APPLE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PINEAPPLE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Pineapple Bonsai",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Pineapple Bonsai",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PINEAPPLE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_MANGO": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Mango Bonsai",
+    "color": 16733696
+   },
+   "name_en": {
+    "text": "Mango Bonsai",
+    "color": 16733696
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_MANGO with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PEACH": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Peach Bonsai",
+    "color": 16752520
+   },
+   "name_en": {
+    "text": "Peach Bonsai",
+    "color": 16752520
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PEACH with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_APRICOT": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Apricot Bonsai",
+    "color": 16747520
+   },
+   "name_en": {
+    "text": "Apricot Bonsai",
+    "color": 16747520
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_APRICOT with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PEAR": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Pear Bonsai",
+    "color": 8453920
+   },
+   "name_en": {
+    "text": "Pear Bonsai",
+    "color": 8453920
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PEAR with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_CHERRY": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Cherry Bonsai",
+    "color": 16738740
+   },
+   "name_en": {
+    "text": "Cherry Bonsai",
+    "color": 16738740
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_CHERRY with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_KIWI": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Kiwi Bonsai",
+    "color": 8453920
+   },
+   "name_en": {
+    "text": "Kiwi Bonsai",
+    "color": 8453920
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_KIWI with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_LIME": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Lime Bonsai",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lime Bonsai",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_LIME with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
   },
   "STILL_WIND_CHIME": {
    "base": "IRON_CHAIN",
@@ -3520,6 +3872,246 @@
     "item": "BLUE_ICE"
    }
   ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_BANANA",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_BANANA",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_LEMON",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_LEMON",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_ORANGE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_ORANGE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_GREEN_APPLE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_GREEN_APPLE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PINEAPPLE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PINEAPPLE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_MANGO",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_MANGO",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PEACH",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PEACH",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_APRICOT",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_APRICOT",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PEAR",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PEAR",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_CHERRY",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_CHERRY",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_KIWI",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_KIWI",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_LIME",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_LIME",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
  }
  ],
  "researches": [
@@ -3634,6 +4226,27 @@
     "STILL_WONDER_ORBITING_MOON",
     "STILL_WONDER_UPWARD_WATERFALL"
    ]
-  }
+  },
+ {
+  "key": "still_bonsai",
+  "id": 9010,
+  "name": "The Small Trees",
+  "cost": 35,
+  "items": [
+   "STILL_BONSAI_BANANA",
+   "STILL_BONSAI_LEMON",
+   "STILL_BONSAI_ORANGE",
+   "STILL_BONSAI_GREEN_APPLE",
+   "STILL_BONSAI_PINEAPPLE",
+   "STILL_BONSAI_MANGO",
+   "STILL_BONSAI_PEACH",
+   "STILL_BONSAI_APRICOT",
+   "STILL_BONSAI_PEAR",
+   "STILL_BONSAI_CHERRY",
+   "STILL_BONSAI_KIWI",
+   "STILL_BONSAI_LIME"
+  ]
+ }
+
  ]
 }
