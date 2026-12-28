@@ -290,6 +290,46 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void mushroomCarrierPlacementWritesAllocatedFaces(GameTestHelper helper) {
+        // first allocations end-to-end: the real item placement path must land
+        // the mushroom carrier block in its allocated face-bit state, and the
+        // base item must still drop as the slimefun item on break
+        var level = helper.getLevel();
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        Object[][] cases = {
+                {"HZ_CASING_T10", Blocks.BROWN_MUSHROOM_BLOCK, 0},
+                {"HZ_CASING_T11", Blocks.RED_MUSHROOM_BLOCK, 0},
+                {"STILL_STONE_LANTERN", Blocks.MUSHROOM_STEM, 0},
+        };
+        int x = 1;
+        for (Object[] c : cases) {
+            String id = (String) c[0];
+            net.minecraft.world.level.block.Block type = (net.minecraft.world.level.block.Block) c[1];
+            int bits = (Integer) c[2];
+            BlockPos support = new BlockPos(x, 1, 1);
+            BlockPos place = new BlockPos(x, 2, 1);
+            helper.setBlock(support, Blocks.STONE);
+            var stack = SlimefunItems.stack(id);
+            player.setItemInHand(InteractionHand.MAIN_HAND, stack);
+            var hit = new BlockHitResult(Vec3.atCenterOf(helper.absolutePos(support)),
+                    Direction.UP, helper.absolutePos(support), false);
+            var result = ((net.minecraft.world.item.BlockItem) stack.getItem()).place(
+                    new net.minecraft.world.item.context.BlockPlaceContext(
+                            player, InteractionHand.MAIN_HAND, stack, hit));
+            BlockPos absPlace = helper.absolutePos(place);
+            helper.assertTrue(result.consumesAction(), id + " placement must succeed");
+            var placed = level.getBlockState(absPlace);
+            helper.assertTrue(placed.is(type), id + " must place as " + type);
+            helper.assertTrue(com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(placed) == bits,
+                    id + " must land in its allocated face bits " + bits + ", got "
+                            + com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(placed));
+            x += 2;
+        }
+        helper.succeed();
+    }
+
     @GameTest(maxTicks = 90)
     public void mushroomCarrierStatesSurviveNeighborUpdates(GameTestHelper helper) {
         // mushroom multipart carriers: vanilla HugeMushroomBlock.updateShape

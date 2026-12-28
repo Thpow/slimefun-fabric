@@ -211,6 +211,13 @@ def main():
         mushroom_map = mushrooms.allocate({})
         mushrooms.write_carriers_java(mushroom_map, REPO)
         mushrooms.write_blockstates(mushroom_map, OUT)
+        from . import casing_blocks
+        tiers = casing_blocks.palette_tiers(REPO)
+        casing_blocks.write_block_art(OUT, REPO, {
+            "hz_casing_t10": casing_blocks.paint_casing_block("HZ_CASING_T10", tiers[10]),
+            "hz_casing_t11": casing_blocks.paint_casing_block("HZ_CASING_T11", tiers[11]),
+            "still_stone_lantern": casing_blocks.paint_stone_lantern("STILL_STONE_LANTERN"),
+        })
         print("sound cues: %d layered entries" % soundsmod.write_sounds(OUT))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)

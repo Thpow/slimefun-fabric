@@ -102,13 +102,16 @@ public final class MushroomCarrierGuard implements ModInitializer {
         var it = forDim.entrySet().iterator();
         while (it.hasNext()) {
             var e = it.next();
+            if (!level.isLoaded(e.getKey())) {
+                continue; // never load dormant chunks for a visual correction
+            }
             BlockState current = level.getBlockState(e.getKey());
             if (!TYPE_BLOCKS.containsValue(current.getBlock())) {
                 it.remove();
                 continue;
             }
             int bits = faceBits(current);
-            if (bits != e.getValue() && level.isLoaded(e.getKey())) {
+            if (bits != e.getValue()) {
                 level.setBlock(e.getKey(), withFaces(current, e.getValue()), 2);
             }
         }
@@ -129,9 +132,12 @@ public final class MushroomCarrierGuard implements ModInitializer {
     }
 
     private static void reassert(Level level, BlockPos pos, MushroomCarriers.Carrier carrier) {
+        if (!level.isLoaded(pos)) {
+            return; // never load dormant chunks for a visual correction
+        }
         BlockState current = level.getBlockState(pos);
         Block expected = TYPE_BLOCKS.get(carrier.block());
-        if (!current.is(expected) || !level.isLoaded(pos)) {
+        if (!current.is(expected)) {
             return;
         }
         if (faceBits(current) != carrier.bits()) {

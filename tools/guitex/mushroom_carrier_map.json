@@ -1,3 +1,15 @@
 {
- "_doc": "Append-only mushroom multipart carrier allocations (snh/mushrooms.py). id -> [type, facebits]; type in brown|red|stem, facebits 0-62 with bit order north=1 east=2 south=4 west=8 up=16 down=32. Never reassign a shipped id."
+ "_doc": "Append-only mushroom multipart carrier allocations (snh/mushrooms.py). id -> [type, facebits]; type in brown|red|stem, facebits 0-62 with bit order north=1 east=2 south=4 west=8 up=16 down=32. Never reassign a shipped id.",
+ "HZ_CASING_T10": [
+  "brown",
+  0
+ ],
+ "HZ_CASING_T11": [
+  "red",
+  0
+ ],
+ "STILL_STONE_LANTERN": [
+  "stem",
+  0
+ ]
 }

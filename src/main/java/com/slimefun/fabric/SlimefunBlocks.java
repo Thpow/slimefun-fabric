@@ -235,7 +235,7 @@ public final class SlimefunBlocks {
                             level.setBlock(pos, placed
                                     .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
                                             net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
-                                                    carrier.instrument().toUpperCase()))
+                                                    carrier.instrument().toUpperCase(java.util.Locale.ROOT)))
                                     .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
                                             carrier.note())
                                     .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
