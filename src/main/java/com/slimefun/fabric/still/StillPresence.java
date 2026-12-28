@@ -119,8 +119,31 @@ public final class StillPresence {
         }
         mirrorCooldown.put(player.getUUID(), now);
         var v = projectile.getDeltaMovement();
-        projectile.setDeltaMovement(-v.x * 1.2, -v.y * 1.2 + 0.05, -v.z * 1.2);
-        projectile.setOwner(player);
+        // impact handlers (GunBullet, arrows) discard the original no matter how
+        // the damage event ends — the reflection is a rebounded copy
+        var type = ((net.minecraft.world.entity.Entity) projectile).getType();
+        var copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        if (copy != null) {
+            // clone the original's NBT so a thrown trident keeps its item,
+            // enchantments and name — the default instance carries nothing
+            var nbt = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                    net.minecraft.util.ProblemReporter.DISCARDING,
+                    ((net.minecraft.world.entity.Entity) projectile).registryAccess());
+            ((net.minecraft.world.entity.Entity) projectile).saveWithoutId(nbt);
+            var tag = nbt.buildResult();
+            tag.remove("UUID");
+            copy.load(net.minecraft.world.level.storage.TagValueInput.create(
+                    net.minecraft.util.ProblemReporter.DISCARDING, copy.registryAccess(), tag));
+            copy.snapTo(((net.minecraft.world.entity.Entity) projectile).getX(),
+                    ((net.minecraft.world.entity.Entity) projectile).getY(),
+                    ((net.minecraft.world.entity.Entity) projectile).getZ());
+            copy.setDeltaMovement(-v.x * 1.2, -v.y * 1.2 + 0.05, -v.z * 1.2);
+            if (copy instanceof net.minecraft.world.entity.projectile.Projectile copyProj) {
+                copyProj.setOwner(player);
+            }
+            level.addFreshEntity(copy);
+        }
+        ((net.minecraft.world.entity.Entity) projectile).discard();
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§7The mirror catches it."), true);
         if (!Boolean.getBoolean("slimefun.gametest")) {
@@ -185,11 +208,16 @@ public final class StillPresence {
 
     private static void tickUnbind(ServerPlayer player, int rank) {
         UUID id = player.getUUID();
-        // end an active unbind: back to survival exactly where the form drifted
-        Integer until = unbindUntil.get(id);
-        if (until != null && player.tickCount >= until) {
+        // end an active unbind: back to survival exactly where the form drifted.
+        // the deadline is wall-clock in the player's persistent state so a
+        // relog (which resets tickCount) or a restart (which clears memory)
+        // can never strand anyone in the light form
+        long deadline = storage0(player).still(id).getLongOr("unbindUntil", 0);
+        if (deadline > 0 && System.currentTimeMillis() >= deadline) {
+            long finalDeadline = deadline;
+            storage0(player).stillUpdate(id, still -> still.remove("unbindUntil"));
             unbindUntil.remove(id);
-            if (player.gameMode() != GameType.SURVIVAL) {
+            if (player.gameMode() == GameType.SPECTATOR) {
                 player.setGameMode(GameType.SURVIVAL);
             }
             if (!Boolean.getBoolean("slimefun.gametest") && player.level() instanceof ServerLevel level) {
@@ -226,9 +254,12 @@ public final class StillPresence {
                 presses[0] = presses[1];
                 presses[1] = now;
                 if (presses[0] != 0 && presses[1] - presses[0] < 1000
-                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000) {
+                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000
+                        && player.gameMode() == GameType.SURVIVAL) {
                     unbindCooldown.put(id, now);
                     unbindUntil.put(id, player.tickCount + 200);
+                    SlimefunStorage.get(server).stillUpdate(id, still ->
+                            still.putLong("unbindUntil", now + 10_000));
                     player.setGameMode(GameType.SPECTATOR);
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "§8The body is set down. Ten breaths of light."), true);
@@ -271,6 +302,10 @@ public final class StillPresence {
                         1, 0, 0.01, 0, 0);
             }
         }
+    }
+
+    private static SlimefunStorage storage0(ServerPlayer player) {
+        return SlimefunStorage.get(player.level().getServer());
     }
 
     /** test-visible mirror cooldown setter */
