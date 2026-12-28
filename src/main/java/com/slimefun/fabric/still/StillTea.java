@@ -155,6 +155,10 @@ public final class StillTea implements StillPath.Practice {
                     // flourish, pack-layered; timing-cue bells stay vanilla
                     if (player.level() instanceof ServerLevel sl) {
                         com.slimefun.fabric.horizons.SnhSounds.play(sl, table, "still_breath");
+                        var storage = com.slimefun.fabric.SlimefunStorage.get(player.level().getServer());
+                        if (quality() >= 0.99 && StillPath.rank(storage, player.getUUID()) >= 4) {
+                            StillWisps.spawnFlawless(sl, table);
+                        }
                     }
                     if (quality() >= 0.99) {
                         player.getInventory().add(SlimefunItems.stack("STILL_CEREMONIAL_TEA", 1));
