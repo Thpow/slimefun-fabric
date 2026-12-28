@@ -299,7 +299,7 @@ public final class LitexUUCrafter implements net.fabricmc.api.ModInitializer {
             }
             // upstream: the machine has a local 50000 buffer filled from the
             // network like any consumer; each craft removes 50000 from it
-            int charge = storage.charge(key);
+            long charge = storage.charge(key);
             if (charge < ENERGY_CONSUMPTION) {
                 return false;
             }

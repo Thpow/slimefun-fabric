@@ -184,7 +184,7 @@ public final class InfinityQuarryMechanics implements ModInitializer {
     }
 
     public static boolean consumeEnergy(SlimefunStorage storage, String key, int amount) {
-        int charge = storage.charge(key);
+        long charge = storage.charge(key);
         if (charge < amount) {
             return false;
         }

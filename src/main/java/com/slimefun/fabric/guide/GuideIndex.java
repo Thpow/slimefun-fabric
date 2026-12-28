@@ -175,7 +175,14 @@ public final class GuideIndex {
                 }
             }
         }
-        RECIPES.replaceAll((key, recipes) -> List.copyOf(recipes));
+        // Horizons policy J2: a guide-only recipe (e.g. a Magic Workbench entry whose
+        // output the fabricator actually produces) is hidden whenever another station
+        // makes the same item; it only shows when it is the item's sole recipe.
+        RECIPES.replaceAll((key, recipes) -> {
+            boolean craftable = recipes.stream().anyMatch(recipe -> !recipe.guideOnly());
+            return List.copyOf(recipes.stream()
+                    .filter(recipe -> !craftable || !recipe.guideOnly()).toList());
+        });
     }
 
     // Some assembly outputs also have an abbreviated 3×3 entry. Always show the actual

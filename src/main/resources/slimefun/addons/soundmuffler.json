@@ -1,6 +1,6 @@
 {
  "id": "soundmuffler",
- "name": "SoundMuffler",
+ "name": "Sound Muffler",
  "description": "Sound Muffler muffles all sound in an 8 block radius. Right-click opens volume/enable menu, sneak-right-click toggles. Volume 0 mutes, 1-100 scales packet volume. Consumes 8 J/tick when enabled (352 J capacity, upstream parity). Outgoing positioned+entity sound packets filtered per-player.",
  "items": {
   "SOUND_MUFFLER": {
@@ -39,7 +39,7 @@
   "sound_muffler": {
    "key": "sound_muffler",
    "name": {
-    "text": "SoundMuffler",
+    "text": "Sound Muffler",
     "color": 11184810
    },
    "icon": {

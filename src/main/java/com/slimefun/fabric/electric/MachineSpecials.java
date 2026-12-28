@@ -580,6 +580,11 @@ public final class MachineSpecials {
             if (ing == null) {
                 continue;
             }
+            // Horizons seals gate their recipes but are never consumed by the craft,
+            // so they contribute nothing to the raw-material decomposition.
+            if (ing.sfId() != null && ing.sfId().startsWith("HZ_SEAL_")) {
+                continue;
+            }
             int amt = ing.count() * amount;
             if (ing.sfId() != null) {
                 if (ing.sfId().endsWith("_DUST") || com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(ing.sfId()) == null) {

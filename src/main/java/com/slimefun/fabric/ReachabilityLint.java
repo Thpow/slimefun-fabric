@@ -132,7 +132,8 @@ public final class ReachabilityLint {
         for (JsonElement el : SlimefunData.recipes) {
             JsonObject recipe = el.getAsJsonObject();
             String type = recipe.has("type") ? recipe.get("type").getAsString() : "?";
-            if ("GUIDE".equals(type) || "TINKERS_DUMMY".equals(type) || !recipe.has("grid")) {
+            if ("GUIDE".equals(type) || "TINKERS_DUMMY".equals(type) || !recipe.has("grid")
+                    || (recipe.has("guideOnly") && recipe.get("guideOnly").getAsBoolean())) {
                 continue;
             }
             List<String> inputs = new ArrayList<>();

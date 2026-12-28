@@ -83,8 +83,26 @@ final class AlchimiaMenu extends AbstractContainerMenu {
         super.clicked(index, button, action, p);
     }
 
+    /** Upstream MobDataInfuser: INFUSER_ENERGY (20000) — the craft needs a full
+     *  buffer and a successful craft drains it to zero. */
+    static final int INFUSER_ENERGY = 20000;
+
+    private String chargeKey(Player p) {
+        return com.slimefun.fabric.electric.Electric.posKey(
+                p.level().dimension().identifier().toString(), pos);
+    }
+
     private void craft(Player p) {
         boolean infusion = station.equals("AV_ALTAR_OF_INFUSION");
+        boolean infuser = station.equals("DATA_INFUSER");
+        net.minecraft.server.MinecraftServer server = p.level().getServer();
+        com.slimefun.fabric.SlimefunStorage storage = server == null ? null : com.slimefun.fabric.SlimefunStorage.get(server);
+        String key = infuser && storage != null ? chargeKey(p) : null;
+        if (infuser && storage != null && storage.charge(key) < INFUSER_ENERGY) {
+            // upstream MobDataInfuser.craft: checked before any recipe matching
+            p.sendSystemMessage(Component.literal("Not enough energy!"));
+            return;
+        }
         recipes: for (var recipe : SlimefunRecipes.gridRecipes(station)) {
             for (int i = 0; i < 9; i++) {
                 if (infusion && i == 4) continue;
@@ -116,6 +134,10 @@ final class AlchimiaMenu extends AbstractContainerMenu {
             if (result.isEmpty()) {
                 p.sendSystemMessage(Component.literal("Use compatible gear without an existing infusion."));
                 return;
+            }
+            if (infuser && storage != null) {
+                // upstream MobDataInfuser.onSuccessfulCraft: setCharge(loc, 0)
+                storage.setCharge(key, 0);
             }
             for (int i = 0; i < 9; i++) {
                 if (recipe.grid()[i] != null) inputs.removeItem(i, recipe.grid()[i].count());

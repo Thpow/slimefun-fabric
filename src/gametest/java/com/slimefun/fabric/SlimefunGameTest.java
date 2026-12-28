@@ -377,9 +377,16 @@ public final class SlimefunGameTest {
 
         clickGuideSlot(helper, player, 13);
         screen = guideScreen(helper, player);
-        helper.assertTrue(screen.getItem(10).is(Items.BARRIER) && screen.getItem(4).isEmpty(),
-                "gameplay-only items have a barrier, not a recipe or title chip");
-        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ANVIL_TALISMAN", "gameplay-only item preview");
+        // upstream: tier-1 talismans are themselves Magic Workbench recipes, so the
+        // center ingredient opens its own recipe detail rather than a barrier page
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(10)), "MAGIC_WORKBENCH",
+                "tier-1 talisman detail shows its workbench station");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ANVIL_TALISMAN",
+                "tier-1 talisman detail preview");
+        helper.assertValueEqual(screen.getItem(16).getCount(), 4,
+                "consumable tier-1 talismans craft in batches of 4");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(13)), "COMMON_TALISMAN",
+                "tier-1 recipe centers on the common talisman");
         clickGuideSlot(helper, player, 0);
         clickGuideSlot(helper, player, 10);
         helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "MAGIC_WORKBENCH",
@@ -1710,34 +1717,48 @@ public final class SlimefunGameTest {
         var state = storage.machineState(key);
         state.putBoolean("enabled", true);
         state.remove("out");
-        // PHANTOM_DATA_CARD needs 16 PHANTOM_MEMBRANE in slots 0..3,5..8 and EMPTY_DATA_CARD in slot 4.
-        // With 16 per slot (not enough to keep 1 template item), it must NOT craft.
-        var in16 = new net.minecraft.nbt.ListTag();
+        // Mob data cards are MobDataInfuser-only upstream: even with the full input
+        // layout present, the Auto Magic Workbench must never craft one.
+        var cards = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in16.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 16)));
+            cards.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
         }
-        state.put("in", in16);
+        state.put("in", cards);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD when slot count == required count (no template left)");
-        // With 17 per slot, it must craft 1 PHANTOM_DATA_CARD and consume all 16 per slot (leaving 1 template).
-        var in17 = new net.minecraft.nbt.ListTag();
+                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD — it moved to the DATA_INFUSER");
+        // BLADE_OF_VAMPIRES needs one wither skull in slots 1+4 and a blaze rod in slot 7.
+        // With exactly 1 per slot (not enough to keep 1 template item), it must NOT craft.
+        var in1 = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in17.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
+            in1.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 1)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 1) : ItemStack.EMPTY));
         }
-        state.put("in", in17);
+        state.put("in", in1);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
+                "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "Auto Magic Workbench must not craft when slot count == required count (no template left)");
+        // With 2 per slot, it must craft 1 BLADE_OF_VAMPIRES and consume 1 per slot (leaving 1 template).
+        var in2 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 9; i++) {
+            in2.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 2)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 2) : ItemStack.EMPTY));
+        }
+        state.put("in", in2);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         var out = state.getListOrEmpty("out");
-        helper.assertTrue(!out.isEmpty() && "PHANTOM_DATA_CARD".equals(
+        helper.assertTrue(!out.isEmpty() && "BLADE_OF_VAMPIRES".equals(
                 SlimefunItems.idOf(com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0)))),
-                "Auto Magic Workbench must craft PHANTOM_DATA_CARD with 17 membranes per slot");
-        ItemStack slot0 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(slot0.is(Items.PHANTOM_MEMBRANE) && slot0.getCount() == 1,
-                "Auto Magic Workbench must consume full 16 membranes per slot, leaving 1 template, got " + slot0.getCount());
+                "Auto Magic Workbench must craft BLADE_OF_VAMPIRES with 2 per slot");
+        ItemStack slot1 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
+        helper.assertTrue(slot1.is(Items.WITHER_SKELETON_SKULL) && slot1.getCount() == 1,
+                "Auto Magic Workbench must consume 1 per slot, leaving 1 template, got " + slot1.getCount());
         helper.succeed();
     }
 
@@ -2576,7 +2597,7 @@ public final class SlimefunGameTest {
                 "input must roundtrip 4 coal, got " + decoded);
 
         // fuel must ignite on first tick: production returned, fuelLeft positive
-        int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long produced = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key, "COAL_GENERATOR");
         int fuelLeft = storage.machineState(key).getIntOr("fuelLeft", 0);
         int remaining = 0;
@@ -2598,7 +2619,7 @@ public final class SlimefunGameTest {
         state2.put("in", in2);
         storage.touchMachines();
         storage.setCharge(key2, 64); // capacity — no room for 8 more
-        int produced2 = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long produced2 = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, player.level().getServer().getLevel(helper.getLevel().dimension()), key2, "COAL_GENERATOR");
         int remaining2 = 0;
         for (var t : storage.machineState(key2).getListOrEmpty("in")) {
@@ -4248,6 +4269,129 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** A tampered ritual cancels instead of completing: no output is produced
+     *  and the offerings not yet consumed remain on their pedestals. */
+    @GameTest(maxTicks = 400)
+    public void ancientAltarCancelKeepsUnconsumedOfferings(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altar = helper.absolutePos(new BlockPos(4, 2, 4));
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        String[] pedestalRecipeOrder = {
+            "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE", "ESSENCE_OF_AFTERLIFE",
+            "FILLED_FLASK_OF_KNOWLEDGE", "ANCIENT_RUNE_ENDER", "FILLED_FLASK_OF_KNOWLEDGE",
+            "ESSENCE_OF_AFTERLIFE", "FILLED_FLASK_OF_KNOWLEDGE"
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(),
+                    SlimefunItems.stack(pedestalRecipeOrder[i]), "");
+        }
+
+        ItemStack broken = SlimefunItems.stack("BROKEN_SPAWNER");
+        Consumables.applySpawnerEntity(broken, "minecraft:zombie");
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, broken);
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "altar interaction should start the repair ritual");
+
+        // Mid-ritual, tamper with the fourth pedestal (consumption order index 3):
+        // breaking or emptying a pedestal must cancel the ritual.
+        BlockPos tampered = altar.offset(offsets[3]);
+        helper.runAfterDelay(100, () -> {
+            storage.clearPedestal(dim, tampered.getX(), tampered.getY(), tampered.getZ());
+        });
+
+        helper.runAfterDelay(310, () -> {
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                helper.assertFalse("REINFORCED_SPAWNER".equals(SlimefunItems.idOf(drop.getItem())),
+                        "a cancelled ritual must not produce its output");
+            }
+            int remaining = 0;
+            for (int i = 4; i < offsets.length; i++) {
+                BlockPos pedestal = altar.offset(offsets[i]);
+                if (!storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).isEmpty()) {
+                    remaining++;
+                }
+            }
+            helper.assertTrue(remaining == 4,
+                    "unconsumed offerings past the tampered pedestal must remain, got " + remaining);
+            helper.assertTrue(storage.pedestalItem(dim, tampered.getX(), tampered.getY(), tampered.getZ()).isEmpty(),
+                    "the tampered pedestal should still be empty (no duplication)");
+            helper.succeed();
+        });
+    }
+
+    /** Placing an offering on a pedestal consumes exactly one item and taking
+     *  it back returns exactly one — no dupes, no losses, display cleaned up. */
+    @GameTest(maxTicks = 40)
+    public void ancientPedestalPlaceAndTakeBackConservesItems(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pedestal = helper.absolutePos(new BlockPos(2, 2, 2));
+        level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+        storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+
+        ItemStack offering = SlimefunItems.stack("ANCIENT_RUNE_ENDER");
+        offering.setCount(3);
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, offering);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(pedestal),
+                net.minecraft.core.Direction.UP, pedestal, false);
+        var placed = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(placed != net.minecraft.world.InteractionResult.PASS,
+                "pedestal interaction should be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 2,
+                "placing should consume exactly one item, hand has "
+                        + player.getMainHandItem().getCount());
+        ItemStack stored = storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ());
+        helper.assertTrue(!stored.isEmpty() && stored.getCount() == 1,
+                "pedestal should hold exactly one offering");
+        int displays = level.getEntitiesOfClass(
+                net.minecraft.world.entity.Display.ItemDisplay.class,
+                new net.minecraft.world.phys.AABB(pedestal).inflate(1.5)).size();
+        helper.assertTrue(displays == 1, "expected exactly one pedestal display, got " + displays);
+
+        var taken = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
+        helper.assertTrue(taken != net.minecraft.world.InteractionResult.PASS,
+                "take-back interaction should be handled");
+        helper.assertTrue(player.getMainHandItem().getCount() == 3,
+                "take-back should return exactly one item, hand has "
+                        + player.getMainHandItem().getCount());
+        helper.assertTrue(storage.pedestalItem(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ()).isEmpty(),
+                "pedestal storage should be cleared after take-back");
+        helper.runAfterDelay(2, () -> {
+            int remainingDisplays = level.getEntitiesOfClass(
+                    net.minecraft.world.entity.Display.ItemDisplay.class,
+                    new net.minecraft.world.phys.AABB(pedestal).inflate(1.5)).size();
+            helper.assertTrue(remainingDisplays == 0,
+                    "take-back must remove the display entity, found " + remainingDisplays);
+            helper.succeed();
+        });
+    }
+
     /** SlimeTinker Tool Table: the real block interaction opens the upstream-style
      *  chest UI, valid head/binder/rod parts assemble into a material-composed
      *  vanilla-based tool whose composition is visible in name and lore. */
@@ -5136,10 +5280,10 @@ public final class SlimefunGameTest {
         for (int i = 0; i < 40; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
         }
-        int machineCharge = st.charge(machine);
-        int capCharge = st.charge(cap);
+        long machineCharge = st.charge(machine);
+        long capCharge = st.charge(cap);
         helper.assertTrue(machineCharge > 0, "machine should charge from the network, got " + machineCharge);
-        int machineCap = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        long machineCap = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
         helper.assertTrue(machineCharge <= machineCap,
                 "machine charge must never exceed capacity: " + machineCharge + " > " + machineCap);
         helper.assertTrue(capCharge <= 128, "capacitor must never exceed 128, got " + capCharge);
@@ -5246,7 +5390,7 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.electric.Electric.tick(server); // starts the smelt
         com.slimefun.fabric.electric.Electric.tick(server); // first powered step
         var cfg = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE");
-        int expected = Math.min(128, cfg.capacity()) - cfg.energy();
+        long expected = Math.min(128, cfg.capacity()) - cfg.energy();
         int progress = st.machineState(machine).getIntOr("progress", -1);
         helper.assertTrue(st.charge(machine) == expected && progress == 1,
                 "shared machine draws one work step per tick: charge " + st.charge(machine)
@@ -5449,8 +5593,8 @@ public final class SlimefunGameTest {
         String key = placePhysical(helper, storage, dim, 2, 1, "ELECTRIC_DUST_WASHER");
         var state = storage.machineState(key);
         var inventory = new MachineContainer(storage, key);
-        int charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
-        int energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
+        long charge = Electric.machine("ELECTRIC_DUST_WASHER").capacity();
+        long energy = Electric.machine("ELECTRIC_DUST_WASHER").energy();
         storage.setCharge(key, charge);
         for (int i = 0; i < 10; i++) {
             Electric.tick(server);
@@ -5543,7 +5687,7 @@ public final class SlimefunGameTest {
         BlockPos pos = Electric.blockPos(key);
         var state = storage.machineState(key);
         var inventory = new MachineContainer(storage, key);
-        int charge = Electric.machine("OIL_PUMP").capacity();
+        long charge = Electric.machine("OIL_PUMP").capacity();
         storage.setCharge(key, charge);
         storage.setGeoSupply(dim, pos.getX() >> 4, pos.getZ() >> 4, "oil", 0);
         inventory.setItem(0, new ItemStack(Items.BUCKET));
@@ -5775,7 +5919,7 @@ public final class SlimefunGameTest {
         // sever the connector: machine must stop gaining charge
         String[] parts = link.split(";");
         st.removeBlock(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
-        int before = st.charge(machine);
+        long before = st.charge(machine);
         for (int i = 0; i < 30; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
         }
@@ -7031,23 +7175,23 @@ public final class SlimefunGameTest {
         var commands = helper.getLevel().getServer().getCommands();
         var nonOp = player.createCommandSourceStack().withPermission(PermissionSet.NO_PERMISSIONS);
         var op = nonOp.withPermission(PermissionSet.ALL_PERMISSIONS);
-        commands.performPrefixedCommand(nonOp, "slimetinker GenerateItem Tool pick iron string iron");
-        commands.performPrefixedCommand(op, "slimetinker GenerateItem Tool pick bogus string iron");
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(nonOp, "toolcraft GenerateItem Tool pick iron string iron");
+        commands.performPrefixedCommand(op, "toolcraft GenerateItem Tool pick bogus string iron");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(player.getInventory().isEmpty(), "invalid or unauthorized commands granted items");
-        commands.performPrefixedCommand(op, "st GenerateItem Tool pick iron string iron");
+        commands.performPrefixedCommand(op, "toolcraft GenerateItem Tool pick iron string iron");
         ItemStack tool = player.getInventory().getItem(0);
         helper.assertTrue("TOOL_PICKAXE".equals(SlimefunItems.idOf(tool)), "tool command did not create a pick");
         player.setItemInHand(InteractionHand.MAIN_HAND, tool);
-        commands.performPrefixedCommand(nonOp, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(nonOp, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 0, "non-operator added experience");
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 25, "tool XP was not added");
         commands.performPrefixedCommand(op, "tinker GenerateItem Armour helmet iron string aluminum");
         ItemStack armour = player.getInventory().getItem(1);
         helper.assertTrue("ARMOUR_HELM".equals(SlimefunItems.idOf(armour)), "armour command did not create a helmet");
         player.setItemInHand(InteractionHand.MAIN_HAND, armour);
-        commands.performPrefixedCommand(op, "slimetinker AddExp 25");
+        commands.performPrefixedCommand(op, "toolcraft AddExp 25");
         helper.assertTrue(TinkerProgression.progress(armour).exp() == 25, "armour XP was not added");
         helper.succeed();
     }
@@ -7856,11 +8000,11 @@ public final class SlimefunGameTest {
         for (int i = 0; i < 20; i++) {
             com.slimefun.fabric.electric.Electric.tick(level.getServer());
         }
-        int c1 = storage.charge(m1Key);
-        int c2 = storage.charge(m2Key);
-        int capLeft = storage.charge(capKey);
-        int cap1 = com.slimefun.fabric.electric.Electric.machine("VAPORIZER").capacity();
-        int cap2 = com.slimefun.fabric.electric.Electric.machine("GOLD_TRANSMUTER").capacity();
+        long c1 = storage.charge(m1Key);
+        long c2 = storage.charge(m2Key);
+        long capLeft = storage.charge(capKey);
+        long cap1 = com.slimefun.fabric.electric.Electric.machine("VAPORIZER").capacity();
+        long cap2 = com.slimefun.fabric.electric.Electric.machine("GOLD_TRANSMUTER").capacity();
         helper.assertTrue(c1 <= cap1, "vaporizer overcharged: " + c1 + "/" + cap1);
         helper.assertTrue(c2 <= cap2, "transmuter overcharged: " + c2 + "/" + cap2);
         helper.assertTrue(c2 > 0, "downstream machine never received energy: m1=" + c1 + " m2=" + c2);
@@ -9373,8 +9517,8 @@ public final class SlimefunGameTest {
         clickClaytechLauncher(helper, player, launcher);
         var earthPicker = player.containerMenu;
         assertClaytechPlanetButton(helper, player, 12, "Earth", 25, "Current planet");
-        assertClaytechPlanetButton(helper, player, 13, "CMoon", 125, "Habitable: No", "Gravity: 1/3", "Harm level: 1");
-        assertClaytechPlanetButton(helper, player, 14, "CMars", 125, "Habitable: Yes", "Gravity: 1/1", "Harm level: 0");
+        assertClaytechPlanetButton(helper, player, 13, "Celadon", 125, "Habitable: No", "Gravity: 1/3", "Harm level: 1");
+        assertClaytechPlanetButton(helper, player, 14, "Terracotta", 125, "Habitable: Yes", "Gravity: 1/1", "Harm level: 0");
         earthPicker.clicked(12, 0, ContainerInput.PICKUP, player);
         earthPicker.clicked(13, 0, ContainerInput.PICKUP, player);
         helper.assertTrue(player.containerMenu == earthPicker && claytechFuel(rocket).equals("Current Fuel Level: 124/125"),
@@ -9409,8 +9553,8 @@ public final class SlimefunGameTest {
             ClayTechPlanets.tickPlayer(player, ClayTechPlanets.MOON, moon.getServer().getTickCount());
             player.addEffect(new net.minecraft.world.effect.MobEffectInstance(MobEffects.JUMP_BOOST, 400, 0));
             clickClaytechLauncher(helper, player, moonLauncher);
-            assertClaytechPlanetButton(helper, player, 12, "CMoon", 25, "Current planet");
-            assertClaytechPlanetButton(helper, player, 13, "CMars", 25);
+            assertClaytechPlanetButton(helper, player, 12, "Celadon", 25, "Current planet");
+            assertClaytechPlanetButton(helper, player, 13, "Terracotta", 25);
             assertClaytechPlanetButton(helper, player, 14, "Earth", 125);
             player.containerMenu.clicked(13, 0, ContainerInput.PICKUP, player);
             helper.runAfterDelay(235, () -> {
@@ -9433,8 +9577,8 @@ public final class SlimefunGameTest {
                 var marsLauncher = marsBase.east().above();
                 claytechPlacePlanetBlock(player, mars, marsLauncher, "CT_ROCKET_LAUNCHER", Blocks.IRON_BLOCK);
                 clickClaytechLauncher(helper, player, marsLauncher);
-                assertClaytechPlanetButton(helper, player, 12, "CMoon", 25);
-                assertClaytechPlanetButton(helper, player, 13, "CMars", 25, "Current planet");
+                assertClaytechPlanetButton(helper, player, 12, "Celadon", 25);
+                assertClaytechPlanetButton(helper, player, 13, "Terracotta", 25, "Current planet");
                 assertClaytechPlanetButton(helper, player, 14, "Earth", 125);
                 helper.succeed();
             });
@@ -10161,7 +10305,7 @@ public final class SlimefunGameTest {
         storage.machineState(gen).putInt("fuelLeft", 1);
         com.slimefun.fabric.electric.Electric.tick(server);
         helper.assertTrue(storage.charge(machine) == 8, "idle machine buffers generation without a capacitor");
-        int capacity = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
+        long capacity = com.slimefun.fabric.electric.Electric.machine("ELECTRIC_FURNACE").capacity();
         storage.setCharge(machine, capacity - 2);
         String cap = coreauditPlace(helper, center.north(), "SMALL_CAPACITOR");
         storage.setCharge(cap, 127);
@@ -12639,6 +12783,7 @@ public final class SlimefunGameTest {
         var level = helper.getLevel();
         var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
         var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        var mount = rider.getVehicle();
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
         clearInvulnerability(player);
@@ -12667,7 +12812,7 @@ public final class SlimefunGameTest {
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(Math.abs(player.getHealth() - (20 - 12.4f - 1.72f)) < 0.01f,
                     "the delayed strikes must miss after horizontal X movement but hit after Z-only movement");
-            rider.getVehicle().discard();
+            if (mount != null) mount.discard();
             rider.discard();
             helper.succeed();
         });
@@ -12932,6 +13077,168 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Upstream MobDataInfuser (a powered CraftingBlock): the zombie data card crafts
+     *  only with the full upstream stack counts and a full 20000 J buffer, consuming
+     *  the inputs and draining the charge to zero. */
+    @GameTest(maxTicks = 60)
+    public void mobDataInfuserCraftsWithFullCountsAndDrainsCharge(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        var p = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(p);
+        var pos = helper.absolutePos(new BlockPos(2, 2, 2));
+        p.setPos(Vec3.atCenterOf(pos.above()));
+        level.setBlockAndUpdate(pos, ((net.minecraft.world.item.BlockItem) SlimefunItems.get("DATA_INFUSER").base()).getBlock().defaultBlockState());
+        storage.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "DATA_INFUSER");
+        String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(p, level,
+                InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+        helper.assertTrue(p.containerMenu instanceof AlchimiaMenu, "the infuser opens the CraftingBlock menu");
+        var menu = (AlchimiaMenu) p.containerMenu;
+
+        var recipe = SlimefunRecipes.gridRecipes("DATA_INFUSER").stream()
+                .filter(r -> "ZOMBIE_DATA_CARD".equals(r.out().sfId()))
+                .findFirst().orElseThrow();
+        // upstream exact counts, e.g. 16 rotten flesh / 64 iron ingots / 64 carrot+potato
+        helper.assertTrue(recipe.grid()[1].count() == 16 && recipe.grid()[3].count() == 64
+                && recipe.grid()[6].count() == 64 && recipe.grid()[8].count() == 64,
+                "the zombie card recipe carries the upstream stack counts");
+
+        Runnable fill = () -> {
+            for (int i = 0; i < 9; i++) {
+                var in = recipe.grid()[i];
+                menu.getSlot(i / 3 * 9 + i % 3).set(in == null ? ItemStack.EMPTY : in.stack());
+            }
+        };
+        java.util.function.Supplier<Boolean> outputIsCard = () ->
+                "ZOMBIE_DATA_CARD".equals(SlimefunItems.idOf(menu.getSlot(6).getItem()));
+        java.util.function.Supplier<Boolean> inputsIntact = () -> {
+            for (int i = 0; i < 9; i++) {
+                var in = recipe.grid()[i];
+                ItemStack stack = menu.getSlot(i / 3 * 9 + i % 3).getItem();
+                if (in == null ? !stack.isEmpty() : stack.getCount() != in.count() || !in.matchesIgnoreCount(stack)) {
+                    return false;
+                }
+            }
+            return true;
+        };
+
+        // 1) exact inputs but no charge: upstream checks energy before matching
+        fill.run();
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(!outputIsCard.get() && inputsIntact.get(),
+                "an uncharged infuser must neither craft nor consume");
+
+        // 2) full charge but rotten flesh one short of the upstream 16: no craft
+        storage.setCharge(key, 20000);
+        ItemStack flesh = menu.getSlot(1).getItem();
+        flesh.shrink(1);
+        menu.getSlot(1).set(flesh);
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(!outputIsCard.get() && storage.charge(key) == 20000,
+                "short ingredient counts must not craft or drain charge");
+        helper.assertTrue(menu.getSlot(1).getItem().getCount() == 15,
+                "the short count is left untouched");
+
+        // 3) restore the full count: craft succeeds, inputs consumed, charge drained to 0
+        flesh.grow(1);
+        menu.getSlot(1).set(flesh);
+        menu.clicked(13, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
+        helper.assertTrue(outputIsCard.get(), "the infuser crafts the zombie data card");
+        helper.assertTrue(storage.charge(key) == 0,
+                "upstream onSuccessfulCraft setCharge(0): charge=" + storage.charge(key));
+        for (int i = 0; i < 9; i++) {
+            helper.assertTrue(menu.getSlot(i / 3 * 9 + i % 3).getItem().isEmpty(),
+                    "exact-count inputs are fully consumed in slot " + i);
+        }
+        helper.succeed();
+    }
+
+    /** Mob data cards must not be craftable in the Magic Workbench — upstream they
+     *  are MobDataInfuser-only. The control craft proves the workbench itself works. */
+    @GameTest(maxTicks = 60)
+    public void mobDataCardsNotCraftableInMagicWorkbench(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var workbench = com.slimefun.fabric.crafting.Machines.get("MagicWorkbench");
+        helper.assertTrue(workbench != null, "MagicWorkbench machine should be registered");
+        BlockPos table = new BlockPos(1, 2, 1);
+        helper.setBlock(table, Blocks.CRAFTING_TABLE);
+        helper.setBlock(table.west(), Blocks.BOOKSHELF);
+        helper.setBlock(table.east(), Blocks.DISPENSER);
+        var dispenser = helper.getBlockEntity(table.east(), DispenserBlockEntity.class);
+        BlockPos absTable = helper.absolutePos(table);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        helper.assertTrue(
+                com.slimefun.fabric.crafting.Machines.structureMatches(level, workbench.center(absTable), workbench),
+                "bookshelf-table-dispenser row should form a Magic Workbench");
+
+        // the full upstream zombie-card input layout must not produce anything here
+        var recipe = SlimefunRecipes.gridRecipes("DATA_INFUSER").stream()
+                .filter(r -> "ZOMBIE_DATA_CARD".equals(r.out().sfId()))
+                .findFirst().orElseThrow();
+        for (int i = 0; i < 9; i++) {
+            var in = recipe.grid()[i];
+            dispenser.setItem(i, in == null ? ItemStack.EMPTY : in.stack());
+        }
+        com.slimefun.fabric.crafting.Machines.interact(workbench, player, level, absTable);
+        boolean cardCrafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ZOMBIE_DATA_CARD".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                cardCrafted = true;
+            }
+        }
+        helper.assertFalse(cardCrafted, "the Magic Workbench must not craft mob data cards");
+        helper.assertTrue(dispenser.getItem(1).is(Items.ROTTEN_FLESH)
+                && dispenser.getItem(1).getCount() == 16, "the card ingredients are not consumed");
+
+        // control: a genuine MAGIC_WORKBENCH recipe (Blade of Vampires) still crafts
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            dispenser.setItem(i, ItemStack.EMPTY);
+        }
+        dispenser.setItem(1, new ItemStack(Items.WITHER_SKELETON_SKULL));
+        dispenser.setItem(4, new ItemStack(Items.WITHER_SKELETON_SKULL));
+        dispenser.setItem(7, new ItemStack(Items.BLAZE_ROD));
+        com.slimefun.fabric.crafting.Machines.interact(workbench, player, level, absTable);
+        boolean blade = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("BLADE_OF_VAMPIRES".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                blade = true;
+            }
+        }
+        helper.assertTrue(blade, "control: real Magic Workbench recipes still craft");
+        helper.succeed();
+    }
+
+    /** The guide shows the data card recipe with the DATA_INFUSER as its station. */
+    @GameTest
+    public void guideShowsMobDataInfuserRecipe(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "ZOMBIE_DATA_CARD");
+        var screen = guideScreen(helper, player);
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(10)), "DATA_INFUSER",
+                "the infuser is the card recipe's station");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ZOMBIE_DATA_CARD",
+                "output preview");
+        // upstream 3x3 layout: iron sword / 16 rotten flesh / iron shovel on top,
+        // 64 iron / card / 64 iron middle, 64 carrot / 16 flesh / 64 potato bottom
+        helper.assertTrue(screen.getItem(3).is(Items.IRON_SWORD)
+                && screen.getItem(4).is(Items.ROTTEN_FLESH) && screen.getItem(4).getCount() == 16
+                && screen.getItem(5).is(Items.IRON_SHOVEL), "top row with upstream counts");
+        helper.assertTrue(screen.getItem(12).is(Items.IRON_INGOT) && screen.getItem(12).getCount() == 64
+                && "EMPTY_DATA_CARD".equals(SlimefunItems.idOf(screen.getItem(13)))
+                && screen.getItem(14).is(Items.IRON_INGOT) && screen.getItem(14).getCount() == 64,
+                "middle row with upstream counts");
+        helper.assertTrue(screen.getItem(21).is(Items.CARROT) && screen.getItem(21).getCount() == 64
+                && screen.getItem(22).is(Items.ROTTEN_FLESH) && screen.getItem(22).getCount() == 16
+                && screen.getItem(23).is(Items.POTATO) && screen.getItem(23).getCount() == 64,
+                "bottom row with upstream counts");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
     private void warfareProcess(GameTestHelper helper, String id, int ticks, String product, int count,
             ItemStack... inputs) throws ReflectiveOperationException {
         var electric = com.slimefun.fabric.electric.Electric.class;
@@ -13044,7 +13351,7 @@ public final class SlimefunGameTest {
             var in = new net.minecraft.nbt.ListTag();
             in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack(fuel)));
             state.put("in", in);
-            int energy = (int) tick.invoke(null, storage, helper.getLevel(), fuel, "ELEMENTAL_REACTOR");
+            long energy = (long) tick.invoke(null, storage, helper.getLevel(), fuel, "ELEMENTAL_REACTOR");
             int duration = fuel.equals("SEGGANESSON") ? 7200 : 28800;
             helper.assertTrue(energy == 16384 && state.getIntOr("fuelLeft", 0) == duration - 1,
                     fuel + " burn: energy=" + energy + " fuelLeft=" + state.getIntOr("fuelLeft", 0)
@@ -14653,28 +14960,28 @@ public final class SlimefunGameTest {
             container.setItem(0, SlimefunItems.stack(fuel));
             int burn = "QUIRPCONDENSATE".equals(fuel) ? 16 : 2;
             for (int i = 0; i < burn; i++) {
-                int produced = com.slimefun.fabric.electric.Electric.tickGenerator(
+                long produced = com.slimefun.fabric.electric.Electric.tickGenerator(
                         st, level, gen, "QUIRP_SCATTERER");
                 helper.assertTrue(produced == 678, fuel + " tick " + i + " must give 678, got " + produced);
             }
             helper.assertTrue(container.getItem(0).isEmpty(), fuel + " must be consumed");
-            int after = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+            long after = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
             helper.assertTrue(after == 0, fuel + " must burn out after " + burn + " ticks, got " + after);
         }
 
         st.clearMachineState(gen);
         container.setItem(0, new ItemStack(Items.COAL, 4));
-        int coal = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long coal = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(coal == 0 && container.getItem(0).getCount() == 4, "coal is not a fuel");
 
         st.clearMachineState(gen);
         container.setItem(0, SlimefunItems.stack("QUIRPCONDENSATE"));
         st.setCharge(gen, 65536 - 677);
-        int full = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long full = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(full == 0 && !container.getItem(0).isEmpty(),
                 "a buffer without room for 678 J must not consume fuel");
         st.setCharge(gen, 65536 - 678);
-        int room = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
+        long room = com.slimefun.fabric.electric.Electric.tickGenerator(st, level, gen, "QUIRP_SCATTERER");
         helper.assertTrue(room == 678 && container.getItem(0).isEmpty(), "65536 J buffer must accept 678 J");
 
         st.setCharge(gen, 0);
@@ -14684,7 +14991,7 @@ public final class SlimefunGameTest {
         container.setItem(0, SlimefunItems.stack("QUIRP_UP"));
         com.slimefun.fabric.electric.Electric.tick(level.getServer());
         com.slimefun.fabric.electric.Electric.tick(level.getServer());
-        int banked = st.charge(cap) + st.charge(gen);
+        long banked = st.charge(cap) + st.charge(gen);
         helper.assertTrue(banked == 1356, "one quirp must deliver 1356 J to the network, got " + banked);
         helper.succeed();
     }
@@ -14787,7 +15094,7 @@ public final class SlimefunGameTest {
         var fuel = new com.slimefun.fabric.electric.MachineContainer(storage, gen);
         fuel.setItem(0, new ItemStack(Items.COAL));
         com.slimefun.fabric.electric.Electric.tick(server);
-        int generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
+        long generated = com.slimefun.fabric.electric.Electric.generator("COAL_GENERATOR").production();
         helper.assertTrue(generated > 0 && storage.charge(oscillator) + storage.charge(overloader) == generated,
                 "idle consumers outside the End must bank even partial generator output");
         helper.assertTrue(storage.charge(cap) == 0, "partial generation should go to consumers before the capacitor");
@@ -14877,7 +15184,7 @@ public final class SlimefunGameTest {
         var in = new net.minecraft.nbt.ListTag();
         in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("INFINITE_INGOT")));
         state.put("in", in);
-        int energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        long energy = (long) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
         helper.assertTrue(energy == 0, "no void ingot -> no generation, got " + energy);
         var remaining = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
         helper.assertTrue(remaining.getCount() == 1, "infinity ingot must not be consumed without void");
@@ -14889,7 +15196,7 @@ public final class SlimefunGameTest {
         in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("INFINITE_INGOT")));
         in.add(com.slimefun.fabric.electric.Electric.encodeStack(SlimefunItems.stack("VOID_INGOT")));
         state.put("in", in);
-        energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        energy = (long) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
         helper.assertTrue(energy == 120000, "fueled reactor must generate 120000, got " + energy);
         int inputsLeft = 0;
         for (int i = 0; i < state.getListOrEmpty("in").size(); i++) {
@@ -14899,7 +15206,7 @@ public final class SlimefunGameTest {
         }
         helper.assertTrue(inputsLeft == 0, "both ingots consumed at cycle start, left " + inputsLeft);
         // keeps generating while the cycle progresses
-        energy = (int) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
+        energy = (long) tick.invoke(null, storage, helper.getLevel(), "INFINITY_REACTOR", "INFINITY_REACTOR");
         helper.assertTrue(energy == 120000, "mid-cycle generation, got " + energy);
         helper.succeed();
     }
@@ -14913,17 +15220,17 @@ public final class SlimefunGameTest {
                 SlimefunStorage.class, net.minecraft.server.level.ServerLevel.class, String.class, String.class);
         tick.setAccessible(true);
         var storage = SlimefunStorage.get(helper.getLevel().getServer());
-        int energy = (int) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "INFINITE_PANEL");
+        long energy = (long) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "INFINITE_PANEL");
         helper.assertTrue(energy == 60000, "infinite panel must generate 60000 everywhere, got " + energy);
         // geothermal in overworld: base rate
-        energy = (int) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "GEOTHERMAL_GENERATOR");
+        energy = (long) tick.invoke(null, storage, helper.getLevel(), "minecraft:overworld;0;90;0", "GEOTHERMAL_GENERATOR");
         helper.assertTrue(energy == 35, "overworld geothermal must be 35, got " + energy);
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
         if (end != null) {
-            energy = (int) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "GEOTHERMAL_GENERATOR");
+            energy = (long) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "GEOTHERMAL_GENERATOR");
             helper.assertTrue(energy == 0, "end geothermal must be 0, got " + energy);
             // lunar panel in the end: always generates
-            energy = (int) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "VOID_PANEL");
+            energy = (long) tick.invoke(null, storage, end, "minecraft:the_end;0;90;0", "VOID_PANEL");
             helper.assertTrue(energy == 3000, "void panel must generate 3000 in the end, got " + energy);
         }
         helper.succeed();
@@ -16491,7 +16798,7 @@ public final class SlimefunGameTest {
         Electric.tick(level.getServer());
         helper.assertTrue(!state.getStringOr("supreme_collect_type", "").isEmpty(),
                 "insufficient power must preserve the pending second capsule attempt");
-        int power = Electric.machine(id).energy();
+        long power = Electric.machine(id).energy();
         storage.setCharge(key, power * 2);
         Electric.tick(level.getServer());
         helper.assertTrue(storage.charge(key) == power && state.getStringOr("supreme_collect_type", "").isEmpty(),
@@ -16548,13 +16855,13 @@ public final class SlimefunGameTest {
         menu.getSlot(10).set(SlimefunItems.stack("SUPREME_CARD_COAL"));
         menu.getSlot(16).set(SlimefunItems.stack("SUPREME_ACCELERATION_BEE", 64));
         var state = storage.machineState(key);
-        int basePower = Electric.machine(id).energy();
+        long basePower = Electric.machine(id).energy();
         storage.setCharge(key, basePower);
         Electric.tick(level.getServer());
         Electric.tick(level.getServer());
         helper.assertTrue(state.getIntOr("progress", 0) == 0 && storage.charge(key) == basePower,
                 "base charge must not run an accelerated process");
-        int modifiedPower = basePower + basePower / 5;
+        long modifiedPower = basePower + basePower / 5;
         storage.setCharge(key, modifiedPower);
         Electric.tick(level.getServer());
         helper.assertTrue(state.getIntOr("progress", 0) == 3 && storage.charge(key) == 0,
@@ -16606,7 +16913,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(SupremeMobTechCards.input(state, 0).isEmpty()
                         && state.getIntOr("supreme_robotic_progress", -1) == 120,
                 "robotic setup consumes inputs but must wait for power");
-        int energy = Electric.machine(id).energy();
+        long energy = Electric.machine(id).energy();
         storage.setCharge(key, energy);
         Electric.tick(level.getServer());
         helper.assertTrue(storage.charge(key) == 0
@@ -17279,11 +17586,11 @@ public final class SlimefunGameTest {
         // day/night depends on the overworld clock which gametests cannot set in
         // 26.3 — assert the panel produces exactly one of its two configured rates
         // (never zero, never garbage) and that the hybrid tier scales above advanced.
-        int rate = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long rate = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, level, key, "ADVANCED_SOLAR_PANEL");
         helper.assertTrue(rate == 80 || rate == 10,
                 "advanced solar should produce its day(80) or night(10) rate, got " + rate);
-        int hybrid = com.slimefun.fabric.electric.Electric.tickGenerator(
+        long hybrid = com.slimefun.fabric.electric.Electric.tickGenerator(
                 storage, level, key, "HYBRID_SOLAR_PANEL");
         helper.assertTrue(hybrid == 640 || hybrid == 80,
                 "hybrid solar should produce its day(640) or night(80) rate, got " + hybrid);
@@ -20765,7 +21072,7 @@ public final class SlimefunGameTest {
         String posKey = dim + ";" + mill.getX() + ";" + mill.getY() + ";" + mill.getZ();
 
         // first tick: durability initializes to upstream default 2500 and decrements
-        int first = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        long first = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         int dura = storage.machineState(posKey).getIntOr("durability", -1);
         helper.assertTrue(dura >= 2490 && dura < 2500, "durability should initialize at 2500 and decrement, got " + dura);
         // upstream y-scaling: higher mills generate more; at gametest height energy is small but positive
@@ -20776,7 +21083,7 @@ public final class SlimefunGameTest {
         com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue(storage.machineState(posKey).getIntOr("durability", -1) == 0,
                 "durability should floor at 0");
-        int dead = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
+        long dead = com.slimefun.fabric.electric.Electric.tickGenerator(storage, level, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue(dead == 0, "exhausted mill must generate 0, got " + dead);
         String degraded = com.slimefun.fabric.electric.Electric.degradedDropFor(storage, posKey, "DYNATECH_WIND_MILL");
         helper.assertTrue("DYNATECH_DEGRADED_WIND_MILL".equals(degraded),
@@ -22548,7 +22855,7 @@ public final class SlimefunGameTest {
         state.put(list, items);
     }
 
-    private static int backpackEnergy(SlimefunStorage st, String[] net) {
+    private static long backpackEnergy(SlimefunStorage st, String[] net) {
         return st.charge(net[0]) + st.charge(net[1]);
     }
 
@@ -23093,6 +23400,61 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+
+    /** Horizons 64-bit energy: charge written by pre-64-bit saves as an int-typed
+     *  NBT entry must still load (save compatibility), and the next write upgrades
+     *  it to the long form. */
+    @GameTest(maxTicks = 40)
+    public void legacyIntChargeStillLoads(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String cap = placePhysical(helper, storage, dim, 1, 1, "SMALL_CAPACITOR");
+        storage.clearCharge(cap);
+        storage.putLegacyIntCharge(cap, 123456);
+        helper.assertValueEqual(storage.charge(cap), 123456L,
+                "int-saved charge must read back through the long API");
+        helper.assertValueEqual(storage.charge("missing-key"), 0L, "absent charge reads zero");
+        helper.succeed();
+    }
+
+    /** Horizons 64-bit energy: a capacitor holds more than Integer.MAX_VALUE and the
+     *  network tick redistributes it without the old int clamp draining the surplus. */
+    @GameTest(maxTicks = 40)
+    public void capacitorHoldsAndTransfersBeyondIntMax(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        String dim = helper.getLevel().dimension().identifier().toString();
+        String capA = placePhysical(helper, storage, dim, 1, 1, "INFINITY_CAPACITOR");
+        String capB = placePhysical(helper, storage, dim, 2, 1, "INFINITY_CAPACITOR");
+        placePhysical(helper, storage, dim, 3, 1, "ENERGY_REGULATOR");
+
+        long beyond = Integer.MAX_VALUE + 1_000_000_000L; // ~3.1 billion J
+        storage.setCharge(capA, beyond);
+        storage.setCharge(capB, 0);
+        helper.assertValueEqual(storage.charge(capA), beyond,
+                "capacitor storage must hold more than Integer.MAX_VALUE");
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        long total = storage.charge(capA) + storage.charge(capB);
+        helper.assertValueEqual(total, beyond,
+                "net redistribution must conserve charge past the old int clamp");
+        helper.assertTrue(storage.charge(capB) > 0, "the second capacitor should receive charge");
+        helper.succeed();
+    }
+
+    /** Horizons energy formatting: compact k/M/G/T units for lore and GUI readouts. */
+    @GameTest(maxTicks = 40)
+    public void energyFormattingUsesUnitSuffixes(GameTestHelper helper) {
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(0), "0", "zero");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(999), "999", "below 1k plain");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(1530), "1.5k", "thousands");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(2_000_000), "2M", "millions");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(2_500_000_000L), "2.5G", "billions");
+        helper.assertValueEqual(com.slimefun.fabric.EnergyFormat.format(4_000_000_000_000L), "4T", "trillions");
+        helper.succeed();
+    }
+
     private static net.minecraft.world.inventory.AbstractContainerMenu openPortableGrid(
             GameTestHelper helper, net.minecraft.server.level.ServerPlayer player, String itemId) {
         player.getInventory().clearContent();
@@ -23113,4 +23475,474 @@ public final class SlimefunGameTest {
             menu.getSlot(slot).setByPlayer(new ItemStack(item, 64));
         }
     }
+
+    /**
+     * Horizons policy J2: the 9x64-cobblestone core grid in a Magic Workbench is a
+     * guide-only relic of the fabricator recipe — Machines.interact must yield nothing
+     * and consume nothing.
+     */
+    @GameTest(maxTicks = 40)
+    public void supremeCoreMagicWorkbenchGuideOnlyCraftsNothing(GameTestHelper helper) {
+        // horizontal row: bookshelf - crafting table - dispenser
+        helper.setBlock(new BlockPos(0, 1, 1), Blocks.BOOKSHELF);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.DISPENSER);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(2, 1, 1), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) {
+            dispenser.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+
+        Machines.MachineDef mw = Machines.get("MagicWorkbench");
+        helper.assertTrue(mw != null, "MagicWorkbench machine should be registered");
+        BlockPos absTable = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), mw.center(absTable), mw),
+                "bookshelf-table-dispenser row should be a Magic Workbench");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(mw, player, helper.getLevel(), absTable);
+
+        helper.assertTrue(dispenserHolds(dispenser, "SUPREME_CORE_STONE") == 0,
+                "guide-only workbench recipe must craft nothing");
+        helper.assertTrue(dispenserItems(dispenser) == 9 * 64,
+                "guide-only workbench recipe must consume nothing, items: " + dispenserItems(dispenser));
+        helper.succeed();
+    }
+
+    /**
+     * Horizons policy J2 counterpart: the same 9x64-cobblestone grid in the real
+     * Core Fabricator multiblock still produces SUPREME_CORE_STONE.
+     */
+    @GameTest(maxTicks = 40)
+    public void supremeCoreFabricatorStillCrafts(GameTestHelper helper) {
+        // columns east/west of the trapdoor column: gold block, iron bars, shroomlight
+        for (int x : new int[] {0, 2}) {
+            helper.setBlock(new BlockPos(x, 1, 1), Blocks.GOLD_BLOCK);
+            helper.setBlock(new BlockPos(x, 2, 1), Blocks.IRON_BARS);
+            helper.setBlock(new BlockPos(x, 3, 1), Blocks.SHROOMLIGHT);
+        }
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.DISPENSER);
+        helper.setBlock(new BlockPos(1, 2, 1), Blocks.IRON_TRAPDOOR);
+        helper.setBlock(new BlockPos(1, 3, 1), Blocks.STAINED_GLASS.orange());
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(1, 1, 1), DispenserBlockEntity.class);
+        for (int i = 0; i < 9; i++) {
+            dispenser.setItem(i, new ItemStack(Items.COBBLESTONE, 64));
+        }
+
+        Machines.MachineDef fab = Machines.get("MultiBlockCoreFabricator");
+        helper.assertTrue(fab != null, "MultiBlockCoreFabricator machine should be registered");
+        BlockPos absTrapdoor = helper.absolutePos(new BlockPos(1, 2, 1));
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), fab.center(absTrapdoor), fab),
+                "the columns should be a Core Fabricator");
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(fab, player, helper.getLevel(), absTrapdoor);
+
+        helper.assertTrue(dispenserHolds(dispenser, "SUPREME_CORE_STONE") > 0,
+                "the fabricator path should still produce the core");
+        helper.succeed();
+    }
+
+    /**
+     * Tier-1 talismans are upstream Magic Workbench recipes (missing entirely in the
+     * original port): magic lumps in the corners, anvils flanking a common talisman
+     * craft four consumable anvil talismans.
+     */
+    @GameTest(maxTicks = 40)
+    public void tier1TalismanCraftsInMagicWorkbench(GameTestHelper helper) {
+        helper.setBlock(new BlockPos(0, 1, 1), Blocks.BOOKSHELF);
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.CRAFTING_TABLE);
+        helper.setBlock(new BlockPos(2, 1, 1), Blocks.DISPENSER);
+
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(new BlockPos(2, 1, 1), DispenserBlockEntity.class);
+        dispenser.setItem(0, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(2, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(3, new ItemStack(Items.ANVIL));
+        dispenser.setItem(4, SlimefunItems.stack("COMMON_TALISMAN"));
+        dispenser.setItem(5, new ItemStack(Items.ANVIL));
+        dispenser.setItem(6, SlimefunItems.stack("MAGIC_LUMP_3"));
+        dispenser.setItem(8, SlimefunItems.stack("MAGIC_LUMP_3"));
+
+        Machines.MachineDef mw = Machines.get("MagicWorkbench");
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        Machines.interact(mw, player, helper.getLevel(), helper.absolutePos(new BlockPos(1, 1, 1)));
+
+        helper.assertValueEqual(dispenserHolds(dispenser, "ANVIL_TALISMAN"), 4,
+                "consumable tier-1 talismans craft in batches of 4");
+        helper.succeed();
+    }
+
+    /** Horizons gateway override: the Enhanced Crafting Table refuses the
+     *  post-override ELECTRIC_MOTOR grid without HZ_SEAL_FORGE, crafts it with
+     *  the seal, and does not consume the seal. */
+    @GameTest(maxTicks = 40)
+    public void horizonsGatewayMachineRequiresSeal(GameTestHelper helper) {
+        BlockPos tablePos = new BlockPos(1, 2, 1);
+        helper.setBlock(tablePos.below(), Blocks.DISPENSER);
+        helper.setBlock(tablePos, Blocks.CRAFTING_TABLE);
+        DispenserBlockEntity dispenser =
+                helper.getBlockEntity(tablePos.below(), DispenserBlockEntity.class);
+
+        Machines.MachineDef ect = Machines.get("EnhancedCraftingTable");
+        helper.assertTrue(ect != null, "EnhancedCraftingTable machine should be registered");
+        BlockPos absTable = helper.absolutePos(tablePos);
+        helper.assertTrue(
+                Machines.structureMatches(helper.getLevel(), ect.center(absTable), ect),
+                "dispenser-below-table should be an Enhanced Crafting Table");
+
+        // post-override ELECTRIC_MOTOR grid: copper wire x6, electro magnet center,
+        // HZ_SEAL_FORGE in slot 3.
+        dispenser.setItem(0, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(1, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(2, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(4, SlimefunItems.stack("ELECTRO_MAGNET"));
+        dispenser.setItem(6, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(7, SlimefunItems.stack("COPPER_WIRE"));
+        dispenser.setItem(8, SlimefunItems.stack("COPPER_WIRE"));
+
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        boolean craftedWithout = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                craftedWithout = true;
+            }
+        }
+        helper.assertFalse(craftedWithout,
+                "the gateway machine must not be craftable without its seal");
+        helper.assertTrue(!dispenser.getItem(4).isEmpty(),
+                "inputs should be untouched after the refused craft");
+
+        dispenser.setItem(3, SlimefunItems.stack("HZ_SEAL_FORGE"));
+        Machines.interact(ect, player, helper.getLevel(), absTable);
+        boolean crafted = false;
+        for (int i = 0; i < dispenser.getContainerSize(); i++) {
+            if ("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(dispenser.getItem(i)))) {
+                crafted = true;
+            }
+        }
+        helper.assertTrue(crafted, "the gateway machine should craft once the seal is in the grid");
+        helper.assertTrue("HZ_SEAL_FORGE".equals(SlimefunItems.idOf(dispenser.getItem(3))),
+                "the seal must not be consumed by the craft");
+        helper.succeed();
+    }
+
+    /** Horizons Sealing Rite: the real Ancient Altar craft of HZ_SEAL_FORGE from
+     *  MAGIC_LUMP_3 plus its eight age-1 offerings. */
+    @GameTest(maxTicks = 340)
+    public void horizonsSealRitualOnAncientAltar(GameTestHelper helper) {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        Researches.unlockAll(player);
+        var level = helper.getLevel();
+        SlimefunStorage storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos altarRel = new BlockPos(4, 2, 4);
+        BlockPos altar = helper.absolutePos(altarRel);
+        level.setBlockAndUpdate(altar, Blocks.ENCHANTING_TABLE.defaultBlockState());
+        storage.putBlock(dim, altar.getX(), altar.getY(), altar.getZ(), "ANCIENT_ALTAR");
+
+        BlockPos[] offsets = {
+            new BlockPos(2, 0, -2), new BlockPos(3, 0, 0), new BlockPos(2, 0, 2), new BlockPos(0, 0, 3),
+            new BlockPos(-2, 0, 2), new BlockPos(-3, 0, 0), new BlockPos(-2, 0, -2), new BlockPos(0, 0, -3)
+        };
+        // ring sequence of the HZ_SEAL_FORGE altar recipe (positions 0,1,2,5,8,7,6,3)
+        String[] ring = {
+            "STEEL_INGOT", "DAMASCUS_STEEL_INGOT", "PART_HEAD_PICKIRON", "CT_MAGIC_CLAY",
+            "HAMMER", "IRON_ORE_CHUNK", "STICKY_RESIN", "BLANK_RUNE"
+        };
+        for (int i = 0; i < offsets.length; i++) {
+            BlockPos pedestal = altar.offset(offsets[i]);
+            level.setBlockAndUpdate(pedestal, Blocks.DISPENSER.defaultBlockState());
+            storage.putBlock(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(), "ANCIENT_PEDESTAL");
+            storage.setPedestal(dim, pedestal.getX(), pedestal.getY(), pedestal.getZ(),
+                    SlimefunItems.stack(ring[i]), "");
+        }
+
+        player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("MAGIC_LUMP_3"));
+        var result = net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker().interact(
+                player, level, net.minecraft.world.InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(
+                        net.minecraft.world.phys.Vec3.atCenterOf(altar),
+                        net.minecraft.core.Direction.UP, altar, false));
+        helper.assertTrue(result != net.minecraft.world.InteractionResult.PASS,
+                "the altar should start the sealing rite");
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the catalyst should be consumed");
+
+        helper.runAfterDelay(300, () -> {
+            int outputs = 0;
+            for (net.minecraft.world.entity.item.ItemEntity drop :
+                    level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                            new net.minecraft.world.phys.AABB(altar).inflate(4))) {
+                if ("HZ_SEAL_FORGE".equals(SlimefunItems.idOf(drop.getItem()))) {
+                    outputs++;
+                }
+            }
+            helper.assertTrue(outputs == 1,
+                    "expected exactly one HZ_SEAL_FORGE output, got " + outputs);
+            helper.succeed();
+        });
+    }
+
+    /** The bridge overlay must have rewritten the gateway recipes in the merged data. */
+    @GameTest(maxTicks = 20)
+    public void horizonsBridgeOverlayApplied(GameTestHelper helper) {
+        boolean motorGated = false;
+        boolean forgeGated = false;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.allGrid()) {
+            if ("ELECTRIC_MOTOR".equals(r.out().sfId()) && "ENHANCED_CRAFTING_TABLE".equals(r.type())) {
+                for (Ingredient in : r.grid()) {
+                    if (in != null && "HZ_SEAL_FORGE".equals(in.sfId())) motorGated = true;
+                }
+            }
+            if ("INFINITY_FORGE".equals(r.out().sfId()) && "ENHANCED_CRAFTING_TABLE".equals(r.type())) {
+                for (Ingredient in : r.grid()) {
+                    if (in != null && "HZ_SEAL_VOID".equals(in.sfId())) forgeGated = true;
+                }
+            }
+        }
+        helper.assertTrue(motorGated, "bridge overlay should add HZ_SEAL_FORGE to the ELECTRIC_MOTOR grid");
+        helper.assertTrue(forgeGated, "bridge overlay should add HZ_SEAL_VOID to the INFINITY_FORGE grid");
+        helper.succeed();
+    }
+
+    // ---------------- Horizons megastructure engine (slice J9) ----------------
+
+    /** Builds the Thornium Crucible around {@code controller} (absolute pos).
+     *  Pattern math mirrors structures.json: rows -> +x, cols -> +z,
+     *  layer 0 is 3 below the controller. Returns the casing positions placed. */
+    private static java.util.List<BlockPos> buildCrucible(GameTestHelper helper,
+            SlimefunStorage st, String dim, BlockPos controller,
+            boolean includeOptional, BlockPos skipCasing) {
+        var level = helper.getLevel();
+        java.util.List<BlockPos> casings = new ArrayList<>();
+        var casingDef = SlimefunItems.get("HZ_CASING_T1");
+        BlockState casingBase = ((net.minecraft.world.item.BlockItem) casingDef.base())
+                .getBlock().defaultBlockState();
+        for (int layer = 0; layer < 4; layer++) {
+            int dy = layer - 3;
+            for (int row = 0; row < 5; row++) {
+                int dx = row - 2;
+                for (int col = 0; col < 5; col++) {
+                    int dz = col - 2;
+                    BlockPos pos = controller.offset(dx, dy, dz);
+                    boolean border = row == 0 || row == 4 || col == 0 || col == 4;
+                    boolean center = row == 2 && col == 2;
+                    if (layer == 0) {
+                        placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                    } else if (layer == 1 || layer == 2) {
+                        if (border) {
+                            placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                        } else {
+                            level.setBlockAndUpdate(pos, Blocks.LAVA.defaultBlockState());
+                        }
+                    } else {
+                        if (center) {
+                            continue; // controller cell
+                        }
+                        if (border) {
+                            if (includeOptional) {
+                                placeCasing(level, st, dim, pos, casingBase, casings, skipCasing);
+                            }
+                        }
+                        // inner non-center cells must stay air — nothing to place
+                    }
+                }
+            }
+        }
+        return casings;
+    }
+
+    private static void placeCasing(net.minecraft.server.level.ServerLevel level,
+            SlimefunStorage st, String dim, BlockPos pos, BlockState base,
+            java.util.List<BlockPos> casings, BlockPos skip) {
+        if (pos.equals(skip)) {
+            return;
+        }
+        level.setBlockAndUpdate(pos, base);
+        st.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "HZ_CASING_T1");
+        casings.add(pos);
+    }
+
+    private static BlockPos placeCrucibleController(GameTestHelper helper,
+            SlimefunStorage st, String dim, BlockPos rel) {
+        BlockPos abs = helper.absolutePos(rel);
+        var def = SlimefunItems.get("HZ_CRUCIBLE_CONTROLLER");
+        helper.assertTrue(def != null, "HZ_CRUCIBLE_CONTROLLER item should be registered");
+        helper.getLevel().setBlockAndUpdate(abs,
+                ((net.minecraft.world.item.BlockItem) def.base()).getBlock().defaultBlockState());
+        st.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), "HZ_CRUCIBLE_CONTROLLER");
+        return abs;
+    }
+
+    /** Forms only when complete: a missing casing keeps the structure unformed. */
+    @GameTest(maxTicks = 60)
+    public void megastructureFormsOnlyWhenComplete(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.structureCount() > 0,
+                "structures.json should define at least one megastructure");
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        helper.assertTrue(st.machineStateOrNull(key).getBooleanOr("hz_formed", false),
+                "formed state must persist in machineState");
+
+        BlockPos c2 = placeCrucibleController(helper, st, dim, new BlockPos(10, 5, 3));
+        // skip one required bottom-corner casing
+        BlockPos missing = c2.offset(-2, -3, -2);
+        buildCrucible(helper, st, dim, c2, true, missing);
+        helper.assertFalse(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, c2),
+                "incomplete crucible must not form");
+        String key2 = dim + ";" + c2.getX() + ";" + c2.getY() + ";" + c2.getZ();
+        helper.assertFalse(st.machineStateOrNull(key2) != null
+                        && st.machineStateOrNull(key2).getBooleanOr("hz_formed", false),
+                "incomplete structure must not record formed state");
+        helper.succeed();
+    }
+
+    /** Unforms when broken: breaking one casing invalidates the structure and
+     *  the display-entity skin is cleaned up with no lingering entities. */
+    @GameTest(maxTicks = 60)
+    public void megastructureUnformsWhenBroken(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        java.util.List<BlockPos> casings = buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.skinCount(level, controller) > 0,
+                "formed structure should spawn display-entity skin");
+
+        BlockPos broken = casings.get(0);
+        level.setBlockAndUpdate(broken, Blocks.AIR.defaultBlockState());
+        st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
+        helper.assertFalse(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "broken casing must unform the structure");
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.skinCount(level, controller), 0,
+                "skin entities must be cleaned up on unform");
+        helper.succeed();
+    }
+
+    /** Parallels scale with casings: optional casings raise the parallel count,
+     *  and one processing pass executes exactly `parallels` batches. */
+    @GameTest(maxTicks = 80)
+    public void megastructureParallelsScaleWithCasings(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        // required casing only: 25 + 16 + 16 = 57 casings -> 57/4 = 14 parallels
+        buildCrucible(helper, st, dim, controller, false, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "required-only crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        int baseParallels = st.machineStateOrNull(key).getIntOr("hz_parallels", 0);
+        helper.assertValueEqual(baseParallels, 14, "57 casings / 4 per parallel");
+
+        // add 8 of the 16 optional top-ring casings: 65 casings -> 16 parallels (capped)
+        var casingDef = SlimefunItems.get("HZ_CASING_T1");
+        BlockState casingBase = ((net.minecraft.world.item.BlockItem) casingDef.base())
+                .getBlock().defaultBlockState();
+        int[][] ring = {{0, 0}, {1, 0}, {2, 0}, {3, 0}, {4, 0}, {0, 1}, {0, 2}, {0, 3}};
+        for (int[] cell : ring) {
+            BlockPos pos = controller.offset(cell[0] - 2, 0, cell[1] - 2);
+            level.setBlockAndUpdate(pos, casingBase);
+            st.putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), "HZ_CASING_T1");
+        }
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "crucible should still form with optional casings");
+        int scaledParallels = st.machineStateOrNull(key).getIntOr("hz_parallels", 0);
+        helper.assertTrue(scaledParallels > baseParallels,
+                "more casings must raise parallels: " + baseParallels + " -> " + scaledParallels);
+        helper.assertValueEqual(scaledParallels, 16, "65 casings / 4 per parallel");
+
+        // behavioral: feed 2 batches of netherite (2x50) and confirm exactly
+        // min(parallels, batches) = 2 singularities eject in one pass
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 64));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.NETHERITE_INGOT, 64));
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty()
+                        || player.getMainHandItem().getCount() < 64,
+                "the crucible should consume inserted netherite");
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        var area = new AABB(controller).inflate(4, 4, 4);
+        long singularities = level.getEntitiesOfClass(ItemEntity.class, area).stream()
+                .filter(e -> "NETHERITE_SINGULARITY".equals(SlimefunItems.idOf(e.getItem())))
+                .mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertValueEqual((int) singularities, 2,
+                "one pass should execute min(parallels, stored/cost) = 2 batches");
+        helper.succeed();
+    }
+
+    /** Ghost preview: missing blocks are projected client-side and the tracking
+     *  table empties after expiry — nothing lingers server-side. */
+    @GameTest(maxTicks = 30)
+    public void megastructureGhostPreviewCleansUp(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        // half-built structure: bottom layer missing entirely
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        forceClientLoaded(player);
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        int before = com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest();
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        int projected = com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest() - before;
+        helper.assertTrue(projected > 0, "empty-hand click should project ghost blocks");
+        // no display/falling entities may be spawned for the preview
+        var area = new AABB(controller).inflate(6, 6, 6);
+        helper.assertTrue(level.getEntitiesOfClass(Display.BlockDisplay.class, area).isEmpty(),
+                "ghost preview must not spawn display entities");
+        // simulate lifetime expiry: every tracked ghost must revert and clear
+        com.slimefun.fabric.horizons.Megastructures.expireGhostsForTest(
+                level.getServer(), Long.MAX_VALUE);
+        helper.assertValueEqual(
+                com.slimefun.fabric.horizons.Megastructures.pendingGhostCountForTest(), 0,
+                "expired ghosts must be reverted and forgotten");
+        helper.succeed();
+    }
+
 }
+

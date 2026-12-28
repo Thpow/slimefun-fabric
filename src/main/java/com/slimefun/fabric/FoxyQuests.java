@@ -65,20 +65,34 @@ final class FoxyQuests {
     private static final ArrayDeque<Pending> PENDING = new ArrayDeque<>();
 
     static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) ->
-                dispatcher.register(Commands.literal("foxy")
-                        .requires(source -> Addons.isEnabled("foxymachines"))
-                        .then(Commands.literal("quest").executes(context -> {
-                            var player = context.getSource().getPlayerOrException();
-                            var sword = heldSword(player);
-                            if (sword == null) {
-                                player.sendSystemMessage(Component.literal(
-                                        "You need to be holding the Cursed Sword or the Celestial Sword to view your quest."));
-                                return 0;
-                            }
-                            announce(player, sword);
-                            return 1;
-                        }))));
+        CommandRegistrationCallback.EVENT.register((dispatcher, registry, environment) -> {
+            dispatcher.register(Commands.literal("quest")
+                    .requires(source -> Addons.isEnabled("foxymachines"))
+                    .executes(context -> {
+                        var player = context.getSource().getPlayerOrException();
+                        var sword = heldSword(player);
+                        if (sword == null) {
+                            player.sendSystemMessage(Component.literal(
+                                    "You need to be holding the Cursed Sword or the Celestial Sword to view your quest."));
+                            return 0;
+                        }
+                        announce(player, sword);
+                        return 1;
+                    }));
+            dispatcher.register(Commands.literal("foxy")
+                    .requires(source -> Addons.isEnabled("foxymachines"))
+                    .then(Commands.literal("quest").executes(context -> {
+                        var player = context.getSource().getPlayerOrException();
+                        var sword = heldSword(player);
+                        if (sword == null) {
+                            player.sendSystemMessage(Component.literal(
+                                    "You need to be holding the Cursed Sword or the Celestial Sword to view your quest."));
+                            return 0;
+                        }
+                        announce(player, sword);
+                        return 1;
+                    })));
+        });
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> onDeath(entity));
         ServerEntityEvents.ENTITY_LOAD.register(FoxyQuests::onLoad);
         ServerTickEvents.END_SERVER_TICK.register(FoxyQuests::tick);
@@ -159,7 +173,7 @@ final class FoxyQuests {
     private static void reset(ServerPlayer player, Sword sword, ItemEntity shard) {
         if (!shard.isAlive() || !sword.shard.equals(SlimefunItems.idOf(shard.getItem()))) return;
         if (storage(player).foxyQuest(player.getUUID()).isEmpty()) {
-            player.sendSystemMessage(Component.literal("You should check your quest with /foxy quest first!").withStyle(sword.color));
+            player.sendSystemMessage(Component.literal("You should check your quest with /quest first!").withStyle(sword.color));
             return;
         }
         if (!(shard.level() instanceof ServerLevel level) || FoxyAltar.findAltar(shard.blockPosition(), level) == null) return;

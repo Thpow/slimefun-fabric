@@ -1,7 +1,7 @@
 {
  "id": "infinityexpansion",
- "name": "InfinityExpansion",
- "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear is soulbound and unbreakable (matrix has no durability), with armor effects and protections, explosive/frost bow hits, and claimable matrix flight. The Vein Miner Rune stores its upgrade in visible lore and mines up to 64 adjacent blocks in addition to the original break. Matrix ownership is visible in lore. Legacy approximate core recipes and mob cards remain; GEO quarry uses core mining. Mob simulation, storage and strainers remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted. Singularity material costs are data-driven; guide cards show the true per-singularity input counts.",
+ "name": "Infinity Engineering",
+ "description": "InfinityExpansion: powered 6x6 Workbench (1000 J per network tick, 10 MJ per craft; chat recipe browser), four oscillator quarries and both singularity constructors at upstream defaults, and chargers for core gadgets. Infinity gear is soulbound and unbreakable (matrix has no durability), with armor effects and protections, explosive/frost bow hits, and claimable matrix flight. The Vein Miner Rune stores its upgrade in visible lore and mines up to 64 adjacent blocks in addition to the original break. Matrix ownership is visible in lore. Mob data cards are upstream-exact: they craft only in the powered Mob Data Infuser (a CraftingBlock \\u2014 3x3 input grid, craft button, needs a full 20000 J buffer and drains it to zero on craft) at the full upstream stack counts, never in the Magic Workbench; the infuser menu returns items on close instead of persisting them in the block. Legacy approximate core recipes remain; GEO quarry uses core mining. Mob simulation, storage and strainers remain partial. ExtremeFreezer: upstream ticksPerOutput(1) floored to 1s machine time. Material generators upstream-verified: basic/advanced/infinity cobble gens passive-produce 1/4/64 cobblestone per second, obsidian gen 1/s. Resource synthesizer: 6 singularity-pair alloy recipes upstream-extracted. Singularity material costs are data-driven; guide cards show the true per-singularity input counts. Horizons: energy storage is 64-bit end to end, so the 2-billion-joule INFINITY_CAPACITOR no longer saturates the int range (legacy int-saved charge still loads); charge readouts render with k/M/G/T units (e.g. 2G) instead of raw numbers. Horizons deviation (owner-approved progression spine): new crafts of VOID_HARVESTER (+HZ_SEAL_ORBIT), SINGULARITY_CONSTRUCTOR (+HZ_SEAL_ORBIT), INFINITY_FORGE (+HZ_SEAL_VOID) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
  "singularities": {
   "COPPER": {
    "in": "COPPER_INGOT",
@@ -3241,236 +3241,286 @@
    "out": "EMPTY_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
      "item": "IRON_SWORD"
     },
     {
-     "item": "ROTTEN_FLESH"
+     "item": "ROTTEN_FLESH",
+     "count": 16
     },
     {
      "item": "IRON_SHOVEL"
     },
     {
-     "item": "IRON_INGOT"
+     "item": "IRON_INGOT",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "IRON_INGOT"
+     "item": "IRON_INGOT",
+     "count": 64
     },
     {
-     "item": "CARROT"
+     "item": "CARROT",
+     "count": 64
     },
     {
-     "item": "ROTTEN_FLESH"
+     "item": "ROTTEN_FLESH",
+     "count": 16
     },
     {
-     "item": "POTATO"
+     "item": "POTATO",
+     "count": 64
     }
    ],
    "out": "ZOMBIE_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     },
     {
-     "item": "LIME_DYE"
+     "item": "LIME_DYE",
+     "count": 16
     },
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     },
     {
-     "item": "LIME_DYE"
+     "item": "LIME_DYE",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "LIME_DYE"
+     "item": "LIME_DYE",
+     "count": 16
     },
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     },
     {
-     "item": "LIME_DYE"
+     "item": "LIME_DYE",
+     "count": 16
     },
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     }
    ],
    "out": "SLIME_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "MAGMA_CREAM"
+     "item": "MAGMA_CREAM",
+     "count": 16
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "SLIME_BLOCK"
+     "item": "SLIME_BLOCK",
+     "count": 16
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "MAGMA_CREAM"
+     "item": "MAGMA_CREAM",
+     "count": 16
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     }
    ],
    "out": "MAGMA_CUBE_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "LEATHER"
+     "item": "LEATHER",
+     "count": 64
     },
     {
-     "item": "BEEF"
+     "item": "BEEF",
+     "count": 64
     },
     {
-     "item": "LEATHER"
+     "item": "LEATHER",
+     "count": 64
     },
     {
-     "item": "COOKED_BEEF"
+     "item": "COOKED_BEEF",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "COOKED_BEEF"
+     "item": "COOKED_BEEF",
+     "count": 64
     },
     {
-     "item": "LEATHER"
+     "item": "LEATHER",
+     "count": 64
     },
     {
-     "item": "BEEF"
+     "item": "BEEF",
+     "count": 64
     },
     {
-     "item": "LEATHER"
+     "item": "LEATHER",
+     "count": 64
     }
    ],
    "out": "COW_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "WHITE_WOOL"
+     "item": "WHITE_WOOL",
+     "count": 64
     },
     {
-     "item": "MUTTON"
+     "item": "MUTTON",
+     "count": 64
     },
     {
-     "item": "WHITE_WOOL"
+     "item": "WHITE_WOOL",
+     "count": 64
     },
     {
-     "item": "COOKED_MUTTON"
+     "item": "COOKED_MUTTON",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "COOKED_MUTTON"
+     "item": "COOKED_MUTTON",
+     "count": 64
     },
     {
-     "item": "WHITE_WOOL"
+     "item": "WHITE_WOOL",
+     "count": 64
     },
     {
-     "item": "MUTTON"
+     "item": "MUTTON",
+     "count": 64
     },
     {
-     "item": "WHITE_WOOL"
+     "item": "WHITE_WOOL",
+     "count": 64
     }
    ],
    "out": "SHEEP_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "COBWEB"
+     "item": "COBWEB",
+     "count": 8
     },
     {
-     "item": "STRING"
+     "item": "STRING",
+     "count": 64
     },
     {
-     "item": "COBWEB"
+     "item": "COBWEB",
+     "count": 8
     },
     {
-     "item": "SPIDER_EYE"
+     "item": "SPIDER_EYE",
+     "count": 32
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "SPIDER_EYE"
+     "item": "SPIDER_EYE",
+     "count": 32
     },
     {
-     "item": "COBWEB"
+     "item": "COBWEB",
+     "count": 8
     },
     {
-     "item": "STRING"
+     "item": "STRING",
+     "count": 64
     },
     {
-     "item": "COBWEB"
+     "item": "COBWEB",
+     "count": 8
     }
    ],
    "out": "SPIDER_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
      "item": "LEATHER_HELMET"
     },
     {
-     "item": "BONE"
+     "item": "BONE",
+     "count": 64
     },
     {
      "item": "LEATHER_HELMET"
     },
     {
-     "item": "ARROW"
+     "item": "ARROW",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "ARROW"
+     "item": "ARROW",
+     "count": 64
     },
     {
      "item": "BOW"
     },
     {
-     "item": "BONE"
+     "item": "BONE",
+     "count": 64
     },
     {
      "item": "BOW"
@@ -3479,32 +3529,38 @@
    "out": "SKELETON_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "WITHER_SKELETON_SKULL"
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 8
     },
     {
-     "item": "BONE"
+     "item": "BONE",
+     "count": 64
     },
     {
-     "item": "WITHER_SKELETON_SKULL"
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 8
     },
     {
-     "item": "COAL_BLOCK"
+     "item": "COAL_BLOCK",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "COAL_BLOCK"
+     "item": "COAL_BLOCK",
+     "count": 64
     },
     {
      "item": "STONE_SWORD"
     },
     {
-     "item": "BONE"
+     "item": "BONE",
+     "count": 64
     },
     {
      "item": "STONE_SWORD"
@@ -3513,255 +3569,314 @@
    "out": "WITHER_SKELETON_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "ENDER_EYE"
+     "item": "ENDER_EYE",
+     "count": 16
     },
     {
-     "item": "OBSIDIAN"
+     "item": "OBSIDIAN",
+     "count": 64
     },
     {
-     "item": "ENDER_EYE"
+     "item": "ENDER_EYE",
+     "count": 16
     },
     {
-     "item": "ENDER_PEARL"
+     "item": "ENDER_PEARL",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "ENDER_PEARL"
+     "item": "ENDER_PEARL",
+     "count": 16
     },
     {
-     "item": "ENDER_EYE"
+     "item": "ENDER_EYE",
+     "count": 16
     },
     {
-     "item": "OBSIDIAN"
+     "item": "OBSIDIAN",
+     "count": 64
     },
     {
-     "item": "ENDER_EYE"
+     "item": "ENDER_EYE",
+     "count": 16
     }
    ],
    "out": "ENDERMEN_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "TNT"
+     "item": "TNT",
+     "count": 16
     },
     {
-     "item": "GREEN_DYE"
+     "item": "GREEN_DYE",
+     "count": 64
     },
     {
-     "item": "TNT"
+     "item": "TNT",
+     "count": 16
     },
     {
-     "item": "GUNPOWDER"
+     "item": "GUNPOWDER",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "GUNPOWDER"
+     "item": "GUNPOWDER",
+     "count": 16
     },
     {
-     "item": "TNT"
+     "item": "TNT",
+     "count": 16
     },
     {
-     "item": "GREEN_DYE"
+     "item": "GREEN_DYE",
+     "count": 64
     },
     {
-     "item": "TNT"
+     "item": "TNT",
+     "count": 16
     }
    ],
    "out": "CREEPER_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "COD"
+     "item": "COD",
+     "count": 16
     },
     {
-     "item": "PRISMARINE_SHARD"
+     "item": "PRISMARINE_SHARD",
+     "count": 64
     },
     {
-     "item": "PRISMARINE_CRYSTALS"
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 64
     },
     {
-     "item": "SPONGE"
+     "item": "SPONGE",
+     "count": 4
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "PUFFERFISH"
+     "item": "PUFFERFISH",
+     "count": 4
     },
     {
-     "item": "PRISMARINE_CRYSTALS"
+     "item": "PRISMARINE_CRYSTALS",
+     "count": 64
     },
     {
-     "item": "PRISMARINE_SHARD"
+     "item": "PRISMARINE_SHARD",
+     "count": 64
     },
     {
-     "item": "COOKED_COD"
+     "item": "COOKED_COD",
+     "count": 16
     }
    ],
    "out": "GUARDIAN_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "CHICKEN"
+     "item": "CHICKEN",
+     "count": 64
     },
     {
-     "item": "FEATHER"
+     "item": "FEATHER",
+     "count": 64
     },
     {
-     "item": "COOKED_CHICKEN"
+     "item": "COOKED_CHICKEN",
+     "count": 64
     },
     {
-     "item": "EGG"
+     "item": "EGG",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "EGG"
+     "item": "EGG",
+     "count": 16
     },
     {
-     "item": "COOKED_CHICKEN"
+     "item": "COOKED_CHICKEN",
+     "count": 64
     },
     {
-     "item": "FEATHER"
+     "item": "FEATHER",
+     "count": 64
     },
     {
-     "item": "CHICKEN"
+     "item": "CHICKEN",
+     "count": 64
     }
    ],
    "out": "CHICKEN_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "IRON_BLOCK"
+     "item": "IRON_BLOCK",
+     "count": 64
     },
     {
-     "item": "PUMPKIN"
+     "item": "PUMPKIN",
+     "count": 16
     },
     {
-     "item": "IRON_BLOCK"
+     "item": "IRON_BLOCK",
+     "count": 64
     },
     {
-     "item": "POPPY"
+     "item": "POPPY",
+     "count": 16
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "POPPY"
+     "item": "POPPY",
+     "count": 16
     },
     {
-     "item": "IRON_BLOCK"
+     "item": "IRON_BLOCK",
+     "count": 64
     },
     {
-     "item": "PUMPKIN"
+     "item": "PUMPKIN",
+     "count": 16
     },
     {
-     "item": "IRON_BLOCK"
+     "item": "IRON_BLOCK",
+     "count": 64
     }
    ],
    "out": "IRON_GOLEM_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "BLAZE_ROD"
+     "item": "BLAZE_ROD",
+     "count": 64
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "BLAZE_ROD"
+     "item": "BLAZE_ROD",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "BLAZE_ROD"
+     "item": "BLAZE_ROD",
+     "count": 64
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     },
     {
-     "item": "BLAZE_ROD"
+     "item": "BLAZE_ROD",
+     "count": 64
     },
     {
-     "item": "MAGMA_BLOCK"
+     "item": "MAGMA_BLOCK",
+     "count": 64
     }
    ],
    "out": "BLAZE_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "WITHER_SKELETON_SKULL"
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 64
     },
     {
-     "item": "WITHER_SKELETON_SKULL"
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 64
     },
     {
-     "item": "WITHER_SKELETON_SKULL"
+     "item": "WITHER_SKELETON_SKULL",
+     "count": 64
     },
     {
-     "sf": "WITHER_PROOF_OBSIDIAN"
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "sf": "WITHER_PROOF_OBSIDIAN"
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 64
     },
     {
-     "sf": "VOID_INGOT"
+     "sf": "VOID_INGOT",
+     "count": 4
     },
     {
-     "sf": "WITHER_ASSEMBLER"
+     "sf": "WITHER_ASSEMBLER",
+     "count": 4
     },
     {
-     "sf": "VOID_INGOT"
+     "sf": "VOID_INGOT",
+     "count": 4
     }
    ],
    "out": "WITHER_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "END_CRYSTAL"
+     "item": "END_CRYSTAL",
+     "count": 64
     },
     {
-     "sf": "VOID_INGOT"
+     "sf": "VOID_INGOT",
+     "count": 32
     },
     {
-     "item": "CHORUS_FLOWER"
+     "item": "CHORUS_FLOWER",
+     "count": 64
     },
     {
      "sf": "INFUSED_ELYTRA"
@@ -3773,115 +3888,142 @@
      "item": "DRAGON_HEAD"
     },
     {
-     "sf": "ENDER_LUMP_3"
+     "sf": "ENDER_LUMP_3",
+     "count": 64
     },
     {
-     "sf": "VOID_INGOT"
+     "sf": "VOID_INGOT",
+     "count": 32
     },
     {
-     "item": "DRAGON_BREATH"
+     "item": "DRAGON_BREATH",
+     "count": 64
     }
    ],
    "out": "ENDER_DRAGON_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "HONEYCOMB_BLOCK"
+     "item": "HONEYCOMB_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEY_BLOCK"
+     "item": "HONEY_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEYCOMB_BLOCK"
+     "item": "HONEYCOMB_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEY_BLOCK"
+     "item": "HONEY_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEYCOMB_BLOCK"
+     "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "HONEY_BLOCK"
+     "item": "HONEY_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEYCOMB_BLOCK"
+     "item": "HONEYCOMB_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEY_BLOCK"
+     "item": "HONEY_BLOCK",
+     "count": 16
     },
     {
-     "item": "HONEYCOMB_BLOCK"
+     "item": "HONEYCOMB_BLOCK",
+     "count": 16
     }
    ],
    "out": "BEE_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "EMERALD"
+     "item": "EMERALD",
+     "count": 64
     },
     {
-     "item": "POTATO"
+     "item": "POTATO",
+     "count": 64
     },
     {
-     "item": "EMERALD"
+     "item": "EMERALD",
+     "count": 64
     },
     {
-     "item": "CARROT"
+     "item": "CARROT",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "WHEAT"
+     "item": "WHEAT",
+     "count": 64
     },
     {
-     "item": "EMERALD"
+     "item": "EMERALD",
+     "count": 64
     },
     {
-     "item": "PUMPKIN"
+     "item": "PUMPKIN",
+     "count": 64
     },
     {
-     "item": "EMERALD"
+     "item": "EMERALD",
+     "count": 64
     }
    ],
    "out": "VILLAGER_DATA_CARD"
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "DATA_INFUSER",
    "group": "ie_mob",
    "grid": [
     {
-     "item": "REDSTONE_BLOCK"
+     "item": "REDSTONE_BLOCK",
+     "count": 64
     },
     {
-     "item": "GLASS"
+     "item": "GLASS",
+     "count": 64
     },
     {
-     "item": "SUGAR"
+     "item": "SUGAR",
+     "count": 64
     },
     {
-     "item": "GLOWSTONE"
+     "item": "GLOWSTONE",
+     "count": 64
     },
     {
      "sf": "EMPTY_DATA_CARD"
     },
     {
-     "item": "GLOWSTONE"
+     "item": "GLOWSTONE",
+     "count": 64
     },
     {
-     "item": "SUGAR"
+     "item": "SUGAR",
+     "count": 64
     },
     {
-     "item": "GLASS"
+     "item": "GLASS",
+     "count": 64
     },
     {
-     "item": "REDSTONE_BLOCK"
+     "item": "REDSTONE_BLOCK",
+     "count": 64
     }
    ],
    "out": "WITCH_DATA_CARD"
@@ -8106,10 +8248,10 @@
     "class": "ProduceCollector"
    },
    "DATA_INFUSER": {
-    "capacity": 90,
-    "energy": 90,
+    "capacity": 20000,
+    "energy": 20000,
     "speed": 1,
-    "class": "AutoEnchanter"
+    "class": "MobDataInfuser"
    },
    "BASIC_VIRTUAL_FARM": {
     "capacity": 18,

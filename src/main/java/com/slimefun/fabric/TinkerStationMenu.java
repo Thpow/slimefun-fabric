@@ -130,7 +130,7 @@ public final class TinkerStationMenu extends AbstractContainerMenu {
         boolean tool = TinkerProgression.isTool(item);
         boolean armour = TinkerProgression.isArmour(item);
         if (!tool && !armour) {
-            return error("The item in the first slot isn't a Tinker's item.");
+            return error("The item in the first slot isn't an assembled tool or armour piece.");
         }
         String kitMaterial = repairKitMaterial(kit);
         if (kitMaterial == null) {
@@ -216,7 +216,7 @@ public final class TinkerStationMenu extends AbstractContainerMenu {
                 return error("This part cannot be swapped onto this tool.");
             }
         } else {
-            return error("The item in the first slot isn't a Tinker's item.");
+            return error("The item in the first slot isn't an assembled tool or armour piece.");
         }
 
         // Type mismatch checks (e.g. axe head onto a pickaxe)
@@ -248,7 +248,7 @@ public final class TinkerStationMenu extends AbstractContainerMenu {
             default -> {}
         }
         if (first == null || second == null || third == null) {
-            return error("The item in the first slot isn't a Tinker's item.");
+            return error("The item in the first slot isn't an assembled tool or armour piece.");
         }
 
         // Explosiveness toggle follows upstream: determined only by the swapped part.

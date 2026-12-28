@@ -313,7 +313,7 @@ public final class Behaviors {
                                 + data.keySet()));
             }
         }
-        int charge = storage.charge(key);
+        long charge = storage.charge(key);
         if (charge > 0) {
             p.sendSystemMessage(net.minecraft.network.chat.Component
                     .literal("Charge: " + charge + " J"));

@@ -16899,5 +16899,619 @@
     "sf": "ENDER_LUMP_3"
    }
   ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "ANVIL_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "ANVIL",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "ANVIL",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "MINER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "SYNTHETIC_SAPPHIRE",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "SIFTED_ORE",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "FARMER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "DIAMOND_HOE",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "DIAMOND_HOE",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "HUNTER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "SYNTHETIC_SAPPHIRE",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "MONSTER_JERKY",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "LAVA_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "LAVA_CRYSTAL",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "LAVA_BUCKET",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "WATER_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "WATER_BUCKET",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "FISHING_ROD",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "ANGEL_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "FEATHER",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "FEATHER",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "FIRE_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "LAVA_CRYSTAL",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "LAVA_CRYSTAL",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "MAGICIAN_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "ENCHANTING_TABLE",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "item": "ENCHANTING_TABLE",
+    "count": 1
+   },
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "TRAVELLER_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WIND",
+    "count": 1
+   },
+   {
+    "sf": "ANGEL_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WIND",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "WARRIOR_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "REINFORCED_ALLOY_INGOT",
+    "count": 1
+   },
+   {
+    "sf": "COMMON_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "REINFORCED_ALLOY_INGOT",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "KNIGHT_TALISMAN",
+  "outCount": 4,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "GILDED_IRON",
+    "count": 1
+   },
+   {
+    "sf": "WARRIOR_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "GILDED_IRON",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "CAVEMAN_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "item": "GOLDEN_PICKAXE",
+    "count": 1
+   },
+   {
+    "sf": "MINER_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "EARTH_RUNE",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "WISE_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "MAGICAL_GLASS",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+    "count": 1
+   },
+   {
+    "sf": "MAGICIAN_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "FILLED_FLASK_OF_KNOWLEDGE",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "MAGICAL_GLASS",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "WHIRLWIND_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WIND",
+    "count": 1
+   },
+   {
+    "sf": "TRAVELLER_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "STAFF_ELEMENTAL_WIND",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "MAGIC_LUMP_3",
+    "count": 1
+   }
+  ]
+ },
+ {
+  "type": "MAGIC_WORKBENCH",
+  "group": "talismans",
+  "out": "WIZARD_TALISMAN",
+  "outCount": 1,
+  "grid": [
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_EYE_OF_ENDER",
+    "count": 1
+   },
+   {
+    "sf": "MAGICIAN_TALISMAN",
+    "count": 1
+   },
+   {
+    "sf": "MAGIC_EYE_OF_ENDER",
+    "count": 1
+   },
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   },
+   null,
+   {
+    "sf": "ENDER_LUMP_3",
+    "count": 1
+   }
+  ]
  }
 ]

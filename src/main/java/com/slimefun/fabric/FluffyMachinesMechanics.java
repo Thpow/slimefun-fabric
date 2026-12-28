@@ -1262,7 +1262,7 @@ public final class FluffyMachinesMechanics implements ModInitializer {
         }
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String coreKey = posKey(level, corePos);
-        int buffered = storage.charge(coreKey);
+        long buffered = storage.charge(coreKey);
         if (buffered >= crankCapacity) {
             player.sendSystemMessage(Component.literal("The generator core is fully wound."));
             return InteractionResult.FAIL;

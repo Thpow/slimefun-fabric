@@ -53,7 +53,7 @@ public final class Electric {
     public static final int TICK_INTERVAL = 10; // one "Slimefun tick" = 0.5s
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
-    public record MachineCfg(int capacity, int energy, int speed, String cls) {}
+    public record MachineCfg(long capacity, long energy, int speed, String cls) {}
 
     /** Advanced Charging Bench capacity and draw scale with its upgrade tier. */
     static MachineCfg configAt(SlimefunStorage storage, String pos, String id) {
@@ -85,8 +85,8 @@ public final class Electric {
         };
     }
 
-    public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims,
-        int minRate, int durability, int mobRange) {}
+    public record GenCfg(long production, long capacity, String kind, long day, long night, boolean litexDims,
+        long minRate, int durability, int mobRange) {}
 
     public static int parseGeneratorMobRange(JsonObject generator) {
         JsonElement value = generator.get("mobRange");
@@ -129,9 +129,9 @@ public final class Electric {
 
     private static final Map<String, MachineCfg> MACHINES = new HashMap<>();
     private static final Map<String, GenCfg> GENERATORS = new HashMap<>();
-    private static final Map<String, Integer> CAPACITORS = new HashMap<>();
+    private static final Map<String, Long> CAPACITORS = new HashMap<>();
     /** Capacitor capacity lookup for HUD display; null if not a capacitor. */
-    public static Integer capacitorCapacity(String sfId) {
+    public static Long capacitorCapacity(String sfId) {
         return CAPACITORS.get(sfId);
     }
 
@@ -147,10 +147,10 @@ public final class Electric {
             "BASIC_QUARRY", "ADVANCED_QUARRY", "VOID_QUARRY", "INFINITY_QUARRY", "MOB_SIMULATION_CHAMBER",
             "DYNATECH_WEATHER_CONTROLLER", "DYNATECH_ANTIGRAVITY_BUBBLE", "DYNATECH_POTION_SPRINKLER",
             "DYNATECH_BARBED_WIRE", "DYNATECH_WIRELESS_CHARGER", "DYNATECH_BANDAID_MANAGER",
-            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT",
+            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
     /** Electric blocks whose right-click belongs to their addon, or does nothing. */
-    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE",
+    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
 
     public static void init() {
@@ -158,8 +158,8 @@ public final class Electric {
         for (var en : e.getAsJsonObject("machineConfig").entrySet()) {
             JsonObject c = en.getValue().getAsJsonObject();
             MACHINES.put(en.getKey(), new MachineCfg(
-                    c.get("capacity").getAsInt(),
-                    c.get("energy").getAsInt(),
+                    c.get("capacity").getAsLong(),
+                    c.get("energy").getAsLong(),
                     c.get("speed").getAsInt(),
                     c.get("class").getAsString()));
             CLASSES.put(en.getKey(), c.get("class").getAsString());
@@ -167,18 +167,18 @@ public final class Electric {
         for (var en : e.getAsJsonObject("generators").entrySet()) {
             JsonObject g = en.getValue().getAsJsonObject();
             GENERATORS.put(en.getKey(), new GenCfg(
-                    g.has("production") ? g.get("production").getAsInt() : 0,
-                    g.get("capacity").getAsInt(),
+                    g.has("production") ? g.get("production").getAsLong() : 0,
+                    g.get("capacity").getAsLong(),
                     g.get("kind").getAsString(),
-                    g.has("day") ? g.get("day").getAsInt() : 0,
-                    g.has("night") ? g.get("night").getAsInt() : 0,
+                    g.has("day") ? g.get("day").getAsLong() : 0,
+                    g.has("night") ? g.get("night").getAsLong() : 0,
                     "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
-                    g.has("min") ? g.get("min").getAsInt() : 0,
+                    g.has("min") ? g.get("min").getAsLong() : 0,
                     g.has("durability") ? g.get("durability").getAsInt() : 0,
                     parseGeneratorMobRange(g)));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
-            CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
+            CAPACITORS.put(en.getKey(), en.getValue().getAsLong());
         }
         for (var en : e.getAsJsonObject("machineRecipes").entrySet()) {
             List<MRecipe> list = new ArrayList<>();
@@ -674,13 +674,12 @@ public final class Electric {
                 net.generators().remove(pos);
                 continue;
             }
-            int generated = tickGenerator(storage, level, pos, id);
+            long generated = tickGenerator(storage, level, pos, id);
             providers.add(pos);
             supply += generated;
             if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
         }
-        supply = Math.min(Integer.MAX_VALUE, supply);
-        int remaining = (int) supply;
+        long remaining = supply;
 
         // EnergyNet fills local buffers even when machines are idle or stalled.
         long demand = 0;
@@ -702,10 +701,10 @@ public final class Electric {
                 continue;
             }
             MachineCfg cfg = configAt(storage, pos, registered);
-            int charge = storage.charge(pos);
-            int space = Math.max(0, cfg.capacity() - charge);
-            demand = Math.min(Integer.MAX_VALUE, demand + space);
-            int transfer = Math.min(space, remaining);
+            long charge = storage.charge(pos);
+            long space = Math.max(0L, cfg.capacity() - charge);
+            demand += space;
+            long transfer = Math.min(space, remaining);
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
@@ -714,7 +713,7 @@ public final class Electric {
             }
             boolean mobTech = SupremeMobTechCards.isSupremeMachine(registered);
             CompoundTag state = mobTech ? storage.machineState(pos) : null;
-            int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
+            long energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
                 var unpoweredState = storage.machineState(pos);
@@ -757,14 +756,14 @@ public final class Electric {
                 net.capacitors().remove(cap);
                 continue;
             }
-            int capMax = CAPACITORS.get(electric.get(cap));
-            int storedCharge = Math.min(capMax, remaining);
+            long capMax = CAPACITORS.get(electric.get(cap));
+            long storedCharge = Math.min(capMax, remaining);
             storage.setCharge(cap, storedCharge);
             remaining -= storedCharge;
         }
 
         for (String pos : new ArrayList<>(providers)) {
-            int stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
+            long stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
             storage.setCharge(pos, stored);
             remaining -= stored;
         }
@@ -774,9 +773,9 @@ public final class Electric {
         if (net.positions().size() <= 1) {
             text = "Unable to find an Energy Net";
         } else if (demand > supply) {
-            text = "- " + (demand - supply) + " J ⚡";
+            text = "- " + com.slimefun.fabric.EnergyFormat.format(demand - supply) + " J ⚡";
         } else {
-            text = "+ " + (supply - demand) + " J ⚡";
+            text = "+ " + com.slimefun.fabric.EnergyFormat.format(supply - demand) + " J ⚡";
         }
         showStatus(server, net.regulator(), text);
     }
@@ -816,14 +815,14 @@ public final class Electric {
      * waterlogged wall block, egg mills require a dragon egg directly above and
      * decrement durability even when no egg is present (upstream quirk).
      */
-    private static int dynatechMill(SlimefunStorage storage, ServerLevel level, String pos, GenCfg g) {
+    private static long dynatechMill(SlimefunStorage storage, ServerLevel level, String pos, GenCfg g) {
         CompoundTag state = storage.machineState(pos);
         int durability = state.getIntOr("durability", -1);
         if (durability < 0) {
             durability = g.durability();
             state.putInt("durability", durability);
         }
-        int energy = 0;
+        long energy = 0;
         BlockPos bp = blockPos(pos);
         if (durability > 0) {
             switch (g.kind()) {
@@ -900,7 +899,7 @@ public final class Electric {
         return map;
     }
 
-    public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
+    public static long tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
         GenCfg g = GENERATORS.get(id);
         // upstream providers that only export their own stored charge
         if (g == null || "buffer".equals(g.kind())) {
@@ -996,7 +995,7 @@ public final class Electric {
             // buffer-room check must precede fuel consumption — findFuel shrinks
             // the input stack, and returning early after that voided the fuel
             // with no generation (round-32 release blocker)
-            int headroom = storage.charge(pos);
+            long headroom = storage.charge(pos);
             if (g.capacity() - headroom < g.production()) {
                 return 0;
             }
@@ -1032,7 +1031,7 @@ public final class Electric {
         // upstream AGenerator.getGeneratedOutput: the fuel operation only
         // progresses when the generator buffer has room for the output — a
         // saturated network pauses the burn instead of wasting fuel.
-        int genCharge = storage.charge(pos);
+        long genCharge = storage.charge(pos);
         if (g.capacity() - genCharge < g.production()) {
             return 0;
         }
@@ -1045,7 +1044,7 @@ public final class Electric {
      * start a 196000-tick cycle, then 1 more VOID_INGOT every 32000 ticks; generates
      * constantly while fueled (no coolant, no explosion — unlike NetherStarReactor).
      */
-    private static int infinityReactor(CompoundTag state, GenCfg g) {
+    private static long infinityReactor(CompoundTag state, GenCfg g) {
         int progress = state.getIntOr("ir_progress", 0);
         if (progress <= 0 || progress >= 196000) {
             // cycle start: need one of each ingot

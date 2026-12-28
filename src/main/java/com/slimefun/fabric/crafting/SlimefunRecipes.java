@@ -16,7 +16,7 @@ import net.minecraft.world.level.block.entity.DispenserBlockEntity;
  */
 public final class SlimefunRecipes {
 
-    public record GridRecipe(String type, String group, Ingredient[] grid, Ingredient out) {}
+    public record GridRecipe(String type, String group, Ingredient[] grid, Ingredient out, boolean guideOnly) {}
 
     public record SingleRecipe(String type, Ingredient in, Ingredient out) {}
 
@@ -69,7 +69,8 @@ public final class SlimefunRecipes {
             if (out == null) {
                 continue;
             }
-            GridRecipe recipe = new GridRecipe(type, group, grid, out);
+            boolean guideOnly = r.has("guideOnly") && r.get("guideOnly").getAsBoolean();
+            GridRecipe recipe = new GridRecipe(type, group, grid, out, guideOnly);
             ALL_GRID.add(recipe);
 
             int nonNull = 0;
@@ -85,6 +86,11 @@ public final class SlimefunRecipes {
             // (e.g. Smeltery dust->ingot) is the machine's canonical function.
             if (nonNull == 1
                     && defaultInputs.getOrDefault(type, List.of()).contains(key(only))) {
+                continue;
+            }
+            if (guideOnly) {
+                // Horizons policy J2: visible in the guide book (ALL_GRID) but never
+                // craftable — the fabricator/altar station is the real path.
                 continue;
             }
             GRID.computeIfAbsent(type, k -> new ArrayList<>()).add(recipe);

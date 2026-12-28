@@ -1,6 +1,6 @@
 {
  "id": "luckyblocks",
- "name": "LuckyBlocks",
+ "name": "Lucky Blocks",
  "description": "Lucky Blocks roll their configured weighted item, mob, effect, explosion, and XP outcomes when broken. Configurable chunk-population world generation is not implemented.",
  "items": {
   "LUCKY_BLOCK": {

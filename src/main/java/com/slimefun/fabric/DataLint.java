@@ -27,6 +27,13 @@ public final class DataLint {
             "COMPRESSOR", "MAGIC_WORKBENCH", "ARMOR_FORGE", "PRESSURE_CHAMBER",
             "UU_CRAFTER", "MACERATOR", "TABLE_SAW", "ANCIENT_ALTAR");
 
+    /** Shaped 3x3 crafting stations — the cost-dominance rule only compares these. */
+    private static final Set<String> SHAPED_CRAFTING_TYPES = Set.of(
+            "ENHANCED_CRAFTING_TABLE", "MAGIC_WORKBENCH", "ARMOR_FORGE", "ANCIENT_ALTAR",
+            "NANOBOT_CRAFTER", "ELEMENT_FORGE", "ALCHEMIC_STATION", "KITCHEN",
+            "REFINEDSMELTERY", "MANUALMILL", "METALFORGE",
+            "SUPREME_CORE_FABRICATOR", "SUPREME_MAGICAL_FABRICATOR", "SUPREME_GEAR_FABRICATOR");
+
     private static final List<String> ERRORS = new ArrayList<>();
 
     public static List<String> run() {
@@ -37,6 +44,9 @@ public final class DataLint {
         }
         lintItems();
         lintRecipes();
+        for (String bridgeError : SlimefunData.bridgeErrors) {
+            error("bridges", "horizons", bridgeError);
+        }
         lintResearches();
         for (String issue : com.slimefun.fabric.guide.GuideIndex.validate()) {
             error("atlas", "horizons", issue);
@@ -52,6 +62,9 @@ public final class DataLint {
         lintGeoResources();
         lintSingularities();
         lintReachability();
+        for (String issue : com.slimefun.fabric.horizons.Megastructures.validateData()) {
+            error("structures", "horizons", issue);
+        }
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;
@@ -315,6 +328,64 @@ public final class DataLint {
             }
             if (r.has("in")) {
                 checkRef(label, "in", r.get("in").getAsString());
+            }
+        }
+        lintCostDominance();
+    }
+
+    /**
+     * Horizons policy J2: when one output has two craftable recipes whose total
+     * input counts differ by more than 4x, the cheaper one almost always is a
+     * porting error (a Magic Workbench placeholder duplicating a fabricator or
+     * altar recipe without its upstream stack counts). Guide-only recipes are
+     * excluded — they are not craftable by definition.
+     */
+    private static void lintCostDominance() {
+        Map<String, List<String>> costs = new java.util.HashMap<>();
+        for (JsonElement el : SlimefunData.recipes) {
+            JsonObject r = el.getAsJsonObject();
+            if (!r.has("grid") || !r.has("out") || !r.get("out").isJsonPrimitive()) {
+                continue;
+            }
+            if (r.has("guideOnly") && r.get("guideOnly").getAsBoolean()) {
+                continue;
+            }
+            int total = 0;
+            boolean any = false;
+            for (JsonElement cell : r.getAsJsonArray("grid")) {
+                if (cell.isJsonObject()) {
+                    any = true;
+                    JsonObject g = cell.getAsJsonObject();
+                    total += g.has("count") ? g.get("count").getAsInt() : 1;
+                }
+            }
+            if (!any) {
+                continue;
+            }
+            String type = r.has("type") ? r.get("type").getAsString() : "?";
+            if (!SHAPED_CRAFTING_TYPES.contains(type)) {
+                // process machines legitimately invert or recover shaped recipes at
+                // a fraction of the input cost (decompressor, dissolver, salvager)
+                continue;
+            }
+            costs.computeIfAbsent(r.get("out").getAsString(), k -> new ArrayList<>())
+                    .add(type + "=" + total);
+        }
+        for (Map.Entry<String, List<String>> e : costs.entrySet()) {
+            if (e.getValue().size() < 2) {
+                continue;
+            }
+            int min = Integer.MAX_VALUE;
+            int max = 0;
+            for (String entry : e.getValue()) {
+                int cost = Integer.parseInt(entry.substring(entry.indexOf('=') + 1));
+                min = Math.min(min, cost);
+                max = Math.max(max, cost);
+            }
+            if (min > 0 && max > 4 * min) {
+                error(e.getKey(), Addons.addonOfItem(e.getKey()),
+                        "cost-dominance: craftable recipes for one output differ in total"
+                                + " input count by more than 4x " + e.getValue());
             }
         }
     }

@@ -398,8 +398,8 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (layout == LOADER_LAYOUT || layout == UNLOADER_LAYOUT) {
                 return backpackBorder(layout, slot);
             }
-            int charge = storage.charge(key);
-            int capacity = 0;
+            long charge = storage.charge(key);
+            long capacity = 0;
             var cfg = id != null ? Electric.machine(id) : null;
             if (cfg != null) {
                 capacity = cfg.capacity();
@@ -419,7 +419,7 @@ public final class MachineMenu extends AbstractContainerMenu {
                 if (capacity <= 0) {
                     return ItemStack.EMPTY;
                 }
-                int pct = Math.min(100, charge * 100 / capacity);
+                int pct = (int) Math.min(100, charge * 100 / capacity);
                 boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
                 return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
             }

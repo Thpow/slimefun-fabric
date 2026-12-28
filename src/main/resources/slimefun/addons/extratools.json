@@ -1,6 +1,6 @@
 {
  "id": "extratools",
- "name": "ExtraTools",
+ "name": "Field Tools",
  "description": "Useful tools and machines: Hammer, Gold Transmuter, Electric Composters, Cobblestone Generator, Vaporizer, Concrete Factory and Pulverizer. Hammer drops and machine recipes/timings follow the Alessio-Colombo/ExtraTools upstream. The Cobblestone Generator produces into GUI slots 24/25 once every two Slimefun ticks using network charge; machine inventories use the port's standard six-output chest GUI abstraction.",
  "items": {
   "HAMMER": {

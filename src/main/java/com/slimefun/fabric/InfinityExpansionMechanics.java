@@ -43,7 +43,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
                 var pos = new net.minecraft.core.BlockPos(
                         Integer.parseInt(p[1]), Integer.parseInt(p[2]), Integer.parseInt(p[3]));
                 if (!level.hasChunkAt(pos)) continue;
-                int charge = storage.charge(key);
+                long charge = storage.charge(key);
                 var current = level.getBlockState(pos);
                 if (charge >= 10000) {
                     storage.setCharge(key, charge - 10000);
@@ -272,7 +272,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         return n > 0;
     }
 
-    private static boolean charge(CompoundTag state, int energy) {
+    private static boolean charge(CompoundTag state, long energy) {
         for (int i = 0; i < 2; i++) {
             ItemStack stack = read(state, "in", i);
             if (stack.getCount() != 1 || SlimefunItems.idOf(stack) == null) continue;
@@ -292,7 +292,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
         if (FORGE.equals(id) || ASSEMBLY.equals(id)) {
             int stored = state.getIntOr("joules", 0);
             if (stored >= COST) return false;
-            state.putInt("joules", Math.min(COST, stored + cfg.energy()));
+            state.putInt("joules", (int) Math.min(COST, stored + cfg.energy()));
             return true;
         }
         Quarry tier = QUARRIES.get(id);

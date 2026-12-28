@@ -589,12 +589,24 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
-    /** Energy charge stored on a capacitor. */
-    public int charge(String key) {
-        return data.getCompoundOrEmpty("charge").getIntOr(key, 0);
+    /** Energy charge stored on an energy-net block. 64-bit since Horizons:
+     *  reads accept both the legacy int-saved keys (pre-64-bit worlds) and the
+     *  current long form, writes always use the long form. */
+    public long charge(String key) {
+        net.minecraft.nbt.Tag tag = data.getCompoundOrEmpty("charge").get(key);
+        return tag instanceof net.minecraft.nbt.NumericTag numeric ? numeric.longValue() : 0L;
     }
 
-    public void setCharge(String key, int amount) {
+    public void setCharge(String key, long amount) {
+        CompoundTag charge = data.getCompoundOrEmpty("charge");
+        charge.putLong(key, amount);
+        data.put("charge", charge);
+        setDirty();
+    }
+
+    /** Writes a legacy int-typed charge entry: exists solely so migration tests
+     *  can reproduce pre-64-bit save data. Production code must use setCharge. */
+    void putLegacyIntCharge(String key, int amount) {
         CompoundTag charge = data.getCompoundOrEmpty("charge");
         charge.putInt(key, amount);
         data.put("charge", charge);

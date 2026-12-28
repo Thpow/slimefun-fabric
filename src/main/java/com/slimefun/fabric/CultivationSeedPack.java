@@ -149,7 +149,7 @@ public final class CultivationSeedPack {
             CompoundTag state = state(pack);
             String species = state.getStringOr(SPECIES, "");
             var def = SlimefunItems.get(species);
-            controls.setItem(BIND, def == null ? named(Items.PAPER, "Click here with a Cultivation seed")
+            controls.setItem(BIND, def == null ? named(Items.PAPER, "Click here with a cultivated seed")
                     : SlimefunItems.stack(species));
             controls.setItem(LEVEL, selector("Level", level));
             controls.setItem(SPEED, selector("Speed", speed));

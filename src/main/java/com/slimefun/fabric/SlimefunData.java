@@ -7,6 +7,8 @@ import com.google.gson.JsonParser;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 /** Loads the JSON data extracted from the Slimefun4 sources at build time. */
@@ -55,6 +57,88 @@ public final class SlimefunData {
             JsonObject section = loadObject("addons/" + id + ".json");
             if ("foxymachines".equals(id)) FoxyGhostBlocks.addDefinitions(section);
             Addons.registerAndMerge(section, id);
+        }
+
+        applyBridgeOverlay();
+    }
+
+    /** Overlay application problems, drained into DataLint errors by {@link DataLint#run()}. */
+    public static final java.util.List<String> bridgeErrors = new java.util.ArrayList<>();
+
+    /**
+     * Horizons bridge overlay ({@code horizons/bridges.json}), applied after every
+     * catalog has merged: {@code replace} rewrites the grid of exactly one existing
+     * recipe matched by out+type, {@code add} appends new recipes, {@code guideOnly}
+     * flags matching recipes as display-only. All matching problems are reported
+     * through {@link #bridgeErrors} so bad overlay data fails the build instead of
+     * silently not applying.
+     */
+    private static void applyBridgeOverlay() {
+        bridgeErrors.clear();
+        java.io.InputStream stream = SlimefunData.class.getResourceAsStream("/slimefun/horizons/bridges.json");
+        if (stream == null) {
+            return;
+        }
+        JsonObject overlay;
+        try (var reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
+            overlay = JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            bridgeErrors.add("could not read horizons/bridges.json: " + e.getMessage());
+            return;
+        }
+
+        if (overlay.has("replace")) {
+            for (JsonElement el : overlay.getAsJsonArray("replace")) {
+                JsonObject rep = el.getAsJsonObject();
+                String out = rep.has("out") ? rep.get("out").getAsString() : "?";
+                String type = rep.has("type") ? rep.get("type").getAsString() : "?";
+                if (!rep.has("grid") || rep.getAsJsonArray("grid").size() != 9) {
+                    bridgeErrors.add(out + "/" + type + ": replace entry needs a 9-cell grid");
+                    continue;
+                }
+                List<JsonObject> matches = new ArrayList<>();
+                for (JsonElement r : recipes) {
+                    JsonObject recipe = r.getAsJsonObject();
+                    if (recipe.has("out") && recipe.get("out").isJsonPrimitive()
+                            && out.equals(recipe.get("out").getAsString())
+                            && type.equals(recipe.get("type").getAsString())) {
+                        matches.add(recipe);
+                    }
+                }
+                if (matches.size() != 1) {
+                    bridgeErrors.add(out + "/" + type + ": replace matched " + matches.size()
+                            + " recipes (must be exactly one)");
+                    continue;
+                }
+                matches.get(0).add("grid", rep.getAsJsonArray("grid").deepCopy());
+            }
+        }
+
+        if (overlay.has("add")) {
+            for (JsonElement el : overlay.getAsJsonArray("add")) {
+                recipes.add(el.deepCopy());
+            }
+        }
+
+        if (overlay.has("guideOnly")) {
+            for (JsonElement el : overlay.getAsJsonArray("guideOnly")) {
+                JsonObject mark = el.getAsJsonObject();
+                String out = mark.has("out") ? mark.get("out").getAsString() : "?";
+                String type = mark.has("type") ? mark.get("type").getAsString() : null;
+                int matched = 0;
+                for (JsonElement r : recipes) {
+                    JsonObject recipe = r.getAsJsonObject();
+                    if (recipe.has("out") && recipe.get("out").isJsonPrimitive()
+                            && out.equals(recipe.get("out").getAsString())
+                            && (type == null || type.equals(recipe.get("type").getAsString()))) {
+                        recipe.addProperty("guideOnly", true);
+                        matched++;
+                    }
+                }
+                if (matched == 0) {
+                    bridgeErrors.add(out + "/" + type + ": guideOnly matched no recipe");
+                }
+            }
         }
     }
 
