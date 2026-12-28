@@ -24248,6 +24248,72 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Formation spectacle (art direction 4.5): forming fires the tier cinematic
+     *  and unforming fires the collapse; both timelines run to completion and
+     *  clean themselves up — nothing lingers in the active list. */
+    @GameTest(maxTicks = 200)
+    public void megastructureSpectacleFiresAndCleansUp(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        java.util.List<BlockPos> casings = buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_") > 0,
+                "formation must start the tier cinematic");
+
+        BlockPos broken = casings.get(0);
+        level.setBlockAndUpdate(broken, Blocks.AIR.defaultBlockState());
+        st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
+        com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+        helper.runAfterDelay(100, () -> {
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_"), 0,
+                    "formation timeline must finish and clean itself up");
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("collapse"), 0,
+                    "collapse timeline must finish and clean itself up");
+            helper.succeed();
+        });
+    }
+
+    /** Ambient signatures (art direction 4.5): a powered, working machine emits
+     *  within the per-chunk particle budget — emissions happen, offers are
+     *  cadence-spread, and no tick ever exceeds the chunk cap. */
+    @GameTest(maxTicks = 240)
+    public void ambientFxRespectsChunkBudget(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        java.util.function.BiFunction<int[], String, String> place = (xz, id) ->
+                placePhysical(helper, st, dim, xz[0], xz[1], id);
+        place.apply(new int[]{1, 3}, "ENERGY_REGULATOR");
+        String gen = place.apply(new int[]{2, 3}, "COAL_GENERATOR");
+        String machine = place.apply(new int[]{3, 3}, "ELECTRIC_FURNACE");
+        var genContainer = new com.slimefun.fabric.electric.MachineContainer(st, gen);
+        genContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.COAL, 64));
+        var machineContainer = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        machineContainer.setItem(0, new ItemStack(net.minecraft.world.item.Items.IRON_ORE, 8));
+        int budget = com.slimefun.fabric.horizons.AmbientFx.chunkBudget();
+        boolean sawEmission = false;
+        boolean sawOffers = false;
+        for (int i = 0; i < 120; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            int emitted = com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions();
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "chunk emissions " + peak + " exceed the per-chunk budget " + budget);
+            sawEmission |= emitted > 0;
+            sawOffers |= com.slimefun.fabric.horizons.AmbientFx.lastTickOffers() > 0;
+        }
+        helper.assertTrue(sawOffers, "powered machine must be offered for ambient emission");
+        helper.assertTrue(sawEmission, "powered machine must emit ambient particles within the budget");
+        helper.succeed();
+    }
+
     /** Unforms when broken: breaking one casing invalidates the structure and
      *  the display-entity skin is cleaned up with no lingering entities. */
     @GameTest(maxTicks = 60)

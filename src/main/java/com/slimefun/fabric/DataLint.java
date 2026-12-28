@@ -922,6 +922,75 @@ public final class DataLint {
                     error("fx/" + e.getKey(), "horizons", issue);
                 }
             }
+            // formation/collapse cinematics: every structure tier in
+            // structures.json needs its formation timeline, and the ambient
+            // section must stay inside the art vocabulary
+            try (var structIn = DataLint.class.getResourceAsStream("/slimefun/horizons/structures.json")) {
+                if (structIn != null) {
+                    var structures = com.google.gson.JsonParser.parseReader(
+                            new java.io.InputStreamReader(structIn, java.nio.charset.StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+                    var tiers = new java.util.TreeSet<Integer>();
+                    for (var se : structures.entrySet()) {
+                        var sd = se.getValue().getAsJsonObject();
+                        int tier = sd.has("tier") ? sd.get("tier").getAsInt() : -1;
+                        if (tier < 1 || tier > 9) {
+                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-9");
+                        } else {
+                            tiers.add(tier);
+                        }
+                    }
+                    for (int tier : tiers) {
+                        if (!timelines.has("formation_t" + tier)) {
+                            error("fx/formation_t" + tier, "horizons",
+                                    "no formation cinematic for structure tier " + tier);
+                        }
+                    }
+                    if (!timelines.has("collapse")) {
+                        error("fx/collapse", "horizons", "no unformation collapse timeline");
+                    }
+                }
+            } catch (java.io.IOException io) {
+                error("structures", "horizons", "could not read structures.json: " + io.getMessage());
+            }
+            if (root.has("ambient")) {
+                var ambient = root.getAsJsonObject("ambient");
+                var disciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+                if (!ambient.has("interval") || ambient.get("interval").getAsInt() < 1) {
+                    error("fx/ambient", "horizons", "ambient interval must be a positive integer");
+                }
+                if (!ambient.has("chunkBudget") || ambient.get("chunkBudget").getAsInt() < 1
+                        || ambient.get("chunkBudget").getAsInt() > 100) {
+                    error("fx/ambient", "horizons", "ambient chunkBudget must be 1-100");
+                }
+                for (String key : ambient.keySet()) {
+                    if (key.startsWith("_") || key.equals("interval") || key.equals("chunkBudget")) {
+                        continue;
+                    }
+                    if (!disciplines.containsKey(key)) {
+                        error("fx/ambient/" + key, "horizons", "unknown discipline '" + key + "'");
+                        continue;
+                    }
+                    var spec = ambient.getAsJsonObject(key);
+                    for (String variantName : java.util.List.of("idle", "working")) {
+                        if (!spec.has(variantName)) {
+                            error("fx/ambient/" + key, "horizons", "missing '" + variantName + "' variant");
+                            continue;
+                        }
+                        var variant = spec.getAsJsonObject(variantName);
+                        String particle = variant.has("particle") ? variant.get("particle").getAsString() : "dust";
+                        if (com.slimefun.fabric.horizons.FxTimeline.particle(particle, variant) == null) {
+                            error("fx/ambient/" + key, "horizons",
+                                    variantName + " particle '" + particle + "' does not resolve");
+                        }
+                        int count = variant.has("count") ? variant.get("count").getAsInt() : 1;
+                        if (count < 1 || count > 8) {
+                            error("fx/ambient/" + key, "horizons",
+                                    variantName + " count " + count + " outside 1-8 (ambient must stay whisper-quiet)");
+                        }
+                    }
+                }
+            }
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
         }
