@@ -497,6 +497,30 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void guideShowsInputFreeMachineOutputs(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        assertInputFreeGuideOutput(helper, player, "GEO_MINER", "NETHER_ICE");
+        assertInputFreeGuideOutput(helper, player, "GF_ATMOSPHERIC_HARVESTER", "GF_ATMOSPHERIC_GAS_OXYGEN");
+        assertInputFreeGuideOutput(helper, player, "METEOR_ATTRACTOR", "OSMIUM_METEOR");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static void assertInputFreeGuideOutput(
+            GameTestHelper helper, ServerPlayer player, String machineId, String outputId) {
+        openGuideDetail(helper, player, machineId);
+        var screen = guideScreen(helper, player);
+        for (int col = 0; col < 9; col++) {
+            if (outputId.equals(SlimefunItems.idOf(screen.getItem(45 + col)))) {
+                helper.assertTrue(screen.getItem(36 + col).isEmpty(), machineId + " needs no item input");
+                return;
+            }
+        }
+        helper.fail(machineId + " must list " + outputId + " as an output");
+    }
+
+    @GameTest
     public void guideShowsFullMachineQuantityAboveStackLimit(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);

@@ -598,6 +598,7 @@ public final class GuideGui {
         String itemId = entry.itemId();
         Machines.MachineDef machine = Machines.get(multiblockName(itemId));
         String recipeType = machine != null ? machine.recipeType() : itemId;
+        List<Electric.Fuel> fuels = Electric.fuelsFor(itemId);
         Set<DisplayRecipe> recipes = new LinkedHashSet<>();
         Set<DisplayRecipe> electricBaseRecipes = new LinkedHashSet<>();
         for (Electric.MRecipe recipe : Electric.recipesFor(itemId)) {
@@ -624,7 +625,7 @@ public final class GuideGui {
                     inputs.add(ingredient);
                 }
             }
-            if (!inputs.isEmpty()) {
+            if (!inputs.isEmpty() || fuels.isEmpty()) {
                 DisplayRecipe pair = new DisplayRecipe(inputs, List.of(recipe.out()), 100);
                 if (!electricBaseRecipes.contains(pair)) {
                     recipes.add(pair);
@@ -632,7 +633,6 @@ public final class GuideGui {
             }
         }
 
-        List<Electric.Fuel> fuels = Electric.fuelsFor(itemId);
         int total = recipes.size() + fuels.size();
         if (total == 0) {
             return;
