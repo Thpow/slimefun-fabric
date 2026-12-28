@@ -180,6 +180,8 @@ def main():
         from . import rigs as rigsmod
         nr = rigsmod.write_rigs(OUT)
         print("rigs: %d shell models" % nr)
+        from . import equipment as equipmod
+        print("equipment: %d armor layers + gear icons" % equipmod.write_equipment(OUT))
         from . import chapters as chaptermod
         chapter_ids = chaptermod.load_chapter_order(REPO)
         chapter_disc = chaptermod.load_chapter_accents(REPO)

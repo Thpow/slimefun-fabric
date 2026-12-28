@@ -210,7 +210,8 @@ public final class SlimefunGameTest {
         int i = 0;
         for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER",
                 "HZ_UPLINK_CONTROLLER", "HZ_SYNCHROTRON_CONTROLLER", "HZ_PENROSE_CONTROLLER",
-                "HZ_WORLD_ENGINE", "HZ_LOOM_CONTROLLER", "HZ_OMEGA_CONTROLLER"}) {
+                "HZ_WORLD_ENGINE", "HZ_LOOM_CONTROLLER", "HZ_OMEGA_CONTROLLER",
+                "CARGO_NODE_INPUT", "CARGO_NODE_OUTPUT", "CARGO_MOTOR", "NTW_CONTROLLER", "NTW_BRIDGE"}) {
             String key = placePhysical(helper, st, dim, 1 + (i % 3) * 2, 3 + (i / 3) * 2, id);
             i++;
             com.slimefun.fabric.horizons.Rigs.onPlaced(
@@ -221,6 +222,32 @@ public final class SlimefunGameTest {
             helper.assertTrue(state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("").contains("shell"),
                     id + " rig record names a shell rig, got "
                             + state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse("<none>"));
+        }
+        helper.succeed();
+    }
+
+    @GameTest
+    public void infinityArmorCarriesSlimefunEquipmentAsset(GameTestHelper helper) {
+        for (String id : new String[]{"INFINITY_CROWN", "INFINITY_CHESTPLATE",
+                "INFINITY_LEGGINGS", "INFINITY_BOOTS"}) {
+            ItemStack armor = SlimefunItems.stack(id);
+            var equippable = armor.get(DataComponents.EQUIPPABLE);
+            helper.assertTrue(equippable != null, id + " must be equippable");
+            var asset = equippable.assetId().orElse(null);
+            helper.assertTrue(asset != null, id + " must name an equipment asset");
+            helper.assertValueEqual(asset.identifier().toString(), "slimefun:infinity",
+                    id + " equipment asset id");
+            // slot/sound/flags inherited from the vanilla netherite base
+            helper.assertTrue(equippable.swappable() && equippable.dispensable(),
+                    id + " keeps vanilla equip behaviour");
+        }
+        // non-listed gear keeps its base equippable untouched
+        ItemStack plain = SlimefunItems.stack("INFINITY_SHIELD");
+        var shieldAsset = plain.get(DataComponents.EQUIPPABLE);
+        if (shieldAsset != null) {
+            shieldAsset.assetId().ifPresent(key -> helper.assertTrue(
+                    !"slimefun".equals(key.identifier().getNamespace()),
+                    "INFINITY_SHIELD must keep the vanilla shield asset"));
         }
         helper.succeed();
     }
