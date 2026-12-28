@@ -136,6 +136,10 @@ final class StillLotus {
             }
             return;
         }
+        // Hidden presentation still tracks the moving/still rhythm underneath:
+        // the switch is cosmetic, and re-showing it must not make the keeper
+        // walk a throwaway baseline step before Bloom can flower again.
+        boolean shown = StillVisuals.on(storage, id, StillVisuals.Visual.LOTUS);
         if (!(player.level() instanceof ServerLevel level)) {
             return;
         }
@@ -172,12 +176,16 @@ final class StillLotus {
             // walking away dismisses the bloom under the feet — the next
             // stop opens a fresh one, so duplicates can never accumulate
             endLotus(tracker);
-            emitPetal(level, player, tracker);
+            if (shown) {
+                emitPetal(level, player, tracker);
+            }
         } else {
             // the moving-to-still transition is the stop that opens the lotus;
             // a keeper who was never seen moving gets none
-            if (tracker.wasMoving) {
+            if (tracker.wasMoving && shown) {
                 spawnLotus(player, level, tracker);
+            } else if (!shown) {
+                endLotus(tracker);
             }
             tracker.wasMoving = false;
         }
@@ -301,6 +309,15 @@ final class StillLotus {
         Quaternionf flat = new Quaternionf().rotateX((float) Math.toRadians(90));
         return new Transformation(new Vector3f(0.0f, 0.0f, 0.0f), flat,
                 new Vector3f(scale, scale, scale), new Quaternionf());
+    }
+
+    /** Switch-off teardown: discard the keeper's live bloom immediately; the
+     *  hidden gate removes the tracker on the next poll. */
+    static void clearForSwitch(ServerPlayer player) {
+        Tracker tracker = TRACKERS.get(player.getUUID());
+        if (tracker != null) {
+            endLotus(tracker);
+        }
     }
 
     /** Test hook: discard every cosmetic entity and wipe tracking state. */

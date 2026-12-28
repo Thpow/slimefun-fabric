@@ -100,6 +100,32 @@ public final class StillMenu {
                     "§7then complete one sitting."));
         }
 
+        // siddhi map: every personal siddhi visual carries a switch here
+        c.setItem(36, named(Items.ENDER_EYE, "§8Siddhi visuals",
+                "§7Each flourish of the path can be hidden.",
+                "§7The power beneath it is never switched."));
+        int slot = 37;
+        for (StillVisuals.Visual visual : StillVisuals.Visual.values()) {
+            boolean shown = StillVisuals.on(storage, player.getUUID(), visual);
+            var lines = new java.util.ArrayList<String>();
+            for (String lore : visual.lore()) {
+                lines.add("§7" + lore);
+            }
+            lines.add("§7Unlocks at rank §f" + visual.rank() + "§7.");
+            lines.add(shown ? "§aShown — click to hide" : "§8Hidden — click to show");
+            c.setItem(slot, named(visual.icon(),
+                    (shown ? "§f" : "§8") + visual.label(),
+                    lines.toArray(new String[0])));
+            actions.put(slot, () -> {
+                boolean nowShown = StillVisuals.toggle(storage, player.getUUID(), visual);
+                if (!nowShown) {
+                    StillVisuals.clearLive(player, visual);
+                }
+                open(player);
+            });
+            slot++;
+        }
+
         open9x6(player, c, actions, ComputerGui.windowTitle("The Still Path", "magic"));
     }
 

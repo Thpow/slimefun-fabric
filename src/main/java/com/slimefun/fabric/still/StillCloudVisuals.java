@@ -56,9 +56,14 @@ final class StillCloudVisuals {
         Display.ItemDisplay right;
     }
 
-    /** Starts the visual pair for a newly-created cloud-step session. */
+    /** Starts the visual pair for a newly-created cloud-step session. The
+     *  player's siddhi switch suppresses the flourish only — the ghost
+     *  footholds of the step itself are gameplay and always painted. */
     static void begin(ServerPlayer player, ServerLevel level) {
         end(player.getUUID());
+        if (!StillVisuals.on(player, StillVisuals.Visual.CLOUD)) {
+            return;
+        }
         Ribbons ribbons = new Ribbons();
         ribbons.left = spawnRibbon(player, level, true);
         ribbons.right = spawnRibbon(player, level, false);

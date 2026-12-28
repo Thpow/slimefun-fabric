@@ -484,7 +484,8 @@ public final class StillSiddhi {
                 }
             }
         }
-        if (player.level() instanceof net.minecraft.server.level.ServerLevel level) {
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel level
+                && StillVisuals.on(storage, player.getUUID(), StillVisuals.Visual.TOLL)) {
             int fxRadius = auraRadius(16, StillPath.rank(storage, player.getUUID()),
                     storage.still(player.getUUID()).getIntOr("kalpa", 0));
             StillTollFx.start(level, bell, fxRadius);
@@ -767,28 +768,35 @@ public final class StillSiddhi {
                 player.getBoundingBox().inflate(16.0),
                 entity -> entity != player && !(entity instanceof net.minecraft.world.entity.player.Player)
                         && entity.isAlive());
+        // the siddhi switch hides the presentation only: the listener still
+        // hears how many presences answer, the outlines are what goes dark
+        boolean shown = StillVisuals.on(player, StillVisuals.Visual.LISTEN);
         int outlined = 0;
-        long expires = System.currentTimeMillis() + 10_000L;
-        List<ListenGlow> leases = listenGlows.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
-        for (var entity : nearby) {
-            if (outlined >= 32) {
-                break;
+        if (shown) {
+            long expires = System.currentTimeMillis() + 10_000L;
+            List<ListenGlow> leases = listenGlows.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+            for (var entity : nearby) {
+                if (outlined >= 32) {
+                    break;
+                }
+                sendListenGlow(player, entity, true);
+                int entityId = entity.getId();
+                leases.removeIf(lease -> lease.entity().getId() == entityId);
+                leases.add(new ListenGlow(entity, expires));
+                outlined++;
             }
-            sendListenGlow(player, entity, true);
-            int entityId = entity.getId();
-            leases.removeIf(lease -> lease.entity().getId() == entityId);
-            leases.add(new ListenGlow(entity, expires));
-            outlined++;
+        } else {
+            outlined = Math.min(nearby.size(), 32);
         }
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(outlined == 0
                 ? "§8You listen. Nothing stirs."
                 : "§8You listen. §f" + outlined + " §7presence" + (outlined == 1 ? "" : "s") + " answer."), true);
-        if (!Boolean.getBoolean("slimefun.gametest")) {
+        if (shown && !Boolean.getBoolean("slimefun.gametest")) {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
                     player.getX(), player.getY() + 0.2, player.getZ(), 8, 0.3, 0.05, 0.3, 0.0);
+            level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.35f, 0.8f);
         }
-        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
-                net.minecraft.sounds.SoundSource.PLAYERS, 0.35f, 0.8f);
         return outlined;
     }
 
@@ -832,6 +840,18 @@ public final class StillSiddhi {
     static int activeListenGlows(UUID viewer) {
         List<ListenGlow> leases = listenGlows.get(viewer);
         return leases == null ? 0 : leases.size();
+    }
+
+    /** Switched off mid-listen: lift every live outline from the listener's
+     *  client now rather than letting the ten-second leases fade. */
+    static void clearListenGlows(ServerPlayer viewer) {
+        List<ListenGlow> leases = listenGlows.remove(viewer.getUUID());
+        if (leases == null) {
+            return;
+        }
+        for (ListenGlow lease : leases) {
+            sendListenGlow(viewer, lease.entity(), false);
+        }
     }
 
     // ---- rank 13 Quiet Sun ----
