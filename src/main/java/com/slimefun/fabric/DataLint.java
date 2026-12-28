@@ -4,6 +4,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -455,9 +456,21 @@ public final class DataLint {
         if (SlimefunData.researches == null) {
             return;
         }
+        Map<Integer, String> ids = new LinkedHashMap<>();
+        Set<String> keys = new LinkedHashSet<>();
         for (JsonElement el : SlimefunData.researches) {
             JsonObject r = el.getAsJsonObject();
             String key = r.has("key") ? r.get("key").getAsString() : "?";
+            if (!keys.add(key)) {
+                error(key, "researches", "duplicate research key");
+            }
+            if (r.has("id")) {
+                int numericId = r.get("id").getAsInt();
+                String prior = ids.putIfAbsent(numericId, key);
+                if (prior != null) {
+                    error(key, "researches", "numeric id " + numericId + " already used by " + prior);
+                }
+            }
             if (r.has("items")) {
                 for (JsonElement i : r.getAsJsonArray("items")) {
                     if (SlimefunItems.get(i.getAsString()) == null
