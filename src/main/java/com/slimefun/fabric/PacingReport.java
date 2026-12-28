@@ -108,17 +108,17 @@ public final class PacingReport {
      *  production a recipe dependency closure requires. Keeping those two
      *  halves separate is what makes expansion memoizable: a catalyst is
      *  needed once per acquisition plan, not once per recipe use. */
-    private record RawExpansion(Map<String, Double> raw, Set<String> catalysts, boolean cyclic) {
+    private record RawExpansion(Map<String, Double> raw, Set<String> catalysts) {
         static RawExpansion single(String key) {
             Map<String, Double> raw = new LinkedHashMap<>();
             raw.put(key, 1.0);
-            return new RawExpansion(raw, Set.of(), false);
+            return new RawExpansion(raw, Set.of());
         }
 
-        static RawExpansion unresolved(String ref, boolean cyclic) {
+        static RawExpansion unresolved(String ref) {
             Map<String, Double> raw = new LinkedHashMap<>();
             raw.put("unresolved:" + displayRef(ref), 1.0);
-            return new RawExpansion(raw, Set.of(), cyclic);
+            return new RawExpansion(raw, Set.of());
         }
     }
 
@@ -815,12 +815,12 @@ public final class PacingReport {
             return RawExpansion.single(leafKind + ":" + displayRef(ref));
         }
         if (!visiting.add(ref)) {
-            return RawExpansion.unresolved(ref, true); // cyclic back-edge, same cut as the old tree walk
+            return RawExpansion.unresolved(ref); // defensive cut; depth ordering should already prevent cycles
         }
         Edge edge = graph.choices().get(ref);
         if (edge == null) {
             visiting.remove(ref);
-            return RawExpansion.unresolved(ref, false);
+            return RawExpansion.unresolved(ref);
         }
         int outputCount = 1;
         for (Counted output : edge.outputs()) {
@@ -832,7 +832,6 @@ public final class PacingReport {
         double inputAmount = 100.0 / Math.max(1, edge.chance()) / outputCount;
         Map<String, Double> expandedRaw = new LinkedHashMap<>();
         Set<String> catalysts = new LinkedHashSet<>();
-        boolean cyclic = false;
         for (Counted catalyst : edge.catalysts()) {
             catalysts.add(catalyst.ref());
         }
@@ -841,22 +840,25 @@ public final class PacingReport {
                 catalysts.add(input.ref());
                 continue;
             }
-            RawExpansion nested = expandRawUnit(input.ref(), graph, memo, visiting);
             double scale = inputAmount * input.count();
+            if (graph.cost(input.ref()).depth() >= graph.cost(ref).depth()) {
+                // Cost depth is the selected first-acquisition order. A dependency
+                // that does not descend is a cyclic back-edge, not part of the
+                // first acquisition plan; cutting it here (rather than through
+                // recursion identity) makes the graph a proper DAG independent
+                // of which milestone happened to be expanded first.
+                expandedRaw.merge("unresolved:" + displayRef(input.ref()), scale, Double::sum);
+                continue;
+            }
+            RawExpansion nested = expandRawUnit(input.ref(), graph, memo, visiting);
             for (var entry : nested.raw().entrySet()) {
                 expandedRaw.merge(entry.getKey(), entry.getValue() * scale, Double::sum);
             }
             catalysts.addAll(nested.catalysts());
-            cyclic |= nested.cyclic();
         }
         visiting.remove(ref);
-        RawExpansion out = new RawExpansion(Map.copyOf(expandedRaw), Set.copyOf(catalysts), cyclic);
-        if (!cyclic) {
-            // Cycle-cut expansions depend on the entry point. Cache only the
-            // acyclic majority; caching a cut branch would make later direct
-            // expansions lose real inputs in the other half of the cycle.
-            memo.put(ref, out);
-        }
+        RawExpansion out = new RawExpansion(Map.copyOf(expandedRaw), Set.copyOf(catalysts));
+        memo.put(ref, out);
         return out;
     }
 
