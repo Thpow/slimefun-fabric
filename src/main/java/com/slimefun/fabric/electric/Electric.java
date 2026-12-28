@@ -155,30 +155,37 @@ public final class Electric {
         }
     }
 
-    /** Stable identity of a recipe across data reloads that reorder the machine's list. */
-    private static String recipeFingerprint(MRecipe recipe) {
-        return recipe.seconds() + ":" + recipe.chance() + ":"
-                + ingredientFingerprint(recipe.in()) + ">" + ingredientFingerprint(recipe.out());
-    }
+    private record SavedOutput(ItemStack stack, int weight) {}
 
-    private static String ingredientFingerprint(List<Ingredient> ingredients) {
-        List<String> parts = new ArrayList<>();
-        for (Ingredient ingredient : ingredients) {
-            String id = ingredient.sfId() != null ? "sf:" + ingredient.sfId()
-                    : "mc:" + net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(ingredient.item());
-            parts.add(id + "x" + ingredient.count() + "w" + ingredient.weight());
+    private static void writeJobSnapshot(CompoundTag state, MRecipe recipe) {
+        net.minecraft.nbt.ListTag outputs = new net.minecraft.nbt.ListTag();
+        for (Ingredient output : recipe.out()) {
+            CompoundTag entry = new CompoundTag();
+            entry.put("stack", encodeStack(output.stack()));
+            entry.putInt("weight", output.weight());
+            outputs.add(entry);
         }
-        java.util.Collections.sort(parts);
-        return String.join("+", parts);
+        state.put("job_outputs", outputs);
+        state.putInt("job_seconds", recipe.seconds());
+        state.putInt("job_chance", recipe.chance());
     }
 
-    private static int recipeIndexByFingerprint(List<MRecipe> recipes, String fingerprint) {
-        for (int i = 0; i < recipes.size(); i++) {
-            if (recipeFingerprint(recipes.get(i)).equals(fingerprint)) {
-                return i;
+    private static List<SavedOutput> readJobSnapshot(CompoundTag state) {
+        List<SavedOutput> outputs = new ArrayList<>();
+        for (int i = 0; i < state.getListOrEmpty("job_outputs").size(); i++) {
+            CompoundTag entry = state.getListOrEmpty("job_outputs").getCompoundOrEmpty(i);
+            ItemStack stack = decodeStack(entry.getCompoundOrEmpty("stack"));
+            if (!stack.isEmpty()) {
+                outputs.add(new SavedOutput(stack, entry.getIntOr("weight", 0)));
             }
         }
-        return -1;
+        return outputs;
+    }
+
+    private static void clearJobSnapshot(CompoundTag state) {
+        state.remove("job_outputs");
+        state.remove("job_seconds");
+        state.remove("job_chance");
     }
 
     public record Fuel(Ingredient item, TagKey<net.minecraft.world.item.Item> tag, Ingredient byproduct,
@@ -1555,34 +1562,32 @@ public final class Electric {
 
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
-            String fingerprint = state.getStringOr("recipe_fingerprint", "");
-            if (!fingerprint.isEmpty()) {
-                int fingerprintIndex = recipeIndexByFingerprint(recipes, fingerprint);
-                if (fingerprintIndex < 0) {
-                    // A changed or removed recipe cannot honestly complete after its
-                    // inputs were consumed; never substitute whichever recipe now
-                    // occupies the old list index.
+            List<SavedOutput> outputs = readJobSnapshot(state);
+            int seconds;
+            int chance;
+            if (outputs.isEmpty()) {
+                // Jobs saved before recipe snapshots existed only carry the list index.
+                if (active >= recipes.size()) {
                     state.putInt("active", -1);
-                    state.putInt("progress", 0);
                     return false;
                 }
-                if (fingerprintIndex != active) {
-                    active = fingerprintIndex;
-                    state.putInt("active", active);
+                MRecipe legacy = recipes.get(active);
+                seconds = legacy.seconds();
+                chance = legacy.chance();
+                for (Ingredient output : legacy.out()) {
+                    outputs.add(new SavedOutput(output.stack(), output.weight()));
                 }
+            } else {
+                seconds = state.getIntOr("job_seconds", 0);
+                chance = state.getIntOr("job_chance", 100);
             }
-            if (active >= recipes.size()) {
-                state.putInt("active", -1);
-                return false;
-            }
-            MRecipe recipe = recipes.get(active);
             // upstream registerRecipe(seconds) — the extraction copies the SECONDS
             // constructor argument raw (verified: furnace 4, carbon press 15,
             // bullet press 10, boominator 600 all match upstream call sites).
             // MachineRecipe doubles seconds into slimefun-tick targets and progress
             // advances by machine speed per tick, so completion is at
             // seconds*2 slimefun ticks accumulated at speed-per-tick.
-            int target = state.getIntOr("apiary_seconds", recipe.seconds()) * 2;
+            int target = state.getIntOr("apiary_seconds", seconds) * 2;
             if (growthChamber) target /= cfg.speed();
             state.putInt("progress_max", target);
             int progress = state.getIntOr("progress", 0);
@@ -1590,32 +1595,33 @@ public final class Electric {
             if (progress >= target) {
                 // upstream supreme TechMutation chance recipes: failure consumes inputs,
                 // produces nothing (upgradeLuck tier multiplier handled via cfg.speed-independent luck)
-                if (recipe.chance() < 100) {
-                    int effChance = recipe.chance() * luckOf(id);
+                if (chance < 100) {
+                    int effChance = chance * luckOf(id);
                     if (level.getRandom().nextInt(100) >= Math.min(100, effChance)) {
                         state.putInt("progress", 0);
                         state.putInt("active", -1);
+                        clearJobSnapshot(state);
                         return true;
                     }
                 }
                 // upstream supreme weighted outputs: exactly one output is chosen
                 // weighted-random per craft when weights are present
-                boolean weighted = recipe.out().stream().anyMatch(o -> o.weight() > 0);
+                boolean weighted = outputs.stream().anyMatch(o -> o.weight() > 0);
                 List<ItemStack> results = new ArrayList<>();
                 if (weighted) {
-                    int total = recipe.out().stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
+                    int total = outputs.stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
                     int roll = total > 0 ? level.getRandom().nextInt(total) : 0;
                     int acc = 0;
-                    for (Ingredient out : recipe.out()) {
+                    for (SavedOutput out : outputs) {
                         acc += Math.max(out.weight(), 0);
                         if (roll < acc) {
-                            results.add(out.stack());
+                            results.add(out.stack().copy());
                             break;
                         }
                     }
                 } else {
-                    for (Ingredient out : recipe.out()) {
-                        results.add(out.stack());
+                    for (SavedOutput out : outputs) {
+                        results.add(out.stack().copy());
                     }
                 }
                 // Keep the job active until the whole batch can be committed.
@@ -1626,6 +1632,7 @@ public final class Electric {
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
+                clearJobSnapshot(state);
             } else {
                 state.putInt("progress", growthChamber ? progress + 1 : progress);
             }
@@ -1660,7 +1667,7 @@ public final class Electric {
             }
             consumeInputs(state, recipe.in());
             state.putInt("active", bestIdx);
-            state.putString("recipe_fingerprint", recipeFingerprint(recipe));
+            writeJobSnapshot(state, recipe);
             state.putInt("progress", 0);
             if (id.endsWith("MINERALIZED_APIARY")) {
                 state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
