@@ -207,10 +207,11 @@ public final class SlimefunGameTest {
         var server = level.getServer();
         var st = SlimefunStorage.get(server);
         String dim = level.dimension().identifier().toString();
-        int x = 1;
-        for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER"}) {
-            String key = placePhysical(helper, st, dim, x, 3, id);
-            x += 2;
+        int i = 0;
+        for (String id : new String[]{"ENERGY_REGULATOR", "CARGO_MANAGER", "HZ_CRUCIBLE_CONTROLLER",
+                "HZ_UPLINK_CONTROLLER", "HZ_SYNCHROTRON_CONTROLLER", "HZ_PENROSE_CONTROLLER"}) {
+            String key = placePhysical(helper, st, dim, 1 + (i % 3) * 2, 3 + (i / 3) * 2, id);
+            i++;
             com.slimefun.fabric.horizons.Rigs.onPlaced(
                     level, com.slimefun.fabric.electric.Electric.blockPos(key), id);
             var state = st.machineState(key);
