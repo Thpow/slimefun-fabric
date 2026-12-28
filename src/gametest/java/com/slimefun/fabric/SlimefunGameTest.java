@@ -264,6 +264,35 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** The rig chunk-load sweep must be deferred out of the chunk-load callback:
+     *  reading even a same-chunk block there can reenter the chunk pipeline and
+     *  deadlock world startup. Once the chunk is queryable, the deferred sweep
+     *  still performs its orphan cleanup. */
+    @GameTest(maxTicks = 40)
+    public void rigChunkSweepIsDeferredAndStillCleansOrphans(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        BlockPos abs = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.setBlock(new BlockPos(1, 1, 1), Blocks.AIR);
+        String key = level.dimension().identifier() + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+        CompoundTag state = storage.machineState(key);
+        state.putString(com.slimefun.fabric.horizons.Rigs.KEY, "mb_works");
+
+        var chunk = level.getChunkAt(abs);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.invoker()
+                .onChunkLoad(level, chunk, false);
+        CompoundTag immediate = storage.machineStateOrNull(key);
+        helper.assertTrue(immediate != null && immediate.contains(com.slimefun.fabric.horizons.Rigs.KEY),
+                "the sweep must not run inside the chunk-load callback");
+
+        helper.runAfterDelay(20, () -> {
+            CompoundTag swept = storage.machineStateOrNull(key);
+            helper.assertTrue(swept == null || !swept.contains(com.slimefun.fabric.horizons.Rigs.KEY),
+                    "the deferred sweep must still remove an orphan rig record");
+            helper.succeed();
+        });
+    }
+
     @GameTest
     public void infinityArmorCarriesSlimefunEquipmentAsset(GameTestHelper helper) {
         for (String id : new String[]{"INFINITY_CROWN", "INFINITY_CHESTPLATE",
