@@ -140,6 +140,18 @@ def write_rigs(out):
         "crucible_shell": (palette.TIERS[1]["body"], palette.TIERS[1]["frame"],
                            "#FF8C2B", palette.TIERS[1]["glow"]),
     }
+    # post-Infinity megastructure controllers (spine tiers 3/4/6 -> art T8/T9/T11)
+    shells.update({
+        # HZ_UPLINK_CONTROLLER: Dyson swarm uplink, aether-silver frame
+        "uplink_shell": (palette.TIERS[8]["body"], palette.TIERS[8]["frame"],
+                         palette.DISCIPLINES["aether"]["accent"], palette.TIERS[8]["glow"]),
+        # HZ_SYNCHROTRON_CONTROLLER: transuranic ring accelerator, matter violet
+        "synchrotron_shell": (palette.TIERS[9]["body"], palette.TIERS[9]["frame"],
+                              palette.DISCIPLINES["matter"]["accent"], palette.TIERS[9]["glow"]),
+        # HZ_PENROSE_CONTROLLER: event-horizon engine, dawn-white seams
+        "penrose_shell": (palette.TIERS[11]["body"], palette.TIERS[11]["frame"],
+                          palette.DISCIPLINES["dawn"]["accent"], palette.TIERS[11]["glow"]),
+    })
     for name, (body, frame, accent, glow) in shells.items():
         rig_texture(body, frame, accent, glow).save(
             out + "/assets/slimefun/textures/block/rig/%s.png" % name)
@@ -153,4 +165,10 @@ def write_rigs(out):
     # crucible heat ring in thornium
     write_model(out, "crucible_ring", ring_model(radius=6.0, zone="accent"), "crucible_shell")
     count += 1
+
+    # controller rings in their own shell glow/accent zones
+    write_model(out, "uplink_ring", ring_model(), "uplink_shell")
+    write_model(out, "synchrotron_ring", ring_model(zone="accent"), "synchrotron_shell")
+    write_model(out, "penrose_ring", ring_model(radius=6.0), "penrose_shell")
+    count += 3
     return count
