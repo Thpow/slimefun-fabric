@@ -65,6 +65,16 @@ public final class StillHarmony {
                 return;
             }
         }
+        // measure against the consecrated tier — tiers 2-4 share the bronze
+        // bell core, so the core alone cannot say which sanctuary this is
+        int consecratedTier = state.getIntOr("tier", 0);
+        if (consecratedTier > 0) {
+            StillData.load();
+            var actual = StillData.sanctuaries.get(consecratedTier);
+            if (actual != null) {
+                def = actual;
+            }
+        }
         long now = System.currentTimeMillis();
         long surveyedAt = state.getLongOr("surveyedAt", 0L);
         if (now - surveyedAt < SURVEY_COOLDOWN_MS && surveyedAt != 0) {

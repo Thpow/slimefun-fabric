@@ -204,9 +204,10 @@ public final class StillPath implements ModInitializer {
             switch (id) {
                 case "STILL_CUSHION" -> {
                     // the cushion is the tier-1 core: a survey scroll surveys, anything else sits
-                    if ("STILL_SURVEY_SCROLL".equals(SlimefunItems.idOf(player.getItemInHand(hand)))) {
+                    String heldCushion = SlimefunItems.idOf(player.getItemInHand(hand));
+                    if ("STILL_SURVEY_SCROLL".equals(heldCushion)) {
                         StillHarmony.surveyOnUse(sp, pos, id);
-                    } else {
+                    } else if (!tryConsecrateWithSeal(sp, pos, heldCushion)) {
                         trySit(sp, pos);
                     }
                     return InteractionResult.SUCCESS;
@@ -261,7 +262,9 @@ public final class StillPath implements ModInitializer {
                     // survey scroll surveys; striker starts the bell round; a sneaking
                     // ringer attempts the Toll; anything else opens the vow menu
                     var held = SlimefunItems.idOf(player.getItemInHand(hand));
-                    if ("STILL_SURVEY_SCROLL".equals(held)) {
+                    if (tryConsecrateWithSeal(sp, pos, held)) {
+                        // the seal named its tier
+                    } else if ("STILL_SURVEY_SCROLL".equals(held)) {
                         StillHarmony.surveyOnUse(sp, pos, id);
                     } else if ("STILL_STRIKER".equals(held)) {
                         tryChant(sp, pos);
@@ -449,6 +452,32 @@ public final class StillPath implements ModInitializer {
 
     /** Incense at the burner begins the offering practice (rank 4). The nearest
      *  alms bowl within 8 blocks is the practice's bowl. */
+    /**
+     * Consecration by seal (design 11.3): right-clicking a sanctuary core with
+     * STILL_SEAL_N consecrates tier N — the only way to tell tiers 2-4 apart,
+     * since they share the bronze bell core. Returns true when the held item
+     * was a seal (the attempt is player-facing either way).
+     */
+    public static boolean tryConsecrateWithSeal(ServerPlayer player, BlockPos pos, String heldId) {
+        if (heldId == null || !heldId.startsWith("STILL_SEAL_")) {
+            return false;
+        }
+        int tier;
+        try {
+            tier = Integer.parseInt(heldId.substring("STILL_SEAL_".length()));
+        } catch (NumberFormatException e) {
+            return false;
+        }
+        StillData.load();
+        var def = StillData.sanctuaries.get(tier);
+        if (def == null) {
+            return false;
+        }
+        String result = StillSanctuary.consecrate(player, pos, def);
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(result));
+        return true;
+    }
+
     public static boolean tryOffer(ServerPlayer player, BlockPos burner) {
         StillData.load();
         StillData.PracticeDef def = StillData.practices.get("offer");
