@@ -504,11 +504,14 @@ public final class Rigs implements ModInitializer {
             }
             BlockPos owner = parseKey(level, ownerKey);
             String sfId = owner != null ? SlimefunBlocks.idAt(level, owner) : null;
-            if (owner == null || sfId == null || rigFor(sfId) == null) {
+            CompoundTag state = owner != null ? storage.machineStateOrNull(key(level, owner)) : null;
+            // a retargeted rig (consecrated sanctuary) is legitimate even when
+            // the core item carries no placement-time rig of its own
+            boolean hasRecordedRig = state != null && state.contains(KEY);
+            if (owner == null || sfId == null || (rigFor(sfId) == null && !hasRecordedRig)) {
                 display.discard();
                 continue;
             }
-            CompoundTag state = storage.machineStateOrNull(key(level, owner));
             if (state == null || !state.getStringOr(PARTS_KEY, "").contains(display.getUUID().toString())) {
                 display.discard();
             }
@@ -524,20 +527,40 @@ public final class Rigs implements ModInitializer {
             if ((x >> 4) != chunkX || (z >> 4) != chunkZ) {
                 continue;
             }
-            String rigName = rigFor(entry.getValue());
-            if (rigName == null) {
-                continue;
-            }
             BlockPos pos = new BlockPos(x, Integer.parseInt(parts[2]), z);
             String key = key(level, pos);
-            CompoundTag state = storage.machineState(key);
-            if (!state.contains(KEY)) {
+            CompoundTag state = storage.machineStateOrNull(key);
+            // migration: sanctuaries consecrated before the halo pass, and
+            // retargeted cores generally, are driven by the recorded state —
+            // the tier composite is derived, never stored, so upgrades apply
+            // it without spending another seal
+            if (state != null && state.getBooleanOr("consecrated", false)) {
+                int tier = state.getIntOr("tier", 0);
+                String composite = "sanctuary_t" + tier;
+                if (tier >= 1 && data().getAsJsonObject(composite) != null
+                        && !composite.equals(state.getStringOr(KEY, ""))) {
+                    discardParts(level, state);
+                    state.putString(KEY, composite);
+                    state.remove(PARTS_KEY);
+                    storage.touchMachines();
+                }
+            }
+            String rigName = rigFor(entry.getValue());
+            String recorded = state != null ? state.getStringOr(KEY, "") : "";
+            if (rigName == null && recorded.isEmpty()) {
+                continue;
+            }
+            if (state == null) {
+                continue;
+            }
+            if (recorded.isEmpty()) {
                 state.putString(KEY, rigName);
                 storage.touchMachines();
+                recorded = rigName;
             }
             // a retargeted rig (sanctuary consecration) is the one to rebuild —
             // the item's placement-time rig would resurrect the wrong parts
-            attach(level, pos, key, state.getStringOr(KEY, rigName));
+            attach(level, pos, key, recorded);
         }
     }
 
