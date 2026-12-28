@@ -10,6 +10,7 @@ import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunMod;
 import com.slimefun.fabric.crafting.Ingredient;
 import com.slimefun.fabric.crafting.SlimefunRecipes;
+import com.slimefun.fabric.electric.Electric;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -34,7 +35,8 @@ import net.minecraft.world.item.component.ItemLore;
 /** Builds and opens the Slimefun Guide chest screens. */
 public final class GuideGui {
 
-    private static final int[] GRID_SLOTS = {12, 13, 14, 21, 22, 23, 30, 31, 32};
+    private static final int[] GRID_SLOTS = {3, 4, 5, 12, 13, 14, 21, 22, 23};
+    private static final int DISPLAY_PAGE_SIZE = 9;
     private static final String[] LAYERS = {"Top Layer (Y+2)", "Middle Layer (Y+1)", "Bottom Layer (Y+0)"};
     private static final String[] COLUMNS = {"Left", "Center", "Right"};
 
@@ -53,24 +55,16 @@ public final class GuideGui {
     private record Armor(int page) implements GuideEntry {}
     private record Category(String group, int page) implements GuideEntry {}
     private record Search(String query, int page) implements GuideEntry {}
-    private record Recipe(String itemId, int index) implements GuideEntry {}
+    private record Recipe(String itemId, int index, int displayPage) implements GuideEntry {
+        Recipe(String itemId, int index) {
+            this(itemId, index, 0);
+        }
+    }
+
+    private record DisplayRecipe(List<Ingredient> inputs, List<Ingredient> outputs, int chance) {}
 
     private static final Map<UUID, Deque<GuideEntry>> NORMAL_HISTORY = new HashMap<>();
     private static final Map<UUID, Deque<GuideEntry>> CHEAT_HISTORY = new HashMap<>();
-
-    private static final Map<String, String> TYPE_MACHINE_ITEM = Map.ofEntries(
-            Map.entry("ENHANCED_CRAFTING_TABLE", "ENHANCED_CRAFTING_TABLE"),
-            Map.entry("TINKERS_WORKBENCH", "TINKERS_WORKBENCH"),
-            Map.entry("ARMOR_FORGE", "ARMOR_FORGE"),
-            Map.entry("METEOR_ATTRACTOR", "METEOR_ATTRACTOR"),
-            Map.entry("MAGIC_WORKBENCH", "MAGIC_WORKBENCH"),
-            Map.entry("SMELTERY", "SMELTERY"),
-            Map.entry("GRIND_STONE", "GRIND_STONE"),
-            Map.entry("ORE_CRUSHER", "ORE_CRUSHER"),
-            Map.entry("COMPRESSOR", "COMPRESSOR"),
-            Map.entry("PRESSURE_CHAMBER", "PRESSURE_CHAMBER"),
-            Map.entry("JUICER", "JUICER"),
-            Map.entry("ORE_WASHER", "ORE_WASHER"));
 
     public static void open(ServerPlayer player) {
         render(player, false, history(player, false).getLast());
@@ -124,7 +118,7 @@ public final class GuideGui {
             case Armor(var page) -> openArmor(player, page, cheat);
             case Category(var group, var page) -> openCategory(player, group, page, cheat);
             case Search(var query, var page) -> renderSearch(player, query, page, cheat);
-            case Recipe(var id, var index) -> openRecipe(player, id, index, cheat);
+            case Recipe recipe -> openRecipe(player, recipe, cheat);
         }
     }
 
@@ -536,74 +530,164 @@ public final class GuideGui {
                 ? Component.literal("Slimefun Guide (Cheat)") : title);
     }
 
-    private static void openRecipe(ServerPlayer player, String itemId, int recipeIdx, boolean cheat) {
-        List<SlimefunRecipes.GridRecipe> recipes = recipesFor(itemId);
-        if (recipes.isEmpty()) {
-            // RecipeType.MULTIBLOCK: show the build structure instead.
-            JsonObject structure = multiblockStructure(itemId);
-            if (structure != null) {
-                SimpleContainer c = new SimpleContainer(54);
-                Map<Integer, Runnable> actions = new HashMap<>();
-                c.getItems().set(4, SlimefunItems.stack(itemId));
-                showMultiblock(c, structure);
-                addBackAndHome(player, c, actions, cheat);
-                decorate(c);
-                open(player, c, actions, Component.literal("Multiblock Structure"));
-                return;
-            }
-            // No recipe and no multiblock structure: obtained through gameplay
-            // mechanics (drops, machines, addon systems). Show an info page.
-            SimpleContainer info = new SimpleContainer(54);
-            Map<Integer, Runnable> infoActions = new HashMap<>();
-            info.getItems().set(22, SlimefunItems.stack(itemId));
-            info.getItems().set(40, namedVanilla(Items.BARRIER,
-                    "No crafting recipe — obtained through gameplay"));
-            addBackAndHome(player, info, infoActions, cheat);
-            decorate(info);
-            open(player, info, infoActions, Component.literal("Item"));
-            return;
-        }
-        SlimefunRecipes.GridRecipe recipe = recipes.get(Math.min(recipeIdx, recipes.size() - 1));
-
+    private static void openRecipe(ServerPlayer player, Recipe entry, boolean cheat) {
+        String itemId = entry.itemId();
         SimpleContainer c = new SimpleContainer(54);
         Map<Integer, Runnable> actions = new HashMap<>();
+        c.setItem(0, navItem(Items.ARROW, "Back"));
+        actions.put(0, () -> goBack(player, cheat));
+        c.setItem(8, navItem(Items.ENDER_EYE, "Guide home"));
+        actions.put(8, () -> goHome(player, cheat));
+        c.setItem(16, SlimefunItems.stack(itemId));
 
-        c.getItems().set(4, SlimefunItems.stack(itemId));
-        for (int i = 0; i < 9; i++) {
-            if (recipe.grid()[i] != null) {
-                c.getItems().set(GRID_SLOTS[i], recipe.grid()[i].stack());
-                // SF4 recipe display: clicking a slimefun ingredient shows its recipe.
-                String ingId = recipe.grid()[i].sfId();
-                if (ingId != null && SlimefunItems.get(ingId) != null
-                        && !ingId.equals(itemId)) {
-                    actions.put(GRID_SLOTS[i],
-                            () -> visit(player, cheat, new Recipe(ingId, 0)));
+        List<SlimefunRecipes.GridRecipe> recipes = recipesFor(itemId);
+        String title;
+        if (recipes.isEmpty()) {
+            JsonObject structure = multiblockStructure(itemId);
+            if (structure != null) {
+                showMultiblock(c, structure);
+                title = "Multiblock Structure";
+            } else {
+                c.setItem(10, namedVanilla(Items.BARRIER, "No crafting recipe — obtained through gameplay"));
+                title = "Item";
+            }
+        } else {
+            int recipeIdx = Math.min(entry.index(), recipes.size() - 1);
+            SlimefunRecipes.GridRecipe recipe = recipes.get(recipeIdx);
+            c.setItem(16, SlimefunItems.stack(itemId, recipe.out().count()));
+            for (int i = 0; i < GRID_SLOTS.length; i++) {
+                Ingredient ing = recipe.grid()[i];
+                if (ing != null) {
+                    addDetailStack(player, cheat, itemId, c, actions, GRID_SLOTS[i], ing.stack());
+                }
+            }
+            String type = recipe.type();
+            addDetailStack(player, cheat, itemId, c, actions, 10, SlimefunItems.get(type) != null
+                    ? SlimefunItems.stack(type) : namedVanilla(Items.CRAFTING_TABLE, type));
+            if (recipes.size() > 1) {
+                c.setItem(31, navItem(Items.BOOK, "Recipe " + (recipeIdx + 1) + "/" + recipes.size()));
+                if (recipeIdx > 0) {
+                    c.setItem(30, navItem(Items.PAPER, "Previous recipe"));
+                    actions.put(30, () -> replace(player, cheat, new Recipe(itemId, recipeIdx - 1, entry.displayPage())));
+                }
+                if (recipeIdx + 1 < recipes.size()) {
+                    c.setItem(32, navItem(Items.PAPER, "Next recipe"));
+                    actions.put(32, () -> replace(player, cheat, new Recipe(itemId, recipeIdx + 1, entry.displayPage())));
+                }
+            }
+            title = "Recipe";
+        }
+
+        showDisplayRecipes(player, cheat, entry, c, actions);
+        open(player, c, actions, Component.literal(title));
+    }
+
+    private static void addDetailStack(ServerPlayer player, boolean cheat, String itemId,
+            SimpleContainer c, Map<Integer, Runnable> actions, int slot, ItemStack stack) {
+        c.setItem(slot, stack);
+        String linkedId = SlimefunItems.idOf(stack);
+        if (linkedId != null && SlimefunItems.get(linkedId) != null && !linkedId.equals(itemId)) {
+            actions.put(slot, () -> visit(player, cheat, new Recipe(linkedId, 0)));
+        }
+    }
+
+    private static void showDisplayRecipes(ServerPlayer player, boolean cheat, Recipe entry,
+            SimpleContainer c, Map<Integer, Runnable> actions) {
+        String itemId = entry.itemId();
+        Set<DisplayRecipe> recipes = new LinkedHashSet<>();
+        Set<DisplayRecipe> electricBaseRecipes = new LinkedHashSet<>();
+        for (Electric.MRecipe recipe : Electric.recipesFor(itemId)) {
+            recipes.add(new DisplayRecipe(recipe.in(), recipe.out(), recipe.chance()));
+            if (!recipe.out().isEmpty()) {
+                electricBaseRecipes.add(new DisplayRecipe(recipe.in(), List.of(recipe.out().getFirst()), 100));
+            }
+        }
+        for (SlimefunRecipes.SingleRecipe recipe : SlimefunRecipes.singleRecipes(itemId)) {
+            DisplayRecipe pair = new DisplayRecipe(List.of(recipe.in()), List.of(recipe.out()), 100);
+            if (!electricBaseRecipes.contains(pair)) {
+                recipes.add(pair);
+            }
+        }
+        for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.allGrid()) {
+            if (itemId.equals(recipe.type())) {
+                List<Ingredient> inputs = new ArrayList<>();
+                for (Ingredient ingredient : recipe.grid()) {
+                    if (ingredient != null) {
+                        inputs.add(ingredient);
+                    }
+                }
+                DisplayRecipe pair = new DisplayRecipe(inputs, List.of(recipe.out()), 100);
+                if (!electricBaseRecipes.contains(pair)) {
+                    recipes.add(pair);
                 }
             }
         }
 
-        String machineId = TYPE_MACHINE_ITEM.get(recipe.type());
-        ItemStack machine = machineId != null && SlimefunItems.get(machineId) != null
-                ? SlimefunItems.stack(machineId)
-                : namedVanilla(Items.CRAFTING_TABLE, recipe.type());
-        c.getItems().set(40, machine);
-
-        addBackAndHome(player, c, actions, cheat);
-
-        if (recipes.size() > 1) {
-            c.getItems().set(49, navItem(Items.BOOK, "Recipe " + (recipeIdx + 1) + "/" + recipes.size()));
-            if (recipeIdx + 1 < recipes.size()) {
-                actions.put(51, () -> replace(player, cheat, new Recipe(itemId, recipeIdx + 1)));
-                c.getItems().set(51, navItem(Items.PAPER, "Next recipe"));
-            }
-            if (recipeIdx > 0) {
-                actions.put(47, () -> replace(player, cheat, new Recipe(itemId, recipeIdx - 1)));
-                c.getItems().set(47, navItem(Items.PAPER, "Previous recipe"));
-            }
+        List<Electric.Fuel> fuels = Electric.fuelsFor(itemId);
+        int total = recipes.size() + fuels.size();
+        if (total == 0) {
+            return;
+        }
+        int pages = (total + DISPLAY_PAGE_SIZE - 1) / DISPLAY_PAGE_SIZE;
+        int page = Math.min(entry.displayPage(), pages - 1);
+        String pageLabel = " (" + (page + 1) + " / " + pages + ")";
+        if (page > 0) {
+            c.setItem(28, navItem(Items.PAPER, "Previous page" + pageLabel));
+            actions.put(28, () -> replace(player, cheat, new Recipe(itemId, entry.index(), page - 1)));
+        }
+        if (page + 1 < pages) {
+            c.setItem(34, navItem(Items.PAPER, "Next page" + pageLabel));
+            actions.put(34, () -> replace(player, cheat, new Recipe(itemId, entry.index(), page + 1)));
         }
 
-        decorate(c);
-        open(player, c, actions, Component.literal("Recipe"));
+        List<DisplayRecipe> pairs = new ArrayList<>(recipes);
+        int start = page * DISPLAY_PAGE_SIZE;
+        for (int col = 0; col < DISPLAY_PAGE_SIZE && start + col < total; col++) {
+            int index = start + col;
+            ItemStack input;
+            ItemStack output;
+            if (index < pairs.size()) {
+                DisplayRecipe pair = pairs.get(index);
+                input = displayStack(pair.inputs(), "Required inputs", 100);
+                output = displayStack(pair.outputs(), "Outputs", pair.chance());
+            } else {
+                Electric.Fuel fuel = fuels.get(index - pairs.size());
+                input = fuel.item() != null ? fuel.item().stack()
+                        : namedVanilla(Items.PAPER, "Fuel tag: #" + fuel.tag().location());
+                output = fuel.byproduct() != null ? fuel.byproduct().stack()
+                        : namedVanilla(Items.REDSTONE, "Generates energy");
+                appendDetailLore(output, List.of(guideLore("Fuel duration: " + fuel.seconds() + "s", ChatFormatting.GRAY)));
+            }
+            addDetailStack(player, cheat, itemId, c, actions, 36 + col, input);
+            addDetailStack(player, cheat, itemId, c, actions, 45 + col, output);
+        }
+    }
+
+    private static ItemStack displayStack(List<Ingredient> ingredients, String label, int chance) {
+        if (ingredients.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack stack = ingredients.getFirst().stack();
+        List<Component> details = new ArrayList<>();
+        if (ingredients.size() > 1) {
+            details.add(guideLore(label + ":", ChatFormatting.GRAY));
+            for (Ingredient ingredient : ingredients) {
+                details.add(guideLore(ingredient.count() + "× ", ChatFormatting.GRAY).append(ingredient.display()));
+            }
+        }
+        if (chance < 100) {
+            details.add(guideLore("Success chance: " + chance + "%", ChatFormatting.GRAY));
+        }
+        if (!details.isEmpty()) {
+            appendDetailLore(stack, details);
+        }
+        return stack;
+    }
+
+    private static void appendDetailLore(ItemStack stack, List<Component> details) {
+        List<Component> lore = new ArrayList<>(stack.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines());
+        lore.addAll(details);
+        stack.set(DataComponents.LORE, new ItemLore(lore));
     }
 
     private static void showMultiblock(SimpleContainer c, JsonObject structure) {
@@ -614,7 +698,8 @@ public final class GuideGui {
             default -> 4;
         };
         for (int row = 0; row < LAYERS.length; row++) {
-            c.getItems().set(10 + row * 9, navItem(Items.PAPER, LAYERS[row]));
+            int slot = row * 9 + 2;
+            c.getItems().set(slot, navItem(Items.PAPER, LAYERS[row]));
         }
         for (int i = 0; i < GRID_SLOTS.length; i++) {
             var cell = grid.get(i);
@@ -645,7 +730,7 @@ public final class GuideGui {
                 guideLore("Empty slots do not require a block.", ChatFormatting.GRAY),
                 guideLore("Right-click the highlighted ", ChatFormatting.AQUA)
                         .append(c.getItem(GRID_SLOTS[trigger]).getHoverName()).append("."))));
-        c.getItems().set(40, instructions);
+        c.getItems().set(10, instructions);
     }
 
     private static MutableComponent guideLore(String text, ChatFormatting color) {

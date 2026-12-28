@@ -319,9 +319,9 @@ public final class SlimefunGameTest {
     public void guideShowsMultiblockLayersAndTrigger(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
-        assertGuideMultiblock(helper, player, "ENHANCED_CRAFTING_TABLE", 22, Items.CRAFTING_TABLE);
-        assertGuideMultiblock(helper, player, "MAGIC_WORKBENCH", 31, Items.CRAFTING_TABLE);
-        assertGuideMultiblock(helper, player, "SMELTERY", 13, Items.NETHER_BRICK_FENCE);
+        assertGuideMultiblock(helper, player, "ENHANCED_CRAFTING_TABLE", 13, Items.CRAFTING_TABLE);
+        assertGuideMultiblock(helper, player, "MAGIC_WORKBENCH", 22, Items.CRAFTING_TABLE);
+        assertGuideMultiblock(helper, player, "SMELTERY", 4, Items.NETHER_BRICK_FENCE);
         helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
@@ -331,10 +331,13 @@ public final class SlimefunGameTest {
         GuideGui.openSearch(player, id, 0, false);
         clickGuideSlot(helper, player, stack -> id.equals(SlimefunItems.idOf(stack)), id + " search result");
         var screen = guideScreen(helper, player);
-        helper.assertValueEqual(screen.getItem(10).getHoverName().getString(), "Top Layer (Y+2)", id + " top row");
-        helper.assertValueEqual(screen.getItem(19).getHoverName().getString(), "Middle Layer (Y+1)", id + " middle row");
-        helper.assertValueEqual(screen.getItem(28).getHoverName().getString(), "Bottom Layer (Y+0)", id + " bottom row");
-        var air = screen.getItem(12);
+        helper.assertValueEqual(screen.getItem(2).getHoverName().getString(), "Top Layer (Y+2)", id + " top row");
+        helper.assertValueEqual(screen.getItem(11).getHoverName().getString(), "Middle Layer (Y+1)", id + " middle row");
+        helper.assertValueEqual(screen.getItem(20).getHoverName().getString(), "Bottom Layer (Y+0)", id + " bottom row");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), id, id + " machine preview");
+        helper.assertTrue(screen.getItem(0).is(Items.ARROW) && screen.getItem(8).is(Items.ENDER_EYE),
+                id + " navigation in the top corners");
+        var air = screen.getItem(3);
         helper.assertTrue(air.is(Items.STAINED_GLASS_PANE.lightGray())
                 && air.getHoverName().getString().equals("Empty (Air)"), id + " unspecified top-left cell");
         var trigger = screen.getItem(triggerSlot);
@@ -342,15 +345,111 @@ public final class SlimefunGameTest {
                 && trigger.getOrDefault(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, false), id + " highlighted trigger");
         helper.assertTrue(trigger.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
                 .anyMatch(line -> line.getString().equals("Right-click this block to use")), id + " trigger lore");
-        var instructions = screen.getItem(40);
+        var instructions = screen.getItem(10);
         helper.assertValueEqual(instructions.getHoverName().getString(),
                 "Multiblock Structure (Front View)", id + " frame of reference");
         helper.assertTrue(instructions.getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
                 .anyMatch(line -> line.getString().equals("Right-click the highlighted "
                         + trigger.getHoverName().getString() + ".")), id + " human-readable activation instructions");
-        clickGuideSlot(helper, player, 45);
+        clickGuideSlot(helper, player, 0);
         helper.assertTrue(findGuideSlot(guideScreen(helper, player), stack -> id.equals(SlimefunItems.idOf(stack))) >= 0,
                 "Back from the multiblock returns to its search results");
+    }
+
+    @GameTest
+    public void guideDetailShowsRecipeGridStationAndCount(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "ENDER_ANVIL_TALISMAN");
+        var screen = guideScreen(helper, player);
+        helper.assertValueEqual(screen.getItem(0).getHoverName().getString(), "Back", "top-left Back button");
+        helper.assertValueEqual(screen.getItem(8).getHoverName().getString(), "Guide home", "top-right Home button");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(10)), "MAGIC_WORKBENCH", "station on the left");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ENDER_ANVIL_TALISMAN", "output on the right");
+        helper.assertValueEqual(screen.getItem(16).getCount(), 4, "the recipe's output count");
+        for (int slot : new int[]{3, 5, 21, 23}) {
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(slot)), "ENDER_LUMP_3", "ingredient at " + slot);
+        }
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(13)), "ANVIL_TALISMAN", "center ingredient");
+        for (int slot : new int[]{4, 12, 14, 22, 28, 34, 36, 45}) {
+            helper.assertTrue(screen.getItem(slot).isEmpty(), "unused detail slot " + slot + " remains empty");
+        }
+
+        clickGuideSlot(helper, player, 13);
+        screen = guideScreen(helper, player);
+        helper.assertTrue(screen.getItem(10).is(Items.BARRIER) && screen.getItem(4).isEmpty(),
+                "gameplay-only items have a barrier, not a recipe or title chip");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "ANVIL_TALISMAN", "gameplay-only item preview");
+        clickGuideSlot(helper, player, 0);
+        clickGuideSlot(helper, player, 10);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "MAGIC_WORKBENCH",
+                "clicking the station opens its own detail");
+        clickGuideSlot(helper, player, 8);
+        helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "detail Home returns to Guide home");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guideBrowsesElectricMachineRecipePairs(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "ELECTRIC_ORE_GRINDER");
+        var screen = guideScreen(helper, player);
+        helper.assertTrue(screen.getItem(36).is(Items.BLAZE_ROD) && screen.getItem(45).is(Items.BLAZE_POWDER)
+                && screen.getItem(45).getCount() == 4, "grinder shows matching input and counted output");
+        helper.assertTrue(screen.getItem(44).is(Items.DIRT)
+                && "STONE_CHUNK".equals(SlimefunItems.idOf(screen.getItem(53))), "all nine columns hold pairs");
+        helper.assertTrue(screen.getItem(28).isEmpty(), "first page has no Previous button");
+        clickGuideSlot(helper, player, 34);
+        screen = guideScreen(helper, player);
+        helper.assertTrue(screen.getItem(36).is(Items.SANDSTONE) && screen.getItem(45).is(Items.SAND)
+                && screen.getItem(45).getCount() == 4, "Next starts at the tenth pair");
+        helper.assertTrue(screen.getItem(28).getHoverName().getString().startsWith("Previous page (2 / "),
+                "Previous shows the current page count");
+        clickGuideSlot(helper, player, 28);
+        clickGuideSlot(helper, player, 53);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "STONE_CHUNK",
+                "clicking a display output opens its detail");
+        clickGuideSlot(helper, player, 0);
+        helper.assertTrue(guideScreen(helper, player).getItem(36).is(Items.BLAZE_ROD), "Previous restored page one");
+        clickGuideSlot(helper, player, 0);
+        helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                stack -> "ELECTRIC_ORE_GRINDER".equals(SlimefunItems.idOf(stack))) >= 0,
+                "Back from the browser goes to search, not the other page");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    @GameTest
+    public void guideBrowsesMultiblockMachineRecipePairs(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        openGuideDetail(helper, player, "ORE_CRUSHER");
+        var screen = guideScreen(helper, player);
+        helper.assertTrue(screen.getItem(36).is(Items.BLACKSTONE) && screen.getItem(36).getCount() == 8
+                && screen.getItem(45).is(Items.RED_SAND), "crusher includes built-in multiblock recipes");
+        clickGuideSlot(helper, player, 34);
+        screen = guideScreen(helper, player);
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(36)), "GOLD_18K", "page two starts with 18k gold");
+        helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(45)), "GOLD_DUST", "matching crusher output");
+        clickGuideSlot(helper, player, 36);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "GOLD_18K",
+                "clicking a display input on page two opens its detail");
+        clickGuideSlot(helper, player, 0);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(36)), "GOLD_18K",
+                "Back restores page two of the browser");
+        clickGuideSlot(helper, player, 0);
+        helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                stack -> "ORE_CRUSHER".equals(SlimefunItems.idOf(stack))) >= 0,
+                "Back from page two skips page one");
+        helper.getLevel().getServer().getPlayerList().remove(player);
+        helper.succeed();
+    }
+
+    private static void openGuideDetail(GameTestHelper helper, ServerPlayer player, String id) {
+        GuideGui.openSearch(player, id, 0, false);
+        clickGuideSlot(helper, player, stack -> id.equals(SlimefunItems.idOf(stack)), id + " search result");
     }
 
     @GameTest
@@ -430,8 +529,8 @@ public final class SlimefunGameTest {
         clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("SLIMEFUN CORE"), "core section");
         clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("Basic Machines"), "basic machines");
         clickGuideSlot(helper, player, stack -> "OUTPUT_CHEST".equals(SlimefunItems.idOf(stack)), "output chest recipe");
-        clickGuideSlot(helper, player, 12);
-        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(4)), "LEAD_INGOT",
+        clickGuideSlot(helper, player, 3);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "LEAD_INGOT",
                 "the ingredient click opens its own recipe");
 
         player.closeContainer();
@@ -439,13 +538,13 @@ public final class SlimefunGameTest {
         helper.assertTrue(guideScreen(helper, player).getItem(49).is(Items.COMPASS), "cheat history starts at its own home");
         player.closeContainer();
         GuideGui.open(player);
-        helper.assertTrue("LEAD_INGOT".equals(SlimefunItems.idOf(guideScreen(helper, player).getItem(4))),
+        helper.assertTrue("LEAD_INGOT".equals(SlimefunItems.idOf(guideScreen(helper, player).getItem(16))),
                 "reopening the normal guide restores the ingredient recipe");
 
-        clickGuideSlot(helper, player, 45);
-        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(4)), "OUTPUT_CHEST",
+        clickGuideSlot(helper, player, 0);
+        helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(16)), "OUTPUT_CHEST",
                 "Back from an ingredient recipe returns to the previous recipe");
-        clickGuideSlot(helper, player, 45);
+        clickGuideSlot(helper, player, 0);
         helper.assertTrue(findGuideSlot(guideScreen(helper, player), stack -> "OUTPUT_CHEST".equals(SlimefunItems.idOf(stack))) >= 0,
                 "Back from the first recipe returns to the category");
         clickGuideSlot(helper, player, 45);
