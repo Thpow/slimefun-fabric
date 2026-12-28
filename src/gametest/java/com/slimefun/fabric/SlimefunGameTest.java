@@ -2772,6 +2772,33 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Horizons seal rites must be physically loadable: pedestals hold one item,
+     *  so their exact ring state is built from one-copy offerings. */
+    @GameTest(maxTicks = 20)
+    public void horizonsSealRitesMatchSinglePedestalOfferings(GameTestHelper helper) {
+        int[] ring = {0, 1, 2, 5, 8, 7, 6, 3};
+        for (String output : new String[] {"HZ_SEAL_MATTER", "HZ_SEAL_ORBIT", "HZ_SEAL_VOID"}) {
+            SlimefunRecipes.GridRecipe target = null;
+            for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+                if (output.equals(r.out().sfId())) {
+                    target = r;
+                    break;
+                }
+            }
+            helper.assertTrue(target != null, output + " should have an Ancient Altar rite");
+            ItemStack catalyst = target.grid()[4].stack().copyWithCount(1);
+            List<ItemStack> inputs = new ArrayList<>();
+            for (int index : ring) {
+                Ingredient in = target.grid()[index];
+                helper.assertTrue(in != null, output + " ring slot " + index + " should be occupied");
+                inputs.add(in.stack().copyWithCount(1));
+            }
+            helper.assertTrue(AncientAltar.matchAltar(catalyst, inputs) != null,
+                    output + " must match when every pedestal physically holds one item");
+        }
+        helper.succeed();
+    }
+
     /** Extracted enchantment data lands on the item stacks. */
     @GameTest(maxTicks = 20)
     public void enchantmentsApplied(GameTestHelper helper) {
