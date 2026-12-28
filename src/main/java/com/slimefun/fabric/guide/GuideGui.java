@@ -610,7 +610,17 @@ public final class GuideGui {
                 ? e.getAsJsonObject() : null;
     }
 
+    // machine guide items whose multiblock def key does not derive from the item id
+    private static final java.util.Map<String, String> MULTIBLOCK_DEF_NAMES = java.util.Map.of(
+            "SUPREME_MULTIBLOCK_CORE", "MultiBlockCoreFabricator",
+            "SUPREME_MULTIBLOCK_MAGICAL", "MultiBlockMagicalFabricator",
+            "SUPREME_MULTIBLOCK_GEAR", "MultiBlockGearFabricator");
+
     private static String multiblockName(String itemId) {
+        String aliased = MULTIBLOCK_DEF_NAMES.get(itemId);
+        if (aliased != null) {
+            return aliased;
+        }
         StringBuilder sb = new StringBuilder();
         for (String part : itemId.split("_")) {
             if (part.isEmpty()) {
@@ -622,9 +632,19 @@ public final class GuideGui {
         return sb.toString();
     }
 
+    // machine recipe types whose guide item id does not derive from the machine class name
+    private static final java.util.Map<String, String> STATION_ITEM_IDS = java.util.Map.of(
+            "SUPREME_CORE_FABRICATOR", "SUPREME_MULTIBLOCK_CORE",
+            "SUPREME_MAGICAL_FABRICATOR", "SUPREME_MULTIBLOCK_MAGICAL",
+            "SUPREME_GEAR_FABRICATOR", "SUPREME_MULTIBLOCK_GEAR");
+
     private static String recipeStationId(String type) {
         if (SlimefunItems.get(type) != null) {
             return type;
+        }
+        String aliased = STATION_ITEM_IDS.get(type);
+        if (aliased != null && SlimefunItems.get(aliased) != null) {
+            return aliased;
         }
         for (Machines.MachineDef machine : Machines.all()) {
             if (type.equals(machine.recipeType())) {
