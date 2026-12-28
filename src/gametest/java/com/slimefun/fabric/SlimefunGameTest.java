@@ -25371,6 +25371,51 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Manual shift-click insertion is positional for shaped crafters: an empty
+     *  earlier recipe cell must be filled instead of compacting into a later
+     *  matching stack, or the shaped template still does not match. */
+    @GameTest(maxTicks = 50)
+    public void machineMenuShiftClickPreservesShapedRecipeCells(GameTestHelper helper) {
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, st, dim, 2, 2, "AUTO_ENHANCED_CRAFTING_TABLE");
+        CompoundTag state = st.machineState(key);
+        state.putBoolean("enabled", true);
+        ItemStack wires = SlimefunItems.stack("COPPER_WIRE", 2);
+        state.put("in", fluffyList(
+                ItemStack.EMPTY,
+                wires.copy(), wires.copy(),
+                SlimefunItems.stack("HZ_SEAL_CURRENT"),
+                SlimefunItems.stack("ELECTRO_MAGNET", 2),
+                ItemStack.EMPTY,
+                wires.copy(), wires.copy(), wires.copy()));
+
+        var player = survivalPlayerInLevel(helper);
+        player.getInventory().setItem(0, SlimefunItems.stack("COPPER_WIRE", 2));
+        com.slimefun.fabric.electric.MachineMenu.open(player, key, "Auto Crafter");
+        var menu = player.containerMenu;
+        int playerSlot = -1;
+        for (int i = 54; i < menu.slots.size(); i++) {
+            if ("COPPER_WIRE".equals(SlimefunItems.idOf(menu.getSlot(i).getItem()))) {
+                playerSlot = i;
+                break;
+            }
+        }
+        helper.assertTrue(playerSlot >= 0, "the copper wires should be visible in the player inventory");
+        menu.quickMoveStack(player, playerSlot);
+        player.closeContainer();
+        helper.assertValueEqual(fluffySlot(state, "in", 0).getCount(), 2,
+                "the empty first shaped cell must receive the shift-clicked wires");
+        helper.assertValueEqual(fluffySlot(state, "in", 1).getCount(), 2,
+                "the later matching cell must not absorb the positional insertion");
+        helper.assertTrue(fluffyTick(helper, key, "AUTO_ENHANCED_CRAFTING_TABLE"),
+                "the completed shaped template should craft");
+        helper.assertTrue("ELECTRIC_MOTOR".equals(SlimefunItems.idOf(fluffySlot(state, "out", 0))),
+                "the shaped craft should output an electric motor");
+        helper.succeed();
+    }
+
     /** A full output bus pauses processing without consuming inputs or dropping
      *  products; the ground-drop fallback is only for hatch-free structures. */
     @GameTest(maxTicks = 90)

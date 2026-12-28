@@ -252,6 +252,31 @@ public final class MachineMenu extends AbstractContainerMenu {
         super.clicked(slotId, button, type, player);
     }
 
+    /** Shift-click insertion follows the layout's ordered recipe cells. Unlike
+     *  bulk cargo compaction, an empty earlier cell wins before merging into a
+     *  later matching cell; shaped crafters encode meaning in those positions.
+     *  Merges are written back through the container because MachineContainer
+     *  decodes immutable state copies on every read. */
+    private static int insertIntoFirstInput(MachineContainer machine, ItemStack stack) {
+        for (int input : machine.layout.inputs()) {
+            ItemStack current = machine.getItem(input);
+            if (current.isEmpty()) {
+                int moved = Math.min(stack.getCount(), stack.getMaxStackSize());
+                machine.setItem(input, stack.copyWithCount(moved));
+                return moved;
+            }
+            if (!ItemStack.isSameItemSameComponents(current, stack)
+                    || current.getCount() >= current.getMaxStackSize()) {
+                continue;
+            }
+            int moved = Math.min(stack.getCount(), current.getMaxStackSize() - current.getCount());
+            current.grow(moved);
+            machine.setItem(input, current);
+            return moved;
+        }
+        return 0;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = getSlot(index);
@@ -277,10 +302,7 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (layout.inputs().length == 0 || machine == null) {
                 return ItemStack.EMPTY;
             }
-            int before = stack.getCount();
-            ItemStack remaining = Electric.insertIntoMachineList(machine.state(), "in",
-                    stack.copy(), layout.inputs().length);
-            int moved = before - remaining.getCount();
+            int moved = insertIntoFirstInput(machine, stack);
             if (moved <= 0) {
                 return ItemStack.EMPTY;
             }
