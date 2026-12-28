@@ -26002,6 +26002,12 @@ public final class SlimefunGameTest {
                             + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
                             + "@" + e.blockPosition().toShortString())
                     .reduce("", (a, b) -> a + " " + b);
+            if ("HZ_REALITY_SHARD".equals(outputId)) {
+                int massBeforeRescan = st.machineState(key).getIntOr("hz_void_mass", 0);
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
+                helper.assertValueEqual(st.machineState(key).getIntOr("hz_void_mass", 0),
+                        massBeforeRescan, "Omega output must not be converted back into void mass");
+            }
             helper.assertValueEqual((int) droppedCount(end, controller, outputId), 1,
                     "formed attuned " + structureKey + " should run one real recipe"
                             + " (formed=" + debugState.getBooleanOr("hz_formed", false)
@@ -26042,15 +26048,30 @@ public final class SlimefunGameTest {
             }
             helper.assertValueEqual(st.machineState(key).getIntOr("hz_void_mass", 0),
                     massBeforeBurn - 1, "twenty active Omega generation ticks should burn one void mass");
+            var refill = new net.minecraft.nbt.ListTag();
+            refill.add(Electric.encodeStack(SlimefunItems.stack(outputId)));
+            CompoundTag omegaState = st.machineState(key);
+            omegaState.put("in", refill);
+            omegaState.putInt("fuelLeft", 0);
+            omegaState.putInt("hz_void_mass", 0);
+            st.setCharge(key, 0L);
+            String fuelBefore = omegaState.getListOrEmpty("in").toString();
+            helper.assertValueEqual(Electric.tickGenerator(st, end, key, controllerId), 0L,
+                    "an Omega Spire with no void mass must not generate");
+            helper.assertValueEqual(omegaState.getListOrEmpty("in").toString(), fuelBefore,
+                    "an Omega Spire with no void mass must not consume fuel");
             player.teleportTo(end, controller.getX() + 2.5, controller.getY() + 0.5,
                     controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
             player.setDeltaMovement(0.0, -0.5, 0.0);
             player.fallDistance = 2.0f;
             com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
-            helper.assertTrue(player.getY() > controller.getY() + 6.0,
+            helper.assertTrue(player.getY() >= controller.getY() + 5.9,
                     "the Omega Spire should catch a player falling into the void, y=" + player.getY()
                             + ", delta=" + player.getDeltaMovement()
                             + ", inEnd=" + (player.level() == end));
+            BlockPos rescueLanding = BlockPos.containing(player.position());
+            helper.assertValueEqual(SlimefunBlocks.idAt(end, rescueLanding.below()), "HZ_CASING_T9",
+                    "the Omega rescue should deposit the player on the solid casing crown");
             com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(end, controller);
             helper.assertTrue(player.getY() > controller.getY() + 5.0,
                     "a rescued player on the spire crown must not be trapped in a teleport loop, y="
@@ -26259,16 +26280,23 @@ public final class SlimefunGameTest {
         helper.runAfterDelay(2, () -> {
             var sacrifice = new ItemEntity(end, controller.getX() + 0.5, controller.getY() + 1.5,
                     controller.getZ() + 0.5, new ItemStack(Items.COBBLESTONE, 8));
+            var parked = new ItemEntity(end, controller.getX() + 0.5, controller.getY() + 1.0,
+                    controller.getZ() + 0.5, new ItemStack(Items.COBBLESTONE, 4));
             boolean added = end.addFreshEntity(sacrifice);
+            boolean parkedAdded = end.addFreshEntity(parked);
             boolean ticking = end.isPositionEntityTicking(controller);
             helper.runAfterDelay(2, () -> {
                 String key = Electric.posKey(dim, controller);
                 boolean preAlive = sacrifice.isAlive();
                 int preNearby = end.getEntitiesOfClass(ItemEntity.class,
                         new AABB(controller).inflate(40, 70, 40)).size();
+                parked.setDeltaMovement(Vec3.ZERO);
                 com.slimefun.fabric.horizons.Megastructures.updateVoidAnchor(end, controller,
                         st.machineState(key), st);
                 end.setChunkForced(chunkX, chunkZ, false);
+                helper.assertTrue(parked.isAlive(),
+                        "items resting on the spire must not be converted as void matter"
+                                + " (parkedAdded=" + parkedAdded + ", pos=" + parked.position() + ")");
                 helper.assertValueEqual(st.machineState(key).getIntOr("hz_void_mass", 0), 8,
                         "matter falling through the void mouth should become visible void mass"
                                 + " (added=" + added + ", ticking=" + ticking

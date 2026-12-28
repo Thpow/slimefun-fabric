@@ -1213,6 +1213,9 @@ public final class Electric {
         if ("HZCelestialLoom".equals(g.kind()) && !state.getBooleanOr("hz_frontier_ready", false)) {
             return 0; // outer-End placement alone is inert without crystal resonance
         }
+        if ("HZOmegaSpire".equals(g.kind()) && state.getIntOr("hz_void_mass", 0) <= 0) {
+            return 0; // check before findFuel: an empty void-mass anchor must not eat fuel
+        }
         if ("InfinityReactor".equals(g.kind())) {
             return infinityReactor(state, g);
         }

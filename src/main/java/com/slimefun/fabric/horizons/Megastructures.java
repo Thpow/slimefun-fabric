@@ -851,8 +851,12 @@ public final class Megastructures implements ModInitializer {
                 pos.getX() + range, pos.getY() + 16, pos.getZ() + range);
         int mass = state.getIntOr("hz_void_mass", 0);
         boolean changed = false;
+        // Collection is for matter falling through the lip, not items parked
+        // on the controller or spire casing. The narrow band catches entities
+        // before the End's minimum-Y entity-store edge without eating machine
+        // output or unrelated resting drops.
         for (ItemEntity item : level.getEntitiesOfClass(ItemEntity.class, box,
-                e -> e.isAlive() && e.getY() < pos.getY() + 16)) {
+                e -> e.isAlive() && e.getY() < pos.getY() + 2 && e.getDeltaMovement().y < -0.02)) {
             mass = (int) Math.min(Integer.MAX_VALUE,
                     (long) mass + Math.max(1, item.getItem().getCount()));
             item.discard();
@@ -866,8 +870,14 @@ public final class Megastructures implements ModInitializer {
                     || (player.getDeltaMovement().y >= -0.1 && player.fallDistance < 0.5f)) {
                 continue;
             }
-            player.teleportTo(level, pos.getX() + 0.5, pos.getY() + 7.0, pos.getZ() + 0.5,
-                    java.util.Set.of(), player.getYRot(), player.getXRot(), true);
+            Structure structure = STRUCTURES.get(state.getStringOr("hz_structure", ""));
+            int rim = structure == null ? 2 : structure.cols() / 2;
+            int height = structure == null ? 6 : structure.height();
+            // Put the faller on the solid casing crown, not back into the hollow
+            // throat: an open-air rescue immediately below the cutoff can repeat
+            // forever under frequent validation.
+            player.teleportTo(level, pos.getX() + rim + 0.5, pos.getY() + height,
+                    pos.getZ() + 0.5, java.util.Set.of(), player.getYRot(), player.getXRot(), true);
             player.setDeltaMovement(Vec3.ZERO);
             player.fallDistance = 0;
             player.sendSystemMessage(Component.literal(
@@ -1065,9 +1075,24 @@ public final class Megastructures implements ModInitializer {
                 continue;
             }
             Vec3 at = Vec3.atCenterOf(pos.above());
-            ItemEntity drop = new ItemEntity(level, at.x, at.y + 0.4, at.z, out);
-            drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
-                    0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
+            double dropX = at.x;
+            double dropY = at.y + 0.4;
+            double dropZ = at.z;
+            if (s.voidAnchor()) {
+                // Omega's throat is also its matter-collection mouth. Eject
+                // products onto the solid casing crown so a completed craft is
+                // not converted back into the fuel resource on the next scan.
+                dropX = pos.getX() + s.cols() / 2 + 0.5;
+                dropY = pos.getY() + s.height() + 0.1;
+                dropZ = pos.getZ() + 0.5;
+            }
+            ItemEntity drop = new ItemEntity(level, dropX, dropY, dropZ, out);
+            if (s.voidAnchor()) {
+                drop.setDeltaMovement(Vec3.ZERO);
+            } else {
+                drop.setDeltaMovement((level.getRandom().nextDouble() - 0.5) * 0.1,
+                        0.18, (level.getRandom().nextDouble() - 0.5) * 0.1);
+            }
             if (!level.addFreshEntity(drop)) {
                 // never consume a batch whose product could not enter the world
                 continue;
