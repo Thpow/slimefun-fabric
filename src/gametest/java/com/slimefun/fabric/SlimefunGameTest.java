@@ -24577,6 +24577,19 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** The nuggets quarry is the bootstrap source of SUPREME_SUPREME for the
+     *  Infinity ascension, so its own craft must stay before Horizon casings. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityNuggetsQuarryRemainsInfinityBootstrap(GameTestHelper helper) {
+        String[] grid = {
+                "SUPREME_CETRUS_LUMIUM", "SUPREME_THORNERITE", "SUPREME_CETRUS_LUMIUM",
+                "SUPREME_CORE_OF_NATURE", "SUPREME_THORNIUM_QUARRY", "SUPREME_CORE_OF_BLOCK",
+                "SUPREME_CORE_OF_LIFE", "NUCLEAR_REACTOR", "SUPREME_CORE_OF_DEATH"};
+        helper.assertTrue(ectCrafts(helper, grid, "SUPREME_SUPREME_NUGGETS_QUARRY"),
+                "the sole Supreme-nugget source must craft without post-Infinity casing");
+        helper.succeed();
+    }
+
     /** Real Enhanced Crafting Table path: a tier-2 casing refuses the grid without
      *  the Seal of Infinity, then crafts with it and leaves the seal behind. */
     @GameTest(maxTicks = 40)
