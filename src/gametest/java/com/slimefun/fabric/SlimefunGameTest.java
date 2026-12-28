@@ -15016,6 +15016,10 @@ public final class SlimefunGameTest {
         p.closeContainer();
         FluffyMachinesElevator.step(p);
         helper.assertTrue(p.containerMenu.getSlot(1).getItem().getHoverName().getString().contains("Lobby"), "named lower floor");
+        var openMenu = p.containerMenu;
+        FluffyMachinesElevator.step(p);
+        helper.assertTrue(p.containerMenu == openMenu,
+                "standing still on the plate must not rebuild the elevator menu every tick");
         p.containerMenu.clicked(0, 0, net.minecraft.world.inventory.ContainerInput.PICKUP, p);
         helper.assertTrue(p.blockPosition().equals(pos.above(3)), "top floor travel");
         for (var plate : java.util.List.of(pos, pos.above(3))) storage.removeBlock(dim, plate.getX(), plate.getY(), plate.getZ());
@@ -22477,6 +22481,11 @@ public final class SlimefunGameTest {
 
             BlockPos first = base.offset(-3, 0, 0);
             spawned.snapTo(first.getX() + 0.5, first.getY(), first.getZ() + 0.5);
+            // parallel tests can leave a freshly spawned blaze inside its brief
+            // post-damage invulnerability window; the behavior under test is the
+            // killing blow/drop suppression, not whether random combat collateral
+            // happened to start that window
+            clearInvulnerability(spawned);
             spawned.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
             check(spawned.isDeadOrDying(), "spawner blaze must die");
             check(relicDropsNear(nether, first, relic) == 0, "spawner mob must not drop");
@@ -22486,6 +22495,7 @@ public final class SlimefunGameTest {
                     net.minecraft.world.entity.EntityTypes.BLAZE, nether);
             natural.snapTo(second.getX() + 0.5, second.getY(), second.getZ() + 0.5);
             nether.addFreshEntity(natural);
+            clearInvulnerability(natural);
             natural.hurtServer(nether, nether.damageSources().playerAttack(player), 1000);
             check(relicDropsNear(nether, second, relic) == 1, "natural mob must drop");
             natural.discard();
@@ -26391,16 +26401,13 @@ public final class SlimefunGameTest {
                 "complete " + structureKey + " should form");
 
         var player = survivalPlayerInLevel(helper);
-        // Output drops are real entities. Keep the interacting player close
-        // enough that the controller chunk is entity-active; otherwise drop
-        // visibility depends on how the parallel GameTest batch aligns with
-        // chunk/ticket borders rather than on the mechanic being tested.
-        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
-                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
-        // Output drops are real entities: keep a player close enough that the
-        // controller chunk is entity-ticking. Without this, visibility of the
-        // drop depends on where the parallel test batch happens to align with
-        // chunk/ticket borders, which was the megastructure output flake.
+        // Output drops are real entities. GameTest batch positions do not
+        // reliably make every structure chunk entity-ticking, so force just
+        // the controller chunk for the duration of this interaction. Otherwise
+        // visibility of the drop depends on parallel batch/ticket alignment
+        // rather than on the mechanic being tested.
+        var forcedChunk = new net.minecraft.world.level.ChunkPos(controller.getX() >> 4, controller.getZ() >> 4);
+        level.setChunkForced(forcedChunk.x(), forcedChunk.z(), true);
         player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
                 controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
@@ -26423,9 +26430,10 @@ public final class SlimefunGameTest {
         helper.assertTrue(player.getMainHandItem().isEmpty(),
                 "attuned " + structureKey + " should accept its input batch");
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
-        // Item entities can be queued for a tick when validation runs from the
-        // GameTest phase; assert the real drop after the entity manager flushes.
-        helper.runAfterDelay(2, () -> {
+        // Item entities can be queued while parallel GameTest chunk work catches
+        // up. Poll until the real drop becomes visible rather than assuming a
+        // fixed two-tick flush; the test timeout remains the failure bound.
+        helper.succeedWhen(() -> {
             boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
                     .validateAndUpdate(level, controller);
             String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
@@ -26434,12 +26442,14 @@ public final class SlimefunGameTest {
                             + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
                             + "@" + e.blockPosition().toShortString())
                     .reduce("", (a, b) -> a + " " + b);
+            var state = st.machineState(dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ());
             helper.assertTrue(stillFormed,
                     structureKey + " must still be formed immediately before output accounting");
             helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
                     "formed attuned " + structureKey + " should run one real recipe"
-                            + " (entities=" + entityDebug + ")");
-            helper.succeed();
+                            + " (entities=" + entityDebug + ", buffer="
+                            + state.getCompoundOrEmpty("hz_buffer") + ")");
+            level.setChunkForced(forcedChunk.x(), forcedChunk.z(), false);
         });
     }
 

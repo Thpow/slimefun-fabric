@@ -2030,7 +2030,12 @@ public final class FluffyMachinesMechanics implements ModInitializer {
                 teleportFromPad(player);
             }
         }
-        SNEAKING.keySet().retainAll(online);
+        if (tick % 200 == 0) {
+            // stale ids are only memory pressure; sweeping thousands of leaked
+            // GameTest player ids every tick costs far more than keeping them
+            // for a few seconds longer
+            SNEAKING.keySet().retainAll(online);
+        }
     }
 
     private static void teleportFromPad(ServerPlayer player) {
