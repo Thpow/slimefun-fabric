@@ -173,6 +173,8 @@ def main():
         nl = gui_frames.write_layouts(OUT)
         ns = gui_frames.write_strips(OUT)
         nw = widgets.write_widgets(OUT)
+        naw = widgets.write_animated_items(OUT)
+        print("animated widget items: %d" % naw)
         nt = tooltips.write_tooltips(OUT)
         ng = guide_pages.write_guide_assets(OUT)
         from . import rigs as rigsmod
@@ -184,6 +186,15 @@ def main():
         nc = chaptermod.write_chapter_art(OUT, chapter_ids, chapter_disc)
         print("chapter art: %d emblem+splash glyphs for %d chapters"
               % (nc, len(chapter_ids)))
+        from . import seals as sealmod
+        nseals, seal_missing = sealmod.write_seals(OUT, REPO)
+        print("seals: %d animated seal textures" % nseals)
+        if seal_missing:
+            print("WARNING: seals without palette colours:", ",".join(seal_missing))
+        pack_zip = REPO + "/resourcepack/Slimefun-ResourcePack.zip"
+        if os.path.exists(pack_zip):
+            print("singularities: %d static textures animated"
+                  % sealmod.write_animated_singularities(OUT, pack_zip))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)
         if materials is not None:

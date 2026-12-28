@@ -1006,8 +1006,54 @@ public final class DataLint {
                     }
                 }
             }
+            lintSealArt(root);
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
+        }
+    }
+
+    /** Seal art data: every HZ_SEAL_* item has its seal_* palette key (the rite
+     *  particles and the item icon both resolve from it — a missing key silently
+     *  fell back to generic witch sparks before) and a custom-model-data entry
+     *  for its animated icon. */
+    private static void lintSealArt(com.google.gson.JsonObject fxRoot) {
+        try (var in = DataLint.class.getResourceAsStream("/slimefun/addons/horizons.json")) {
+            if (in == null) {
+                return;
+            }
+            var addons = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            var items = addons.getAsJsonObject("items");
+            if (items == null) {
+                return;
+            }
+            var palette = fxRoot != null && fxRoot.has("palette") ? fxRoot.getAsJsonObject("palette") : null;
+            com.google.gson.JsonObject modelData = null;
+            try (var mdIn = DataLint.class.getResourceAsStream("/slimefun/model_data.json")) {
+                if (mdIn != null) {
+                    modelData = com.google.gson.JsonParser.parseReader(
+                            new java.io.InputStreamReader(mdIn, java.nio.charset.StandardCharsets.UTF_8))
+                            .getAsJsonObject();
+                }
+            }
+            for (String id : items.keySet()) {
+                if (!id.startsWith("HZ_SEAL_")) {
+                    continue;
+                }
+                String key = "seal_" + id.substring("HZ_SEAL_".length())
+                        .toLowerCase(java.util.Locale.ROOT);
+                if (palette == null || !palette.has(key)) {
+                    error("fx/palette", "horizons", id + " has no palette key " + key
+                            + " — its rite and icon have no colour");
+                }
+                if (modelData == null || !modelData.has(id)) {
+                    error("model_data", "slimefun", id + " has no custom model data entry"
+                            + " — its animated seal icon cannot reach the client");
+                }
+            }
+        } catch (java.io.IOException | RuntimeException ex) {
+            error("seals", "horizons", "seal art lint failed to read data: " + ex.getMessage());
         }
     }
 

@@ -24377,6 +24377,64 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Animated widgets (art direction 4.7): the discipline overloads carry
+     *  the animated widget item_model while the legacy overloads stay exactly
+     *  what they were — a bare clock with no model override. */
+    @GameTest
+    public void widgetItemsCarryDisciplineModels(GameTestHelper helper) {
+        var grid = com.slimefun.fabric.ComputerGui.progress(0.5, "grid");
+        helper.assertValueEqual(
+                grid.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/progress_grid"),
+                "discipline progress item carries the animated widget model");
+        helper.assertTrue(grid.is(net.minecraft.world.item.Items.CLOCK),
+                "widget item stays a clock so pack-less clients see the old display");
+        var legacy = com.slimefun.fabric.ComputerGui.progress(0.5);
+        helper.assertValueEqual(legacy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "legacy progress overload keeps the vanilla clock model");
+        var legacyEnergy = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200);
+        helper.assertTrue(!legacyEnergy.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "legacy energy overload carries no widget override");
+        var filled = com.slimefun.fabric.ComputerGui.energyCell(true, 50, 100, 200, "forge");
+        helper.assertValueEqual(
+                filled.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("slimefun:widget/energy_forge"),
+                "filled energy cell carries the discipline energy widget");
+        var emptyCell = com.slimefun.fabric.ComputerGui.energyCell(false, 50, 100, 200, "forge");
+        helper.assertTrue(!emptyCell.get(net.minecraft.core.component.DataComponents.ITEM_MODEL)
+                .getPath().startsWith("widget/"),
+                "empty energy cells stay plain");
+        var unknown = com.slimefun.fabric.ComputerGui.progress(0.5, "not-a-discipline");
+        helper.assertValueEqual(unknown.get(net.minecraft.core.component.DataComponents.ITEM_MODEL),
+                net.minecraft.resources.Identifier.parse("minecraft:clock"),
+                "unknown disciplines fall back to the plain clock");
+        helper.succeed();
+    }
+
+    /** Seal art data: all sixteen seals resolve a palette colour, and the rite
+     *  palette keys match the item ids exactly (the icon generator and the
+     *  rite both resolve from these keys). */
+    @GameTest
+    public void sealsResolvePaletteAndModelData(GameTestHelper helper) {
+        var fx = com.slimefun.fabric.horizons.FxTimeline.data();
+        var palette = fx.getAsJsonObject("palette");
+        String[] seals = {"ARCANE", "CRYO", "CURRENT", "FORGE", "GENESIS", "HELION", "INDUSTRY",
+                "INFINITY", "ISLAND", "MATTER", "ORBIT", "PENROSE", "THORNSTEEL", "VERDANT", "VOID", "ZOT"};
+        for (String seal : seals) {
+            String key = "seal_" + seal.toLowerCase(java.util.Locale.ROOT);
+            helper.assertTrue(palette.has(key), "palette key " + key + " must exist");
+            String hex = palette.get(key).getAsString();
+            try {
+                Integer.parseInt(hex.replace("#", ""), 16);
+            } catch (NumberFormatException e) {
+                helper.fail("palette key " + key + " is not a hex colour: " + hex);
+            }
+        }
+        helper.succeed();
+    }
+
     /** Ambient signatures (art direction 4.5): a powered, working machine emits
      *  within the per-chunk particle budget — emissions happen, offers are
      *  cadence-spread, and no tick ever exceeds the chunk cap. */
