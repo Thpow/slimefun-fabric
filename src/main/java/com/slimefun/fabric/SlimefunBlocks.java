@@ -73,6 +73,9 @@ public final class SlimefunBlocks {
                     net.minecraft.world.level.block.Block.popResource(level, pos, item);
                 }
                 get(level).clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    com.slimefun.fabric.horizons.Megastructures.onBroken(sl, pos);
+                }
                 get(level).removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
                 get(level).removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
                 // Unprefixed machine state (hologram projector text/entity,

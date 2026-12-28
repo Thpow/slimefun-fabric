@@ -429,6 +429,43 @@ public final class Megastructures implements ModInitializer {
         return key == null ? null : key.toString();
     }
 
+    /** Drops unprocessed buffered inputs when a controller is dismantled. */
+    public static void onBroken(ServerLevel level, BlockPos pos) {
+        String id = SlimefunBlocks.idAt(level, pos);
+        Structure s = id == null ? null : BY_CONTROLLER.get(id);
+        if (s == null) {
+            return;
+        }
+        CompoundTag state = SlimefunStorage.get(level.getServer())
+                .machineStateOrNull(key(level, pos));
+        if (state == null) {
+            return;
+        }
+        CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        for (String input : buffer.keySet()) {
+            int remaining = buffer.getIntOr(input, 0);
+            while (remaining > 0) {
+                ItemStack stack = inputStack(input);
+                if (stack.isEmpty()) {
+                    break;
+                }
+                int amount = Math.min(remaining, Math.max(1, stack.getMaxStackSize()));
+                stack.setCount(amount);
+                Block.popResource(level, pos, stack);
+                remaining -= amount;
+            }
+        }
+    }
+
+    private static ItemStack inputStack(String input) {
+        if (input.indexOf(':') < 0) {
+            ItemStack stack = SlimefunItems.stack(input);
+            return stack == null ? ItemStack.EMPTY : stack;
+        }
+        var item = BuiltInRegistries.ITEM.getValue(Identifier.parse(input));
+        return item == null ? ItemStack.EMPTY : new ItemStack(item);
+    }
+
     // ---------------- ghost preview (client-side packets only) ----------------
 
     private record Ghost(String dim, BlockPos pos, long expireTick) {}

@@ -24729,6 +24729,38 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Breaking a megastructure controller refunds unprocessed buffered inputs
+     *  through the real survival break path. */
+    @GameTest(maxTicks = 70)
+    public void megastructureBreakRefundsBufferedInputs(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 5, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        ItemStack helium = SlimefunItems.stack("ISOTOPE_HELIUM_3");
+        helium.setCount(3); // one short of the recipe cost, so nothing can process
+        player.setItemInHand(InteractionHand.MAIN_HAND, helium);
+        com.slimefun.fabric.horizons.Megastructures.useController(player, level, controller,
+                InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "the controller should buffer the partial helium input");
+
+        helper.assertTrue(player.gameMode.destroyBlock(controller),
+                "the controller must break through the real survival path");
+        helper.assertValueEqual((int) droppedCount(level, controller, "ISOTOPE_HELIUM_3"), 3,
+                "all three unprocessed helium-3 inputs must drop");
+        helper.succeed();
+    }
+
     /** Tier 3: the Space Elevator forms, enforces the Infinity plus tier-2 casing
      *  attunement, then draws one superconductor wire through the real path. */
     @GameTest(maxTicks = 70)
