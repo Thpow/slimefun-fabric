@@ -1,6 +1,7 @@
 package com.slimefun.fabric.guide;
 
 import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.slimefun.fabric.SlimefunData;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.crafting.Ingredient;
@@ -43,8 +44,8 @@ public final class GuideIndex {
                     new Project("MAGIC_WORKBENCH", "Use gold and magic lumps to build the altar."),
                     new Project("ANCIENT_ALTAR", "Set eight pedestals around the altar."),
                     new Project("BLANK_RUNE", "Crafted at the altar from stone, obsidian and magic lumps."),
-                    new Project("HZ_SEAL_FORGE", "Your first seal — the altar's catalyst. It opens the age of current."),
-                    new Project("TINKERS_SMELTERY_CORE", "Cast liquid metal into interchangeable parts."))),
+                    new Project("TINKERS_SMELTERY_CORE", "Cast liquid metal into interchangeable parts."),
+                    new Project("HZ_SEAL_FORGE", "Your first seal — the altar's catalyst. It opens the age of current."))),
             new Age("Current", Items.REDSTONE_TORCH, "Build a working electrical grid.", List.of(
                     new Project("BASIC_CIRCUIT_BOARD", "Recover electronics or make a circuit board."),
                     new Project("ELECTRIC_MOTOR", "Wind the motor that drives a regulator."),
@@ -106,22 +107,30 @@ public final class GuideIndex {
                     new Project("HZ_THORNSTEEL_INGOT", "Smelt thornsteel for casings and coils."),
                     new Project("HZ_CASING_T1", "Casing rings shape every crucible tier."),
                     new Project("HZ_CRUCIBLE_CONTROLLER", "Build the crucible multiblock around its controller."),
+                    new Project("HZ_SEAL_THORNSTEEL", "Refine the Infinity Seal with thornsteel; every later capstone builds on it."),
                     new Project("HZ_CASING_T2", "Feed the crucible what it attunes to and climb the tiers."))),
             new Age("Star lifting", Items.BEACON, "Raise the uplink, elevator and synchrotron above the world.", List.of(
                     new Project("HZ_HELIONITE_INGOT", "Smelt helionite from thornsteel, tungsten carbide and helium-3."),
                     new Project("HZ_UPLINK_CONTROLLER", "Beam power down from the swarm."),
                     new Project("HZ_ELEVATOR_BASE", "Climb a tether into orbit."),
-                    new Project("HZ_SYNCHROTRON_CONTROLLER", "Spin antimatter out of island alloy."))),
+                    new Project("HZ_SYNCHROTRON_CONTROLLER", "Spin antimatter out of island alloy."),
+                    new Project("HZ_SEAL_HELION", "Raise the first stellar capstone from helionite and the Thornsteel Seal."),
+                    new Project("HZ_SEAL_CRYO", "Cool the ladder through cryosteel for the elevator tier."),
+                    new Project("HZ_SEAL_ISLAND", "Bind island alloy for the synchrotron tier."))),
             new Age("Genesis", Items.DRAGON_EGG, "Open the stargate, harness the black hole, seed a world.", List.of(
                     new Project("HZ_GATE_STABILIZER", "Stabilize a gate with chronosteel and qubits."),
                     new Project("HZ_PENROSE_CONTROLLER", "Extract rotation energy from the black hole."),
-                    new Project("HZ_SEAL_GENESIS", "Craft every seal of the ladder, sixteen in all."),
-                    new Project("HZ_WORLD_ENGINE", "Offer all sixteen seals to seed a genesis world."))),
+                    new Project("HZ_SEAL_ZOT", "Charge zot crystal for the stargate tier."),
+                    new Project("HZ_SEAL_PENROSE", "Carry Hawking cells into the black-hole capstone."),
+                    new Project("HZ_SEAL_GENESIS", "Weave cosmic matter around Penrose and Infinity seals."),
+                    new Project("HZ_WORLD_ENGINE", "Offer all sixteen ladder seals, Forge through Genesis, to seed a genesis world."))),
             new Age("The far shore", Items.CONDUIT, "Weave starsteel, bend reality, reach the horizon.", List.of(
                     new Project("HZ_LOOM_CONTROLLER", "Weave eon crystals in the End."),
                     new Project("HZ_OMEGA_CONTROLLER", "Condense reality shards in the void."),
                     new Project("HZ_CONTINUUM_CONTROLLER", "Close causal loops in the continuum engine."),
-                    new Project("HZ_HORIZON_CONTROLLER", "Reach the horizon engine, the last machine."))));
+                    new Project("HZ_HORIZON_CONTROLLER", "Reach the horizon engine, the last machine."),
+                    new Project("HZ_SEAL_CONTINUUM", "A prestige proof woven from causality cores."),
+                    new Project("HZ_SEAL_HORIZON", "The far-shore proof — the ladder's final seal."))));
 
     private record Entry(String id, String label, String code, String keywords) {}
 
@@ -208,6 +217,22 @@ public final class GuideIndex {
                 if (in != null) addUse(in.sfId(), id);
             }
             addUse(recipe.type(), id);
+        }
+        for (var structureEntry : HorizonsGuide.root().entrySet()) {
+            JsonObject structure = structureEntry.getValue().getAsJsonObject();
+            String controller = structure.get("controller").getAsString();
+            if (SlimefunItems.get(controller) == null || !structure.has("recipes")) continue;
+            for (JsonElement recipeElement : structure.getAsJsonArray("recipes")) {
+                JsonObject recipe = recipeElement.getAsJsonObject();
+                String output = recipe.get("out").getAsString();
+                if (SlimefunItems.get(output) == null) continue;
+                SOURCES.computeIfAbsent(output, key -> new LinkedHashSet<>()).add(controller);
+                addUse(controller, output);
+                String input = recipe.get("in").getAsString();
+                if (input.indexOf(':') < 0) {
+                    addUse(input, output);
+                }
+            }
         }
         for (var item : SlimefunItems.all()) {
             String id = item.id();

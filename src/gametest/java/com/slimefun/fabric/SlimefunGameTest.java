@@ -1031,6 +1031,64 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void horizonsGuideIndexesMegastructureRecipesAndLayouts(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            openGuideDetail(helper, player, "HZ_HELION_PLASMA");
+            var screen = guideScreen(helper, player);
+            helper.assertFalse(screen.getItem(10).is(Items.BARRIER),
+                    "megastructure products must not render as dead-end gameplay items");
+            helper.assertTrue(screen.getItem(15).is(Items.PISTON),
+                    "megastructure products must expose their producer");
+            clickGuideSlot(helper, player, 15);
+            clickGuideSlot(helper, player, stack -> "HZ_UPLINK_CONTROLLER".equals(SlimefunItems.idOf(stack)),
+                    "Dyson Uplink producer");
+            screen = guideScreen(helper, player);
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(16)), "HZ_UPLINK_CONTROLLER",
+                    "producer navigation opens the controller");
+            var controllerLore = screen.getItem(16).getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+            helper.assertTrue(controllerLore.stream().anyMatch(line -> line.getString().contains("Megastructure: Dyson Swarm Uplink")),
+                    "controller lore names the megastructure");
+            helper.assertTrue(controllerLore.stream().anyMatch(line -> line.getString().equals("• Seal of Infinity")),
+                    "controller lore exposes the attunement seal");
+            helper.assertTrue(controllerLore.stream().anyMatch(line -> line.getString().contains("Parallel recipes: 1 per 4 casing blocks")),
+                    "controller lore explains parallel scaling");
+            helper.assertValueEqual(screen.getItem(29).getHoverName().getString(), "Layer 1 of 3",
+                    "the first structure layer appears beneath the craft");
+            helper.assertValueEqual(screen.getItem(31).getHoverName().getString(), "Layer 3 of 3",
+                    "the final structure layer appears beneath the craft");
+            helper.assertTrue(screen.getItem(29).getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines().stream()
+                    .anyMatch(line -> line.getString().contains("HZ_CASING_T2") || line.getString().contains("Helion Casing")),
+                    "layer lore explains the required casing");
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(36)), "ISOTOPE_HELIUM_3",
+                    "the machine browser shows the real megastructure input");
+            helper.assertTrue(screen.getItem(36).getCount() == 4,
+                    "the machine browser shows the real input cost");
+            helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(45)), "HZ_HELION_PLASMA",
+                    "the machine browser shows the real megastructure output");
+
+            openGuideDetail(helper, player, "HZ_WORLD_ENGINE");
+            var worldLore = guideScreen(helper, player).getItem(16)
+                    .getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+            helper.assertTrue(worldLore.stream().filter(line -> line.getString().startsWith("• ")).count() >= 16,
+                    "the World Engine must list all sixteen attunement offerings");
+            helper.assertTrue(worldLore.stream().anyMatch(line -> line.getString().contains("consumed")),
+                    "the World Engine must warn that attunement is consumed");
+
+            GuideGui.openSearch(player, "#horizons spine", 0, false);
+            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                    stack -> "HZ_HELION_PLASMA".equals(SlimefunItems.idOf(stack))) >= 0,
+                    "Horizons intermediates must shelve with the Horizons spine");
+            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                    stack -> "HZ_QUBIT".equals(SlimefunItems.idOf(stack))) >= 0,
+                    "all megastructure intermediates must shelve with the Horizons spine");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void horizonsGuideMatchesRealAssemblyCells(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {

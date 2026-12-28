@@ -420,6 +420,10 @@ public final class GuideGui {
             title = "Recipe";
         }
 
+        JsonObject megastructureInfo = HorizonsGuide.structureForController(itemId);
+        if (megastructureInfo != null) {
+            appendMegastructureLore(c.getItem(16), megastructureInfo);
+        }
         var storage = SlimefunStorage.get(player.level().getServer());
         boolean pinned = storage.guidePins(player.getUUID()).contains(itemId);
         c.setItem(6, navItem(Items.NAME_TAG, pinned ? "Unpin design" : "Pin to guide home"));
@@ -446,6 +450,9 @@ public final class GuideGui {
             });
         }
         if (assembly == null) showDisplayRecipes(player, cheat, entry, c, actions);
+        if (megastructureInfo != null && entry.displayPage() == 0) {
+            showMegastructureLayers(c, megastructureInfo);
+        }
         open(player, c, actions, ComputerGui.windowTitle(title, assembly == null ? "blueprint" : "assembly"));
     }
 
@@ -493,6 +500,17 @@ public final class GuideGui {
             DisplayRecipe pair = new DisplayRecipe(List.of(recipe.in()), List.of(recipe.out()), 100);
             if (!electricBaseRecipes.contains(pair)) {
                 recipes.add(pair);
+            }
+        }
+        JsonObject megastructure = HorizonsGuide.structureForController(itemId);
+        if (megastructure != null && megastructure.has("recipes")) {
+            for (var element : megastructure.getAsJsonArray("recipes")) {
+                var recipe = element.getAsJsonObject();
+                List<Ingredient> inputs = List.of(HorizonsGuide.ingredient(
+                        recipe.get("in").getAsString(), recipe.get("cost").getAsInt()));
+                List<Ingredient> outputs = List.of(HorizonsGuide.ingredient(
+                        recipe.get("out").getAsString(), 1));
+                recipes.add(new DisplayRecipe(inputs, outputs, 100));
             }
         }
         List<SlimefunRecipes.GridRecipe> gridRecipes = machine != null
@@ -577,6 +595,154 @@ public final class GuideGui {
             appendDetailLore(stack, details);
         }
         return stack;
+    }
+
+    private static void appendMegastructureLore(ItemStack stack, JsonObject structure) {
+        List<Component> details = new ArrayList<>();
+        int layers = structure.getAsJsonArray("layers").size();
+        int rows = structure.getAsJsonArray("layers").get(0).getAsJsonArray().size();
+        int cols = structure.getAsJsonArray("layers").get(0).getAsJsonArray().get(0).getAsString().length();
+        details.add(guideLore("Megastructure: " + structure.get("name").getAsString(), ChatFormatting.AQUA));
+        details.add(guideLore(layers + " layers • " + cols + "×" + rows + " footprint", ChatFormatting.GRAY));
+        if (structure.has("attunement")) {
+            List<String> attunement = new ArrayList<>();
+            for (var element : structure.getAsJsonArray("attunement")) {
+                attunement.add(displayName(element.getAsString()));
+            }
+            if (!attunement.isEmpty()) {
+                details.add(guideLore("Attunement offerings:", ChatFormatting.GOLD));
+                for (String required : attunement) {
+                    details.add(guideLore("• " + required, ChatFormatting.GOLD));
+                }
+            }
+            if (structure.has("consumeAttunement") && structure.get("consumeAttunement").getAsBoolean()) {
+                details.add(guideLore("The attunement offering is consumed", ChatFormatting.RED));
+            }
+        }
+        details.add(guideLore("Parallel recipes: 1 per " + structure.get("parallelPerCasing").getAsInt()
+                + " casing blocks, max " + structure.get("maxParallels").getAsInt(), ChatFormatting.GRAY));
+        if (structure.has("dimension")) {
+            details.add(guideLore("Must form in " + structure.get("dimension").getAsString(), ChatFormatting.LIGHT_PURPLE));
+        }
+        if (structure.has("maxY")) {
+            details.add(guideLore("Must form at or below Y " + structure.get("maxY").getAsInt(), ChatFormatting.LIGHT_PURPLE));
+        }
+        if (structure.has("minRadius")) {
+            details.add(guideLore("Must be at least " + structure.get("minRadius").getAsInt()
+                    + " blocks from the dimension center", ChatFormatting.LIGHT_PURPLE));
+        }
+        if (structure.has("voidAnchor") && structure.get("voidAnchor").getAsBoolean()) {
+            details.add(guideLore("Anchored over the void; falling matter feeds its throat", ChatFormatting.LIGHT_PURPLE));
+        }
+        if (structure.has("resonanceEntity")) {
+            details.add(guideLore("Requires " + structure.get("resonanceCount").getAsInt() + "× "
+                    + structure.get("resonanceEntity").getAsString() + " within "
+                    + structure.get("resonanceRange").getAsInt() + " blocks", ChatFormatting.LIGHT_PURPLE));
+        }
+        details.add(guideLore("Layer patterns appear below; use the placed controller's ghost preview while building.", ChatFormatting.DARK_GRAY));
+        appendDetailLore(stack, details);
+    }
+
+    private static void showMegastructureLayers(SimpleContainer c, JsonObject structure) {
+        var layers = structure.getAsJsonArray("layers");
+        int shown = Math.min(5, layers.size());
+        for (int layerIndex = 0; layerIndex < shown; layerIndex++) {
+            boolean aggregate = layers.size() > 5 && layerIndex == 4;
+            ItemStack icon = layerIcon(structure, layerIndex);
+            List<Component> lore = new ArrayList<>();
+            if (aggregate) {
+                icon.set(DataComponents.CUSTOM_NAME, guideLore(
+                        "Layers 5–" + layers.size() + " of " + layers.size(), ChatFormatting.AQUA));
+                for (int extra = 4; extra < layers.size(); extra++) {
+                    addLayerLore(lore, structure, extra, layers.size());
+                }
+            } else {
+                icon.set(DataComponents.CUSTOM_NAME, guideLore(
+                        "Layer " + (layerIndex + 1) + " of " + layers.size(), ChatFormatting.AQUA));
+                addLayerLore(lore, structure, layerIndex, layers.size());
+            }
+            icon.set(DataComponents.LORE, new ItemLore(lore));
+            c.setItem(29 + layerIndex, icon);
+        }
+    }
+
+    private static void addLayerLore(List<Component> lore, JsonObject structure, int layerIndex, int total) {
+        var rows = structure.getAsJsonArray("layers").get(layerIndex).getAsJsonArray();
+        var legend = structure.getAsJsonObject("legend");
+        lore.add(guideLore("Layer " + (layerIndex + 1) + "/" + total + " • bottom-up", ChatFormatting.GRAY));
+        java.util.Map<Character, Integer> counts = new java.util.HashMap<>();
+        for (var row : rows) {
+            String pattern = row.getAsString();
+            lore.add(guideLore(pattern, ChatFormatting.DARK_GRAY));
+            for (int i = 0; i < pattern.length(); i++) {
+                counts.merge(pattern.charAt(i), 1, Integer::sum);
+            }
+        }
+        List<String> materials = new ArrayList<>();
+        counts.entrySet().stream()
+                .filter(entry -> entry.getKey() != '.' && entry.getKey() != '~' && entry.getKey() != 'X')
+                .sorted(java.util.Map.Entry.<Character, Integer>comparingByValue().reversed())
+                .limit(4)
+                .forEach(entry -> {
+                    String symbol = String.valueOf(entry.getKey());
+                    JsonObject cell = legend.has(symbol) ? legend.getAsJsonObject(symbol) : null;
+                    if (cell != null && cell.has("sf")) {
+                        materials.add(entry.getValue() + "× " + displayName(cell.get("sf").getAsString())
+                                + (cell.has("optional") && cell.get("optional").getAsBoolean() ? " (optional)" : ""));
+                    } else if (cell != null && cell.has("block")) {
+                        materials.add(entry.getValue() + "× " + cell.get("block").getAsString());
+                    }
+                });
+        for (String material : materials) {
+            lore.add(guideLore(material, ChatFormatting.GOLD));
+        }
+        lore.add(guideLore(". air • ~ any • X controller", ChatFormatting.DARK_GRAY));
+    }
+
+    private static ItemStack layerIcon(JsonObject structure, int layerIndex) {
+        var rows = structure.getAsJsonArray("layers").get(layerIndex).getAsJsonArray();
+        var legend = structure.getAsJsonObject("legend");
+        java.util.Map<Character, Integer> counts = new java.util.HashMap<>();
+        for (var row : rows) {
+            for (char symbol : row.getAsString().toCharArray()) {
+                counts.merge(symbol, 1, Integer::sum);
+            }
+        }
+        char dominant = counts.entrySet().stream()
+                .filter(entry -> entry.getKey() != '.' && entry.getKey() != '~' && entry.getKey() != 'X')
+                .max(java.util.Map.Entry.comparingByValue())
+                .map(java.util.Map.Entry::getKey).orElse('~');
+        JsonObject cell = legend.has(String.valueOf(dominant))
+                ? legend.getAsJsonObject(String.valueOf(dominant)) : null;
+        if (cell != null && cell.has("sf")) {
+            return SlimefunItems.stack(cell.get("sf").getAsString());
+        }
+        if (cell != null && cell.has("block")) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.parse(cell.get("block").getAsString()));
+            if (item != null && item != Items.AIR) {
+                return new ItemStack(item);
+            }
+        }
+        if (SlimefunItems.get(structure.get("casing").getAsString()) != null) {
+            return SlimefunItems.stack(structure.get("casing").getAsString());
+        }
+        return new ItemStack(Items.STAINED_GLASS_PANE.lightGray());
+    }
+
+    private static String displayName(String id) {
+        var item = SlimefunItems.get(id);
+        if (item != null) {
+            return item.name().getString();
+        }
+        if (id.indexOf(':') >= 0) {
+            var vanilla = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(
+                    net.minecraft.resources.Identifier.parse(id));
+            if (vanilla != null && vanilla != Items.AIR) {
+                return new ItemStack(vanilla).getHoverName().getString();
+            }
+        }
+        return id;
     }
 
     private static void appendDetailLore(ItemStack stack, List<Component> details) {

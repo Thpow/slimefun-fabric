@@ -873,6 +873,7 @@
      "color": 43690
     }
    ],
+   "group": "horizons",
    "class": "SlimefunItem"
   },
   "HZ_HELIONITE_INGOT": {
@@ -1097,6 +1098,7 @@
      "color": 43690
     }
    ],
+   "group": "horizons",
    "class": "SlimefunItem"
   },
   "HZ_CRYO_FUEL_CELL": {
@@ -1343,6 +1345,7 @@
      "color": 43690
     }
    ],
+   "group": "horizons",
    "class": "SlimefunItem"
   },
   "HZ_CASING_T4": {
@@ -1541,6 +1544,7 @@
      "color": 43690
     }
    ],
+   "group": "horizons",
    "class": "SlimefunItem"
   },
   "HZ_CASING_T5": {
@@ -1725,6 +1729,7 @@
      "color": 43690
     }
    ],
+   "group": "horizons",
    "class": "SlimefunItem"
   },
   "HZ_CASING_T6": {
