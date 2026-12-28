@@ -25629,6 +25629,33 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Tier-9 overclocking uses the full nine-tier gap: capacity and per-tick
+     *  cost scale by 4^9 rather than stopping at the old tier-8 ceiling. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityTier9NetworkOverclocksTier0MachineNineSteps(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String cap = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T9");
+        String machine = placeInColumn(helper, 0, 7, "CARBON_PRESS");
+        st.setCharge(cap, 80_000_000L);
+        new com.slimefun.fabric.electric.MachineContainer(st, machine)
+                .setItem(0, new ItemStack(Blocks.COAL_BLOCK, 8));
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(machine), 64_487_424L,
+                "tier-9 overclock should fill a 4^9 buffer and spend 10*4^9 energy");
+        Electric.tick(server);
+        var container = new com.slimefun.fabric.electric.MachineContainer(st, machine);
+        boolean compressed = false;
+        for (int slot = 2; slot < 8; slot++) {
+            compressed |= "CARBON".equals(SlimefunItems.idOf(container.getItem(slot)));
+        }
+        helper.assertTrue(compressed,
+                "512x progress should complete the 360-progress carbon compression on the first working tick");
+        removeFromColumn(helper, reg, cap, machine);
+        helper.succeed();
+    }
+
     /** Special-machine overclocking is real too: a tier-1 network speeds up a
      *  Supreme quarry instead of only raising its energy price. */
     @GameTest(maxTicks = 40)
