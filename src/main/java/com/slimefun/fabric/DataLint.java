@@ -972,7 +972,10 @@ public final class DataLint {
                     error("materials/" + id, "horizons", "no custom model data entry in model_data.json");
                 } else {
                     int cmd = modelData.get(id).getAsInt();
-                    if (cmd < 2400000 || cmd > 2409999) {
+                    boolean snhRange = cmd >= 2400000 && cmd <= 2409999;
+                    boolean legacyAssigned = !id.startsWith("HZ_") && !id.startsWith("SNH_")
+                            && cmd >= 2200000 && cmd < 2400000;
+                    if (!snhRange && !legacyAssigned) {
                         error("materials/" + id, "horizons", "custom model data outside the SNH reserved range");
                     }
                 }
