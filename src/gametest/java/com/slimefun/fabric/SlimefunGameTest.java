@@ -992,6 +992,58 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void multiblockCraftPlaysFxAndAttachesRig(GameTestHelper helper) {
+        // SNH multiblock dressing: a successful OreCrusher craft fires the
+        // multiblock_craft timeline and retargets the dispenser core to the
+        // mb_works sigil rig; the per-core cooldown rate-limits repeat clicks;
+        // breaking the dispenser retires the rig record.
+        var crusher = Machines.get("OreCrusher");
+        BlockPos fence = new BlockPos(1, 2, 1);
+        BlockPos below = fence.below();
+        helper.setBlock(fence, Blocks.NETHER_BRICK_FENCE);
+        helper.setBlock(below, Blocks.DISPENSER);
+        helper.setBlock(below.west(), Blocks.IRON_BARS);
+        helper.setBlock(below.east(), Blocks.IRON_BARS);
+        var dispenser = helper.getBlockEntity(below, DispenserBlockEntity.class);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absFence = helper.absolutePos(fence);
+        BlockPos absDispenser = helper.absolutePos(below);
+        var level = helper.getLevel();
+
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        int before = com.slimefun.fabric.horizons.FxTimeline.activeCount("multiblock_craft");
+        Machines.interact(crusher, player, level, absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.SAND), "the craft itself must succeed");
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("multiblock_craft") > before,
+                "a successful craft must fire the multiblock_craft timeline");
+        var storage = com.slimefun.fabric.SlimefunStorage.get(level.getServer());
+        String key = level.dimension().identifier() + ";" + absDispenser.getX() + ";"
+                + absDispenser.getY() + ";" + absDispenser.getZ();
+        var state = storage.machineStateOrNull(key);
+        helper.assertTrue(state != null && "mb_works".equals(state.getStringOr(com.slimefun.fabric.horizons.Rigs.KEY, "")),
+                "the ore crusher core must carry the mb_works sigil rig");
+        helper.assertTrue(com.slimefun.fabric.horizons.MultiblockFx.ticksSinceFire(level, absDispenser) == 0,
+                "the cooldown clock must start at the craft tick");
+
+        // cooldown: an immediate second craft still crafts but does not refire the timeline
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        int afterFirst = com.slimefun.fabric.horizons.FxTimeline.activeCount("multiblock_craft");
+        Machines.interact(crusher, player, level, absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.SAND), "the cooldown craft itself must succeed");
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("multiblock_craft") == afterFirst,
+                "the per-core cooldown must rate-limit the timeline");
+
+        // breaking the dispenser must retire the rig record
+        var serverPlayer = helper.makeMockServerPlayerInLevel();
+        serverPlayer.setGameMode(GameType.SURVIVAL);
+        serverPlayer.gameMode.destroyBlock(absDispenser);
+        var after = storage.machineStateOrNull(key);
+        helper.assertTrue(after == null || !after.contains(com.slimefun.fabric.horizons.Rigs.KEY),
+                "breaking the dispenser must retire the rig record");
+        helper.succeed();
+    }
+
     private static ItemEntity dropInfinityRitualItem(GameTestHelper helper, ItemStack stack, Vec3 relativePos) {
         Vec3 pos = helper.absoluteVec(relativePos);
         var entity = new ItemEntity(helper.getLevel(), pos.x, pos.y, pos.z, stack);

@@ -240,3 +240,29 @@ def write_sanctuary_halos(out):
                     ring_model(radius=4.5, thickness=0.6, zone="glow"), texname)
         count += 2
     return count
+
+
+# --- multiblock sigils (classic multiblock dressing) ----------------------
+# Legacy multiblocks are vanilla structures with no carrier art of their own;
+# a small slow-spinning sigil ring in the machine's discipline accent floats
+# over the dispenser core once the machine has been used, so a working
+# smeltery or crafting table reads as part of the same universe. One sigil
+# per discipline, shared by every machine of that discipline.
+SIGIL_DISCIPLINES = ("works", "forge", "arcana", "arms", "verdant")
+
+
+def write_multiblock_sigils(out):
+    """Per-discipline sigil ring textures + models for multiblock dressing."""
+    count = 0
+    def shade_hex(hexstr, delta):
+        return "#%02X%02X%02X" % palette.shade(_hex(hexstr), delta)
+
+    for discipline in SIGIL_DISCIPLINES:
+        spec = palette.DISCIPLINES[discipline]
+        accent = spec["accent"]
+        texname = "mb_sigil_%s" % discipline
+        rig_texture(shade_hex(accent, -40), accent, accent, shade_hex(accent, 60)).save(
+            out + "/assets/slimefun/textures/block/rig/%s.png" % texname)
+        write_model(out, texname, ring_model(radius=5.0, thickness=0.7, zone="glow"), texname)
+        count += 1
+    return count
