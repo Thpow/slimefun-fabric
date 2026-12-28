@@ -1710,34 +1710,48 @@ public final class SlimefunGameTest {
         var state = storage.machineState(key);
         state.putBoolean("enabled", true);
         state.remove("out");
-        // PHANTOM_DATA_CARD needs 16 PHANTOM_MEMBRANE in slots 0..3,5..8 and EMPTY_DATA_CARD in slot 4.
-        // With 16 per slot (not enough to keep 1 template item), it must NOT craft.
-        var in16 = new net.minecraft.nbt.ListTag();
+        // Mob data cards are MobDataInfuser-only upstream: even with the full input
+        // layout present, the Auto Magic Workbench must never craft one.
+        var cards = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in16.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 16)));
+            cards.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
         }
-        state.put("in", in16);
+        state.put("in", cards);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
-                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD when slot count == required count (no template left)");
-        // With 17 per slot, it must craft 1 PHANTOM_DATA_CARD and consume all 16 per slot (leaving 1 template).
-        var in17 = new net.minecraft.nbt.ListTag();
+                "Auto Magic Workbench must not craft PHANTOM_DATA_CARD — it moved to the DATA_INFUSER");
+        // BLADE_OF_VAMPIRES needs one wither skull in slots 1+4 and a blaze rod in slot 7.
+        // With exactly 1 per slot (not enough to keep 1 template item), it must NOT craft.
+        var in1 = new net.minecraft.nbt.ListTag();
         for (int i = 0; i < 9; i++) {
-            in17.add(com.slimefun.fabric.electric.Electric.encodeStack(
-                    i == 4 ? SlimefunItems.stack("EMPTY_DATA_CARD", 2) : new ItemStack(Items.PHANTOM_MEMBRANE, 17)));
+            in1.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 1)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 1) : ItemStack.EMPTY));
         }
-        state.put("in", in17);
+        state.put("in", in1);
+        com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
+                "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
+        helper.assertTrue(state.getListOrEmpty("out").isEmpty(),
+                "Auto Magic Workbench must not craft when slot count == required count (no template left)");
+        // With 2 per slot, it must craft 1 BLADE_OF_VAMPIRES and consume 1 per slot (leaving 1 template).
+        var in2 = new net.minecraft.nbt.ListTag();
+        for (int i = 0; i < 9; i++) {
+            in2.add(com.slimefun.fabric.electric.Electric.encodeStack(
+                    i == 1 || i == 4 ? new ItemStack(Items.WITHER_SKELETON_SKULL, 2)
+                            : i == 7 ? new ItemStack(Items.BLAZE_ROD, 2) : ItemStack.EMPTY));
+        }
+        state.put("in", in2);
         com.slimefun.fabric.electric.Electric.tickMachine(storage, helper.getLevel(), key,
                 "AUTO_MAGIC_WORKBENCH", com.slimefun.fabric.electric.Electric.machine("AUTO_MAGIC_WORKBENCH"));
         var out = state.getListOrEmpty("out");
-        helper.assertTrue(!out.isEmpty() && "PHANTOM_DATA_CARD".equals(
+        helper.assertTrue(!out.isEmpty() && "BLADE_OF_VAMPIRES".equals(
                 SlimefunItems.idOf(com.slimefun.fabric.electric.Electric.decodeStack(out.getCompoundOrEmpty(0)))),
-                "Auto Magic Workbench must craft PHANTOM_DATA_CARD with 17 membranes per slot");
-        ItemStack slot0 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(0));
-        helper.assertTrue(slot0.is(Items.PHANTOM_MEMBRANE) && slot0.getCount() == 1,
-                "Auto Magic Workbench must consume full 16 membranes per slot, leaving 1 template, got " + slot0.getCount());
+                "Auto Magic Workbench must craft BLADE_OF_VAMPIRES with 2 per slot");
+        ItemStack slot1 = com.slimefun.fabric.electric.Electric.decodeStack(state.getListOrEmpty("in").getCompoundOrEmpty(1));
+        helper.assertTrue(slot1.is(Items.WITHER_SKELETON_SKULL) && slot1.getCount() == 1,
+                "Auto Magic Workbench must consume 1 per slot, leaving 1 template, got " + slot1.getCount());
         helper.succeed();
     }
 
