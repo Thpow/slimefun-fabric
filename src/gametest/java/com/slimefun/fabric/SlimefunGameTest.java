@@ -8237,6 +8237,33 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 20)
+    public void galactifunAssemblyShiftClickMutationsPersist(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var player = helper.makeMockServerPlayerInLevel();
+        Researches.unlockAll(player);
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        String key = placePhysical(helper, storage, dim, 1, 1, "GF_ASSEMBLY_TABLE");
+        var pos = Electric.blockPos(key);
+        player.setPos(pos.getX() + 0.5, pos.getY(), pos.getZ() + 2.0);
+        var menu = new GalactifunAssembly(1, player.getInventory(), key);
+
+        menu.getSlot(0).set(new ItemStack(Items.STONE, 64));
+        menu.getSlot(54).set(new ItemStack(Items.STONE, 63));
+        menu.quickMoveStack(player, 0);
+        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 63
+                && menu.getSlot(54).getItem().getCount() == 64,
+                "partial extraction must reduce the stored assembly stack");
+
+        menu.quickMoveStack(player, 54);
+        helper.assertTrue(menu.getSlot(0).getItem().getCount() == 64
+                && menu.getSlot(54).getItem().getCount() == 63,
+                "partial insertion must save the merged assembly stack");
+        player.closeContainer();
+        helper.succeed();
+    }
+
+    @GameTest(maxTicks = 20)
     public void galactifunAssemblyThumbnailsAreNotAutocrafted(GameTestHelper helper) {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
