@@ -227,6 +227,42 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void sanctuaryConsecrationRetargetsRig(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        // tier-1 core: cushion carries the placement-time still_cushion rig
+        String key = placePhysical(helper, st, dim, 1, 3, "STILL_CUSHION");
+        var pos = com.slimefun.fabric.electric.Electric.blockPos(key);
+        com.slimefun.fabric.horizons.Rigs.onPlaced(level, pos, "STILL_CUSHION");
+        helper.assertValueEqual(st.machineState(key).getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse(""),
+                "still_cushion", "placement-time rig");
+        // consecration retargets to the tier-composite rig in place
+        com.slimefun.fabric.horizons.Rigs.retarget(level, pos, "sanctuary_t1");
+        var state = st.machineState(key);
+        helper.assertValueEqual(state.getString(com.slimefun.fabric.horizons.Rigs.KEY).orElse(""),
+                "sanctuary_t1", "consecrated rig");
+        // the composite exists in data and carries the halo parts
+        var rig = com.slimefun.fabric.horizons.Rigs.data().getAsJsonObject("sanctuary_t1");
+        helper.assertTrue(rig != null, "sanctuary_t1 rig in rigs.json");
+        boolean hasHalo = false;
+        for (var el : rig.getAsJsonArray("parts")) {
+            if (el.getAsJsonObject().get("name").getAsString().equals("halo")) {
+                hasHalo = true;
+            }
+        }
+        helper.assertTrue(hasHalo, "composite rig carries the tier halo");
+        // every tier composite exists (7 sanctuary tiers)
+        for (int tier = 1; tier <= 7; tier++) {
+            helper.assertTrue(com.slimefun.fabric.horizons.Rigs.data()
+                            .getAsJsonObject("sanctuary_t" + tier) != null,
+                    "sanctuary_t" + tier + " rig in rigs.json");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void infinityArmorCarriesSlimefunEquipmentAsset(GameTestHelper helper) {
         for (String id : new String[]{"INFINITY_CROWN", "INFINITY_CHESTPLATE",
                 "INFINITY_LEGGINGS", "INFINITY_BOOTS"}) {

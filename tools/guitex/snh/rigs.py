@@ -205,3 +205,38 @@ def write_rigs(out):
                 "network_connector_shell")
     count += 2
     return count
+
+
+# --- sanctuary halos (still path spectacle pass) -------------------------
+# Each consecrated sanctuary tier reads as a distinct surreal architecture:
+# a wide slow outer halo in the tier's body hue, a tight fast inner halo in
+# its glow, floating high above the core so the whole garden sits inside the
+# ring. Palettes walk the ascension: sage -> tea amber -> lotus -> bronze ->
+# mandala indigo -> void violet -> empty white-gold.
+SANCTUARY_TIERS = {
+    1: ("sage",    "#7E9E6E", "#5A704E", "#C8E8B0", "#EAF7DC"),
+    2: ("tea",     "#A8804E", "#6E5638", "#E0B96E", "#F7E2B0"),
+    3: ("lotus",   "#A87E92", "#6E5460", "#E8A8C8", "#FBE0F0"),
+    4: ("bronze",  "#96804E", "#5E5238", "#D8C060", "#F8F0C0"),
+    5: ("mandala", "#6E7E9E", "#485268", "#90A8E8", "#D8E4FC"),
+    6: ("void",    "#6A6A9E", "#44446A", "#9E8EE8", "#DCD8FC"),
+    7: ("empty",   "#9E9682", "#6A6456", "#F0E6CC", "#FFFFFF"),
+}
+
+
+def write_sanctuary_halos(out):
+    """Tier halo textures + two ring models per tier (outer accent ring,
+    inner glow ring). Returns the number of models written."""
+    count = 0
+    for tier, (name, body, frame, accent, glow) in SANCTUARY_TIERS.items():
+        texname = "sanctuary_halo_t%d" % tier
+        rig_texture(body, frame, accent, glow).save(
+            out + "/assets/slimefun/textures/block/rig/%s.png" % texname)
+        # outer ring: slow, accent zone — the architecture's silhouette
+        write_model(out, "sanctuary_ring_t%d" % tier,
+                    ring_model(radius=7.5, thickness=0.8, zone="accent"), texname)
+        # inner ring: tight, glow zone — the lamp of the rank
+        write_model(out, "sanctuary_inner_t%d" % tier,
+                    ring_model(radius=4.5, thickness=0.6, zone="glow"), texname)
+        count += 2
+    return count

@@ -1274,9 +1274,10 @@ public final class DataLint {
             for (var e : root.entrySet()) {
                 String rigName = e.getKey();
                 var rig = e.getValue().getAsJsonObject();
-                if (!rig.has("items") || rig.getAsJsonArray("items").isEmpty()) {
+                boolean retargetOnly = rig.has("retarget") && rig.get("retarget").getAsBoolean();
+                if ((!rig.has("items") || rig.getAsJsonArray("items").isEmpty()) && !retargetOnly) {
                     error("rigs/" + rigName, "horizons", "rig has no items");
-                } else {
+                } else if (!retargetOnly) {
                     for (var item : rig.getAsJsonArray("items")) {
                         String id = item.getAsString();
                         if (!SlimefunData.items.has(id)) {
