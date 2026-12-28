@@ -8249,16 +8249,25 @@ public final class SlimefunGameTest {
         var menu = new GalactifunAssembly(1, player.getInventory(), key);
 
         menu.getSlot(0).set(new ItemStack(Items.STONE, 64));
+        for (int row = 0; row < 6; row++) {
+            for (int column = 0; column < 6; column++) {
+                int slot = row * 9 + column;
+                if (slot != 0) menu.getSlot(slot).set(new ItemStack(Items.DIRT, 64));
+            }
+        }
         menu.getSlot(54).set(new ItemStack(Items.STONE, 63));
+        for (int slot = 55; slot < 90; slot++) menu.getSlot(slot).set(new ItemStack(Items.DIRT, 64));
         menu.quickMoveStack(player, 0);
         helper.assertTrue(menu.getSlot(0).getItem().getCount() == 63
                 && menu.getSlot(54).getItem().getCount() == 64,
-                "partial extraction must reduce the stored assembly stack");
+                "partial extraction must reduce the stored assembly stack: table="
+                        + menu.getSlot(0).getItem().getCount() + " player=" + menu.getSlot(54).getItem().getCount());
 
         menu.quickMoveStack(player, 54);
         helper.assertTrue(menu.getSlot(0).getItem().getCount() == 64
                 && menu.getSlot(54).getItem().getCount() == 63,
-                "partial insertion must save the merged assembly stack");
+                "partial insertion must save the merged assembly stack: table="
+                        + menu.getSlot(0).getItem().getCount() + " player=" + menu.getSlot(54).getItem().getCount());
         player.closeContainer();
         helper.succeed();
     }
