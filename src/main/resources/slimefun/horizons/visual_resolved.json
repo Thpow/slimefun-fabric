@@ -453,5 +453,25 @@
   "tier": 2,
   "discipline": "route",
   "family": "logistics"
+ },
+ "INFINITY_FORGE": {
+  "tier": 5,
+  "discipline": "dawn",
+  "family": "industry"
+ },
+ "INFINITY_REACTOR": {
+  "tier": 5,
+  "discipline": "grid",
+  "family": "industry"
+ },
+ "ANCIENT_ALTAR": {
+  "tier": 1,
+  "discipline": "arcana",
+  "family": "industry"
+ },
+ "QUIRP_OSCILLATOR": {
+  "tier": 6,
+  "discipline": "matter",
+  "family": "industry"
  }
 }

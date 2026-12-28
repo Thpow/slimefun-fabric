@@ -141,4 +141,20 @@ def resolve_all(vis, machine_ids, repo):
             look["family"] = disc_family.get(look["discipline"], vis["defaultFamily"])
         look["tier"] = max(0, min(11, int(look["tier"])))
         resolved[mid] = look
+    # tooltip tier lookup (J8) needs override entries even when the id is not a
+    # carrier machine — e.g. INFINITY_FORGE is a PLAYER_HEAD multiblock part but
+    # still tier 5. Non-carrier ids resolve tier/discipline only; family is
+    # irrelevant (no casing) but kept for a uniform table.
+    for mid, override in overrides.items():
+        if mid in resolved:
+            continue
+        look = dict(override)
+        if "tier" not in look:
+            look["tier"] = vis["defaultTier"]
+        if "discipline" not in look:
+            look["discipline"] = None
+        if "family" not in look:
+            look["family"] = vis["defaultFamily"]
+        look["tier"] = max(0, min(11, int(look["tier"])))
+        resolved[mid] = look
     return resolved

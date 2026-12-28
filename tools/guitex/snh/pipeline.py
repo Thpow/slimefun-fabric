@@ -146,9 +146,26 @@ def main():
 
     sprites.write_item_sprites(OUT)
 
+    families = None
+    if vis is not None:
+        from . import gui_frames, widgets, tooltips, guide_pages
+        nf = gui_frames.write_frames(OUT)
+        nl = gui_frames.write_layouts(OUT)
+        ns = gui_frames.write_strips(OUT)
+        nw = widgets.write_widgets(OUT)
+        nt = tooltips.write_tooltips(OUT)
+        ng = guide_pages.write_guide_assets(OUT)
+        print("gui layers: %d frames, %d layouts, %d strips, %d widgets, %d tooltip sprites, %d guide assets"
+              % (nf, nl, ns, nw, nt, ng))
+        families = gui_frames.FAMILIES
+
     kinds = list(gui.THEMES.keys())
-    fontdef = fontmod.build_font(kinds, icons, pips=pips)
+    fontdef = fontmod.build_font(kinds, icons, pips=pips, families=families)
     fontmod.write_font(OUT, fontdef)
+    if vis is not None:
+        fontmod.write_manifest(OUT)
+        fontmod.write_glyphs_java(REPO)
+        print("glyphs.json + Glyphs.java written")
     print("generated %d variants: %s" % (len(kinds), ",".join(kinds)))
     print("glyph order:", {k: hex(0xE000 + i) for i, k in enumerate(kinds)})
 
