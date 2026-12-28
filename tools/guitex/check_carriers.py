@@ -68,6 +68,53 @@ def main():
             elif f"assets/slimefun/textures/block/{machine.lower()}_front_on.png" not in files:
                 mismatches.append(f"{on_state}: running strip for {machine} missing from pack")
 
+        # mushroom multipart carrier enumeration: each of the three types must be
+        # a full 64-combination exact-match enumeration; allocated combinations
+        # point at slimefun models that exist in the pack, the all-true default
+        # state is never allocated, unallocated entries replicate vanilla
+        faces = ["north", "east", "south", "west", "up", "down"]
+        java_src = (ROOT / "src/main/java/com/slimefun/fabric/MushroomCarriers.java").read_text(encoding="utf-8")
+        mush_entries = re.findall(r'Map\.entry\("([A-Z0-9_]+)", new Carrier\("(brown|red|stem)", (\d+)\)\)', java_src)
+        allocated = {}
+        for mid, mtype, mbits in mush_entries:
+            allocated[(mtype, int(mbits))] = mid
+            if int(mbits) > 62:
+                mismatches.append(f"mushroom carrier {mid}: bits {mbits} is the vanilla default state")
+        for mtype, block in (("brown", "brown_mushroom_block"), ("red", "red_mushroom_block"),
+                             ("stem", "mushroom_stem")):
+            bs_path = f"assets/minecraft/blockstates/{block}.json"
+            if bs_path not in files:
+                mismatches.append(f"{block}: enumerated blockstate missing from pack")
+                continue
+            mp = json.loads(pack.read(bs_path))["multipart"]
+            if len(mp) != 64:
+                mismatches.append(f"{block}: expected 64 exact combinations, got {len(mp)}")
+                continue
+            covered = set()
+            for entry in mp:
+                when = entry.get("when", {})
+                if sorted(when) != sorted(faces):
+                    mismatches.append(f"{block}: entry without exact 6-face condition {sorted(when)}")
+                    continue
+                bits = sum((1 << i) for i, f in enumerate(faces) if when[f] == "true")
+                if bits in covered:
+                    mismatches.append(f"{block}: combination {bits} covered twice")
+                covered.add(bits)
+                apply = entry["apply"]
+                if (mtype, bits) in allocated:
+                    mid = allocated[(mtype, bits)]
+                    expected = f"slimefun:block/{mid.lower()}"
+                    if not isinstance(apply, dict) or apply.get("model") != expected:
+                        mismatches.append(f"{block} bits {bits}: expected {expected} for {mid}")
+                    elif f"assets/slimefun/models/block/{mid.lower()}.json" not in files:
+                        mismatches.append(f"{block} bits {bits}: model {expected} missing from pack")
+                elif isinstance(apply, dict):
+                    mismatches.append(f"{block} bits {bits}: unallocated combination is not vanilla composition")
+                elif len(apply) != 6:
+                    mismatches.append(f"{block} bits {bits}: vanilla composition must have 6 face contributions")
+            if covered != set(range(64)):
+                mismatches.append(f"{block}: enumeration covers {len(covered)}/64 combinations")
+
     print(f"Embedded pack carriers: {len(carriers) - len(mismatches)}/{len(carriers)} matched")
     if mismatches:
         raise SystemExit("\n".join(mismatches[:5]))

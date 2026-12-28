@@ -242,6 +242,16 @@ public final class SlimefunBlocks {
                         } catch (IllegalArgumentException ignored) {
                         }
                     }
+                    // mushroom multipart carriers (second capacity family): items based on
+                    // a mushroom block type rewrite the placed default state into the
+                    // allocated face-bit combination. client-only flag: neighbours were
+                    // already notified by the vanilla placement, and mushroom faces do
+                    // not connect to anything
+                    var mushState = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor(sfId);
+                    if (mushState != null && placed.is(mushState.getBlock())) {
+                        level.setBlock(pos, mushState, 2);
+                        com.slimefun.fabric.horizons.MushroomCarrierGuard.registerOnce();
+                    }
                     if (get(level) != null) {
                         String dim = level.dimension().identifier().toString();
                         String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
