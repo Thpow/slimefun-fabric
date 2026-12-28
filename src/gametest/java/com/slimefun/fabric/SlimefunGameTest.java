@@ -6283,11 +6283,6 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
         BlockPos ore = helper.absolutePos(new BlockPos(2, 3, 2));
         BlockPos crop = helper.absolutePos(new BlockPos(2, 3, 3));
-        // The shared GameTest world can contain drops/orbs from earlier tests.
-        level.getEntitiesOfClass(net.minecraft.world.entity.ExperienceOrb.class, new AABB(ore).inflate(3))
-                .forEach(Entity::discard);
-        level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2))
-                .forEach(Entity::discard);
         level.setBlockAndUpdate(ore, Blocks.NETHER_QUARTZ_ORE.defaultBlockState());
         helper.assertTrue(player.gameMode.destroyBlock(ore), "the ore should break");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 2,
@@ -6298,11 +6293,12 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "BRONZE", "IRON"));
         level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
-        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
-        helper.assertTrue(player.gameMode.destroyBlock(crop), "mature wheat should break by hand");
-        int wheat = level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2)).stream()
-                .filter(e -> e.getItem().is(Items.WHEAT)).mapToInt(e -> e.getItem().getCount()).sum();
-        helper.assertTrue(wheat == 2, "the Bronze plate trait must add a crop drop even without a Tinker tool");
+        // Beetroots are outside ClayTech's random wheat/potato harvest replacement.
+        level.setBlockAndUpdate(crop, Blocks.BEETROOTS.defaultBlockState().setValue(BlockStateProperties.AGE_3, 3));
+        helper.assertTrue(player.gameMode.destroyBlock(crop), "mature beetroots should break by hand");
+        int beetroots = level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2)).stream()
+                .filter(e -> e.getItem().is(Items.BEETROOT)).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(beetroots == 2, "the Bronze plate trait must add a crop drop even without a Tinker tool");
         helper.succeed();
     }
 
@@ -10165,9 +10161,6 @@ public final class SlimefunGameTest {
                 "idle ticker preconditions must charge exactly once");
         DynaTechMechanics.tickMachines(server);
         helper.assertTrue(player.getAbilities().mayfly, "uncharged bubble must retain flight in range");
-        // The range-exit positions are outside the small test structure; make their chunks
-        // synchronously available before asserting entity-range behavior there.
-        level.getChunkAt(BlockPos.containing(center.getX() + 18, center.getY() + 2, center.getZ()));
         player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
         DynaTechMechanics.tickMachines(server);
         helper.assertFalse(player.getAbilities().mayfly, "uncharged bubble must revoke flight out of range");
@@ -10176,13 +10169,11 @@ public final class SlimefunGameTest {
         storage.setCharge(bubble, 128);
         DynaTechMechanics.tickMachines(server);
         player.getAbilities().flying = true;
-        level.getChunkAt(BlockPos.containing(center.getX() + 18, center.getY() + 2, center.getZ()));
         player.setPos(center.getX() + 18, center.getY() + 2, center.getZ());
         storage.setCharge(overlappingBubble, 128);
         DynaTechMechanics.tickMachines(server);
         helper.assertTrue(player.getAbilities().mayfly && player.getAbilities().flying,
                 "a powered overlapping bubble must preserve active flight even on its last charge");
-        level.getChunkAt(BlockPos.containing(center.getX() + 22, center.getY() + 2, center.getZ()));
         player.setPos(center.getX() + 22, center.getY() + 2, center.getZ());
         DynaTechMechanics.tickMachines(server);
         helper.assertFalse(player.getAbilities().mayfly || player.getAbilities().flying,
@@ -15764,7 +15755,6 @@ public final class SlimefunGameTest {
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, stave2);
         var before = player.position();
         net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker().interact(player, player.level(), net.minecraft.world.InteractionHand.MAIN_HAND);
-        helper.getLevel().getChunkAt(player.blockPosition());
         double moved = player.position().distanceTo(before);
         helper.assertTrue(moved > 3.0, "TELEPORT should displace the player horizontally, moved " + moved);
 
