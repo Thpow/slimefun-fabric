@@ -202,6 +202,10 @@ def main():
         if os.path.exists(pack_zip):
             print("singularities: %d static textures animated"
                   % sealmod.write_animated_singularities(OUT, pack_zip))
+        from . import genesis as genesismod
+        print("prestige icons: %d" % genesismod.write_prestige(OUT))
+        print("atlas crown equipment asset: %d" % genesismod.write_atlas_crown_equipment(OUT))
+        print("countdown digits: %d" % genesismod.write_countdown_digits(OUT))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)
         if materials is not None:
