@@ -206,24 +206,36 @@ public final class StillPresence {
                     "§8The light returns to the body."), true);
             return;
         }
-        // double-sneak detection: two presses within a second arm the unbind
-        boolean sneaking = player.isShiftKeyDown();
-        boolean was = wasSneaking.getOrDefault(id, false);
-        if (sneaking && !was && rank >= 12 && until == null) {
-            long now = System.currentTimeMillis();
-            long[] presses = sneakPresses.computeIfAbsent(id, k -> new long[2]);
-            presses[0] = presses[1];
-            presses[1] = now;
-            if (presses[1] - presses[0] < 1000 && presses[0] != 0
-                    && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000) {
-                unbindCooldown.put(id, now);
-                unbindUntil.put(id, player.tickCount + 200);
-                player.setGameMode(GameType.SPECTATOR);
-                player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
-                        "§8The body is set down. Ten breaths of light."), true);
+    }
+
+    /**
+     * Per-tick sneak-edge poll (wired from StillPath's END_SERVER_TICK): a
+     * human double-tap spans only a few ticks, so this cannot live in the
+     * once-per-second presence tick without missing almost every attempt.
+     */
+    public static void pollSneakEdges(net.minecraft.server.MinecraftServer server) {
+        SlimefunStorage storage = SlimefunStorage.get(server);
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            UUID id = player.getUUID();
+            int rank = StillPath.rank(storage, id);
+            boolean sneaking = player.isShiftKeyDown();
+            boolean was = wasSneaking.getOrDefault(id, false);
+            if (sneaking && !was && rank >= 12 && !unbindUntil.containsKey(id)) {
+                long now = System.currentTimeMillis();
+                long[] presses = sneakPresses.computeIfAbsent(id, k -> new long[2]);
+                presses[0] = presses[1];
+                presses[1] = now;
+                if (presses[0] != 0 && presses[1] - presses[0] < 1000
+                        && now - unbindCooldown.getOrDefault(id, 0L) >= 600_000) {
+                    unbindCooldown.put(id, now);
+                    unbindUntil.put(id, player.tickCount + 200);
+                    player.setGameMode(GameType.SPECTATOR);
+                    player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                            "§8The body is set down. Ten breaths of light."), true);
+                }
             }
+            wasSneaking.put(id, sneaking);
         }
-        wasSneaking.put(id, sneaking);
     }
 
     // ---------- ranks 10/13: halos and motes ----------

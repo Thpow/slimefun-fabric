@@ -137,14 +137,15 @@ public final class StillPolishGameTest {
         Researches.unlockAll(player);
         storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 12));
         // two sneak presses within a second, each with a release between
+        var server = helper.getLevel().getServer();
         for (int press = 0; press < 2; press++) {
             player.setShiftKeyDown(true);
-            StillPresence.tick(player, storage, 12);
+            StillPresence.pollSneakEdges(server);
             player.setShiftKeyDown(false);
-            StillPresence.tick(player, storage, 12);
+            StillPresence.pollSneakEdges(server);
         }
         player.setShiftKeyDown(true);
-        StillPresence.tick(player, storage, 12);
+        StillPresence.pollSneakEdges(server);
         if (player.gameMode() != GameType.SPECTATOR) {
             helper.fail("double-sneak should slip the keeper into the light form: "
                     + player.gameMode());
