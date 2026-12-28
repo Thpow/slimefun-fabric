@@ -290,7 +290,16 @@ public final class AncientAltar {
         if (inputs.size() != 8 || inputs.stream().anyMatch(ItemStack::isEmpty)) return null;
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
             Ingredient cat = recipe.grid()[4];
-            if (cat == null || !cat.matches(catalyst)) {
+            if (cat == null) {
+                continue;
+            }
+            // The ascension catalyst is exact even for seals: the ingredient ladder
+            // exists for gated crafts, and spending a higher seal on a lower rite
+            // would silently destroy progression.
+            boolean catalystMatches = Ingredient.isSeal(cat.sfId())
+                    ? cat.sfId().equals(SlimefunItems.idOf(catalyst))
+                    : cat.matches(catalyst);
+            if (!catalystMatches) {
                 continue;
             }
             int[] ring = {0, 1, 2, 5, 8, 7, 6, 3}; // AltarRecipe's pedestal order
@@ -401,6 +410,14 @@ public final class AncientAltar {
     private static void consumePedestal(ServerLevel level, BlockPos pos, BlockPos altar, int consumedCount) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = dimKey(level);
+        // Horizons seals are never consumed by the crafts they gate: the pedestal
+        // keeps the seal (and its display) while the ritual completes.
+        String offered = SlimefunItems.idOf(storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()));
+        if (offered != null && offered.startsWith("HZ_SEAL_")) {
+            level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                    20, 0.2, 0.2, 0.2, 0.02);
+            return;
+        }
         removeDisplay(level, storage.pedestalDisplay(dim, pos.getX(), pos.getY(), pos.getZ()));
         storage.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
         // The offering streams along a beam from the pedestal into the altar core.

@@ -1,0 +1,159 @@
+"""Slimetech New Horizons asset pipeline.
+
+Phase 0: byte-identical re-implementation of the legacy generate.py output.
+Phase 1: when src/main/resources/slimefun/horizons/visual.json exists, machine
+casings are re-skinned parametrically (tier + discipline) through the vendored
+casings module, tier-pip glyphs and palette.json are emitted, and SNH_CASING_T*
+structural hulls join the carrier set.
+"""
+import json
+import os
+
+from . import budget, carriers, font as fontmod, gui, sprites, visual
+from .casing_legacy import machine_casing
+
+GUITEX = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = GUITEX + "/out"
+REPO = os.path.dirname(os.path.dirname(GUITEX))
+
+
+def load_inputs():
+    with open(REPO + "/src/main/resources/slimefun/electric.json") as f:
+        electric = json.load(f)
+    with open(REPO + "/src/main/resources/slimefun/items.json") as f:
+        items = json.load(f)
+    return electric, items.get("items", items)
+
+
+def write_legacy_casings(out, machine_ids):
+    for mid in machine_ids:
+        sfid = mid.lower()
+        front, side, top = machine_casing(mid)
+        for face, image in (("front", front), ("side", side), ("top", top)):
+            image.save(f"{out}/assets/slimefun/textures/block/{sfid}_{face}.png")
+        model = {
+            "parent": "minecraft:block/cube",
+            "textures": {
+                "particle": "slimefun:block/%s_front" % sfid,
+                "north": "slimefun:block/%s_front" % sfid,
+                "south": "slimefun:block/%s_side" % sfid,
+                "east": "slimefun:block/%s_side" % sfid,
+                "west": "slimefun:block/%s_side" % sfid,
+                "up": "slimefun:block/%s_top" % sfid,
+                "down": "slimefun:block/%s_side" % sfid,
+            },
+        }
+        with open(out + "/assets/slimefun/models/block/%s.json" % sfid, "w") as f:
+            json.dump(model, f)
+
+
+def write_reskin_casings(out, machine_ids, resolved):
+    write_casing = None
+    # Prefer a live sibling checkout of the pack repo (canonical casings.py);
+    # fall back to the vendored copy.
+    sibling = os.path.join(os.path.dirname(REPO), "slimefun-fabric-resourcepack")
+    candidate = os.path.join(sibling, "tools/casings.py")
+    if os.path.exists(candidate):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("snh_live_casings", candidate)
+        live = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(live)
+        write_casing = live.write_casing
+        print("casings: using live sibling checkout at", candidate)
+    else:
+        from . import vendor_casings
+        write_casing = vendor_casings.write_casing
+        print("casings: using vendored copy")
+    from . import identity
+    overlaid = 0
+    for mid in machine_ids:
+        look = resolved[mid]
+        write_casing(out, mid, look["family"], look["tier"] + 1)
+        if identity.overlay_identity(out, mid):
+            overlaid += 1
+    print("identity overlay: %d machines carry legacy panel art" % overlaid)
+
+
+def write_pips(out):
+    """7x3 tier pip glyphs: dots = tier % 4 + 1, under-bars = tier // 4."""
+    from PIL import Image, ImageDraw
+    from . import palette
+    for tier in range(12):
+        img = Image.new("RGBA", (7, 3), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        glow = palette.TIERS[tier]["glow"]
+        dots = tier % 4 + 1
+        bars = tier // 4
+        for b in range(bars):
+            d.line((0, 2 - b, 6, 2 - b), fill=palette.shade(glow, -60))
+        for i in range(dots):
+            d.point((i * 2, 0), fill=glow)
+        img.save(out + "/assets/slimefun/textures/gui/pip_t%d.png" % tier)
+
+
+def main():
+    for sub in ("assets/slimefun/textures/gui", "assets/slimefun/font",
+                "assets/slimefun/textures/block", "assets/slimefun/models/block",
+                "assets/minecraft/blockstates"):
+        os.makedirs(OUT + "/" + sub, exist_ok=True)
+
+    gui.write_windows(OUT)
+    icons = gui.write_icons(OUT)
+
+    electric, items_map = load_inputs()
+    machine_ids = carriers.machine_ids_from_electric(electric, items_map)
+
+    vis = visual.load(REPO)
+    if vis is not None:
+        extra = [mid for mid in visual.extra_carrier_ids(items_map) if mid not in machine_ids]
+        machine_ids = sorted(set(machine_ids) | set(extra))
+
+    carrier_map = carriers.allocate(machine_ids)
+    carriers.write_carriers_java(carrier_map, REPO)
+
+    if vis is None:
+        write_legacy_casings(OUT, machine_ids)
+        pips = False
+    else:
+        resolved = visual.resolve_all(vis, machine_ids, REPO)
+        write_reskin_casings(OUT, machine_ids, resolved)
+        write_pips(OUT)
+        pips = True
+        with open(OUT + "/palette.json", "w") as f:
+            json.dump(visual.palette_json(), f, indent=1)
+        with open(REPO + "/src/main/resources/slimefun/horizons/palette.json", "w") as f:
+            json.dump(visual.palette_json(), f, indent=1)
+        with open(OUT + "/visual_resolved.json", "w") as f:
+            json.dump(resolved, f, indent=1)
+        with open(REPO + "/src/main/resources/slimefun/horizons/visual_resolved.json", "w") as f:
+            json.dump(resolved, f, indent=1)
+
+    with open(OUT + "/carrier_map.json", "w") as f:
+        json.dump(carrier_map, f, indent=1)
+    print("carriers:", len(carrier_map), "machines")
+
+    nb = {"variants": {}}
+    for mid, (inst, note) in carrier_map.items():
+        key = "instrument=%s,note=%d,powered=false" % (inst, note)
+        nb["variants"][key] = {"model": "slimefun:block/%s" % mid.lower()}
+    if vis is not None:
+        from . import running
+        on_count = running.write_on_variants(OUT, machine_ids)
+        nb["variants"].update(running.powered_variants(carrier_map))
+        print("running variants: %d _on models (powered=true)" % on_count)
+    with open(OUT + "/assets/minecraft/blockstates/note_block.json", "w") as f:
+        json.dump(nb, f)
+
+    sprites.write_item_sprites(OUT)
+
+    kinds = list(gui.THEMES.keys())
+    fontdef = fontmod.build_font(kinds, icons, pips=pips)
+    fontmod.write_font(OUT, fontdef)
+    print("generated %d variants: %s" % (len(kinds), ",".join(kinds)))
+    print("glyph order:", {k: hex(0xE000 + i) for i, k in enumerate(kinds)})
+
+    budget.check(OUT)
+
+
+if __name__ == "__main__":
+    main()

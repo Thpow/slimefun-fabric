@@ -13,6 +13,37 @@ import net.minecraft.world.item.Items;
 /** One slot of a recipe: a vanilla item or a Slimefun item, with a required count. */
 public record Ingredient(Item item, String sfId, int count, int weight) {
 
+    /**
+     * Horizons seal ladder, weakest to strongest: a recipe requiring seal N accepts
+     * any seal of tier N or higher, so a player only ever needs their highest seal.
+     */
+    private static final java.util.List<String> SEAL_LADDER = java.util.List.of(
+            "HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT", "HZ_SEAL_INDUSTRY",
+            "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT", "HZ_SEAL_VOID", "HZ_SEAL_INFINITY");
+
+    public static boolean isSeal(String sfId) {
+        return sfId != null && sfId.startsWith("HZ_SEAL_");
+    }
+
+    /** Ladder position, or -1 for non-seals and seals unknown to the ladder. */
+    public static int sealTier(String sfId) {
+        return sfId == null ? -1 : SEAL_LADDER.indexOf(sfId);
+    }
+
+    /** A required seal matches any seal of equal or higher ladder tier. */
+    private static boolean sealMatches(String required, ItemStack stack) {
+        String actual = SlimefunItems.idOf(stack);
+        if (!isSeal(actual)) {
+            return false;
+        }
+        int requiredTier = sealTier(required);
+        int actualTier = sealTier(actual);
+        if (requiredTier < 0 || actualTier < 0) {
+            return required.equals(actual);
+        }
+        return actualTier >= requiredTier;
+    }
+
     // upstream Supreme VirtualAquarium/MobCollector: outputs carry weights and exactly
     // one is chosen at random per craft (weight 0 = deterministic output)
     public Ingredient(Item item, String sfId, int count) {
@@ -62,6 +93,9 @@ public record Ingredient(Item item, String sfId, int count, int weight) {
     /** Type/id match only, ignoring the required count. */
     public boolean matchesIgnoreCount(ItemStack stack) {
         if (sfId != null) {
+            if (isSeal(sfId)) {
+                return sealMatches(sfId, stack);
+            }
             return sfId.equals(SlimefunItems.idOf(stack));
         }
         return stack.getItem() == item && SlimefunItems.idOf(stack) == null
@@ -71,7 +105,12 @@ public record Ingredient(Item item, String sfId, int count, int weight) {
     public Component display() {
         if (sfId != null) {
             SlimefunItems.SfItem def = SlimefunItems.get(sfId);
-            return def != null ? def.name() : Component.literal(sfId);
+            Component base = def != null ? def.name() : Component.literal(sfId);
+            if (isSeal(sfId) && sealTier(sfId) >= 0) {
+                return base.copy().append(Component.literal(" or higher")
+                        .withStyle(net.minecraft.ChatFormatting.GRAY));
+            }
+            return base;
         }
         return new ItemStack(item).getHoverName();
     }

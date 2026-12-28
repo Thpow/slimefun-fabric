@@ -1,0 +1,457 @@
+{
+ "ARMOR_AUTO_CRAFTER": {
+  "tier": 3,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "AUTO_ANVIL": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "AUTO_ANVIL_2": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "AUTO_BREWER": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "AUTO_DISENCHANTER": {
+  "tier": 2,
+  "discipline": "arcana",
+  "family": "arcane"
+ },
+ "AUTO_DISENCHANTER_2": {
+  "tier": 2,
+  "discipline": "arcana",
+  "family": "arcane"
+ },
+ "AUTO_DRIER": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "AUTO_ENCHANTER": {
+  "tier": 2,
+  "discipline": "arcana",
+  "family": "arcane"
+ },
+ "AUTO_ENCHANTER_2": {
+  "tier": 2,
+  "discipline": "arcana",
+  "family": "arcane"
+ },
+ "BIG_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "BIO_REACTOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "BOOK_BINDER": {
+  "tier": 2,
+  "discipline": "arcana",
+  "family": "arcane"
+ },
+ "CARBONADO_EDGED_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "CARBON_PRESS": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "CARBON_PRESS_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "CARBON_PRESS_3": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "CHARGING_BENCH": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "COAL_GENERATOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "COAL_GENERATOR_2": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "COMBUSTION_REACTOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "CROP_GROWTH_ACCELERATOR": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "CROP_GROWTH_ACCELERATOR_2": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_DUST_WASHER": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_DUST_WASHER_2": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_DUST_WASHER_3": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_FURNACE": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_FURNACE_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_FURNACE_3": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_GOLD_PAN": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_GOLD_PAN_2": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_GOLD_PAN_3": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "ELECTRIC_INGOT_FACTORY": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_INGOT_FACTORY_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_INGOT_FACTORY_3": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_INGOT_PULVERIZER": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "ELECTRIC_ORE_GRINDER": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "ELECTRIC_ORE_GRINDER_2": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "ELECTRIC_ORE_GRINDER_3": {
+  "tier": 2,
+  "discipline": "works",
+  "family": "industry"
+ },
+ "ELECTRIC_PRESS": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_PRESS_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_SMELTERY": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIC_SMELTERY_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIFIED_CRUCIBLE": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIFIED_CRUCIBLE_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ELECTRIFIED_CRUCIBLE_3": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "ENERGIZED_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "ENHANCED_AUTO_CRAFTER": {
+  "tier": 3,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "FOOD_COMPOSTER": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FOOD_COMPOSTER_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FOOD_FABRICATOR": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FOOD_FABRICATOR_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FREEZER": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FREEZER_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "FREEZER_3": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "GEO_MINER": {
+  "tier": 3,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "GPS_TRANSMITTER": {
+  "tier": 3,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "GPS_TRANSMITTER_2": {
+  "tier": 3,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "GPS_TRANSMITTER_3": {
+  "tier": 3,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "GPS_TRANSMITTER_4": {
+  "tier": 3,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "HEATED_PRESSURE_CHAMBER": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "HEATED_PRESSURE_CHAMBER_2": {
+  "tier": 2,
+  "discipline": "forge",
+  "family": "thermal"
+ },
+ "IRON_GOLEM_ASSEMBLER": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "LARGE_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "LAVA_GENERATOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "LAVA_GENERATOR_2": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "MAGNESIUM_GENERATOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "MEDIUM_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "NETHERSTAR_REACTOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "NUCLEAR_REACTOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "OIL_PUMP": {
+  "tier": 3,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "PRODUCE_COLLECTOR": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "REFINERY": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "SMALL_CAPACITOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "storage"
+ },
+ "SNH_CASING_T0": {
+  "tier": 0,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T1": {
+  "tier": 1,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T10": {
+  "tier": 10,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T11": {
+  "tier": 11,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T2": {
+  "tier": 2,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T3": {
+  "tier": 3,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T4": {
+  "tier": 4,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T5": {
+  "tier": 5,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T6": {
+  "tier": 6,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T7": {
+  "tier": 7,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T8": {
+  "tier": 8,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SNH_CASING_T9": {
+  "tier": 9,
+  "discipline": null,
+  "family": "horizon"
+ },
+ "SOLAR_GENERATOR": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "SOLAR_GENERATOR_2": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "SOLAR_GENERATOR_3": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "SOLAR_GENERATOR_4": {
+  "tier": 2,
+  "discipline": "grid",
+  "family": "power"
+ },
+ "VANILLA_AUTO_CRAFTER": {
+  "tier": 3,
+  "discipline": "route",
+  "family": "logistics"
+ },
+ "WITHER_ASSEMBLER": {
+  "tier": 2,
+  "discipline": "route",
+  "family": "logistics"
+ }
+}

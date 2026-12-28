@@ -1,7 +1,7 @@
 {
  "id": "supreme",
  "name": "Pristine",
- "description": "Pristine: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Unlocked Pristine armor protects against bee stings and protects against glide impacts only with an eligible Slimefun helmet. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Quarries use per-block timers and the container directly below. Tech generators have a card slot and four modifier slots; mob-tech tiers use lore. Collectors match bees, iron golems and zombies (including zombie villagers). All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and dedicated vanilla MobTech menus. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: cards are catalysts and are not consumed; mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collectors remove matching mobs at setup after checking output space, charge for the second capsule attempt, and wait for blocked output while powered (tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Electric Crafter tiers use the fixed 11-recipe upstream table. Completed Tech Generator and Tech Robotic batches retain uninserted output until space is available. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only). Horizons deviation (policy J2): Magic Workbench entries for items the Core/Magical/Gear Fabricator also produce are guide-only and not craftable in the workbench; robotic tier-I mob cards craft in the Enhanced Crafting Table as upstream; mutation genes come only from the Tech Mutation machine.",
+ "description": "Pristine: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Unlocked Pristine armor protects against bee stings and protects against glide impacts only with an eligible Slimefun helmet. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Quarries use per-block timers and the container directly below. Tech generators have a card slot and four modifier slots; mob-tech tiers use lore. Collectors match bees, iron golems and zombies (including zombie villagers). All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and dedicated vanilla MobTech menus. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: cards are catalysts and are not consumed; mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collectors remove matching mobs at setup after checking output space, charge for the second capsule attempt, and wait for blocked output while powered (tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Electric Crafter tiers use the fixed 11-recipe upstream table. Completed Tech Generator and Tech Robotic batches retain uninserted output until space is available. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only). Horizons deviation (policy J2): Magic Workbench entries for items the Core/Magical/Gear Fabricator also produce are guide-only and not craftable in the workbench; robotic tier-I mob cards craft in the Enhanced Crafting Table as upstream; mutation genes come only from the Tech Mutation machine. Horizons material bridge: the magical fabricator recipes for SUPREME_CORE_OF_LIFE/_DEATH/_NATURE replace one input slot with AV_GOOD_ESSENCE/AV_EVIL_ESSENCE/CLT_PLANT_ENDER_DRAGON respectively.",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -32852,7 +32852,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_PORKCHOP",
+       "sf": "AV_EVIL_ESSENCE",
        "count": 1
       },
       {
@@ -32899,7 +32899,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_POTATO",
+       "sf": "AV_GOOD_ESSENCE",
        "count": 1
       },
       {
@@ -32993,7 +32993,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_OAK_LOG",
+       "sf": "CLT_PLANT_ENDER_DRAGON",
        "count": 1
       },
       {

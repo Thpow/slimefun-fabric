@@ -1,0 +1,67 @@
+{
+  "HZ_CRUCIBLE": {
+    "name": "Thornium Crucible",
+    "controller": "HZ_CRUCIBLE_CONTROLLER",
+    "casing": "HZ_CASING_T1",
+    "parallelPerCasing": 4,
+    "maxParallels": 16,
+    "anchor": { "layer": 3, "row": 2, "col": 2 },
+    "layers": [
+      [
+        "CCCCC",
+        "CCCCC",
+        "CCCCC",
+        "CCCCC",
+        "CCCCC"
+      ],
+      [
+        "CCCCC",
+        "CLLLC",
+        "CLLLC",
+        "CLLLC",
+        "CCCCC"
+      ],
+      [
+        "CCCCC",
+        "CLLLC",
+        "CLLLC",
+        "CLLLC",
+        "CCCCC"
+      ],
+      [
+        "ccccc",
+        "c...c",
+        "c.X.c",
+        "c...c",
+        "ccccc"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T1" },
+      "c": { "sf": "HZ_CASING_T1", "optional": true },
+      "L": { "block": "minecraft:lava" },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:magma_block", "scale": 0.6, "height": 1.4 },
+    "recipes": [
+      { "in": "minecraft:netherite_ingot", "cost": 50, "out": "NETHERITE_SINGULARITY" },
+      { "in": "minecraft:diamond", "cost": 125, "out": "DIAMOND_SINGULARITY" },
+      { "in": "minecraft:emerald", "cost": 125, "out": "EMERALD_SINGULARITY" },
+      { "in": "minecraft:iron_ingot", "cost": 500, "out": "IRON_SINGULARITY" },
+      { "in": "minecraft:gold_ingot", "cost": 500, "out": "GOLD_SINGULARITY" },
+      { "in": "minecraft:coal", "cost": 375, "out": "COAL_SINGULARITY" },
+      { "in": "minecraft:redstone", "cost": 375, "out": "REDSTONE_SINGULARITY" },
+      { "in": "minecraft:lapis_lazuli", "cost": 375, "out": "LAPIS_SINGULARITY" },
+      { "in": "minecraft:quartz", "cost": 375, "out": "QUARTZ_SINGULARITY" },
+      { "in": "COPPER_INGOT", "cost": 750, "out": "COPPER_SINGULARITY" },
+      { "in": "ZINC_INGOT", "cost": 750, "out": "ZINC_SINGULARITY" },
+      { "in": "TIN_INGOT", "cost": 750, "out": "TIN_SINGULARITY" },
+      { "in": "ALUMINUM_INGOT", "cost": 750, "out": "ALUMINUM_SINGULARITY" },
+      { "in": "SILVER_INGOT", "cost": 750, "out": "SILVER_SINGULARITY" },
+      { "in": "MAGNESIUM_INGOT", "cost": 750, "out": "MAGNESIUM_SINGULARITY" },
+      { "in": "LEAD_INGOT", "cost": 750, "out": "LEAD_SINGULARITY" }
+    ]
+  }
+}

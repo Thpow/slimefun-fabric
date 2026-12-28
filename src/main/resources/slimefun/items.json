@@ -32781,5 +32781,317 @@
   ],
   "group": "talismans2",
   "class": "Talisman"
+ },
+ "SNH_CASING_T0": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "First Fire Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 0."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "First Fire Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T1": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Alloys & Runes Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 1."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Alloys & Runes Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T2": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Current Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 2."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Current Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T3": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Factory Floor Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 3."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Factory Floor Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T4": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Deep Space Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 4."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Deep Space Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T5": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Infinity Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 5."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Infinity Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T6": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Starlight Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 6."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Starlight Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T7": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Resonance Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 7."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Resonance Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T8": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Singularity Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 8."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Singularity Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T9": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Event Horizon Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 9."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Event Horizon Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T10": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Continuum Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 10."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Continuum Casing",
+   "color": 16733525
+  }
+ },
+ "SNH_CASING_T11": {
+  "base": "NOTE_BLOCK",
+  "name": {
+   "text": "Horizon Casing",
+   "color": 16733525
+  },
+  "lore": [
+   {
+    "text": ""
+   },
+   {
+    "text": "Slimetech New Horizons structural hull, tier 11."
+   },
+   {
+    "text": "Horizons addition: no upstream Slimefun4 equivalent;"
+   },
+   {
+    "text": "recipes arrive with the progression spine."
+   }
+  ],
+  "class": "SlimefunItem",
+  "name_en": {
+   "text": "Horizon Casing",
+   "color": 16733525
+  }
  }
 }
