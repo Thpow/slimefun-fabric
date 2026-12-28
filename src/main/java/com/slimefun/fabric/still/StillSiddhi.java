@@ -400,11 +400,6 @@ public final class StillSiddhi {
             }
         }
         // rank 10: creative-style flight inside any consecrated sanctuary radius
-        // rank 11: no oxygen need on Galactifun worlds while calm
-        if (rank >= 11 && calm(player.getUUID()) > 50
-                && player.level().dimension().identifier().toString().contains("galactifun")) {
-            player.setAirSupply(player.getMaxAirSupply());
-        }
         boolean inSanctuary = rank >= 10 && insideSanctuary(player, storage);
         var abilities = player.getAbilities();
         if (inSanctuary && !abilities.mayfly) {
@@ -488,6 +483,13 @@ public final class StillSiddhi {
                 return null;
             }
         }
+    }
+
+    /** rank 11: no oxygen need on Galactifun worlds while calm — consulted by
+     *  GalactifunSpace's suit-oxygen step */
+    public static boolean oxygenFree(ServerPlayer player) {
+        SlimefunStorage storage = SlimefunStorage.get(player.level().getServer());
+        return StillPath.rank(storage, player.getUUID()) >= 11 && calm(player.getUUID()) > 50;
     }
 
     public static void tickPassives(MinecraftServer server) {
