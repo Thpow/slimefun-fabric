@@ -164,7 +164,8 @@ def item_dispatches(pack, carrier_map, model_data):
     # data value to the generated form x hue icon — ids and CMDs untouched.
     fam_path = ROOT / "src/main/resources/slimefun/horizons/material_families.json"
     if fam_path.exists():
-        fam_items = json.loads(fam_path.read_text())["items"]
+        fam_data = json.loads(fam_path.read_text())
+        fam_items = fam_data["items"]
         nfam = 0
         for fam_id, spec in sorted(fam_items.items()):
             if fam_id not in model_data:
@@ -174,6 +175,38 @@ def item_dispatches(pack, carrier_map, model_data):
                        "slimefun:item/fam/%s" % fam_id.lower())
             nfam += 1
         print("material family dispatches:", nfam)
+        # ids that left the scan must not keep dangling references to deleted
+        # icons: restore the pre-family upstream target recorded in 'retired',
+        # or drop the entry (vanilla fallback) when none is known
+        retired = fam_data.get("retired", {})
+        restored = 0
+        # walk EVERY dispatch doc, not only the ones this round already
+        # touched: an id can leave the scan in a later round when its doc
+        # is otherwise untouched
+        for path, doc in sorted(item_docs.items()):
+            if doc.get("model", {}).get("type") != "range_dispatch":
+                continue
+            dirty = False
+            for entry in list(entries(doc)):
+                ref = entry.get("model", {}).get("model") or ""
+                if "item/fam/" not in ref:
+                    continue
+                fid = ref.rsplit("/", 1)[-1].upper()
+                if fid in fam_items:
+                    continue
+                ret = retired.get(fid)
+                if ret is not None:
+                    entry["model"] = model(ret["upstream"])
+                    restored += 1
+                    dirty = True
+                else:
+                    entries(doc).remove(entry)
+                    print("WARNING: dropped dangling family dispatch", fid, "in", path)
+                    dirty = True
+            if dirty and path not in changed:
+                changed[path] = doc
+        if restored:
+            print("family dispatches restored to upstream art:", restored)
 
     print("note_block dispatch:", len(entries(note_block)), "entries,",
           sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),

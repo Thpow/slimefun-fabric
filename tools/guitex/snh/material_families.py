@@ -118,14 +118,17 @@ class ZipArt:
                 json.loads(self.z.read(path)) if path in self.names else None)
         return self._item_docs[base]
 
-    def texture_for(self, base, cmd):
+    def target_for(self, base, cmd):
         doc = self.item_doc(base)
         if not doc or doc.get("model", {}).get("type") != "range_dispatch":
             return None
         entry = next((e for e in doc["model"]["entries"] if e["threshold"] == cmd), None)
         if not entry:
             return None
-        ref = entry["model"].get("model")
+        return entry["model"].get("model")
+
+    def texture_for(self, base, cmd):
+        ref = self.target_for(base, cmd)
         if not ref:
             return None
         ns, _, p = ref.partition(":")
@@ -164,26 +167,60 @@ def dominant_colour(png_bytes):
     return "#%02X%02X%02X" % (int(wr / wsum), int(wg / wsum), int(wb / wsum))
 
 
-def build_spec(repo, zip_path):
+def build_spec(repo, zip_path, upstream_zip_path=None):
     """Scan items and sample upstream hues. Returns (spec, before_pngs):
-    spec = {item_id: {form, base, material}} for data file;
-    before_pngs = {item_id: png bytes} for the contact sheet."""
+    spec = {item_id: {form, base, material, upstream}} for data file;
+    before_pngs = {item_id: png bytes} for the contact sheet.
+
+    upstream is the pre-family dispatch target, needed to restore the entry
+    if the id ever leaves the scan. It is captured from upstream_zip_path
+    (a pre-family zip) when given, else from zip_path when the entry does not
+    already point at family art; values already committed in the data file
+    always win so regeneration never loses them."""
     found, md = scan_materials(repo)
     art = ZipArt(zip_path)
+    upstream_art = ZipArt(upstream_zip_path) if upstream_zip_path else None
+    committed = {}
+    if os.path.exists(data_path(repo)):
+        try:
+            committed = json.load(open(data_path(repo))).get("items", {})
+        except Exception:
+            committed = {}
     spec = {}
     before = {}
     missing = []
     for iid, meta in sorted(found.items()):
         png = art.read_png(meta["base"], md[iid])
-        if png is None:
+        hue_png = png
+        if png is not None and "item/fam/" in str(art.target_for(meta["base"], md[iid]) or ""):
+            hue_png = None  # never sample our own silhouette
+        if hue_png is None and upstream_art is not None:
+            hue_png = upstream_art.read_png(meta["base"], md[iid])
+        if hue_png is None:
+            hue_png = png
+        if hue_png is None:
             missing.append(iid)
             continue
-        colour = dominant_colour(png)
+        colour = dominant_colour(hue_png)
         if colour is None:
             missing.append(iid)
             continue
+        upstream = committed.get(iid, {}).get("upstream")
+        if upstream is None and upstream_art is not None:
+            upstream = upstream_art.target_for(meta["base"], md[iid])
+        if upstream is None:
+            target = art.target_for(meta["base"], md[iid])
+            if target and "item/fam/" not in target:
+                upstream = target
         spec[iid] = {"form": meta["form"], "base": meta["base"], "material": colour}
-        before[iid] = png
+        if upstream:
+            spec[iid]["upstream"] = upstream
+        if png is not None and "item/fam/" not in str(art.target_for(meta["base"], md[iid]) or ""):
+            before[iid] = png
+        elif upstream_art is not None:
+            orig = upstream_art.read_png(meta["base"], md[iid])
+            if orig:
+                before[iid] = orig
     return spec, before, missing
 
 
@@ -211,6 +248,43 @@ def write_family_icons(out, spec):
 
 def data_path(repo):
     return repo + "/src/main/resources/slimefun/horizons/material_families.json"
+
+
+def update_data(repo, zip_path, upstream_zip_path=None):
+    """Rescan and rewrite the data file. Ids that drop out of the scan move
+    to the retired map (append-only) with their pre-family dispatch target so
+    inject.py can restore the original art instead of leaving a dangling
+    reference. Hues and upstream targets already committed always win."""
+    old = {"items": {}, "retired": {}}
+    if os.path.exists(data_path(repo)):
+        try:
+            old = json.load(open(data_path(repo)))
+        except Exception:
+            pass
+    spec, before, missing = build_spec(repo, zip_path, upstream_zip_path)
+    for iid, meta in spec.items():
+        keep = old.get("items", {}).get(iid)
+        if keep is not None:
+            meta["material"] = keep.get("material", meta["material"])
+            if keep.get("upstream"):
+                meta["upstream"] = keep["upstream"]
+    retired = dict(old.get("retired", {}))
+    for iid, meta in old.get("items", {}).items():
+        if iid not in spec and meta.get("upstream"):
+            retired[iid] = {"base": meta["base"], "upstream": meta["upstream"]}
+    payload = {
+        "_comment": "Unified material families: id -> form silhouette + material hue "
+                    "sampled from the item's upstream art. Generated by "
+                    "tools/guitex/snh/material_families.py; icons re-point the same "
+                    "custom-model-data dispatch entries (append-only). 'retired' "
+                    "keeps pre-family dispatch targets for ids that left the scan "
+                    "so inject can restore their original art.",
+        "items": spec,
+        "retired": retired,
+    }
+    with open(data_path(repo), "w") as f:
+        json.dump(payload, f, indent=1, sort_keys=True)
+    return spec, before, missing, retired
 
 
 def write_data(repo, spec):
