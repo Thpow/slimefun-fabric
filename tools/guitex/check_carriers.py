@@ -1,4 +1,4 @@
-"""Check that the embedded pack renders the runtime's note block carriers."""
+"""Check the embedded pack's note block carriers and vanilla item orientation."""
 import json
 import re
 from pathlib import Path
@@ -8,6 +8,27 @@ ROOT = Path(__file__).resolve().parents[2]
 JAVA_MAP = ROOT / "src/main/java/com/slimefun/fabric/Carriers.java"
 DATA = ROOT / "src/main/resources/slimefun"
 PACK = ROOT / "resourcepack/Slimefun-ResourcePack.zip"
+
+
+def check_vanilla_orientation(pack):
+    shield, trident = (
+        json.loads(pack.read(f"assets/minecraft/items/{item}.json"))["model"]["fallback"]
+        for item in ("shield", "trident")
+    )
+    errors = [
+        f"{item}: vanilla using_item fallback must scale by [1, -1, -1]"
+        for item, model in (("shield", shield), ("trident", trident["fallback"]))
+        if (model.get("property") != "minecraft:using_item"
+                or model.get("transformation", {}).get("scale") != [1, -1, -1])
+    ]
+    if not any((case["when"] == "on_shelf"
+                or isinstance(case["when"], list) and "on_shelf" in case["when"])
+               and case["model"].get("model") == "minecraft:item/trident"
+               for case in trident["cases"]):
+        errors.append("trident: missing vanilla on_shelf model")
+    if errors:
+        raise SystemExit("\n".join(errors))
+    print("Embedded pack vanilla shield/trident orientation: matched")
 
 
 def main():
@@ -21,6 +42,7 @@ def main():
         files = set(pack.namelist())
         variants = json.loads(pack.read("assets/minecraft/blockstates/note_block.json"))["variants"]
         item_model = json.loads(pack.read("assets/minecraft/items/note_block.json"))["model"]
+        check_vanilla_orientation(pack)
 
         states = set()
         mismatches = []
