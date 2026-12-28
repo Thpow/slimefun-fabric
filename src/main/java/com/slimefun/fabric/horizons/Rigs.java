@@ -92,7 +92,20 @@ public final class Rigs implements ModInitializer {
         indexAssignments();
         ServerTickEvents.END_SERVER_TICK.register(server -> tickControllers(server));
         ServerChunkEvents.CHUNK_LOAD.register((level, chunk, generated) -> sweepChunk(level, chunk));
+        // early-phase break hook: electric/machine AFTER handlers clear machine
+        // state in the default phase, so rig cleanup must run before them
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.addPhaseOrdering(
+                BREAK_PHASE, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.register(
+                BREAK_PHASE, (level, player, pos, state, blockEntity) -> {
+                    if (level instanceof ServerLevel sl) {
+                        onBroken(sl, pos);
+                    }
+                });
     }
+
+    private static final net.minecraft.resources.Identifier BREAK_PHASE =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath("slimefun", "rig_break");
 
     @Override
     public void onInitialize() {

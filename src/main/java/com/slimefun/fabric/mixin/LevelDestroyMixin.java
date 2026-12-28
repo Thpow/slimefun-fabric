@@ -54,6 +54,7 @@ public abstract class LevelDestroyMixin {
             Electric.dropStateItems(level, pos, st.machineState("cargo:" + key));
         }
         if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.slimefun.fabric.horizons.Rigs.onBroken(sl, pos);
             com.slimefun.fabric.Holograms.clear(sl, st.machineState(key));
         }
         st.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());

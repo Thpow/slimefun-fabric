@@ -23530,7 +23530,8 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void rigRecordedOnPlaceRemovedOnBreak(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
@@ -23564,7 +23565,8 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 60)
     public void rigEntitiesSpawnAndCleanUpWhenOptedIn(GameTestHelper helper) {
         var level = helper.getLevel();
-        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayer(GameType.SURVIVAL);
+        var player = (net.minecraft.server.level.ServerPlayer) helper.makeMockServerPlayerInLevel();
+        player.setGameMode(GameType.SURVIVAL);
         forceClientLoaded(player);
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();

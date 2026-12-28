@@ -838,7 +838,9 @@ public final class DataLint {
                                     "pack item_model '" + item + "' must live under slimefun:rig/");
                         }
                     } else {
-                        Item base = vanillaItem(item);
+                        Item base = item.contains(":")
+                                ? BuiltInRegistries.ITEM.getValue(Identifier.parse(item))
+                                : vanillaItem(item);
                         if (base == null) {
                             error("rigs/" + rigName, "horizons", "part item '" + item + "' does not exist");
                         }
