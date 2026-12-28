@@ -127,7 +127,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
         BlockPos pos = Electric.blockPos(key);
         return key.equals(Electric.posKey(player.level().dimension().identifier().toString(), pos))
                 && pos.closerToCenterThan(player.position(), 8) && TABLE.equals(SlimefunBlocks.idAt(player.level(), pos))
-                && !Addons.disabled(TABLE) && Researches.isUnlocked(player, TABLE);
+                && !SlimefunItems.disabledFor(player.level().getServer(), TABLE) && Researches.isUnlocked(player, TABLE);
     }
 
     @Override public void clicked(int slot, int button, ContainerInput type, Player player) {
@@ -207,73 +207,98 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
     private static final class AssemblyContainer extends SimpleContainer {
         private final SlimefunStorage storage;
         private final String key;
-        private String fingerprint;
-        private boolean loading;
 
         AssemblyContainer(SlimefunStorage storage, String key) {
             super(54);
             this.storage = storage;
             this.key = key;
+            migrateLegacyLayout();
         }
 
-        private ListTag stored() {
-            return storage.machineState(key).getListOrEmpty("assembly");
+        private static int inputIndex(int menuSlot) {
+            int row = menuSlot / 9;
+            int column = menuSlot % 9;
+            return row < 6 && column < 6 ? row * 6 + column : -1;
         }
 
-        private void sync() {
-            ListTag current = stored();
-            String currentFingerprint = current.toString();
-            if (currentFingerprint.equals(fingerprint)) return;
-            loading = true;
-            for (int i = 0; i < 54; i++) {
-                super.setItem(i, i < current.size()
-                        ? Electric.decodeStack(current.getCompoundOrEmpty(i)) : ItemStack.EMPTY);
+        private void migrateLegacyLayout() {
+            var state = storage.machineState(key);
+            ListTag legacy = state.getListOrEmpty("assembly");
+            if (legacy.isEmpty()) return;
+            for (int menuSlot = 0; menuSlot < 54; menuSlot++) {
+                ItemStack stack = menuSlot < legacy.size()
+                        ? Electric.decodeStack(legacy.getCompoundOrEmpty(menuSlot)) : ItemStack.EMPTY;
+                if (stack.isEmpty()) continue;
+                int input = inputIndex(menuSlot);
+                if (input >= 0) writeStored("in", input, stack);
+                else if (menuSlot == OUTPUT) writeStored("out", 0, stack);
             }
-            loading = false;
-            fingerprint = currentFingerprint;
+            state.remove("assembly");
+            storage.touchMachines();
         }
 
-        private void save() {
-            ListTag current = new ListTag();
-            for (int i = 0; i < 54; i++) current.add(Electric.encodeStack(super.getItem(i)));
-            storage.machineState(key).put("assembly", current);
-            fingerprint = current.toString();
+        private ItemStack readStored(String section, int index) {
+            ListTag list = storage.machineState(key).getListOrEmpty(section);
+            return index < list.size() ? Electric.decodeStack(list.getCompoundOrEmpty(index)) : ItemStack.EMPTY;
+        }
+
+        private void writeStored(String section, int index, ItemStack stack) {
+            var state = storage.machineState(key);
+            ListTag list = state.getListOrEmpty(section);
+            Electric.writeSlot(list, index, stack);
+            state.put(section, list);
             storage.touchMachines();
+        }
+
+        private ItemStack stored(int menuSlot) {
+            int input = inputIndex(menuSlot);
+            if (input >= 0) return readStored("in", input);
+            return menuSlot == OUTPUT ? readStored("out", 0) : ItemStack.EMPTY;
+        }
+
+        private void store(int menuSlot, ItemStack stack) {
+            int input = inputIndex(menuSlot);
+            if (input >= 0) writeStored("in", input, stack);
+            else if (menuSlot == OUTPUT) writeStored("out", 0, stack);
         }
 
         @Override public ItemStack getItem(int slot) {
             if (slot == BOOK) return bookButton().copy();
             if (slot == CRAFT) return craftButton().copy();
-            sync();
-            return super.getItem(slot);
+            return stored(slot);
         }
 
         @Override public void setItem(int slot, ItemStack stack) {
             if (slot == BOOK || slot == CRAFT) return;
-            sync();
-            super.setItem(slot, stack);
+            store(slot, stack);
         }
 
         @Override public ItemStack removeItem(int slot, int amount) {
             if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
-            sync();
-            return super.removeItem(slot, amount);
+            ItemStack current = stored(slot);
+            if (current.isEmpty()) return ItemStack.EMPTY;
+            ItemStack removed = current.split(amount);
+            store(slot, current);
+            return removed;
         }
 
         @Override public ItemStack removeItemNoUpdate(int slot) {
             if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
-            sync();
-            return super.removeItemNoUpdate(slot);
+            ItemStack current = stored(slot);
+            store(slot, ItemStack.EMPTY);
+            return current;
         }
 
         @Override public void clearContent() {
-            sync();
-            super.clearContent();
+            var state = storage.machineState(key);
+            state.put("in", new ListTag());
+            state.put("out", new ListTag());
+            storage.touchMachines();
         }
 
         @Override public void setChanged() {
             super.setChanged();
-            if (!loading) save();
+            storage.touchMachines();
         }
     }
 }
