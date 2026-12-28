@@ -442,17 +442,5 @@
  "STILL_TEA_TABLE": [
   "banjo",
   7
- ],
- "HZ_ENERGY_HATCH": [
-  "pling",
-  7
- ],
- "HZ_INPUT_BUS": [
-  "harp",
-  8
- ],
- "HZ_OUTPUT_BUS": [
-  "basedrum",
-  8
  ]
 }

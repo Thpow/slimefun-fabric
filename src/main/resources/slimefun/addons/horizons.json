@@ -2805,7 +2805,7 @@
    "group": "horizons"
   },
   "HZ_INPUT_BUS": {
-   "base": "NOTE_BLOCK",
+   "base": "BROWN_MUSHROOM_BLOCK",
    "name": {
     "text": "Megastructure Input Bus",
     "color": 16755200
@@ -2828,7 +2828,7 @@
    "group": "horizons_structures"
   },
   "HZ_OUTPUT_BUS": {
-   "base": "NOTE_BLOCK",
+   "base": "RED_MUSHROOM_BLOCK",
    "name": {
     "text": "Megastructure Output Bus",
     "color": 16755200
@@ -2851,7 +2851,7 @@
    "group": "horizons_structures"
   },
   "HZ_ENERGY_HATCH": {
-   "base": "NOTE_BLOCK",
+   "base": "MUSHROOM_STEM",
    "name": {
     "text": "Megastructure Energy Hatch",
     "color": 16755200

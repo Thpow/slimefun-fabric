@@ -316,10 +316,19 @@ public final class Megastructures implements ModInitializer {
         }
         for (String hatch : List.of(INPUT_BUS, OUTPUT_BUS, ENERGY_HATCH)) {
             var def = SlimefunItems.get(hatch);
+            var carrier = com.slimefun.fabric.MushroomCarriers.MAP.get(hatch);
+            var expectedBase = switch (hatch) {
+                case INPUT_BUS -> net.minecraft.world.item.Items.BROWN_MUSHROOM_BLOCK;
+                case OUTPUT_BUS -> net.minecraft.world.item.Items.RED_MUSHROOM_BLOCK;
+                default -> net.minecraft.world.item.Items.MUSHROOM_STEM;
+            };
             if (def == null) {
                 errors.add("hatch '" + hatch + "' is not a slimefun item");
-            } else if (def.base() != net.minecraft.world.item.Items.NOTE_BLOCK) {
-                errors.add("hatch '" + hatch + "' must use the NOTE_BLOCK casing base");
+            } else if (def.base() != expectedBase) {
+                errors.add("hatch '" + hatch + "' must use its allocated mushroom casing base");
+            }
+            if (carrier == null) {
+                errors.add("hatch '" + hatch + "' has no mushroom carrier allocation");
             }
         }
         return errors;
