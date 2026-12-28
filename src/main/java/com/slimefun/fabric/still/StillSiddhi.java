@@ -76,9 +76,17 @@ public final class StillSiddhi {
                     if (StillPath.rank(storage, sp.getUUID()) < 11) {
                         return true;
                     }
-                    return !source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD)
-                            && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
-                            && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING);
+                    boolean voidHit = source.is(net.minecraft.world.damagesource.DamageTypes.FELL_OUT_OF_WORLD);
+                    if (!voidHit && !source.is(net.minecraft.world.damagesource.DamageTypes.IN_WALL)
+                            && !source.is(net.minecraft.world.damagesource.DamageTypes.CRAMMING)) {
+                        return true;
+                    }
+                    if (voidHit) {
+                        // immunity without a way back would trap the player falling
+                        // forever — the void returns them to their consecrated seat
+                        rescueFromVoid(sp, storage);
+                    }
+                    return false;
                 });
         net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.AFTER_DAMAGE.register(
                 (entity, source, base, taken, blocked) -> {
@@ -482,6 +490,32 @@ public final class StillSiddhi {
             } catch (NumberFormatException e) {
                 return null;
             }
+        }
+    }
+
+    /** rank 11 void immunity rescue: a player falling out of the world is put
+     *  back on their consecrated seat (or their respawn point without one). */
+    private static void rescueFromVoid(ServerPlayer player, SlimefunStorage storage) {
+        String seatKey = storage.still(player.getUUID()).getStringOr("seat", "");
+        net.minecraft.core.BlockPos target = null;
+        if (!seatKey.isEmpty()) {
+            target = StillSanctuary.parseKey(seatKey,
+                    player.level().dimension().identifier().toString());
+        }
+        if (target == null && player.getRespawnConfig() != null) {
+            var respawn = player.getRespawnConfig().respawnData();
+            if (respawn.dimension().equals(player.level().dimension())) {
+                target = respawn.pos();
+            }
+        }
+        if (target == null && player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            target = sl.getRespawnData().pos();
+        }
+        if (target != null) {
+            player.teleportTo(target.getX() + 0.5, target.getY() + 1.0, target.getZ() + 0.5);
+            player.resetFallDistance();
+            player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                    "§7The void declines. You are set back on your feet."), true);
         }
     }
 
