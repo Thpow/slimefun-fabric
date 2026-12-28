@@ -106,7 +106,22 @@ public final class GuideIndex {
                     new Project("HZ_THORNSTEEL_INGOT", "Smelt thornsteel for casings and coils."),
                     new Project("HZ_CASING_T1", "Casing rings shape every crucible tier."),
                     new Project("HZ_CRUCIBLE_CONTROLLER", "Build the crucible multiblock around its controller."),
-                    new Project("HZ_CASING_T2", "Feed the crucible what it attunes to and climb the tiers."))));
+                    new Project("HZ_CASING_T2", "Feed the crucible what it attunes to and climb the tiers."))),
+            new Age("Star lifting", Items.BEACON, "Raise the uplink, elevator and synchrotron above the world.", List.of(
+                    new Project("HZ_HELIONITE_INGOT", "Smelt helionite from thornsteel, tungsten carbide and helium-3."),
+                    new Project("HZ_UPLINK_CONTROLLER", "Beam power down from the swarm."),
+                    new Project("HZ_ELEVATOR_BASE", "Climb a tether into orbit."),
+                    new Project("HZ_SYNCHROTRON_CONTROLLER", "Spin antimatter out of island alloy."))),
+            new Age("Genesis", Items.DRAGON_EGG, "Open the stargate, harness the black hole, seed a world.", List.of(
+                    new Project("HZ_GATE_STABILIZER", "Stabilize a gate with chronosteel and qubits."),
+                    new Project("HZ_PENROSE_CONTROLLER", "Extract rotation energy from the black hole."),
+                    new Project("HZ_SEAL_GENESIS", "Craft every seal of the ladder, sixteen in all."),
+                    new Project("HZ_WORLD_ENGINE", "Offer all sixteen seals to seed a genesis world."))),
+            new Age("The far shore", Items.CONDUIT, "Weave starsteel, bend reality, reach the horizon.", List.of(
+                    new Project("HZ_LOOM_CONTROLLER", "Weave eon crystals in the End."),
+                    new Project("HZ_OMEGA_CONTROLLER", "Condense reality shards in the void."),
+                    new Project("HZ_CONTINUUM_CONTROLLER", "Close causal loops in the continuum engine."),
+                    new Project("HZ_HORIZON_CONTROLLER", "Reach the horizon engine, the last machine."))));
 
     private record Entry(String id, String label, String code, String keywords) {}
 
