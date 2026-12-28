@@ -7028,6 +7028,24 @@
     null
    ],
    "out": "COPPER_SINGULARITY"
+  },{
+   "type": "SINGULARITY_CONSTRUCTOR",
+   "group": "ie_advanced",
+   "grid": [
+    {
+     "sf": "INFINITE_INGOT",
+     "count": 100
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "out": "INFINITY_SINGULARITY"
   },
   {
    "type": "SINGULARITY_CONSTRUCTOR",
