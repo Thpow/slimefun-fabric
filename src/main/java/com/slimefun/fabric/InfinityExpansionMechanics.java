@@ -67,7 +67,16 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
             if (!(level instanceof ServerLevel world) || player.isSpectator()) return InteractionResult.PASS;
             var pos = hit.getBlockPos();
             String id = SlimefunBlocks.idAt(level, pos);
-            if (id == null || !customMenu(id)) return InteractionResult.PASS;
+            if (id == null) return InteractionResult.PASS;
+            if (ASSEMBLY.equals(id)) {
+                if (!SlimefunItems.disabledFor(world.getServer(), id)) {
+                    GalactifunAssembly.open(player,
+                            com.slimefun.fabric.electric.Electric.posKey(
+                                    world.dimension().identifier().toString(), pos), id);
+                }
+                return InteractionResult.FAIL;
+            }
+            if (!customMenu(id)) return InteractionResult.PASS;
             if (!SlimefunItems.disabledFor(world.getServer(), id)) InfinityMenu.open(player, pos, id);
             return InteractionResult.FAIL;
         });
@@ -76,7 +85,7 @@ public final class InfinityExpansionMechanics implements net.fabricmc.api.ModIni
     static final String ASSEMBLY = "GF_ASSEMBLY_TABLE";
 
     static boolean customMenu(String id) {
-        return FORGE.equals(id) || ASSEMBLY.equals(id) || QUARRIES.containsKey(id) || id.equals("SINGULARITY_CONSTRUCTOR")
+        return FORGE.equals(id) || QUARRIES.containsKey(id) || id.equals("SINGULARITY_CONSTRUCTOR")
                 || id.equals("INFINITY_CONSTRUCTOR");
     }
 

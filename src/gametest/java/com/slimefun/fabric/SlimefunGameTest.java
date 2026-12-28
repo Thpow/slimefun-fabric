@@ -8163,7 +8163,7 @@ public final class SlimefunGameTest {
                 "the abbreviated guide grid must not autocraft a stargate ring");
         helper.assertTrue(fluffySlot(state, "in", 4).getCount() == 1,
                 "the center thumbnail ingredient must be untouched");
-        helper.assertTrue(state.getIntOr("joules", 0) > 0,
+        helper.assertTrue(storage.charge(key) == Electric.machine(id).capacity(),
                 "a powered assembly table still charges its manual 6x6 workbench");
         helper.succeed();
     }
