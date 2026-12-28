@@ -332,7 +332,7 @@
    "group": "still_fixtures"
   },
   "STILL_STONE_LANTERN": {
-   "base": "STONE_BRICK_WALL",
+   "base": "MUSHROOM_STEM",
    "name": {
     "text": "Stone Lantern",
     "color": 16777215

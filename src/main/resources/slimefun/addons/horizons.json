@@ -2529,7 +2529,7 @@
    "group": "horizons"
   },
   "HZ_CASING_T10": {
-   "base": "NOTE_BLOCK",
+   "base": "BROWN_MUSHROOM_BLOCK",
    "name": {
     "text": "Continuum Casing",
     "color": 16755200
@@ -2690,7 +2690,7 @@
    "group": "horizons"
   },
   "HZ_CASING_T11": {
-   "base": "NOTE_BLOCK",
+   "base": "RED_MUSHROOM_BLOCK",
    "name": {
     "text": "Horizon Casing",
     "color": 16755200
