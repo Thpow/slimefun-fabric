@@ -78,18 +78,31 @@ def allocate(ids, path=MAP_INPUT):
     return carrier_map
 
 
-def _vanilla_apply(block_type, bits):
-    """The exact model contribution list vanilla composes for a combination."""
-    cap_model = "minecraft:block/" + TYPES[block_type]
+def vanilla_model_name(block_type, bits):
+    return "slimefun:block/mushroom/%s_%d" % (block_type, bits)
+
+
+def vanilla_composed_model(block_type, bits):
+    """A single cube element whose six faces pick cap/stem or pore textures
+    per the combination's bits. Multipart apply arrays are weighted random
+    alternatives, NOT simultaneous compositions (same trap as sounds.json
+    layering), so vanilla rendering cannot be replicated with per-face apply
+    lists - the combination needs one composed model. Texture orientation
+    note: vanilla achieves upright cap textures through uvlock rotations of a
+    single-face template; assigning textures per cube face directly is
+    visually identical for the non-directional cap/pore textures."""
+    cap = "minecraft:block/" + TYPES[block_type]
     inside = "minecraft:block/mushroom_block_inside"
-    apply = []
+    faces = {}
     for index, face in enumerate(FACES):
-        rot = dict(CAP_ROT[face])
-        if bits & (1 << index):
-            apply.append({"model": cap_model, "uvlock": True, **rot})
-        else:
-            apply.append({"model": inside, **rot})
-    return apply
+        faces[face] = {
+            "texture": "#cap" if bits & (1 << index) else "#inside",
+            "cullface": face,
+        }
+    return {
+        "textures": {"particle": cap, "cap": cap, "inside": inside},
+        "elements": [{"from": [0, 0, 0], "to": [16, 16, 16], "faces": faces}],
+    }
 
 
 def _when(bits):
@@ -107,9 +120,8 @@ def build_blockstates(carrier_map):
     for t in TYPE_ORDER:
         multipart = []
         for bits in range(64):
-            model = allocated.get((t, bits))
-            apply = {"model": model} if model else _vanilla_apply(t, bits)
-            multipart.append({"apply": apply, "when": _when(bits)})
+            model = allocated.get((t, bits)) or vanilla_model_name(t, bits)
+            multipart.append({"apply": {"model": model}, "when": _when(bits)})
         docs[TYPES[t]] = {"multipart": multipart}
     return docs
 
@@ -159,13 +171,27 @@ def write_carriers_java(carrier_map, repo):
 
 
 def write_blockstates(carrier_map, out):
-    """Write the three enumerated blockstate files into the pack output."""
+    """Write the three enumerated blockstate files plus the composed vanilla
+    replication models for every unallocated combination."""
     docs = build_blockstates(carrier_map)
     count = 0
+    models = 0
+    allocated = {(t, b) for t, b in carrier_map.values()}
     for block, doc in docs.items():
         path = os.path.join(out, "assets/minecraft/blockstates", block + ".json")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w") as f:
             json.dump(doc, f, indent=1)
         count += len(doc["multipart"])
-    print("mushroom blockstates:", count, "enumerated combinations across", len(docs), "types")
+    for t in TYPE_ORDER:
+        for bits in range(64):
+            if (t, bits) in allocated:
+                continue
+            mpath = os.path.join(out, "assets/slimefun/models/block/mushroom",
+                                 "%s_%d.json" % (t, bits))
+            os.makedirs(os.path.dirname(mpath), exist_ok=True)
+            with open(mpath, "w") as f:
+                json.dump(vanilla_composed_model(t, bits), f, indent=1)
+            models += 1
+    print("mushroom blockstates:", count, "enumerated combinations across", len(docs),
+          "types,", models, "vanilla replication models")

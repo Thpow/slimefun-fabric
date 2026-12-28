@@ -108,10 +108,12 @@ def main():
                         mismatches.append(f"{block} bits {bits}: expected {expected} for {mid}")
                     elif f"assets/slimefun/models/block/{mid.lower()}.json" not in files:
                         mismatches.append(f"{block} bits {bits}: model {expected} missing from pack")
-                elif isinstance(apply, dict):
-                    mismatches.append(f"{block} bits {bits}: unallocated combination is not vanilla composition")
-                elif len(apply) != 6:
-                    mismatches.append(f"{block} bits {bits}: vanilla composition must have 6 face contributions")
+                else:
+                    replica = f"slimefun:block/mushroom/{mtype}_{bits}"
+                    if not isinstance(apply, dict) or apply.get("model") != replica:
+                        mismatches.append(f"{block} bits {bits}: unallocated combination must use {replica}")
+                    elif f"assets/slimefun/models/block/mushroom/{mtype}_{bits}.json" not in files:
+                        mismatches.append(f"{block} bits {bits}: replication model missing from pack")
             if covered != set(range(64)):
                 mismatches.append(f"{block}: enumeration covers {len(covered)}/64 combinations")
 
