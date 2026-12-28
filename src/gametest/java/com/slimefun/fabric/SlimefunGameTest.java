@@ -22326,4 +22326,85 @@ public final class SlimefunGameTest {
         }
         helper.succeed();
     }
+
+    @GameTest
+    public void portableCrafterCraftsRepeatedlyAndReturnsTheGrid(GameTestHelper helper) {
+        assertPortableGridCrafts(helper, "PORTABLE_CRAFTER");
+    }
+
+    @GameTest
+    public void workbenchPetCraftsRepeatedlyAndReturnsTheGrid(GameTestHelper helper) {
+        assertPortableGridCrafts(helper, "HOTBAR_PET_WORKBENCH");
+    }
+
+    @GameTest
+    public void portableCrafterDropsTheGridWhenInventoryIsFull(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            var menu = openPortableGrid(helper, player, "PORTABLE_CRAFTER");
+            fillCraftingGrid(menu, Items.IRON_NUGGET);
+            var inventory = player.getInventory();
+            for (int slot = 0; slot < 36; slot++) {
+                if (inventory.getItem(slot).isEmpty()) inventory.setItem(slot, new ItemStack(Items.STONE, 64));
+            }
+            player.doCloseContainer();
+            int dropped = player.level().getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                    player.getBoundingBox().inflate(8), e -> e.getItem().is(Items.IRON_NUGGET))
+                    .stream().mapToInt(e -> e.getItem().getCount()).sum();
+            helper.assertValueEqual(dropped, 9 * 64, "nuggets dropped at the player");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    private static void assertPortableGridCrafts(GameTestHelper helper, String itemId) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            var menu = openPortableGrid(helper, player, itemId);
+            fillCraftingGrid(menu, Items.IRON_NUGGET);
+            for (int crafted = 1; crafted <= 2; crafted++) {
+                helper.assertTrue(menu.getSlot(0).getItem().is(Items.IRON_INGOT), "craft " + crafted + " has a result");
+                menu.clicked(0, 0, ContainerInput.PICKUP, player);
+                helper.assertValueEqual(menu.getCarried().getCount(), crafted, "ingots on the cursor");
+                helper.assertValueEqual(menu.getSlot(1).getItem().getCount(), 64 - crafted, "nuggets per grid slot");
+            }
+            menu.clicked(36, 0, ContainerInput.PICKUP, player);
+            menu.clicked(0, 0, ContainerInput.QUICK_MOVE, player);
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 64,
+                    "shift-click crafts the whole grid");
+
+            fillCraftingGrid(menu, Items.IRON_NUGGET);
+            menu.clicked(0, 0, ContainerInput.PICKUP, player);
+            menu.clicked(35, 0, ContainerInput.PICKUP, player);
+            player.doCloseContainer();
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_NUGGET), 9 * 63,
+                    "nuggets left in the grid return on close");
+            helper.assertValueEqual(player.getInventory().countItem(Items.IRON_INGOT), 65, "ingots kept");
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    private static net.minecraft.world.inventory.AbstractContainerMenu openPortableGrid(
+            GameTestHelper helper, net.minecraft.server.level.ServerPlayer player, String itemId) {
+        player.getInventory().clearContent();
+        Researches.unlockAll(player);
+        player.getInventory().setItem(9, new ItemStack(Items.OAK_PLANKS));
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack(itemId));
+        net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker()
+                .interact(player, player.level(), InteractionHand.MAIN_HAND);
+        helper.assertTrue(player.containerMenu instanceof net.minecraft.world.inventory.CraftingMenu,
+                itemId + " opens a crafting grid");
+        helper.assertTrue(player.containerMenu.stillValid(player), "grid stays open without a table");
+        return player.containerMenu;
+    }
+
+    private static void fillCraftingGrid(net.minecraft.world.inventory.AbstractContainerMenu menu,
+            net.minecraft.world.item.Item item) {
+        for (int slot = 1; slot <= 9; slot++) {
+            menu.getSlot(slot).setByPlayer(new ItemStack(item, 64));
+        }
+    }
 }

@@ -37,10 +37,17 @@ public final class PortableCrafter {
         return InteractionResult.CONSUME;
     }
 
-    /** Opens the portable crafting UI (also used by MultiTools). */
+    /** Opens the portable crafting UI (also used by MultiTools and the Workbench pet). */
     public static void openMenu(Player player) {
         player.openMenu(new SimpleMenuProvider(
-                (syncId, inventory, p) -> new CraftingMenu(syncId, inventory, ContainerLevelAccess.NULL),
+                (syncId, inventory, p) -> new CraftingMenu(syncId, inventory,
+                        // NULL access would skip result updates and discard the grid on close
+                        ContainerLevelAccess.create(p.level(), p.blockPosition())) {
+                    @Override
+                    public boolean stillValid(Player viewer) {
+                        return true;
+                    }
+                },
                 TITLE));
     }
 }
