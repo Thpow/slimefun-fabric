@@ -24291,8 +24291,9 @@ public final class SlimefunGameTest {
         for (int i = 0; i < 120; i++) {
             com.slimefun.fabric.electric.Electric.tick(server);
             int emitted = com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions();
-            helper.assertTrue(emitted <= budget,
-                    "emissions " + emitted + " exceed the per-chunk budget " + budget);
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "chunk emissions " + peak + " exceed the per-chunk budget " + budget);
             sawEmission |= emitted > 0;
             sawOffers |= com.slimefun.fabric.horizons.AmbientFx.lastTickOffers() > 0;
         }

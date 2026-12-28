@@ -169,6 +169,15 @@ public final class AmbientFx implements ModInitializer {
         return lastTickOffers;
     }
 
+    /** Test hook: the busiest chunk's emissions last tick (the budgeted quantity). */
+    public static int lastTickPeakChunkEmissions() {
+        int peak = 0;
+        for (int used : chunkCounts.values()) {
+            peak = Math.max(peak, used);
+        }
+        return peak;
+    }
+
     public static int chunkBudget() {
         return chunkBudget;
     }

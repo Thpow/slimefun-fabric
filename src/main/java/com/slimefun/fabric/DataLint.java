@@ -931,8 +931,8 @@ public final class DataLint {
                     for (var se : structures.entrySet()) {
                         var sd = se.getValue().getAsJsonObject();
                         int tier = sd.has("tier") ? sd.get("tier").getAsInt() : -1;
-                        if (tier < 1 || tier > 6) {
-                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-6");
+                        if (tier < 1 || tier > 9) {
+                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-9");
                         } else {
                             tiers.add(tier);
                         }

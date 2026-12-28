@@ -434,7 +434,8 @@
       ]
 }
 ,
-"HZ_WORLD_ENGINE": {
+  "HZ_WORLD_ENGINE": {
+      "tier": 7,
       "controller": "HZ_WORLD_ENGINE",
       "casing": "HZ_CASING_T7",
       "parallelPerCasing": 4,
@@ -462,7 +463,8 @@
       "skin": {"block": "minecraft:white_concrete", "scale": 0.85, "height": 1.9},
       "recipes": [{"in": "HZ_COSMIC_WEAVE", "cost": 2, "out": "HZ_GENESIS_SEED"}]
 },
-"HZ_CELESTIAL_LOOM": {
+  "HZ_CELESTIAL_LOOM": {
+      "tier": 8,
       "controller": "HZ_LOOM_CONTROLLER",
       "casing": "HZ_CASING_T8",
       "parallelPerCasing": 4,
@@ -488,7 +490,8 @@
       "skin": {"block": "minecraft:amethyst_block", "scale": 0.8, "height": 1.8},
       "recipes": [{"in": "HZ_STARSTEEL_INGOT", "cost": 2, "out": "HZ_EON_CRYSTAL"}]
 },
-"HZ_OMEGA_SPIRE": {
+  "HZ_OMEGA_SPIRE": {
+      "tier": 9,
       "controller": "HZ_OMEGA_CONTROLLER",
       "casing": "HZ_CASING_T9",
       "parallelPerCasing": 4,

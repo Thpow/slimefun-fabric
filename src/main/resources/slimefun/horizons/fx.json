@@ -18,7 +18,10 @@
     "seal_matter": "#C6D65A",
     "seal_orbit": "#8FC7EA",
     "seal_void": "#5A4A8A",
-    "seal_infinity": "#FFC57A"
+    "seal_infinity": "#FFC57A",
+    "t7_glow": "#B8FFF1",
+    "t8_glow": "#FFB3E6",
+    "t9_glow": "#F2F6FF"
   },
   "timelines": {
     "altar_offer": {
@@ -879,6 +882,204 @@
           "sound": "minecraft:block.amethyst_block.resonate",
           "volume": 0.6,
           "pitch": 1.4
+        }
+      ]
+    },
+    "formation_t7": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t7_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 12,
+          "toY": 9.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t8": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t8_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t8_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t8_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t8_glow",
+          "count": 12,
+          "toY": 11.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t9": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t9_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t9_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t9_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t9_glow",
+          "count": 12,
+          "toY": 13.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
         }
       ]
     }
