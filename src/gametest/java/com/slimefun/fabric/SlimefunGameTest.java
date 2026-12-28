@@ -6372,6 +6372,7 @@ public final class SlimefunGameTest {
         var tool = tinkerParityTool("IRON", "METAL_SINGULARITY");
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, tool);
         BlockPos ore = helper.absolutePos(new BlockPos(2, 3, 2));
+        BlockPos crop = helper.absolutePos(new BlockPos(2, 3, 3));
         level.setBlockAndUpdate(ore, Blocks.NETHER_QUARTZ_ORE.defaultBlockState());
         helper.assertTrue(player.gameMode.destroyBlock(ore), "the ore should break");
         helper.assertTrue(TinkerProgression.progress(tool).exp() == 2,
@@ -6381,13 +6382,13 @@ public final class SlimefunGameTest {
 
         player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
         player.setItemSlot(EquipmentSlot.HEAD, tinkerParityArmour("HELMET", "BRONZE", "IRON"));
-        BlockPos crop = helper.absolutePos(new BlockPos(2, 3, 3));
         level.setBlockAndUpdate(crop.below(), Blocks.FARMLAND.defaultBlockState());
-        level.setBlockAndUpdate(crop, Blocks.WHEAT.defaultBlockState().setValue(BlockStateProperties.AGE_7, 7));
-        helper.assertTrue(player.gameMode.destroyBlock(crop), "mature wheat should break by hand");
-        int wheat = level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2)).stream()
-                .filter(e -> e.getItem().is(Items.WHEAT)).mapToInt(e -> e.getItem().getCount()).sum();
-        helper.assertTrue(wheat == 2, "the Bronze plate trait must add a crop drop even without a Tinker tool");
+        // Beetroots are outside ClayTech's random wheat/potato harvest replacement.
+        level.setBlockAndUpdate(crop, Blocks.BEETROOTS.defaultBlockState().setValue(BlockStateProperties.AGE_3, 3));
+        helper.assertTrue(player.gameMode.destroyBlock(crop), "mature beetroots should break by hand");
+        int beetroots = level.getEntitiesOfClass(ItemEntity.class, new AABB(crop).inflate(2)).stream()
+                .filter(e -> e.getItem().is(Items.BEETROOT)).mapToInt(e -> e.getItem().getCount()).sum();
+        helper.assertTrue(beetroots == 2, "the Bronze plate trait must add a crop drop even without a Tinker tool");
         helper.succeed();
     }
 
@@ -12943,12 +12944,15 @@ public final class SlimefunGameTest {
     public void foxyHorsemanShootsSummonsAndStrikes(GameTestHelper helper) {
         var level = helper.getLevel();
         var center = Vec3.atBottomCenterOf(helper.absolutePos(new BlockPos(2, 2, 2)));
-        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", center);
+        // Leaked mock players often remain at integral test centers; use fractional
+        // positions so this test's player is unambiguously the nearest target.
+        var riderCenter = center.add(0.31, 0, 0.17);
+        var rider = foxyBoss(helper, "HEADLESS_HORSEMAN", riderCenter);
         var mount = rider.getVehicle();
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
         clearInvulnerability(player);
-        player.setPos(center.add(2, 0, 0));
+        player.teleportTo(riderCenter.x + 0.05, riderCenter.y, riderCenter.z + 0.04);
         player.setNoGravity(true);
         var area = new AABB(center, center).inflate(5);
         FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
@@ -12965,10 +12969,10 @@ public final class SlimefunGameTest {
         assertFoxyBossArrow(helper, rider, area, 22, 1.64).discard();
         FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.LIGHTNING);
         FoxyMobsEntities.tickMob(rider, 8);
-        player.setPos(player.position().add(1, 0, 0));
+        player.teleportTo(player.getX() + 1, player.getY(), player.getZ());
         FoxyMobsEntities.tickMob(rider, 8);
         FoxyMobsEntities.setPattern(rider, FoxyMobsEntities.Pattern.SUMMON);
-        player.setPos(player.position().add(0, 0, 1));
+        player.teleportTo(player.getX(), player.getY(), player.getZ() + 1);
         helper.assertTrue(player.getHealth() == player.getMaxHealth(), "lightning must not deal immediate damage");
         helper.runAfterDelay(5, () -> {
             helper.assertTrue(Math.abs(player.getHealth() - (20 - 12.4f - 1.72f)) < 0.01f,
@@ -15816,6 +15820,11 @@ public final class SlimefunGameTest {
         net.minecraft.server.level.ServerPlayer player = helper.makeMockServerPlayerInLevel();
         Researches.unlockAll(player);
         player.setGameMode(GameType.SURVIVAL);
+        // TELEPORT has a fixed 20-block horizontal range that crosses neighboring
+        // test cells, so cast from open sky with a deterministic horizontal look.
+        player.setYRot(0);
+        player.setXRot(0);
+        player.teleportTo(player.getX(), player.getY() + 30, player.getZ());
 
         // LAUNCH: velocity set along look direction, cost 15 at tier 1
         ItemStack stave = SlimefunItems.stack("CRY_STAVE_1");
