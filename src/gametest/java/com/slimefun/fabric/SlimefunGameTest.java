@@ -26824,7 +26824,7 @@ public final class SlimefunGameTest {
     @GameTest(maxTicks = 40)
     public void horizonsSeal9InfinityPathWalkable(GameTestHelper helper) {
         walkMidGameSeal(helper, "HZ_SEAL_INFINITY", "HZ_SEAL_VOID");
-        assertGridCraftable(helper, "MAGIC_WORKBENCH", "SUPREME_CORE_OF_ALLOY");
+        assertGridCraftable(helper, "SMELTERY", "INFINITE_INGOT");
         helper.succeed();
     }
 
