@@ -105,6 +105,14 @@ public final class StillRituals {
     public static boolean tryRelease(ServerPlayer player, net.minecraft.core.BlockPos bowl,
             net.minecraft.world.item.ItemStack held) {
         String id = com.slimefun.fabric.SlimefunItems.idOf(held);
+        // the bowl honors the same release gates as the normal Mob Capturer
+        // path — a disabled or research-locked egg must not hatch anywhere
+        if (id != null && id.startsWith("MOB_EGG_")
+                && player.level() instanceof ServerLevel level0
+                && (com.slimefun.fabric.SlimefunItems.disabledFor(level0.getServer(), id)
+                        || !com.slimefun.fabric.Researches.isUnlocked(player, id))) {
+            return false;
+        }
         String mobId = null;
         boolean jar = false;
         if (id != null && id.startsWith("FILLED_") && id.endsWith("_SOUL_JAR")) {
