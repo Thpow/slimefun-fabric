@@ -870,6 +870,67 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+    /** Listen needs three still sneaking seconds and outlines mobs only client-locally. */
+    @GameTest(maxTicks = 100)
+    public void stillRank1ListenOutlinesNearbyMobsForListener(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        ServerPlayer listener = survivalPlayer(helper);
+        ServerPlayer nearbyPlayer = survivalPlayer(helper);
+        var nearCow = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(2, 2, 2));
+        var farCow = helper.spawn(net.minecraft.world.entity.EntityTypes.COW, new BlockPos(4, 2, 2));
+
+        listener.teleportTo(nearCow.getX() + 2.0, nearCow.getY(), nearCow.getZ());
+        nearbyPlayer.teleportTo(nearCow.getX() + 1.0, nearCow.getY(), nearCow.getZ() + 1.0);
+        farCow.teleportTo(listener.getX() + 30.0, listener.getY(), listener.getZ());
+        listener.setDeltaMovement(0.0, 0.0, 0.0);
+        listener.setShiftKeyDown(true);
+
+        storage.stillUpdate(listener.getUUID(), still -> still.putInt("rank", 0));
+        for (int i = 0; i < 3; i++) {
+            if (StillSiddhi.tickListen(listener, 0) != 0) {
+                helper.fail("rank 0 must not trigger Listen");
+                return;
+            }
+        }
+        if (StillSiddhi.activeListenGlows(listener.getUUID()) != 0) {
+            helper.fail("rank 0 must not create Listen glow leases");
+            return;
+        }
+
+        // Two still ticks, then breaking sneak resets the three-second count.
+        if (StillSiddhi.tickListen(listener, 1) != 0
+                || StillSiddhi.tickListen(listener, 1) != 0) {
+            helper.fail("Listen must not trigger before three still sneaking ticks");
+            return;
+        }
+        listener.setShiftKeyDown(false);
+        StillSiddhi.tickListen(listener, 1);
+        listener.setShiftKeyDown(true);
+        listener.setDeltaMovement(0.0, 0.0, 0.0);
+        if (StillSiddhi.tickListen(listener, 1) != 0
+                || StillSiddhi.tickListen(listener, 1) != 0) {
+            helper.fail("breaking sneak should reset Listen; it triggered too early");
+            return;
+        }
+        int outlined = StillSiddhi.tickListen(listener, 1);
+        if (outlined != 1) {
+            helper.fail("Listen should outline exactly the one nearby mob (not players or distant mobs), got "
+                    + outlined);
+            return;
+        }
+        if (StillSiddhi.activeListenGlows(listener.getUUID()) != 1) {
+            helper.fail("Listen should retain one ten-second client-local glow lease");
+            return;
+        }
+        if (nearCow.hasGlowingTag()) {
+            helper.fail("Listen must not make the server-side entity glow for everyone");
+            return;
+        }
+        helper.succeed();
+    }
+
     private static int countItem(ServerPlayer player, String sfId) {
         int total = 0;
         for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {

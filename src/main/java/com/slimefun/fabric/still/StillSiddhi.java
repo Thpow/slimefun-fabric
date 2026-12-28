@@ -1,7 +1,9 @@
 package com.slimefun.fabric.still;
 
 import com.slimefun.fabric.SlimefunStorage;
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.resources.Identifier;
@@ -15,7 +17,9 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  * machine throughput.
  *
  * Rank 1: hunger drains 20% slower — implemented as a 20% refund chance per
- *   shank lost, so it never creates food, only slows the drain.
+ *   shank lost, so it never creates food, only slows the drain. Listen triggers
+ *   after three consecutive still sneaking ticks and outlines nearby mobs only
+ *   for the listener through per-player entity-metadata packets.
  * Rank 2: +50% sneaking speed while sneaking; farmland trample protection lives
  *   in {@code mixin/StillTrampleMixin} (integrator wiring).
  * Rank 3: bonemeal used by hand never spends itself on a failed roll for a
@@ -36,6 +40,13 @@ public final class StillSiddhi {
             Identifier.fromNamespaceAndPath("slimefun", "still_sneak_speed");
     private static final Map<UUID, Integer> lastFood = new HashMap<>();
     private static final Map<UUID, Long> lastSwing = new HashMap<>();
+    private static final int GLOWING_FLAG_MASK = 0x40;
+    private static final net.minecraft.network.syncher.EntityDataAccessor<Byte> SHARED_FLAGS =
+            new net.minecraft.network.syncher.EntityDataAccessor<>(0,
+                    net.minecraft.network.syncher.EntityDataSerializers.BYTE);
+    private static final Map<UUID, ListenProgress> listenProgress = new HashMap<>();
+    private static final Map<UUID, List<ListenGlow>> listenGlows = new HashMap<>();
+
     private static int tick = 0;
 
     private static boolean eventsRegistered = false;
@@ -693,6 +704,131 @@ public final class StillSiddhi {
         return com.slimefun.fabric.SlimefunData.electric.getAsJsonObject("gadgets").has(id);
     }
 
+    // ---- rank 1 Listen: stillness reveals nearby presences ----
+
+    private static final class ListenProgress {
+        double x;
+        double y;
+        double z;
+        int stillTicks;
+        boolean triggered;
+    }
+
+    private record ListenGlow(net.minecraft.world.entity.Entity entity, long expiresAtMillis) {}
+
+    /** One second of the Listen check. The production caller runs this once per
+     *  second; tests call it directly with the same contract. Returns the number
+     *  of mobs outlined when the ability triggers, otherwise zero. */
+    static int tickListen(ServerPlayer player, int actualRank) {
+        if (actualRank < 1 || !player.isShiftKeyDown() || player.isSpectator()) {
+            listenProgress.remove(player.getUUID());
+            return 0;
+        }
+        boolean motionless = player.getDeltaMovement().lengthSqr() < 1.0E-6;
+        if (!motionless) {
+            listenProgress.remove(player.getUUID());
+            return 0;
+        }
+        ListenProgress progress = listenProgress.computeIfAbsent(player.getUUID(), id -> {
+            ListenProgress created = new ListenProgress();
+            created.x = player.getX();
+            created.y = player.getY();
+            created.z = player.getZ();
+            return created;
+        });
+        double dx = player.getX() - progress.x;
+        double dy = player.getY() - progress.y;
+        double dz = player.getZ() - progress.z;
+        if (dx * dx + dy * dy + dz * dz > 1.0E-4) {
+            progress.x = player.getX();
+            progress.y = player.getY();
+            progress.z = player.getZ();
+            progress.stillTicks = 0;
+            progress.triggered = false;
+        }
+        progress.stillTicks++;
+        if (progress.triggered || progress.stillTicks < 3) {
+            return 0;
+        }
+        progress.triggered = true;
+        return activateListen(player);
+    }
+
+    private static int activateListen(ServerPlayer player) {
+        if (!(player.level() instanceof net.minecraft.server.level.ServerLevel level)) {
+            return 0;
+        }
+        var nearby = level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                player.getBoundingBox().inflate(16.0),
+                entity -> entity != player && !(entity instanceof net.minecraft.world.entity.player.Player)
+                        && entity.isAlive());
+        int outlined = 0;
+        long expires = System.currentTimeMillis() + 10_000L;
+        List<ListenGlow> leases = listenGlows.computeIfAbsent(player.getUUID(), id -> new ArrayList<>());
+        for (var entity : nearby) {
+            if (outlined >= 32) {
+                break;
+            }
+            sendListenGlow(player, entity, true);
+            int entityId = entity.getId();
+            leases.removeIf(lease -> lease.entity().getId() == entityId);
+            leases.add(new ListenGlow(entity, expires));
+            outlined++;
+        }
+        player.sendSystemMessage(net.minecraft.network.chat.Component.literal(outlined == 0
+                ? "§8You listen. Nothing stirs."
+                : "§8You listen. §f" + outlined + " §7presence" + (outlined == 1 ? "" : "s") + " answer."), true);
+        if (!Boolean.getBoolean("slimefun.gametest")) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.END_ROD,
+                    player.getX(), player.getY() + 0.2, player.getZ(), 8, 0.3, 0.05, 0.3, 0.0);
+        }
+        level.playSound(null, player.blockPosition(), net.minecraft.sounds.SoundEvents.AMETHYST_BLOCK_CHIME,
+                net.minecraft.sounds.SoundSource.PLAYERS, 0.35f, 0.8f);
+        return outlined;
+    }
+
+    /** Sends a client-local entity metadata override. The server entity never
+     *  becomes glowing, so only this listener receives the outline. */
+    private static void sendListenGlow(ServerPlayer viewer, net.minecraft.world.entity.Entity entity,
+            boolean glowing) {
+        Byte currentValue = entity.getEntityData().get(SHARED_FLAGS);
+        byte current = currentValue == null ? 0 : currentValue;
+        byte updated = glowing ? (byte) (current | GLOWING_FLAG_MASK)
+                : (byte) (current & ~GLOWING_FLAG_MASK);
+        viewer.connection.send(new net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket(
+                entity.getId(), java.util.List.of(
+                        net.minecraft.network.syncher.SynchedEntityData.DataValue.create(SHARED_FLAGS, updated))));
+    }
+
+    private static void expireListenGlows(MinecraftServer server) {
+        long now = System.currentTimeMillis();
+        var viewers = new ArrayList<>(listenGlows.keySet());
+        for (UUID viewerId : viewers) {
+            List<ListenGlow> leases = listenGlows.get(viewerId);
+            if (leases == null) {
+                continue;
+            }
+            ServerPlayer viewer = server.getPlayerList().getPlayer(viewerId);
+            leases.removeIf(lease -> {
+                if (lease.expiresAtMillis() > now) {
+                    return false;
+                }
+                if (viewer != null) {
+                    sendListenGlow(viewer, lease.entity(), false);
+                }
+                return true;
+            });
+            if (leases.isEmpty()) {
+                listenGlows.remove(viewerId);
+            }
+        }
+    }
+
+    static int activeListenGlows(UUID viewer) {
+        List<ListenGlow> leases = listenGlows.get(viewer);
+        return leases == null ? 0 : leases.size();
+    }
+
     // ---- rank 13 Quiet Sun ----
 
     private static final long QUIET_SUN_COOLDOWN_MILLIS = 24L * 3600 * 1000;
@@ -798,6 +934,7 @@ public final class StillSiddhi {
             return;
         }
         SlimefunStorage storage = SlimefunStorage.get(server);
+        expireListenGlows(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             int rank = effectiveRank(player, storage);
             tickCalmAndAuras(player, storage, rank);
@@ -807,6 +944,7 @@ public final class StillSiddhi {
                 hungerPassive(player);
             }
             sneakPassive(player, rank >= 2);
+            tickListen(player, StillPath.rank(storage, player.getUUID()));
         }
     }
 
