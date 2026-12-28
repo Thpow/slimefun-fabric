@@ -170,8 +170,9 @@ public final class PacingReport {
             double mat = 0;
             boolean finite = true;
             List<String> unc = new ArrayList<>();
+            java.util.Set<String> counted = new java.util.HashSet<>();
             for (com.slimefun.fabric.still.StillData.RenounceItem cost : rank.renunciation()) {
-                double c = stillComponentCost(cost.sfId(), cost.count(), graph, sealEstimates);
+                double c = stillComponentCost(cost.sfId(), cost.count(), graph, sealEstimates, counted);
                 if (c >= INFINITE / 2) {
                     finite = false;
                     unc.add(cost.sfId());
@@ -181,7 +182,7 @@ public final class PacingReport {
             }
             var seatDef = com.slimefun.fabric.still.StillData.sanctuaries.get(rank.seat());
             if (seatDef != null) {
-                double c = stillComponentCost("STILL_SEAL_" + seatDef.tier(), 1, graph, sealEstimates);
+                double c = stillComponentCost("STILL_SEAL_" + seatDef.tier(), 1, graph, sealEstimates, counted);
                 if (c >= INFINITE / 2) {
                     finite = false;
                     unc.add("STILL_SEAL_" + seatDef.tier());
@@ -205,14 +206,15 @@ public final class PacingReport {
             double mat = 0;
             boolean finite = true;
             List<String> unc = new ArrayList<>();
-            double core = stillComponentCost(def.core(), 1, graph, sealEstimates);
+            java.util.Set<String> counted = new java.util.HashSet<>();
+            double core = stillComponentCost(def.core(), 1, graph, sealEstimates, counted);
             if (core >= INFINITE / 2) {
                 finite = false;
                 unc.add(def.core());
             } else {
                 mat += core;
             }
-            double seal = stillComponentCost("STILL_SEAL_" + def.tier(), 1, graph, sealEstimates);
+            double seal = stillComponentCost("STILL_SEAL_" + def.tier(), 1, graph, sealEstimates, counted);
             if (seal >= INFINITE / 2) {
                 finite = false;
                 unc.add("STILL_SEAL_" + def.tier());
@@ -224,7 +226,7 @@ public final class PacingReport {
                 if (rule.fixture().equals(def.core())) {
                     continue; // the core is already counted once
                 }
-                double c = stillComponentCost(rule.fixture(), count, graph, sealEstimates);
+                double c = stillComponentCost(rule.fixture(), count, graph, sealEstimates, counted);
                 if (c >= INFINITE / 2) {
                     finite = false;
                     unc.add(rule.fixture());
@@ -620,20 +622,39 @@ public final class PacingReport {
         return 0;
     }
 
-    /** flattened progression cost of {@code count} of one sf or vanilla item */
+    /** flattened progression cost of {@code count} of one sf or vanilla item.
+     *  {@code countedCatalysts} dedupes reusable catalysts across the row:
+     *  a shared seal satisfies every component it gates and is charged once. */
     private static double stillComponentCost(String sfId, int count, Graph graph,
-            Map<String, Double> sealEstimates) {
+            Map<String, Double> sealEstimates, java.util.Set<String> countedCatalysts) {
         String ref = canonicalLooseRef(sfId);
         Cost cost = graph.cost(ref);
-        double scalar = acquisitionScalar(cost, sealEstimates);
-        if (scalar >= INFINITE / 2) {
+        if (!cost.finite()) {
             return INFINITE;
         }
         // vanilla refs are axioms at one raw unit each
         if (ref.startsWith("mc:")) {
             return count;
         }
-        return scalar * count;
+        // a reusable catalyst is acquired once no matter how many of the
+        // component are crafted — only the consumed resources scale with count
+        double oneTime = 0;
+        for (String catalyst : cost.catalysts()) {
+            if (!countedCatalysts.add(catalyst)) {
+                continue;
+            }
+            double estimate = sealEstimates.getOrDefault(catalyst, INFINITE);
+            if (estimate >= INFINITE / 2) {
+                return INFINITE;
+            }
+            oneTime += estimate;
+        }
+        return cost.resource() * count + oneTime;
+    }
+
+    private static double stillComponentCost(String sfId, int count, Graph graph,
+            Map<String, Double> sealEstimates) {
+        return stillComponentCost(sfId, count, graph, sealEstimates, new java.util.HashSet<>());
     }
 
     private static double acquisitionScalar(Cost cost, Map<String, Double> estimates) {

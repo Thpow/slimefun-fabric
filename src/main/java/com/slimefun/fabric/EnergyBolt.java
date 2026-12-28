@@ -8,7 +8,7 @@ import net.minecraft.world.phys.EntityHitResult;
 /** The Energy Rifle's shulker bullet: no homing target and no levitation. */
 final class EnergyBolt extends ShulkerBullet {
 
-    private final Shot shot;
+    final Shot shot;
 
     EnergyBolt(Level level, Shot shot) {
         super(EntityTypes.SHULKER_BULLET, level);
