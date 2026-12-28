@@ -112,7 +112,7 @@ public final class GuideIndex {
                 }
             }
         }
-        if (chapters.size() != 14) issues.add("The atlas has room for fourteen chapters");
+        if (chapters.size() != 15) issues.add("The atlas has room for fifteen chapters");
         return issues;
     }
 
