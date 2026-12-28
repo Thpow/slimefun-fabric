@@ -25162,6 +25162,91 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** Generator controllers keep their menus for fuel, but a megastructure recipe
+     *  input is claimed by the megastructure phase before the generic machine menu. */
+    @GameTest(maxTicks = 70)
+    public void megastructureRecipeInputBeatsGeneratorMenu(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = helper.absolutePos(new BlockPos(4, 5, 4));
+        placeHorizonsBlock(helper, st, dim, controller, "HZ_UPLINK_CONTROLLER");
+        buildUplink(helper, st, dim, controller);
+
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        Researches.unlockAll(player);
+        player.getInventory().setItem(7, SlimefunItems.stack("HZ_CASING_T1"));
+        player.getInventory().setItem(8, SlimefunItems.stack("HZ_SEAL_INFINITY"));
+        ItemStack helium = SlimefunItems.stack("ISOTOPE_HELIUM_3");
+        helium.setCount(4);
+        player.setItemInHand(InteractionHand.MAIN_HAND, helium);
+        var hit = new net.minecraft.world.phys.BlockHitResult(
+                net.minecraft.world.phys.Vec3.atCenterOf(controller), net.minecraft.core.Direction.UP,
+                controller, false);
+        net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.invoker()
+                .interact(player, level, InteractionHand.MAIN_HAND, hit);
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, controller);
+        helper.assertTrue(player.getMainHandItem().isEmpty(),
+                "helium-3 should be buffered by the uplink, not swallowed by the generator menu");
+        helper.assertValueEqual(st.machineState(key).getCompoundOrEmpty("hz_buffer")
+                .getIntOr("ISOTOPE_HELIUM_3", 0), 4, "buffered helium-3 count");
+        helper.succeed();
+    }
+
+    /** A lower-tier overlapping grid must not claim machines or capacitors it cannot
+     *  power; the higher-tier regulator can still form its own network around them. */
+    @GameTest(maxTicks = 40)
+    public void incompatibleOverlapLeavesHigherTierDevicesClaimable(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String lowReg = placeInColumn(helper, 2, 0, "ENERGY_REGULATOR");
+        String highReg = placeInColumn(helper, 10, 0, "HZ_REGULATOR_T3");
+        String machine = placeInColumn(helper, 6, 0, "HZ_CRYO_PLANT");
+        String cap = placeInColumn(helper, 12, 0, "HZ_CAPACITOR_T3");
+        st.setCharge(cap, 64_000_000L);
+
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertTrue(st.charge(machine) > 0,
+                "the tier-3 regulator should claim the tier-3 machine the tier-0 grid cannot use");
+        removeFromColumn(helper, lowReg, highReg, machine, cap);
+        helper.succeed();
+    }
+
+    /** ZPM decay is visible item lore: it is written on break and restored when the
+     *  same item is placed again, so relocation cannot bypass the qubit rebuild. */
+    @GameTest(maxTicks = 50)
+    public void zeroPointDecaySurvivesBreakAndPlacement(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 4, 2));
+
+        ItemStack partiallySpent = SlimefunItems.stack("HZ_ZERO_POINT_MODULE");
+        com.slimefun.fabric.electric.Electric.writeZeroPointRemaining(partiallySpent, 1000);
+        SlimefunBlocks.onExactPlacement(level, pos, "HZ_ZERO_POINT_MODULE",
+                java.util.UUID.randomUUID(), null, 0, null, null, partiallySpent);
+        level.setBlockAndUpdate(pos, Blocks.NOTE_BLOCK.defaultBlockState());
+        String key = com.slimefun.fabric.electric.Electric.posKey(dim, pos);
+        helper.assertValueEqual(st.machineState(key).getIntOr("zpm_decay", 0),
+                com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - 1000,
+                "placement should restore decay from visible lore");
+
+        st.machineState(key).putInt("zpm_decay", com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - 96);
+        var player = survivalPlayerInLevel(helper);
+        forceClientLoaded(player);
+        helper.assertTrue(player.gameMode.destroyBlock(pos), "the ZPM must break through the real path");
+        int remaining = -1;
+        for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(pos).inflate(2))) {
+            if ("HZ_ZERO_POINT_MODULE".equals(SlimefunItems.idOf(entity.getItem()))) {
+                remaining = com.slimefun.fabric.electric.Electric.zeroPointRemaining(entity.getItem());
+            }
+        }
+        helper.assertValueEqual(remaining, 96, "broken ZPM should carry remaining visible charge");
+        helper.succeed();
+    }
+
     /** Overlapping regulators partition deterministically: tier order wins before
      *  position, so the vanilla regulator keeps an overlapped net away from tier-3. */
     @GameTest(maxTicks = 40)
@@ -25170,8 +25255,8 @@ public final class SlimefunGameTest {
         var st = SlimefunStorage.get(server);
         String lowReg = placeInColumn(helper, 2, 0, "ENERGY_REGULATOR");
         String highReg = placeInColumn(helper, 10, 0, "HZ_REGULATOR_T3");
-        String cap = placeInColumn(helper, 4, 0, "HZ_CAPACITOR_T3");
-        String machine = placeInColumn(helper, 6, 0, "HZ_CRYO_PLANT");
+        String cap = placeInColumn(helper, 12, 0, "HZ_CAPACITOR_T3");
+        String machine = placeInColumn(helper, 6, 0, "ELECTRIC_FURNACE");
         st.setCharge(cap, 64_000_000L);
 
         com.slimefun.fabric.electric.Electric.tick(server);
