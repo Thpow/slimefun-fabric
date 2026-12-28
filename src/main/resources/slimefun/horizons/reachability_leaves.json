@@ -23,8 +23,7 @@
  },
  "upstream-dead-end": {
   "_reason": "items whose only production recipe cannot be completed in upstream either; matching upstream exactly, excluded without seeding so nothing downstream can falsely cascade",
-  "CRY_GLASS_OF_MILK": "upstream CrystamaeHistoria Gadgets.java registers the glass-of-milk recipe with the glass of milk itself as the center ingredient (self-referential dead end in upstream; port matches)",
-  "MOLECULE_GOLD_ANTIMONIDE": "upstream SlimeChem data makes ELEMENT_ANTIMONY (main isotope, mass 122) itself radioactive with no inbound decay endpoint and no cyclotron/dissolver production, so the combiner recipe's antimony input is unobtainable in upstream too"
+  "CRY_GLASS_OF_MILK": "upstream CrystamaeHistoria Gadgets.java registers the glass-of-milk recipe with the glass of milk itself as the center ingredient (self-referential dead end in upstream; port matches)"
  },
  "_virtual_comment": "Items in 'virtual' are never meant to enter a player inventory (tinker trait displays, part dictionaries, dummy items). They are excluded from the unreachable report WITHOUT being seeded, so they cannot falsely cascade.",
  "virtual": {

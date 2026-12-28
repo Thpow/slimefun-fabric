@@ -54,6 +54,7 @@ public final class ReachabilityLint {
         addWorkbenchRecipes(edges);
         addGeoResources(edges, suppressedGeoItems);
         addChemistryDecay(edges);
+        addDissolutionEdges(edges);
 
         Set<String> reachable = new LinkedHashSet<>();
         for (Identifier id : BuiltInRegistries.ITEM.keySet()) {
@@ -392,6 +393,64 @@ public final class ReachabilityLint {
     /** SlimeChem RTGs convert one radioactive isotope into its data-driven decay
      *  product; RTG_2 also captures the decay particles. Mirrors the pacing
      *  report's chemistry edges so decay products are not false positives. */
+    /**
+     * Chemical Dissolution (ChemReactions.rollDissolution): vanilla ores, ancient
+     * debris and farm/wood inputs dissolve into molecules/elements, and dissolving
+     * a molecule yields one of its Chemical Combiner constituents. These edges must
+     * track ChemReactions' branch table — the lint only needs reachability, so the
+     * weighted probabilities collapse to one edge per possible product and one
+     * representative vanilla input per tag branch.
+     */
+    private static void addDissolutionEdges(List<Edge> edges) {
+        String[][] vanillaBranches = {
+            {"minecraft:coal_ore", "ELEMENT_CARBON", "MOLECULE_SILICON_DIOXIDE"},
+            {"minecraft:iron_ore", "MOLECULE_IRON_III_OXIDE", "MOLECULE_IRON_II_OXIDE",
+                "MOLECULE_SILICON_DIOXIDE", "MOLECULE_IRON_PERSULFIDE", "MOLECULE_COPPER_IRON_SULFIDE"},
+            {"minecraft:gold_ore", "MOLECULE_GOLD_TELLURIDE", "MOLECULE_GOLD_ANTIMONIDE",
+                "MOLECULE_SILICON_DIOXIDE"},
+            {"minecraft:redstone_ore", "MOLECULE_COPPER_I_OXIDE", "MOLECULE_PENTACOPPER_IRON_TETRASULFIDE",
+                "MOLECULE_COPPER_II_OXIDE", "MOLECULE_SILICON_DIOXIDE"},
+            {"minecraft:emerald_ore", "MOLECULE_BERYLLIUM_ALUMINUM_CYCLOSILICATE", "MOLECULE_SILICATE"},
+            {"minecraft:ancient_debris", "MOLECULE_SEABORGIUM_III_OXIDE", "MOLECULE_SILICON_DIOXIDE"},
+            {"minecraft:wheat", "MOLECULE_CELLULOSE", "MOLECULE_PROTEIN"},
+            // tag branches: one representative member each — every vanilla item is
+            // an axiom, so any member proves the product reachable
+            {"minecraft:stick", "MOLECULE_CELLULOSE"},
+        };
+        for (String[] branch : vanillaBranches) {
+            List<String> outputs = new ArrayList<>();
+            for (int i = 1; i < branch.length; i++) {
+                outputs.add(canonicalLooseRef(branch[i]));
+            }
+            edges.add(new Edge("dissolution", List.of("mc:" + branch[0]), List.copyOf(outputs), false));
+        }
+        // molecule dissolution: a dissolved molecule yields one of its combiner
+        // constituents, so every combiner input is a dissolution product of the output
+        if (SlimefunData.recipes != null) {
+            for (JsonElement el : SlimefunData.recipes) {
+                JsonObject recipe = el.getAsJsonObject();
+                if (!recipe.has("type") || !"CHEMICAL_COMBINER".equals(recipe.get("type").getAsString())
+                        || !recipe.has("grid")) {
+                    continue;
+                }
+                String output = outputRef(recipe.get("out"));
+                if (output == null) {
+                    continue;
+                }
+                List<String> outputs = new ArrayList<>();
+                for (JsonElement cell : recipe.getAsJsonArray("grid")) {
+                    String input = typedRef(cell);
+                    if (input != null && !outputs.contains(input)) {
+                        outputs.add(input);
+                    }
+                }
+                if (!outputs.isEmpty()) {
+                    edges.add(new Edge("dissolution", List.of(output), List.copyOf(outputs), false));
+                }
+            }
+        }
+    }
+
     private static void addChemistryDecay(List<Edge> edges) {
         try (var in = ReachabilityLint.class.getResourceAsStream("/slimefun/addons/slimechem.json")) {
             if (in == null) {
