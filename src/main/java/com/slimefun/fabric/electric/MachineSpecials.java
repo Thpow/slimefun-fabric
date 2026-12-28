@@ -86,6 +86,10 @@ public final class MachineSpecials {
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
             case "AssemblyTable" -> com.slimefun.fabric.GalactifunMachines.tick(storage, pos, id);
+            // Galactifun TechnologicalSalvager: consumes one relic when the operation
+            // starts, analyzes it for 240 machine ticks, then drops the relic's whole
+            // randomized salvage bundle (upstream TechnologicalSalvager.process).
+            case "TechnologicalSalvager" -> technologicalSalvage(level, state);
             case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
             case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
             case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());
@@ -768,6 +772,117 @@ public final class MachineSpecials {
         if (!t1.isEmpty() && !t2.isEmpty()) {
             give(state, result);
         }
+    }
+
+    // ---------------- Galactifun technological salvager ----------------
+
+    private static final int SALVAGER_TICKS = 240;
+
+    private record SalvageRequired(String id, int min, int max) {}
+
+    private record SalvageOptional(String id, double weight) {}
+
+    private record SalvageTable(List<SalvageRequired> required, List<SalvageOptional> optional) {}
+
+    /** Upstream BaseItems relic settings, exact ranges and optional weights. */
+    private static final Map<String, SalvageTable> SALVAGE_TABLES = Map.of(
+            "GF_BROKEN_SOLAR_PANEL_RELIC", new SalvageTable(
+                    List.of(new SalvageRequired("SILICON", 2, 5),
+                            new SalvageRequired("SOLAR_PANEL", 1, 3)),
+                    List.of(new SalvageOptional("SOLAR_GENERATOR", 0.20),
+                            new SalvageOptional("SOLAR_GENERATOR_2", 0.10),
+                            new SalvageOptional("SOLAR_GENERATOR_3", 0.02))),
+            "GF_FALLEN_SATELLITE_RELIC", new SalvageTable(
+                    List.of(new SalvageRequired("GF_HEAVY_DUTY_SHEET", 3, 4),
+                            new SalvageRequired("GF_SPACE_GRADE_PLATE", 1, 3),
+                            new SalvageRequired("BASIC_CIRCUIT_BOARD", 0, 2)),
+                    List.of(new SalvageOptional("ADVANCED_CIRCUIT_BOARD", 0.15),
+                            new SalvageOptional("GF_ADVANCED_PROCESSING_UNIT", 0.10))));
+
+    private static boolean technologicalSalvage(ServerLevel level, CompoundTag state) {
+        CompoundTag operation = state.getCompoundOrEmpty("salvager_operation");
+        if (!operation.isEmpty()) {
+            int progress = state.getIntOr("salvager_progress", 0) + 1;
+            if (progress < SALVAGER_TICKS) {
+                state.putInt("salvager_progress", progress);
+                state.putInt("progress", progress);
+                state.putInt("progress_max", SALVAGER_TICKS);
+                return true;
+            }
+            ListTag output = prepareOutput(state, operation.getListOrEmpty("results"));
+            if (output == null) {
+                state.putInt("salvager_progress", SALVAGER_TICKS);
+                state.putInt("progress", SALVAGER_TICKS);
+                state.putInt("progress_max", SALVAGER_TICKS);
+                return true;
+            }
+            state.put("out", output);
+            state.remove("salvager_operation");
+            state.putInt("salvager_progress", 0);
+            state.putInt("progress", 0);
+            state.putInt("progress_max", 0);
+            return true;
+        }
+
+        String relicId = null;
+        for (ItemStack input : inputs(state)) {
+            String id = SlimefunItems.idOf(input);
+            if (SALVAGE_TABLES.containsKey(id)) {
+                relicId = id;
+                break;
+            }
+        }
+        if (relicId == null) {
+            return false;
+        }
+        ListTag results = new ListTag();
+        for (ItemStack result : salvageRolls(relicId, level.getRandom())) {
+            results.add(Electric.encodeStack(result));
+        }
+        String consumedId = relicId;
+        if (take(state, stack -> consumedId.equals(SlimefunItems.idOf(stack)), 1).isEmpty()) {
+            return false;
+        }
+        CompoundTag started = new CompoundTag();
+        started.put("results", results);
+        state.put("salvager_operation", started);
+        state.putInt("salvager_progress", 0);
+        state.putInt("progress", 0);
+        state.putInt("progress_max", SALVAGER_TICKS);
+        return true;
+    }
+
+    /** Rolls one upstream relic salvage bundle: each required output rolls its
+     *  inclusive range independently, then at most one optional output is chosen
+     *  with probability equal to the sum of the optional weights. */
+    static List<ItemStack> salvageRolls(String relicId, RandomSource random) {
+        SalvageTable table = SALVAGE_TABLES.get(relicId);
+        if (table == null) {
+            throw new IllegalArgumentException("Not a technological-salvager relic: " + relicId);
+        }
+        List<ItemStack> results = new java.util.ArrayList<>();
+        for (SalvageRequired required : table.required()) {
+            int amount = random.nextInt(required.min(), required.max() + 1);
+            if (amount > 0) {
+                results.add(SlimefunItems.stack(required.id(), amount));
+            }
+        }
+        double total = 0.0;
+        for (SalvageOptional optional : table.optional()) {
+            total += optional.weight();
+        }
+        if (random.nextDouble() < total) {
+            double pick = random.nextDouble() * total;
+            double acc = 0.0;
+            for (SalvageOptional optional : table.optional()) {
+                acc += optional.weight();
+                if (pick < acc) {
+                    results.add(SlimefunItems.stack(optional.id()));
+                    break;
+                }
+            }
+        }
+        return results;
     }
 
     // ---------------- generic timed operation ----------------

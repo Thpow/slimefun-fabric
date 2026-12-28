@@ -161,13 +161,14 @@ public final class PacingReport {
         List<Row> rows = new ArrayList<>();
         Map<String, Aggregate> aggregates = new HashMap<>();
         Map<String, RawExpansion> rawMemo = new HashMap<>();
+        Map<String, Integer> rawDepthMemo = new HashMap<>();
         Double previous = null;
         for (String milestone : config.milestones()) {
             String ref = canonicalLooseRef(milestone);
             Cost cost = graph.cost(ref);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, rawMemo);
+            expandRaw(ref, 1, graph, raw, rawMemo, rawDepthMemo);
             double progression = cost.finite()
                     ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
@@ -183,7 +184,7 @@ public final class PacingReport {
             Cost cost = graph.cost(ref);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, rawMemo);
+            expandRaw(ref, 1, graph, raw, rawMemo, rawDepthMemo);
             double progression = cost.finite()
                     ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             observedRows.add(new Row(milestone, progression, null,
@@ -804,8 +805,8 @@ public final class PacingReport {
     }
 
     private static void expandRaw(String ref, double amount, Graph graph, Map<String, Double> raw,
-            Map<String, RawExpansion> memo) {
-        RawExpansion root = expandRawUnit(ref, graph, memo, new HashSet<>());
+            Map<String, RawExpansion> memo, Map<String, Integer> depthMemo) {
+        RawExpansion root = expandRawUnit(ref, graph, memo, depthMemo, new HashSet<>());
         for (var entry : root.raw().entrySet()) {
             raw.merge(entry.getKey(), entry.getValue() * amount, Double::sum);
         }
@@ -829,7 +830,7 @@ public final class PacingReport {
                 }
                 expanded.put(catalyst, requirement.getValue());
                 changed = true;
-                RawExpansion production = expandRawUnit(catalyst, graph, memo, new HashSet<>());
+                RawExpansion production = expandRawUnit(catalyst, graph, memo, depthMemo, new HashSet<>());
                 for (var entry : production.raw().entrySet()) {
                     raw.merge(entry.getKey(), entry.getValue() * copies, Double::sum);
                 }
@@ -847,7 +848,7 @@ public final class PacingReport {
     /** Raw leaves needed to craft one unit of {@code ref}, with reusable
      *  catalyst copy requirements recorded separately rather than expanded inline. */
     private static RawExpansion expandRawUnit(String ref, Graph graph,
-            Map<String, RawExpansion> memo, Set<String> visiting) {
+            Map<String, RawExpansion> memo, Map<String, Integer> depthMemo, Set<String> visiting) {
         RawExpansion memoized = memo.get(ref);
         if (memoized != null) {
             return memoized;
@@ -886,16 +887,19 @@ public final class PacingReport {
                 continue;
             }
             double scale = inputAmount * input.count();
-            if (graph.cost(input.ref()).depth() >= graph.cost(ref).depth()) {
-                // Cost depth is the selected first-acquisition order. A dependency
-                // that does not descend is a cyclic back-edge, not part of the
-                // first acquisition plan; cutting it here (rather than through
-                // recursion identity) makes the graph a proper DAG independent
-                // of which milestone happened to be expanded first.
+            if (recipeDepth(input.ref(), graph, depthMemo, new HashSet<>())
+                    >= recipeDepth(ref, graph, depthMemo, new HashSet<>())) {
+                // Recipe depth is the selected first-acquisition order. Using the
+                // solver's cost depth here is order-dependent once reusable
+                // catalysts participate in a cycle: it can make a lower casing
+                // look as deep as the higher casing it feeds and drop the entire
+                // consumed casing chain from the raw expansion. A dependency
+                // that does not descend in the selected recipe graph is a cyclic
+                // back-edge, not part of the first acquisition plan.
                 expandedRaw.merge("unresolved:" + displayRef(input.ref()), scale, Double::sum);
                 continue;
             }
-            RawExpansion nested = expandRawUnit(input.ref(), graph, memo, visiting);
+            RawExpansion nested = expandRawUnit(input.ref(), graph, memo, depthMemo, visiting);
             for (var entry : nested.raw().entrySet()) {
                 expandedRaw.merge(entry.getKey(), entry.getValue() * scale, Double::sum);
             }
@@ -919,6 +923,7 @@ public final class PacingReport {
         addGridRecipes(edges, leafKinds, largeOutputs);
         addMachineRecipes(edges, leafKinds, largeOutputs);
         addLiteXpansionCustomRecipes(edges);
+        addGalactifunSalvagerRecipes(edges);
         addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
         addSingularityRecipes(edges);
@@ -1046,6 +1051,33 @@ public final class PacingReport {
                         seconds, energy, recipe.chance()));
             }
         }
+    }
+
+    /** Galactifun's salvager rolls one randomized bundle per relic. Model the
+     *  exact expectation over two independent operations so the progression
+     *  audit sees the real renewable component source without pretending the
+     *  low-probability optional outputs are guaranteed. Required ranges are
+     *  uniform: solar relics average 3.5 silicon + 2 panels, satellite relics
+     *  average 3.5 heavy-duty sheets + 2 space-grade plates + 1 circuit board.
+     *  Runtime analysis takes 240 Slimefun ticks (120s) per relic. */
+    private static void addGalactifunSalvagerRecipes(List<Edge> edges) {
+        var salvager = com.slimefun.fabric.electric.Electric.machine("GF_TECHNOLOGICAL_SALVAGER");
+        if (salvager == null) {
+            return;
+        }
+        double seconds = 240;
+        double energy = salvager.energy() * seconds * 2;
+        edges.add(new Edge("machine:GF_TECHNOLOGICAL_SALVAGER",
+                List.of(new Counted(canonicalLooseRef("GF_BROKEN_SOLAR_PANEL_RELIC"), 2)),
+                List.of(new Counted(canonicalLooseRef("SILICON"), 7),
+                        new Counted(canonicalLooseRef("SOLAR_PANEL"), 4)),
+                seconds, energy, 100));
+        edges.add(new Edge("machine:GF_TECHNOLOGICAL_SALVAGER",
+                List.of(new Counted(canonicalLooseRef("GF_FALLEN_SATELLITE_RELIC"), 2)),
+                List.of(new Counted(canonicalLooseRef("GF_HEAVY_DUTY_SHEET"), 7),
+                        new Counted(canonicalLooseRef("GF_SPACE_GRADE_PLATE"), 4),
+                        new Counted(canonicalLooseRef("BASIC_CIRCUIT_BOARD"), 2)),
+                seconds, energy, 100));
     }
 
     /** LiteXpansion's custom machine loops do not use their guide recipe rows.
