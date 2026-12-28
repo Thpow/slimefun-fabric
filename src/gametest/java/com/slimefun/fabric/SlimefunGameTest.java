@@ -24826,6 +24826,28 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** A higher-tier capacitor is an incompatible endpoint on a lower-tier grid:
+     *  it must not become a cable that pulls distant capacitors into that grid. */
+    @GameTest(maxTicks = 40)
+    public void postInfinityHigherTierCapacitorDoesNotBridgeLowerTierGrid(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "ENERGY_REGULATOR");
+        String generator = placeInColumn(helper, 0, 1, "COAL_GENERATOR");
+        String highCap = placeInColumn(helper, 7, 0, "HZ_CAPACITOR_T1");
+        String remoteCap = placeInColumn(helper, 14, 0, "SMALL_CAPACITOR");
+
+        var fuel = new net.minecraft.nbt.ListTag();
+        fuel.add(com.slimefun.fabric.electric.Electric.encodeStack(new ItemStack(Items.COAL, 1)));
+        st.machineState(generator).put("in", fuel);
+        com.slimefun.fabric.electric.Electric.tick(server);
+        helper.assertValueEqual(st.charge(remoteCap), 0L,
+                "the tier-1 capacitor must not bridge the tier-0 regulator to the remote capacitor");
+
+        removeFromColumn(helper, reg, generator, highCap, remoteCap);
+        helper.succeed();
+    }
+
 
     /** Tier 1 re-homes the existing Supreme generators: they no longer run on a
      *  vanilla tier-0 regulator, but do run after upgrading to HZ_REGULATOR_T1. */

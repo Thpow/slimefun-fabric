@@ -705,6 +705,10 @@ public final class Electric {
                         continue;
                     }
                     if (CAPACITORS.containsKey(id)) {
+                        CapCfg capCfg = CAPACITORS.get(id);
+                        if (capCfg.tier() > net.tier()) {
+                            continue; // incompatible capacitors are endpoints, never network edges
+                        }
                         net.capacitors().add(pos);
                         queue.add(pos);
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
