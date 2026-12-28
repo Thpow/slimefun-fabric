@@ -138,7 +138,7 @@ public final class PacingReport {
             Cost cost = graph.cost(ref);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            expandRaw(ref, 1, graph, raw, new HashMap<>(), new HashSet<>());
             double progression = cost.finite()
                     ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
@@ -154,7 +154,7 @@ public final class PacingReport {
             Cost cost = graph.cost(ref);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            expandRaw(ref, 1, graph, raw, new HashMap<>(), new HashSet<>());
             double progression = cost.finite()
                     ? raw.values().stream().mapToDouble(Double::doubleValue).sum() : INFINITE;
             observedRows.add(new Row(milestone, progression, null,
@@ -542,7 +542,7 @@ public final class PacingReport {
     }
 
     private static void expandRaw(String ref, double amount, Graph graph, Map<String, Double> raw,
-            Set<String> expandedCatalysts, Set<String> visiting) {
+            Map<String, Integer> expandedCatalysts, Set<String> visiting) {
         if (amount <= 0) {
             return;
         }
@@ -556,9 +556,10 @@ public final class PacingReport {
             return;
         }
         if (isCatalyst(ref)) {
-            if (!expandedCatalysts.add(ref)) {
+            if (expandedCatalysts.containsKey(ref)) {
                 return;
             }
+            expandedCatalysts.put(ref, 1);
             amount = 1;
         }
         Edge edge = graph.choices().get(ref);
@@ -575,12 +576,7 @@ public final class PacingReport {
         }
         double inputAmount = amount * (100.0 / Math.max(1, edge.chance())) / outputCount;
         for (Counted catalyst : edge.catalysts()) {
-            if (expandedCatalysts.add(catalyst.ref())) {
-                expandRaw(catalyst.ref(), 1, graph, raw, expandedCatalysts, visiting);
-            }
-            for (int copy = 1; copy < catalyst.count(); copy++) {
-                expandRawCatalystCopy(catalyst.ref(), graph, raw, expandedCatalysts, visiting);
-            }
+            expandCatalystRequirement(catalyst, graph, raw, expandedCatalysts, visiting);
         }
         for (Counted input : edge.inputs()) {
             expandRawInput(input, inputAmount, graph, raw, expandedCatalysts, visiting);
@@ -589,22 +585,34 @@ public final class PacingReport {
     }
 
     private static void expandRawInput(Counted input, double batchAmount, Graph graph,
-            Map<String, Double> raw, Set<String> expandedCatalysts, Set<String> visiting) {
+            Map<String, Double> raw, Map<String, Integer> expandedCatalysts, Set<String> visiting) {
         if (isCatalyst(input.ref())) {
-            expandRaw(input.ref(), 1, graph, raw, expandedCatalysts, visiting);
-            for (int copy = 1; copy < input.count(); copy++) {
-                expandRawCatalystCopy(input.ref(), graph, raw, expandedCatalysts, visiting);
-            }
+            expandCatalystRequirement(input, graph, raw, expandedCatalysts, visiting);
         } else {
             expandRaw(input.ref(), batchAmount * input.count(), graph, raw, expandedCatalysts, visiting);
         }
+    }
+
+    /** Expand enough simultaneous copies of a reusable catalyst for the whole
+     *  acquisition plan. Repeated requirements share the maximum copy set rather
+     *  than rebuilding the same infrastructure on every dependency branch. */
+    private static void expandCatalystRequirement(Counted catalyst, Graph graph,
+            Map<String, Double> raw, Map<String, Integer> expandedCatalysts, Set<String> visiting) {
+        int already = expandedCatalysts.getOrDefault(catalyst.ref(), 0);
+        if (already == 0) {
+            expandRaw(catalyst.ref(), 1, graph, raw, expandedCatalysts, visiting);
+        }
+        for (int copy = Math.max(1, already); copy < catalyst.count(); copy++) {
+            expandRawCatalystCopy(catalyst.ref(), graph, raw, expandedCatalysts, visiting);
+        }
+        expandedCatalysts.merge(catalyst.ref(), catalyst.count(), Math::max);
     }
 
     /** Raw inputs for one additional simultaneous copy of a reusable catalyst.
      *  Nested reusable infrastructure remains shared, but consumed ingredients
      *  are paid again for every physical copy. */
     private static void expandRawCatalystCopy(String ref, Graph graph, Map<String, Double> raw,
-            Set<String> expandedCatalysts, Set<String> visiting) {
+            Map<String, Integer> expandedCatalysts, Set<String> visiting) {
         Edge edge = graph.choices().get(ref);
         if (edge == null || !visiting.add(ref)) {
             return;
@@ -618,9 +626,7 @@ public final class PacingReport {
         }
         double inputAmount = (100.0 / Math.max(1, edge.chance())) / outputCount;
         for (Counted catalyst : edge.catalysts()) {
-            if (expandedCatalysts.add(catalyst.ref())) {
-                expandRaw(catalyst.ref(), 1, graph, raw, expandedCatalysts, visiting);
-            }
+            expandCatalystRequirement(catalyst, graph, raw, expandedCatalysts, visiting);
         }
         for (Counted input : edge.inputs()) {
             expandRawInput(input, inputAmount, graph, raw, expandedCatalysts, visiting);
