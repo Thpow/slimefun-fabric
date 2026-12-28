@@ -212,6 +212,10 @@ def main():
         print("atlas crown equipment asset: %d" % genesismod.write_atlas_crown_equipment(OUT))
         print("countdown digits: %d" % genesismod.write_countdown_digits(OUT))
         from . import sounds as soundsmod
+        from . import mushrooms
+        mushroom_map = mushrooms.allocate({})
+        mushrooms.write_carriers_java(mushroom_map, REPO)
+        mushrooms.write_blockstates(mushroom_map, OUT)
         print("sound cues: %d layered entries" % soundsmod.write_sounds(OUT))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)

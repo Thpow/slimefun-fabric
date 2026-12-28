@@ -290,6 +290,50 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 90)
+    public void mushroomCarrierStatesSurviveNeighborUpdates(GameTestHelper helper) {
+        // mushroom multipart carriers: vanilla HugeMushroomBlock.updateShape
+        // permanently drops the face toward a same-type neighbour, so the guard
+        // must reassert the allocated face bits. uses a manually registered
+        // expectation because no live ids allocate from the family yet; the
+        // corruption itself is genuine vanilla behaviour (the mixin protects
+        // only allocated states, and none exist yet)
+        BlockPos pos = new BlockPos(1, 2, 1);
+        BlockPos absPos = helper.absolutePos(pos);
+        BlockPos absNeighbor = helper.absolutePos(pos.east());
+        int bits = 1 + 2 + 16; // north + east + up cap faces, the rest pores
+        var level = helper.getLevel();
+        com.slimefun.fabric.horizons.MushroomCarrierGuard.clearExpectations();
+
+        helper.setBlock(pos, com.slimefun.fabric.horizons.MushroomCarrierGuard.withFaces(
+                Blocks.BROWN_MUSHROOM_BLOCK.defaultBlockState(), bits));
+        helper.assertTrue(com.slimefun.fabric.horizons.MushroomCarrierGuard
+                        .faceBits(level.getBlockState(absPos)) == bits,
+                "carrier must place with the allocated face bits");
+
+        com.slimefun.fabric.horizons.MushroomCarrierGuard.expect(level, absPos, bits);
+
+        // a same-type neighbour corrupts the east face through the real vanilla
+        // update path — proves the test is not vacuous
+        helper.setBlock(pos.east(), Blocks.BROWN_MUSHROOM_BLOCK);
+        helper.runAfterDelay(2, () -> {
+            int corrupted = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
+                    level.getBlockState(absPos));
+            helper.assertTrue((corrupted & 2) == 0,
+                    "expected vanilla corruption to drop the east face toward the same-type neighbour");
+        });
+        // the guard scans every 4th server tick: within a few ticks the allocated
+        // bits must be restored exactly, and stay stable afterwards
+        helper.runAfterDelay(12, () -> {
+            int restored = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
+                    level.getBlockState(absPos));
+            helper.assertTrue(restored == bits,
+                    "guard must restore face bits to " + bits + ", got " + restored);
+            com.slimefun.fabric.horizons.MushroomCarrierGuard.clearExpectations();
+            helper.succeed();
+        });
+    }
+
     @GameTest(maxTicks = 60)
     public void audioCuesFireThroughRealPaths(GameTestHelper helper) {
         // ore crusher craft -> the craft_complete flourish emits through the
