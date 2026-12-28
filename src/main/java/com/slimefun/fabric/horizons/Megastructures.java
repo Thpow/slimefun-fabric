@@ -91,6 +91,8 @@ public final class Megastructures implements ModInitializer {
                              int anchorLayer, int anchorRow, int anchorCol,
                              List<String[]> layers, Map<Character, Cell> legend,
                              List<Recipe> recipes, List<String> attunement,
+                             boolean consumeAttunement,
+                             String dimension, int maxY,
                              Block skinBlock, float skinScale,
                              double skinHeight) {
         int height() { return layers.size(); }
@@ -166,7 +168,11 @@ public final class Megastructures implements ModInitializer {
                         d.has("tier") ? d.get("tier").getAsInt() : 1,
                         anchor.get("layer").getAsInt(), anchor.get("row").getAsInt(),
                         anchor.get("col").getAsInt(),
-                        layers, legend, recipes, attunement, skinBlock, skinScale, skinHeight);
+                        layers, legend, recipes, attunement,
+                        d.has("consumeAttunement") && d.get("consumeAttunement").getAsBoolean(),
+                        d.has("dimension") ? d.get("dimension").getAsString() : null,
+                        d.has("maxY") ? d.get("maxY").getAsInt() : Integer.MAX_VALUE,
+                        skinBlock, skinScale, skinHeight);
                 STRUCTURES.put(s.key(), s);
                 BY_CONTROLLER.put(s.controller(), s);
             }
@@ -193,6 +199,13 @@ public final class Megastructures implements ModInitializer {
             }
             if (s.parallelPerCasing() < 1) {
                 errors.add(s.key() + ": parallelPerCasing must be positive");
+            }
+            if (s.dimension() != null) {
+                try {
+                    Identifier.parse(s.dimension());
+                } catch (Exception ex) {
+                    errors.add(s.key() + ": dimension '" + s.dimension() + "' is not a valid identifier");
+                }
             }
             if (s.anchorLayer() < 0 || s.anchorLayer() >= s.height()
                     || s.anchorRow() < 0 || s.anchorRow() >= s.rows()
@@ -362,6 +375,22 @@ public final class Megastructures implements ModInitializer {
             player.sendSystemMessage(Component.literal(s.name()
                     + " requires attunement: carry " + String.join(" + ", s.attunement()) + "."));
             return false;
+        }
+        if (s.consumeAttunement()) {
+            for (String gate : s.attunement()) {
+                boolean removed = false;
+                for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+                    ItemStack stack = player.getInventory().getItem(slot);
+                    if (!stack.isEmpty() && gate.equals(SlimefunItems.idOf(stack))) {
+                        stack.shrink(1);
+                        removed = true;
+                        break;
+                    }
+                }
+                if (!removed) {
+                    return false; // hasAttunement verified all seals first; defensive consistency check
+                }
+            }
         }
         state.putBoolean("hz_attuned", true);
         st.touchMachines();
@@ -736,6 +765,15 @@ public final class Megastructures implements ModInitializer {
         return false;
     }
 
+    /** Frontier placement rule: some post-Infinity structures only form in a
+     *  dimension and/or below a fixed height. Omega Spire uses the End void. */
+    public static boolean environmentMatches(ServerLevel level, BlockPos pos, Structure s) {
+        if (s.dimension() != null && !s.dimension().equals(level.dimension().identifier().toString())) {
+            return false;
+        }
+        return pos.getY() <= s.maxY();
+    }
+
     /**
      * Validates the structure around a controller and applies the result:
      * formed/unformed state in {@code machineState}, casing-derived parallels,
@@ -748,7 +786,7 @@ public final class Megastructures implements ModInitializer {
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
         String key = key(level, pos);
         Scan scan = scan(level, pos, s);
-        boolean formed = scan != null && scan.valid;
+        boolean formed = scan != null && scan.valid && environmentMatches(level, pos, s);
         CompoundTag state = st.machineState(key);
         boolean wasFormed = state.getBooleanOr("hz_formed", false);
 

@@ -636,15 +636,15 @@ public final class DataLint {
     }
 
 
-    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..7. */
+    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..9. */
     private static void lintTier(String id, JsonObject obj) {
         if (!obj.has("tier")) {
             return;
         }
         try {
             int tier = obj.get("tier").getAsInt();
-            if (tier < 0 || tier > 7) {
-                error(id, "electric", "tier must be in 0..7, got " + tier);
+            if (tier < 0 || tier > 9) {
+                error(id, "electric", "tier must be in 0..9, got " + tier);
             }
         } catch (RuntimeException ex) {
             error(id, "electric", "tier is not an integer");
