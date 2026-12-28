@@ -840,12 +840,22 @@ public final class Electric {
             if (ceremonyState == null || ceremonyState.getIntOr("hz_ceremony_remaining", 0) <= 0) {
                 continue;
             }
+            if (!ceremonyState.getBooleanOr("hz_formed", false)) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
             demand += 8_000_000_000L;
-            long draw = Math.min(8_000_000_000L, remaining);
-            remaining -= draw;
-            ceremonyState.putBoolean("hz_ceremony_powered", draw == 8_000_000_000L);
+            if (remaining < 8_000_000_000L) {
+                // A partial draw neither advances Genesis nor may starve capacitor
+                // charging: leave insufficient energy in the network until one
+                // whole Slimefun tick of ceremony power is available.
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
+            remaining -= 8_000_000_000L;
+            ceremonyState.putBoolean("hz_ceremony_powered", true);
             ceremonyState.putLong("hz_ceremony_energy",
-                    ceremonyState.getLongOr("hz_ceremony_energy", 0L) + draw);
+                    ceremonyState.getLongOr("hz_ceremony_energy", 0L) + 8_000_000_000L);
             storage.touchMachines();
         }
         for (String pos : new ArrayList<>(net.consumers())) {

@@ -26159,6 +26159,17 @@ public final class SlimefunGameTest {
                 "a fully supplied ceremony tick should be marked powered");
         helper.assertValueEqual(st.machineState(engine).getLongOr("hz_ceremony_energy", 0L),
                 8_000_000_000L, "ceremony energy accounting should record the draw");
+        st.setCharge(cap, 4_000_000_000L);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(cap), 4_000_000_000L,
+                "an undersupplied ceremony must not skim partial energy that cannot power a tick");
+        helper.assertFalse(st.machineState(engine).getBooleanOr("hz_ceremony_powered", true),
+                "an undersupplied ceremony tick should stay unpowered");
+        st.setCharge(cap, 8_000_000_000L);
+        st.machineState(engine).putBoolean("hz_formed", false);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(cap), 8_000_000_000L,
+                "an unformed World Engine must not consume ceremony power");
         removeFromColumn(helper, reg);
         Electric.tick(server);
         helper.assertFalse(st.machineState(engine).getBooleanOr("hz_ceremony_powered", true),
