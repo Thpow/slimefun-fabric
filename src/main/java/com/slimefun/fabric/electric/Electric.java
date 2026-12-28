@@ -54,7 +54,7 @@ public final class Electric {
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
     public record MachineCfg(long capacity, long energy, int speed, String cls, int tier) {
-        /** Existing callers construct tier-0 machines; data may opt into tiers 1..7. */
+        /** Existing callers construct tier-0 machines; data may opt into tiers 1..9. */
         public MachineCfg(long capacity, long energy, int speed, String cls) {
             this(capacity, energy, speed, cls, 0);
         }
@@ -62,9 +62,21 @@ public final class Electric {
 
     /** Horizons overclock rule: N network tiers above the machine run it 2^N
      *  faster for 4^N J per tick. Buffer capacity scales by the same energy
-     *  factor so the overclocked tick cost remains reachable. */
+     *  factor so the overclocked tick cost remains reachable. Material generators
+     *  use speed as one physical output batch, so their effective overclock stops
+     *  at 256 items — the largest power-of-two batch the six 64-stack output slots
+     *  can always accept — instead of stalling on an impossible 512-item batch. */
     private static MachineCfg overclocked(MachineCfg cfg, int networkTier) {
-        int diff = Math.min(8, networkTier - cfg.tier());
+        int diff = networkTier - cfg.tier();
+        if (diff > 0 && cfg.cls() != null && cfg.cls().startsWith("MaterialGenerator")) {
+            int maxDiff = 0;
+            long batch = Math.max(1, cfg.speed());
+            while (batch * 2 <= 256 && maxDiff < 30) {
+                batch *= 2;
+                maxDiff++;
+            }
+            diff = Math.min(diff, maxDiff);
+        }
         if (diff <= 0) {
             return cfg;
         }
@@ -602,6 +614,17 @@ public final class Electric {
             rebuildTopology(storage);
             clearOrphanedRunningStates(server);
         }
+        // Ceremony power is a pulse, not sticky state: if the engine leaves every
+        // regulator network, no tickNet runs to clear last tick's flag.
+        for (var e : cachedElectric.entrySet()) {
+            if (!"HZ_WORLD_ENGINE".equals(e.getValue())) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(e.getKey());
+            if (ceremonyState != null && ceremonyState.getIntOr("hz_ceremony_remaining", 0) > 0) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+            }
+        }
         // a machine shared by several nets is powered by each but works once
         Set<String> worked = new HashSet<>();
         for (Net net : cachedNets) {
@@ -761,9 +784,17 @@ public final class Electric {
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
         for (String cap : new ArrayList<>(net.capacitors())) {
-            CapCfg capCfg = CAPACITORS.get(electric.get(cap));
+            String capId = electric.get(cap);
+            CapCfg capCfg = CAPACITORS.get(capId);
             if (capCfg != null && capCfg.tier() <= net.tier()) {
-                supply += storage.charge(cap);
+                if ("HZ_CREATIVE_CAPACITOR".equals(capId)) {
+                    // prestige creative power: replenished every tick. Using a floor
+                    // rather than adding per capacitor keeps multi-owner edge cases
+                    // far away from long overflow; one network never needs 10^15 J/t.
+                    supply = Math.max(supply, 1_000_000_000_000_000L);
+                } else {
+                    supply += storage.charge(cap);
+                }
             }
         }
 
@@ -797,8 +828,36 @@ public final class Electric {
         }
         long remaining = supply;
 
-        // EnergyNet fills local buffers even when machines are idle or stalled.
+        // A World Engine in Genesis is an 8 G J/t network load, not a free
+        // timer. The draw happens after generation but before ordinary machine
+        // charging; Megastructures pauses the countdown when this flag is false.
         long demand = 0;
+        for (String pos : providers) {
+            if (!"HZ_WORLD_ENGINE".equals(electric.get(pos))) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(pos);
+            if (ceremonyState == null || ceremonyState.getIntOr("hz_ceremony_remaining", 0) <= 0) {
+                continue;
+            }
+            if (!ceremonyState.getBooleanOr("hz_formed", false)) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
+            demand += 8_000_000_000L;
+            if (remaining < 8_000_000_000L) {
+                // A partial draw neither advances Genesis nor may starve capacitor
+                // charging: leave insufficient energy in the network until one
+                // whole Slimefun tick of ceremony power is available.
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
+            remaining -= 8_000_000_000L;
+            ceremonyState.putBoolean("hz_ceremony_powered", true);
+            ceremonyState.putLong("hz_ceremony_energy",
+                    ceremonyState.getLongOr("hz_ceremony_energy", 0L) + 8_000_000_000L);
+            storage.touchMachines();
+        }
         for (String pos : new ArrayList<>(net.consumers())) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
@@ -1157,6 +1216,16 @@ public final class Electric {
                 && !state.getBooleanOr("hz_formed", false)) {
             return 0; // the controller only generates while the megastructure shell is formed
         }
+        if ("HZWorldEngine".equals(g.kind())
+                && state.getIntOr("hz_ceremony_remaining", 0) > 0) {
+            return 0; // during Genesis the 8 G J/t output is diverted into the ceremony
+        }
+        if ("HZCelestialLoom".equals(g.kind()) && !state.getBooleanOr("hz_frontier_ready", false)) {
+            return 0; // outer-End placement alone is inert without crystal resonance
+        }
+        if ("HZOmegaSpire".equals(g.kind()) && state.getIntOr("hz_void_mass", 0) <= 0) {
+            return 0; // check before findFuel: an empty void-mass anchor must not eat fuel
+        }
         if ("InfinityReactor".equals(g.kind())) {
             return infinityReactor(state, g);
         }
@@ -1208,6 +1277,18 @@ public final class Electric {
         long genCharge = storage.charge(pos);
         if (g.capacity() - genCharge < g.production()) {
             return 0;
+        }
+        if ("HZOmegaSpire".equals(g.kind())) {
+            int mass = state.getIntOr("hz_void_mass", 0);
+            if (mass <= 0) {
+                return 0;
+            }
+            int burn = state.getIntOr("hz_void_burn", 0) + 1;
+            if (burn >= 20) {
+                burn = 0;
+                state.putInt("hz_void_mass", mass - 1);
+            }
+            state.putInt("hz_void_burn", burn);
         }
         state.putInt("fuelLeft", fuelLeft - 1);
         return g.production();

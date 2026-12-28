@@ -157,10 +157,18 @@ public final class GeoResources {
         if (stored >= 0) {
             return stored;
         }
-        BlockPos corner = new BlockPos(cx << 4, pos.getY(), cz << 4);
-        String biomeId = level.getBiome(corner).unwrapKey()
-                .map(k -> k.identifier().toString()).orElse("");
-        int value = Math.max(0, defaultSupply(res, level.dimension(), biomeId));
+        String genesisProfile = st.genesisProfileAt(dimKey(level), cx, cz);
+        int value;
+        if (genesisProfile != null) {
+            // Genesis planets use the exact fixed table chosen at creation; the
+            // resource's normal deviation is the only variance, as with normal GEO chunks.
+            value = com.slimefun.fabric.horizons.GenesisPrestige.resourceSupply(genesisProfile, res.key());
+        } else {
+            BlockPos corner = new BlockPos(cx << 4, pos.getY(), cz << 4);
+            String biomeId = level.getBiome(corner).unwrapKey()
+                    .map(k -> k.identifier().toString()).orElse("");
+            value = Math.max(0, defaultSupply(res, level.dimension(), biomeId));
+        }
         if (value > 0) {
             value += ThreadLocalRandom.current().nextInt(Math.max(1, maxDeviation(res)));
         }

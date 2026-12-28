@@ -2173,7 +2173,11 @@ public final class MachineSpecials {
         ItemStack out = unit.copy();
         out.setCount(Math.max(1, speed));
         if (!fitsInOutputs(state, out)) return false;
-        give(state, out);
+        ItemStack rest = Electric.insertIntoMachineList(state, "out", out, 6);
+        if (!rest.isEmpty()) {
+            GIVE_FAILED.set(Boolean.TRUE);
+            return false;
+        }
         return true;
     }
 

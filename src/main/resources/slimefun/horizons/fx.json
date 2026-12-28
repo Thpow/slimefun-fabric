@@ -1093,6 +1093,78 @@
         }
       ]
     },
+    "world_engine_start": {
+      "duration": 40,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 24,
+          "r": {"from": 1.0, "to": 5.0},
+          "y": 0.6
+        },
+        {
+          "at": 5,
+          "until": 35,
+          "every": 2,
+          "shape": "beam",
+          "particle": "end_rod",
+          "count": 8,
+          "toY": 20.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.end_portal.spawn",
+          "volume": 0.7,
+          "pitch": 0.7
+        }
+      ]
+    },
+    "world_engine_complete": {
+      "duration": 80,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "end_rod",
+          "count": 24,
+          "y": 1.6,
+          "spread": 0.7,
+          "speed": 0.05
+        },
+        {
+          "at": 8,
+          "until": 60,
+          "every": 4,
+          "shape": "constellation",
+          "count": 6,
+          "lit": 6,
+          "r": 3.2,
+          "y": 3.0,
+          "star": "end_rod",
+          "line": "enchant",
+          "linePoints": 3,
+          "phasePerTick": 0.08
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:ui.toast.challenge_complete",
+          "volume": 0.9,
+          "pitch": 1.0
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 0.6,
+          "pitch": 1.4
+        }
+      ]
+    },
     "still_ascension": {
       "duration": 200,
       "cues": [
