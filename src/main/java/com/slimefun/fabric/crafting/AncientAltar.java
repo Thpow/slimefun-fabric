@@ -414,8 +414,19 @@ public final class AncientAltar {
         // keeps the seal (and its display) while the ritual completes.
         String offered = SlimefunItems.idOf(storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()));
         if (offered != null && offered.startsWith("HZ_SEAL_")) {
-            level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
-                    20, 0.2, 0.2, 0.2, 0.02);
+            // per-seal rite variant (art direction 4.5): the seal's own colour
+            // from the fx palette (seal_<name>), falling back to plain witch
+            // sparks when a seal has no palette entry
+            String paletteKey = "seal_" + offered.substring("HZ_SEAL_".length()).toLowerCase(java.util.Locale.ROOT);
+            var palette = com.slimefun.fabric.horizons.FxTimeline.data().getAsJsonObject("palette");
+            if (palette != null && palette.has(paletteKey)) {
+                int rgb = Integer.parseInt(palette.get(paletteKey).getAsString().replace("#", ""), 16);
+                com.slimefun.fabric.horizons.FxTimeline.start(level, Vec3.atBottomCenterOf(pos),
+                        "seal_rite", java.util.Map.of("colour", (double) rgb));
+            } else {
+                level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                        20, 0.2, 0.2, 0.2, 0.02);
+            }
             return;
         }
         removeDisplay(level, storage.pedestalDisplay(dim, pos.getX(), pos.getY(), pos.getZ()));

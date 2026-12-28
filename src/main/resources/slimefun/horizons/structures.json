@@ -1,5 +1,6 @@
 {
   "HZ_CRUCIBLE": {
+    "tier": 1,
     "name": "Thornium Crucible",
     "controller": "HZ_CRUCIBLE_CONTROLLER",
     "casing": "HZ_CASING_T1",
@@ -66,6 +67,7 @@
     ]
   },
   "HZ_UPLINK": {
+    "tier": 2,
     "name": "Dyson Swarm Uplink",
     "controller": "HZ_UPLINK_CONTROLLER",
     "casing": "HZ_CASING_T2",
@@ -109,6 +111,7 @@
     ]
   },
   "HZ_ELEVATOR": {
+    "tier": 3,
     "name": "Space Elevator",
     "controller": "HZ_ELEVATOR_BASE",
     "casing": "HZ_CASING_T3",
@@ -156,6 +159,7 @@
     ]
   },
   "HZ_SYNCHROTRON": {
+    "tier": 4,
       "name": "Synchrotron Ring",
       "controller": "HZ_SYNCHROTRON_CONTROLLER",
       "casing": "HZ_CASING_T4",
@@ -264,6 +268,7 @@
       ]
 },
   "HZ_STARGATE_ARRAY": {
+    "tier": 5,
       "name": "Stargate Array",
       "controller": "HZ_GATE_STABILIZER",
       "casing": "HZ_CASING_T5",
@@ -342,6 +347,7 @@
       ]
 },
   "HZ_PENROSE": {
+    "tier": 6,
       "name": "Penrose Engine",
       "controller": "HZ_PENROSE_CONTROLLER",
       "casing": "HZ_CASING_T6",

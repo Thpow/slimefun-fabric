@@ -87,7 +87,7 @@ public final class Megastructures implements ModInitializer {
     }
 
     private record Structure(String key, String name, String controller, String casing,
-                             int parallelPerCasing, int maxParallels,
+                             int parallelPerCasing, int maxParallels, int tier,
                              int anchorLayer, int anchorRow, int anchorCol,
                              List<String[]> layers, Map<Character, Cell> legend,
                              List<Recipe> recipes, List<String> attunement,
@@ -163,6 +163,7 @@ public final class Megastructures implements ModInitializer {
                         d.get("casing").getAsString(),
                         d.has("parallelPerCasing") ? d.get("parallelPerCasing").getAsInt() : 4,
                         d.has("maxParallels") ? d.get("maxParallels").getAsInt() : 16,
+                        d.has("tier") ? d.get("tier").getAsInt() : 1,
                         anchor.get("layer").getAsInt(), anchor.get("row").getAsInt(),
                         anchor.get("col").getAsInt(),
                         layers, legend, recipes, attunement, skinBlock, skinScale, skinHeight);
@@ -513,6 +514,11 @@ public final class Megastructures implements ModInitializer {
         if (state == null) {
             return;
         }
+        // dismantling a formed controller bypasses validateAndUpdate, so the
+        // unformation collapse must fire here before the state is wiped
+        if (state.getBooleanOr("hz_formed", false)) {
+            FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "collapse");
+        }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
         state.remove("hz_buffer");
         SlimefunStorage.get(level.getServer()).touchMachines();
@@ -757,6 +763,10 @@ public final class Megastructures implements ModInitializer {
             if (!wasFormed) {
                 level.playSound(null, pos, SoundEvents.END_PORTAL_SPAWN,
                         SoundSource.BLOCKS, 0.4f, 1.6f);
+                // formation cinematic (art direction 4.5): casing wave sweep +
+                // controller ignition in the tier's glow colour, fully data-driven
+                FxTimeline.start(level, Vec3.atBottomCenterOf(pos),
+                        "formation_t" + s.tier(), Map.of("tier", (double) s.tier()));
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
             boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
@@ -782,6 +792,9 @@ public final class Megastructures implements ModInitializer {
                 processRecipes(level, pos, s, state, st, parallels);
             }
         } else {
+            if (wasFormed) {
+                FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "collapse");
+            }
             if (wasFormed || state.contains("hz_formed")) {
                 state.remove("hz_formed");
                 state.remove("hz_structure");

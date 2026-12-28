@@ -876,6 +876,7 @@ public final class Electric {
                     && (runningState.getIntOr("active", -1) >= 0
                             || runningState.contains("special_operation")));
             com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), powered && operating);
+            com.slimefun.fabric.horizons.AmbientFx.offer(level, blockPos(pos), registered, powered, operating);
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
 
