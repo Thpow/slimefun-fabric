@@ -628,6 +628,19 @@ public final class PacingReport {
         }
     }
 
+    private static void addWorkbenchRowInputs(String row, JsonObject key, List<Counted> inputs) {
+        for (char c : row.toCharArray()) {
+            JsonElement ref = key.get(String.valueOf(c));
+            if (ref == null) {
+                continue;
+            }
+            String input = explicitRef(ref.getAsString());
+            if (input != null) {
+                inputs.add(new Counted(input, 1));
+            }
+        }
+    }
+
     private static void addWorkbenchRecipes(List<Edge> edges) {
         if (SlimefunData.items == null) {
             return;
@@ -642,21 +655,20 @@ public final class PacingReport {
                     continue;
                 }
                 JsonObject book = def.getAsJsonObject(field);
-                if (!book.has("key") || !book.has("recipes")) {
+                if (!book.has("key") || (!book.has("recipes") && !book.has("patterns"))) {
                     continue;
                 }
                 JsonObject key = book.getAsJsonObject("key");
-                for (var recipe : book.getAsJsonObject("recipes").entrySet()) {
+                JsonObject recipes = book.has("recipes")
+                        ? book.getAsJsonObject("recipes") : book.getAsJsonObject("patterns");
+                for (var recipe : recipes.entrySet()) {
                     List<Counted> inputs = new ArrayList<>();
-                    for (char c : recipe.getValue().getAsString().toCharArray()) {
-                        JsonElement ref = key.get(String.valueOf(c));
-                        if (ref == null) {
-                            continue;
+                    if (recipe.getValue().isJsonArray()) {
+                        for (JsonElement row : recipe.getValue().getAsJsonArray()) {
+                            addWorkbenchRowInputs(row.getAsString(), key, inputs);
                         }
-                        String input = explicitRef(ref.getAsString());
-                        if (input != null) {
-                            inputs.add(new Counted(input, 1));
-                        }
+                    } else {
+                        addWorkbenchRowInputs(recipe.getValue().getAsString(), key, inputs);
                     }
                     if (!inputs.isEmpty()) {
                         inputs.addAll(progressionGateInputs(item.getKey()));
