@@ -297,6 +297,7 @@ public final class Megastructures implements ModInitializer {
                 String id = SlimefunBlocks.idAt(sl, pos);
                 if (id != null && BY_CONTROLLER.containsKey(id)) {
                     clearSkinEntities(sl, pos);
+                    onBroken(sl, pos);
                 }
             }
             return true;
@@ -442,6 +443,8 @@ public final class Megastructures implements ModInitializer {
             return;
         }
         CompoundTag buffer = state.getCompoundOrEmpty("hz_buffer");
+        state.remove("hz_buffer");
+        SlimefunStorage.get(level.getServer()).touchMachines();
         for (String input : buffer.keySet()) {
             int remaining = buffer.getIntOr(input, 0);
             while (remaining > 0) {
@@ -686,9 +689,23 @@ public final class Megastructures implements ModInitializer {
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
             boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
+            String frontier = "";
+            if ("HZ_UPLINK".equals(s.key())) {
+                String owner = st.blockOwner(level.dimension().identifier().toString(),
+                        pos.getX(), pos.getY(), pos.getZ());
+                int sails = 0;
+                if (!owner.isEmpty()) {
+                    try {
+                        sails = st.orbitalSails(java.util.UUID.fromString(owner));
+                    } catch (IllegalArgumentException badUuid) {
+                        sails = 0;
+                    }
+                }
+                frontier = ", " + sails + "/1000 orbital sails";
+            }
             Holograms.setText(level, pos, key, Component.literal(
                     s.name() + " — formed, " + parallels + " parallels, "
-                            + scan.casings + " casings"
+                            + scan.casings + " casings" + frontier
                             + (attuned ? "" : ", requires attunement")));
             if (attuned) {
                 processRecipes(level, pos, s, state, st, parallels);

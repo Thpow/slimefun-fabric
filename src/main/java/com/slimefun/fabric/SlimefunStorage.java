@@ -185,6 +185,28 @@ public final class SlimefunStorage extends SavedData {
         setDirty();
     }
 
+    /** Solar sails this player has permanently deployed in Earth orbit (cap 1,000). */
+    public int orbitalSails(UUID player) {
+        return data.getCompoundOrEmpty("orbital_sails").getIntOr(player.toString(), 0);
+    }
+
+    /** Deploys up to the 1,000-sail cap and returns the number actually added. */
+    public int addOrbitalSails(UUID player, int count) {
+        if (count <= 0) {
+            return 0;
+        }
+        CompoundTag sails = data.getCompoundOrEmpty("orbital_sails");
+        String key = player.toString();
+        int before = sails.getIntOr(key, 0);
+        int added = Math.min(count, Math.max(0, 1000 - before));
+        if (added > 0) {
+            sails.putInt(key, before + added);
+            data.put("orbital_sails", sails);
+            setDirty();
+        }
+        return added;
+    }
+
     // ---------------- The Still Path ----------------
 
     /** Read-only view of the player's Still Path state (empty compound when new). */
@@ -458,6 +480,7 @@ public final class SlimefunStorage extends SavedData {
                     if (oldSet != null) oldSet.remove(key);
                 }
             }
+            blockVersion++;
             setDirty();
         }
     }

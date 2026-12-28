@@ -1,7 +1,7 @@
 {
  "id": "horizons",
  "name": "Slimetech New Horizons",
- "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers.",
+ "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers. Tiers 4-6 continue the Horizons ladder through the Synchrotron Ring, Stargate Array and Penrose Engine. Solar sails are deployed by rocket cargo to Earth Orbit and tracked per player; the Zero-Point Module uses qubits as long-lived fuel rather than running permanently without input.",
  "items": {
   "HZ_SEAL_FORGE": {
    "base": "NETHER_STAR",
@@ -843,7 +843,11 @@
      "color": 11184810
     },
     {
-     "text": "Feed the Dyson Swarm Uplink with helium-3.",
+     "text": "Launch it as rocket cargo to Earth Orbit.",
+     "color": 43690
+    },
+    {
+     "text": "Each deployed sail adds 8k J/t to the Dyson Swarm Uplink, up to 1,000.",
      "color": 43690
     }
    ],
@@ -953,7 +957,11 @@
      "color": 43690
     },
     {
-     "text": "Feed it helium-3 isotope cells.",
+     "text": "Feed it helium-3 to condense helion plasma.",
+     "color": 43690
+    },
+    {
+     "text": "Generates 8k J/t per solar sail deployed in Earth orbit.",
      "color": 43690
     }
    ],
@@ -1262,6 +1270,556 @@
     },
     {
      "text": "Burns Cryo Fuel Cells.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ISLAND_ALLOY": {
+   "base": "IRON_INGOT",
+   "name": {
+    "text": "Island Alloy",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Island Alloy",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Superheavy elements stabilized in a cryosteel lattice.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_NEUTRONIUM_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Neutronium Ingot",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Neutronium Ingot",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 degenerate matter.",
+     "color": 11184810
+    },
+    {
+     "text": "Compressed from island alloy and Infinity metal.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ANTIMATTER_CELL": {
+   "base": "ENDER_PEARL",
+   "name": {
+    "text": "Antimatter Cell",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Antimatter Cell",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 reactor fuel.",
+     "color": 11184810
+    },
+    {
+     "text": "Bottled in the Synchrotron Ring.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CASING_T4": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Synchrotron Casing",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Synchrotron Casing",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-4 megastructure casing.",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_BEAMLINE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Synchrotron Beamline",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Synchrotron Beamline",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "A charged-particle beamline segment.",
+     "color": 11184810
+    },
+    {
+     "text": "Sixty-four form the smallest closed Synchrotron Ring.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_SYNCHROTRON_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Synchrotron Controller",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Synchrotron Controller",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Synchrotron Ring (17x17 loop).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 43690
+    },
+    {
+     "text": "Feed it island alloy to bottle antimatter.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T4": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Synchrotron Energy Regulator",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Synchrotron Energy Regulator",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-4 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T4": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Synchrotron Capacitor",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Synchrotron Capacitor",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 energy storage: 512G J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ANTIMATTER_REACTOR": {
+   "base": "MAGENTA_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Antimatter Reactor",
+    "color": 10066329
+   },
+   "name_en": {
+    "text": "Antimatter Reactor",
+    "color": 10066329
+   },
+   "lore_en": [
+    {
+     "text": "Tier-4 generator: 128M J/t.",
+     "color": 11184810
+    },
+    {
+     "text": "Burns Antimatter Cells.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ZOT_CRYSTAL": {
+   "base": "ECHO_SHARD",
+   "name": {
+    "text": "Zot Crystal",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Zot Crystal",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 quantum resonance crystal.",
+     "color": 11184810
+    },
+    {
+     "text": "All four Zot polarities bound in amalgamate.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CHRONOSTEEL_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Chronosteel Ingot",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Chronosteel Ingot",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Neutronium annealed in quantum condensate.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_QUBIT": {
+   "base": "PRISMARINE_SHARD",
+   "name": {
+    "text": "Qubit",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Qubit",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 computational matter.",
+     "color": 11184810
+    },
+    {
+     "text": "Condensed by the Stargate Array.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CASING_T5": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Quantum Casing",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Quantum Casing",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-5 megastructure casing.",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_GATE_STABILIZER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Gate Stabilizer",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Gate Stabilizer",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Stargate Array (7x7 ring).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 43690
+    },
+    {
+     "text": "Feed it Zot crystals to condense qubits.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T5": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quantum Energy Regulator",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Quantum Energy Regulator",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-5 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T5": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Quantum Capacitor",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Quantum Capacitor",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 energy storage: 2T J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_ZERO_POINT_MODULE": {
+   "base": "CYAN_GLAZED_TERRACOTTA",
+   "name": {
+    "text": "Zero-Point Module",
+    "color": 43520
+   },
+   "name_en": {
+    "text": "Zero-Point Module",
+    "color": 43520
+   },
+   "lore_en": [
+    {
+     "text": "Tier-5 generator: 512M J/t.",
+     "color": 11184810
+    },
+    {
+     "text": "Consumes qubits as long-lived fuel.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_DARK_MATTER": {
+   "base": "SCULK_CATALYST",
+   "name": {
+    "text": "Dark Matter",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Dark Matter",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Tier-6 exotic mass.",
+     "color": 11184810
+    },
+    {
+     "text": "Harvested from quantum condensate and void metal.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HORIZON_ALLOY": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Horizon Alloy",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Horizon Alloy",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Tier-6 post-Infinity alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Dark matter bound into neutronium.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_HAWKING_CELL": {
+   "base": "END_CRYSTAL",
+   "name": {
+    "text": "Hawking Cell",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Hawking Cell",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Tier-6 black-hole fuel.",
+     "color": 11184810
+    },
+    {
+     "text": "Emitted by the Penrose Engine.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CASING_T6": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Event-Horizon Casing",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Event-Horizon Casing",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "A Tier-6 megastructure casing.",
+     "color": 11184810
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CONTAINED_SINGULARITY": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Contained Singularity",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Contained Singularity",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "A stabilized microscopic black hole.",
+     "color": 11184810
+    },
+    {
+     "text": "The required heart of the Penrose Engine.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_PENROSE_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Penrose Engine Controller",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Penrose Engine Controller",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Penrose Engine (5x5x5 shell).",
+     "color": 11184810
+    },
+    {
+     "text": "Right-click with empty hand for a build preview.",
+     "color": 43690
+    },
+    {
+     "text": "Feed it horizon alloy; formed engines generate 2G J/t from Hawking cells.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_REGULATOR_T6": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Event-Horizon Energy Regulator",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Event-Horizon Energy Regulator",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Tier-6 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-6 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem"
+  },
+  "HZ_CAPACITOR_T6": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Event-Horizon Capacitor",
+    "color": 2031616
+   },
+   "name_en": {
+    "text": "Event-Horizon Capacitor",
+    "color": 2031616
+   },
+   "lore_en": [
+    {
+     "text": "Tier-6 energy storage: 8T J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
      "color": 43690
     }
    ],
@@ -2473,6 +3031,710 @@
      "sf": "HZ_CASING_T3"
     }
    ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_ISLAND_ALLOY",
+   "grid": [
+    {
+     "sf": "ELEMENT_OGANESSON"
+    },
+    {
+     "sf": "ELEMENT_TENNESSINE"
+    },
+    {
+     "sf": "HZ_CRYOSTEEL_INGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_NEUTRONIUM_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_ISLAND_ALLOY"
+    },
+    {
+     "sf": "INFINITE_INGOT"
+    },
+    {
+     "sf": "STABLEINGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_BEAMLINE",
+   "grid": [
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_HELION_LENS"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_SUPERCONDUCTOR_WIRE"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    }
+   ],
+   "outCount": 2
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T4",
+   "grid": [
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T3"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    }
+   ],
+   "outCount": 2
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_SYNCHROTRON_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "NETHERSTAR_REACTOR"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T4",
+   "grid": [
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_REGULATOR_T3"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_BEAMLINE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T4",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T3"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_ANTIMATTER_REACTOR",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_TOKAMAK"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_ZOT_CRYSTAL",
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "ZOT_UP_2"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "ZOT_LEFT_2"
+    },
+    {
+     "sf": "CRY_AMALGAMATE_INGOT_UNIQUE"
+    },
+    {
+     "sf": "ZOT_RIGHT_2"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "ZOT_DOWN_2"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_CHRONOSTEEL_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "CRY_AMALGAMATE_INGOT_UNIQUE"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T5",
+   "grid": [
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T4"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    }
+   ],
+   "outCount": 2
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_GATE_STABILIZER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_ZOT_CRYSTAL"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_ZOT_CRYSTAL"
+    },
+    {
+     "sf": "GF_STARGATE_CONTROLLER"
+    },
+    {
+     "sf": "HZ_ZOT_CRYSTAL"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T5",
+   "grid": [
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_REGULATOR_T4"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T5",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T4"
+    },
+    {
+     "sf": "HZ_CHRONOSTEEL_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_ZERO_POINT_MODULE",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_ZOT_CRYSTAL"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "HZ_ANTIMATTER_REACTOR"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_DARK_MATTER",
+   "grid": [
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "VOID_INGOT"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    },
+    {
+     "sf": "HZ_QUBIT"
+    },
+    {
+     "sf": "QUIRPCONDENSATE"
+    }
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_HORIZON_ALLOY",
+   "grid": [
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_NEUTRONIUM_INGOT"
+    },
+    {
+     "sf": "INFINITE_INGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T6",
+   "grid": [
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T5"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    }
+   ],
+   "outCount": 2
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CONTAINED_SINGULARITY",
+   "grid": [
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "NETHERITE_SINGULARITY"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_DARK_MATTER"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_PENROSE_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_ZERO_POINT_MODULE"
+    },
+    {
+     "sf": "HZ_DARK_MATTER"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T6",
+   "grid": [
+    {
+     "sf": "HZ_HAWKING_CELL"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_HAWKING_CELL"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_REGULATOR_T5"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_HAWKING_CELL"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_HAWKING_CELL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T6",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T5"
+    },
+    {
+     "sf": "HZ_HORIZON_ALLOY"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T6"
+    }
+   ]
   }
  ],
  "researches": [
@@ -2532,6 +3794,55 @@
     "HZ_CRYO_PLANT",
     "HZ_TOKAMAK"
    ]
+  },
+  {
+   "key": "horizons_tier4_synchrotron",
+   "id": 9005,
+   "name": "Transuranic Synchrotron",
+   "cost": 350,
+   "items": [
+    "HZ_ISLAND_ALLOY",
+    "HZ_NEUTRONIUM_INGOT",
+    "HZ_BEAMLINE",
+    "HZ_CASING_T4",
+    "HZ_SYNCHROTRON_CONTROLLER",
+    "HZ_ANTIMATTER_CELL",
+    "HZ_REGULATOR_T4",
+    "HZ_CAPACITOR_T4",
+    "HZ_ANTIMATTER_REACTOR"
+   ]
+  },
+  {
+   "key": "horizons_tier5_stargate",
+   "id": 9006,
+   "name": "Quantum Gate Network",
+   "cost": 400,
+   "items": [
+    "HZ_ZOT_CRYSTAL",
+    "HZ_CHRONOSTEEL_INGOT",
+    "HZ_QUBIT",
+    "HZ_CASING_T5",
+    "HZ_GATE_STABILIZER",
+    "HZ_REGULATOR_T5",
+    "HZ_CAPACITOR_T5",
+    "HZ_ZERO_POINT_MODULE"
+   ]
+  },
+  {
+   "key": "horizons_tier6_penrose",
+   "id": 9007,
+   "name": "Event-Horizon Power",
+   "cost": 450,
+   "items": [
+    "HZ_DARK_MATTER",
+    "HZ_HORIZON_ALLOY",
+    "HZ_HAWKING_CELL",
+    "HZ_CASING_T6",
+    "HZ_CONTAINED_SINGULARITY",
+    "HZ_PENROSE_CONTROLLER",
+    "HZ_REGULATOR_T6",
+    "HZ_CAPACITOR_T6"
+   ]
   }
  ],
  "electric": {
@@ -2568,6 +3879,30 @@
     "capacity": 12000000,
     "kind": "supreme_every",
     "tier": 1
+   },
+   "HZ_ANTIMATTER_REACTOR": {
+    "production": 128000000,
+    "capacity": 768000000,
+    "kind": "HZAntimatterReactor",
+    "tier": 4
+   },
+   "HZ_ZERO_POINT_MODULE": {
+    "production": 512000000,
+    "capacity": 3072000000,
+    "kind": "HZZeroPointModule",
+    "tier": 5
+   },
+   "HZ_PENROSE_CONTROLLER": {
+    "production": 2000000000,
+    "capacity": 12000000000,
+    "kind": "HZPenroseEngine",
+    "tier": 6
+   },
+   "HZ_UPLINK_CONTROLLER": {
+    "production": 0,
+    "capacity": 8000000,
+    "kind": "HZDysonUplink",
+    "tier": 2
    }
   },
   "capacitors": {
@@ -2582,6 +3917,18 @@
    "HZ_CAPACITOR_T3": {
     "capacity": 128000000000,
     "tier": 3
+   },
+   "HZ_CAPACITOR_T4": {
+    "capacity": 512000000000,
+    "tier": 4
+   },
+   "HZ_CAPACITOR_T5": {
+    "capacity": 2048000000000,
+    "tier": 5
+   },
+   "HZ_CAPACITOR_T6": {
+    "capacity": 8192000000000,
+    "tier": 6
    }
   },
   "machineRecipes": {
@@ -2620,6 +3967,27 @@
      "sf": "HZ_CRYO_FUEL_CELL",
      "count": 1,
      "seconds": 128
+    }
+   ],
+   "HZAntimatterReactor": [
+    {
+     "sf": "HZ_ANTIMATTER_CELL",
+     "count": 1,
+     "seconds": 256
+    }
+   ],
+   "HZZeroPointModule": [
+    {
+     "sf": "HZ_QUBIT",
+     "count": 1,
+     "seconds": 512
+    }
+   ],
+   "HZPenroseEngine": [
+    {
+     "sf": "HZ_HAWKING_CELL",
+     "count": 1,
+     "seconds": 256
     }
    ]
   }
