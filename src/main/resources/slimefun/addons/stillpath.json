@@ -4117,7 +4117,7 @@
  "researches": [
   {
    "key": "still_first_breath",
-   "id": 9000,
+   "id": 9200,
    "name": "The First Breath",
    "cost": 8,
    "items": [
@@ -4128,7 +4128,7 @@
   },
   {
    "key": "still_raking",
-   "id": 9001,
+   "id": 9201,
    "name": "Raking",
    "cost": 12,
    "items": [
@@ -4138,7 +4138,7 @@
   },
   {
    "key": "still_tea",
-   "id": 9002,
+   "id": 9202,
    "name": "The Tea Ceremony",
    "cost": 20,
    "items": [
@@ -4150,7 +4150,7 @@
   },
   {
    "key": "still_offerings",
-   "id": 9003,
+   "id": 9203,
    "name": "Offerings",
    "cost": 30,
    "items": [
@@ -4164,7 +4164,7 @@
   },
   {
    "key": "still_bells",
-   "id": 9004,
+   "id": 9204,
    "name": "The Bells",
    "cost": 45,
    "items": [
@@ -4177,7 +4177,7 @@
   },
   {
    "key": "still_architecture",
-   "id": 9005,
+   "id": 9205,
    "name": "Sanctuary Architecture",
    "cost": 45,
    "items": [
@@ -4190,7 +4190,7 @@
   },
   {
    "key": "still_mandala",
-   "id": 9006,
+   "id": 9206,
    "name": "The Mandala",
    "cost": 80,
    "items": [
@@ -4200,7 +4200,7 @@
   },
   {
    "key": "still_sky",
-   "id": 9007,
+   "id": 9207,
    "name": "The Sky Seat",
    "cost": 120,
    "items": [
@@ -4209,7 +4209,7 @@
   },
   {
    "key": "still_empty_seat",
-   "id": 9008,
+   "id": 9208,
    "name": "The Empty Seat",
    "cost": 150,
    "items": [
@@ -4218,7 +4218,7 @@
   },
   {
    "key": "still_wonders",
-   "id": 9009,
+   "id": 9209,
    "name": "Garden Wonders",
    "cost": 180,
    "items": [
@@ -4229,7 +4229,7 @@
   },
  {
   "key": "still_bonsai",
-  "id": 9010,
+  "id": 9210,
   "name": "The Small Trees",
   "cost": 35,
   "items": [
