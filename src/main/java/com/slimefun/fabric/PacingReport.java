@@ -326,9 +326,12 @@ public final class PacingReport {
             }
             depth = Math.max(depth, cost.depth());
             catalysts.addAll(cost.catalysts());
-            // Ancient Altar rituals consume the previous seal. Ordinary gated
-            // machine/grid crafts use seals as non-consumed catalysts.
-            if (isCatalyst(input.ref()) && !"ANCIENT_ALTAR".equals(edge.type())) {
+            // Even when an Ancient Altar ritual consumes its previous seal, that
+            // same physical seal may first have gated production of the other
+            // offerings. Counting it again as a separate consumed input would
+            // double-charge the acquisition plan; raw expansion still flattens
+            // the one required seal fully.
+            if (isCatalyst(input.ref())) {
                 catalysts.add(input.ref().substring(3));
             } else {
                 resource += cost.resource() * input.count();
