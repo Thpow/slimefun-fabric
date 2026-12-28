@@ -40,6 +40,7 @@ public final class AmbientFx implements ModInitializer {
     private static int interval = 14;
     private static int chunkBudget = 24;
     private static Map<String, JsonObject> specs = Map.of();
+    private static JsonObject shimmer;
     private static volatile boolean loaded;
 
     /** Per-tick emission accounting, reset whenever the server tick advances. */
@@ -69,12 +70,14 @@ public final class AmbientFx implements ModInitializer {
         chunkBudget = ambient.has("chunkBudget") ? Math.max(1, ambient.get("chunkBudget").getAsInt()) : 24;
         Map<String, JsonObject> map = new HashMap<>();
         for (String key : ambient.keySet()) {
-            if (key.startsWith("_") || key.equals("interval") || key.equals("chunkBudget")) {
+            if (key.startsWith("_") || key.equals("interval") || key.equals("chunkBudget")
+                    || key.equals("shimmer")) {
                 continue;
             }
             map.put(key, ambient.getAsJsonObject(key));
         }
         specs = map;
+        shimmer = ambient.has("shimmer") ? ambient.getAsJsonObject("shimmer") : null;
     }
 
     /** The parsed ambient section for DataLint; empty when absent. */
@@ -144,6 +147,60 @@ public final class AmbientFx implements ModInitializer {
         float speed = variant.has("speed") ? variant.get("speed").getAsFloat() : 0.01f;
         FxTimeline.send(level, particle,
                 Vec3.atBottomCenterOf(pos).add(0, y, 0), spread, spread * 0.4, spread, speed, count);
+    }
+
+    /**
+     * Casing shimmer for formed megastructures (art direction 4.5): a few
+     * casing positions sparkle in the tier glow per emission round, rotating
+     * round-robin through the scanned shell so the whole structure breathes
+     * over time. Shares the machine cadence counter and per-chunk budget —
+     * dense machine rooms degrade holistically instead of per system.
+     * Spec lives in fx.json {@code ambient.shimmer}: interval (offer rounds),
+     * count, positionsPerRound, spread, speed, y.
+     */
+    public static void offerStructureShimmer(ServerLevel level, BlockPos controller,
+            java.util.List<BlockPos> casings, int rgb) {
+        load();
+        if (shimmer == null || casings.isEmpty()) {
+            return;
+        }
+        long tick = level.getServer().getTickCount();
+        if (tick != roundTick) {
+            roundTick = tick;
+            offerRound++;
+        }
+        int shimmerInterval = shimmer.has("interval")
+                ? Math.max(1, shimmer.get("interval").getAsInt()) : 3;
+        if (Math.floorMod(controller.hashCode() + (int) offerRound, shimmerInterval) != 0) {
+            return;
+        }
+        if (tick != accountingTick) {
+            accountingTick = tick;
+            chunkCounts.clear();
+            lastTickEmissions = 0;
+            lastTickOffers = 0;
+        }
+        int count = shimmer.has("count") ? shimmer.get("count").getAsInt() : 2;
+        int positions = shimmer.has("positionsPerRound")
+                ? Math.max(1, shimmer.get("positionsPerRound").getAsInt()) : 3;
+        double y = shimmer.has("y") ? shimmer.get("y").getAsDouble() : 0.6;
+        double spread = shimmer.has("spread") ? shimmer.get("spread").getAsDouble() : 0.3;
+        float speed = shimmer.has("speed") ? shimmer.get("speed").getAsFloat() : 0.005f;
+        int start = (int) Math.floorMod(offerRound * positions, casings.size());
+        DustParticleOptions particle = new DustParticleOptions(rgb, 0.7f);
+        for (int i = 0; i < positions; i++) {
+            BlockPos pos = casings.get((start + i) % casings.size());
+            String chunkKey = level.dimension().identifier() + ":"
+                    + (pos.getX() >> 4) + ":" + (pos.getZ() >> 4);
+            int used = chunkCounts.getOrDefault(chunkKey, 0);
+            if (used + count > chunkBudget) {
+                continue;
+            }
+            chunkCounts.put(chunkKey, used + count);
+            lastTickEmissions += count;
+            FxTimeline.send(level, particle,
+                    Vec3.atBottomCenterOf(pos).add(0, y, 0), spread, spread * 0.4, spread, speed, count);
+        }
     }
 
     private static ParticleOptions particle(JsonObject variant) {

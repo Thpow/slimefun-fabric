@@ -964,6 +964,21 @@ public final class DataLint {
                     if (key.startsWith("_") || key.equals("interval") || key.equals("chunkBudget")) {
                         continue;
                     }
+                    if (key.equals("shimmer")) {
+                        var shimmer = ambient.getAsJsonObject(key);
+                        for (String field : java.util.List.of("interval", "count", "positionsPerRound")) {
+                            if (shimmer.has(field) && shimmer.get(field).getAsInt() < 1) {
+                                error("fx/ambient/shimmer", "horizons",
+                                        field + " must be a positive integer");
+                            }
+                        }
+                        int shimmerCount = shimmer.has("count") ? shimmer.get("count").getAsInt() : 1;
+                        if (shimmerCount > 8) {
+                            error("fx/ambient/shimmer", "horizons",
+                                    "count " + shimmerCount + " outside 1-8 (ambient must stay whisper-quiet)");
+                        }
+                        continue;
+                    }
                     if (!disciplines.containsKey(key)) {
                         error("fx/ambient/" + key, "horizons", "unknown discipline '" + key + "'");
                         continue;

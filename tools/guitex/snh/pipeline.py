@@ -178,6 +178,12 @@ def main():
         from . import rigs as rigsmod
         nr = rigsmod.write_rigs(OUT)
         print("rigs: %d shell models" % nr)
+        from . import chapters as chaptermod
+        chapter_ids = chaptermod.load_chapter_order(REPO)
+        chapter_disc = chaptermod.load_chapter_accents(REPO)
+        nc = chaptermod.write_chapter_art(OUT, chapter_ids, chapter_disc)
+        print("chapter art: %d emblem+splash glyphs for %d chapters"
+              % (nc, len(chapter_ids)))
         from . import icons as iconmod
         materials = iconmod.load_materials(REPO)
         if materials is not None:
@@ -187,7 +193,12 @@ def main():
         families = gui_frames.FAMILIES
 
     kinds = list(gui.THEMES.keys())
-    fontdef = fontmod.build_font(kinds, icons, pips=pips, families=families)
+    chapter_ids_for_font = None
+    if vis is not None:
+        from . import chapters as chaptermod
+        chapter_ids_for_font = chaptermod.load_chapter_order(REPO)
+    fontdef = fontmod.build_font(kinds, icons, pips=pips, families=families,
+                                 chapters=chapter_ids_for_font)
     fontmod.write_font(OUT, fontdef)
     if vis is not None:
         fontmod.write_manifest(OUT)

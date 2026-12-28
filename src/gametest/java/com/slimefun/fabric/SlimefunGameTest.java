@@ -24268,6 +24268,94 @@ public final class SlimefunGameTest {
         });
     }
 
+    /** Status panels (art direction 4.6): the megastructure readout composes
+     *  the tier pip glyph, the name in the tier glow, a font-glyph progress bar
+     *  and the parallels/casings readout. Casing saturation moves the bar. */
+    @GameTest
+    public void megastructureStatusPanelComposes(GameTestHelper helper) {
+        var byKey = com.slimefun.fabric.horizons.Megastructures.structureForTest("HZ_CRUCIBLE");
+        helper.assertTrue(byKey != null, "crucible structure must be registered");
+        var empty = com.slimefun.fabric.horizons.Megastructures.statusPanel(byKey, 1, 0, "", true);
+        var full = com.slimefun.fabric.horizons.Megastructures.statusPanel(
+                byKey, byKey.maxParallels(), byKey.maxParallels() * byKey.parallelPerCasing(), "", true);
+        String emptyStr = empty.getString();
+        String fullStr = full.getString();
+        helper.assertTrue(emptyStr.indexOf(com.slimefun.fabric.Glyphs.pip(1)) >= 0,
+                "panel carries the tier pip glyph");
+        helper.assertTrue(emptyStr.contains("parallels"), "panel carries the parallels readout");
+        helper.assertTrue(emptyStr.contains("casings"), "panel carries the casings readout");
+        helper.assertTrue(emptyStr.indexOf(com.slimefun.fabric.Glyphs.progress(0)) >= 0,
+                "empty structure shows empty bar cells");
+        helper.assertTrue(fullStr.indexOf(com.slimefun.fabric.Glyphs.progress(16)) >= 0,
+                "saturated structure shows full bar cells");
+        helper.assertTrue(fullStr.indexOf(com.slimefun.fabric.Glyphs.progress(0)) < 0,
+                "saturated structure has no empty bar cells");
+        var unattuned = com.slimefun.fabric.horizons.Megastructures.statusPanel(byKey, 1, 0, "", false);
+        helper.assertTrue(unattuned.getString().contains("requires attunement"),
+                "unattuned panel says so");
+        helper.succeed();
+    }
+
+    /** Panel lifecycle: breaking a formed controller through the real break
+     *  path clears the structure state entirely — no hz keys, no hologram
+     *  reference survive (the panel entity itself is skipped in gametest runs,
+     *  so state is the leak surface). */
+    @GameTest
+    public void megastructurePanelStateCleansUpOnBreak(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos controller = placeCrucibleController(helper, st, dim, new BlockPos(3, 5, 3));
+        buildCrucible(helper, st, dim, controller, true, null);
+        helper.assertTrue(
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
+                "complete crucible should form");
+        String key = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
+        helper.assertTrue(st.machineState(key).getBooleanOr("hz_formed", false),
+                "formed state recorded before break");
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            player.gameMode.destroyBlock(controller);
+        } catch (RuntimeException ignored) {
+            // mock player edge cases are not the subject; the break path is
+        }
+        var after = st.machineStateOrNull(key);
+        helper.assertTrue(after == null || !after.contains("hz_formed"),
+                "formed state must not survive the controller break");
+        helper.assertTrue(after == null || !after.contains("hologram"),
+                "hologram reference must not survive the controller break");
+        helper.succeed();
+    }
+
+    /** Casing shimmer (art direction 4.5): offering formed-structure casings
+     *  emits within the shared per-chunk budget no matter how many structures
+     *  are offered in one chunk, and at least some cadence-aligned controller
+     *  actually emits. */
+    @GameTest(maxTicks = 120)
+    public void casingShimmerRespectsChunkBudget(GameTestHelper helper) {
+        var level = helper.getLevel();
+        java.util.List<BlockPos> casings = new java.util.ArrayList<>();
+        for (int i = 0; i < 8; i++) {
+            casings.add(helper.absolutePos(new BlockPos(1 + i, 3, 1)));
+        }
+        int budget = com.slimefun.fabric.horizons.AmbientFx.chunkBudget();
+        boolean sawEmission = false;
+        // scan controller positions for cadence-aligned hashes; interval 3
+        // aligns roughly a third of them, so a handful of attempts suffices
+        for (int x = 1; x <= 24; x++) {
+            BlockPos controller = helper.absolutePos(new BlockPos(x, 3, 3));
+            com.slimefun.fabric.horizons.AmbientFx.offerStructureShimmer(
+                    level, controller, casings, 0xFFD9A0);
+            int peak = com.slimefun.fabric.horizons.AmbientFx.lastTickPeakChunkEmissions();
+            helper.assertTrue(peak <= budget,
+                    "shimmer chunk emissions " + peak + " exceed the per-chunk budget " + budget);
+            sawEmission |= com.slimefun.fabric.horizons.AmbientFx.lastTickEmissions() > 0;
+        }
+        helper.assertTrue(sawEmission, "some cadence-aligned controller must emit shimmer");
+        helper.succeed();
+    }
+
     /** Ambient signatures (art direction 4.5): a powered, working machine emits
      *  within the per-chunk particle budget — emissions happen, offers are
      *  cadence-spread, and no tick ever exceeds the chunk cap. */

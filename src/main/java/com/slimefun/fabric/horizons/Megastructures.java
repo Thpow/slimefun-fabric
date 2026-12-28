@@ -86,7 +86,7 @@ public final class Megastructures implements ModInitializer {
         boolean sfOutput() { return out.indexOf(':') < 0; }
     }
 
-    private record Structure(String key, String name, String controller, String casing,
+    public record Structure(String key, String name, String controller, String casing,
                              int parallelPerCasing, int maxParallels, int tier,
                              int anchorLayer, int anchorRow, int anchorCol,
                              List<String[]> layers, Map<Character, Cell> legend,
@@ -683,6 +683,7 @@ public final class Megastructures implements ModInitializer {
     private static final class Scan {
         boolean valid = true;
         int casings = 0;
+        final List<BlockPos> casingPositions = new ArrayList<>();
         final List<Missing> missing = new ArrayList<>();
         Rotation rotation = Rotation.NONE;
     }
@@ -741,6 +742,9 @@ public final class Megastructures implements ModInitializer {
                     boolean matches = matches(level, pos, cell);
                     if (matches && cell.sfId() != null && cell.sfId().equals(s.casing())) {
                         scan.casings++;
+                        if (scan.casingPositions.size() < 24) {
+                            scan.casingPositions.add(pos.immutable());
+                        }
                     }
                     if (!matches && !cell.optional()) {
                         scan.valid = false;
@@ -807,6 +811,9 @@ public final class Megastructures implements ModInitializer {
                         "formation_t" + s.tier(), Map.of("tier", (double) s.tier()));
             }
             spawnOrRefreshSkin(level, pos, s, state, st);
+            // per-tier casing shimmer (art direction 4.5): formed structures
+            // breathe their tier glow across the casing shell, budgeted per chunk
+            AmbientFx.offerStructureShimmer(level, pos, scan.casingPositions, tierGlow(s.tier()));
             boolean attuned = s.attunement().isEmpty() || state.getBooleanOr("hz_attuned", false);
             String frontier = "";
             if ("HZ_UPLINK".equals(s.key())) {
@@ -822,10 +829,8 @@ public final class Megastructures implements ModInitializer {
                 }
                 frontier = ", " + sails + "/1000 orbital sails";
             }
-            Holograms.setText(level, pos, key, Component.literal(
-                    s.name() + " — formed, " + parallels + " parallels, "
-                            + scan.casings + " casings" + frontier
-                            + (attuned ? "" : ", requires attunement")));
+            Holograms.panel(level, pos, key, statusPanel(s, parallels, scan.casings,
+                    frontier, attuned));
             if (attuned) {
                 processRecipes(level, pos, s, state, st, parallels);
             }
@@ -853,6 +858,61 @@ public final class Megastructures implements ModInitializer {
             return false;
         }
         return validateAndUpdate(level, pos, s);
+    }
+
+    /**
+     * Styled status panel (art direction 4.6): tier-framed hologram whose text
+     * carries the tier pip, the structure name in the tier's glow colour (from
+     * the fx.json palette — data, not code), an eight-cell font-glyph progress
+     * bar showing casing saturation toward maximum parallels, and the
+     * parallels/casings/attunement readout. Rendered through the slimefun:gui
+     * bitmap font, so vanilla clients see the same glyphs as in chest GUIs.
+     */
+    public static Component statusPanel(Structure s, int parallels, int casings,
+            String frontier, boolean attuned) {
+        var guiFont = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        int tierColour = tierGlow(s.tier());
+        // progress = casing saturation toward the maximum parallel count
+        int saturationTarget = Math.max(1, s.maxParallels() * s.parallelPerCasing());
+        double fraction = Math.max(0.0, Math.min(1.0, casings / (double) saturationTarget));
+        StringBuilder bar = new StringBuilder();
+        int totalStates = (int) Math.round(fraction * 8 * 16);
+        for (int cell = 0; cell < 8; cell++) {
+            int cellStates = Math.max(0, Math.min(16, totalStates - cell * 16));
+            bar.append(com.slimefun.fabric.Glyphs.progress(cellStates));
+        }
+        return Component.empty()
+                .append(Component.literal(String.valueOf(com.slimefun.fabric.Glyphs.pip(s.tier())))
+                        .setStyle(guiFont))
+                .append(Component.literal(s.name() + "\n").setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(tierColour)))
+                .append(Component.literal(bar.toString() + "\n").setStyle(guiFont.withColor(0xFFFFFF)))
+                .append(Component.literal(parallels + " parallels · " + casings + " casings"
+                        + frontier + (attuned ? "" : " · requires attunement")).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0x9AA5B2)));
+    }
+
+    /** Test/data access: the structure definition registered under a key. */
+    public static Structure structureForTest(String key) {
+        ensureRegistered();
+        return STRUCTURES.get(key);
+    }
+
+    /** Tier glow colour from the fx.json palette (t1_glow..t9_glow); neutral
+     *  silver when the key is missing so a data typo never blanks the panel. */
+    public static int tierGlow(int tier) {
+        var palette = FxTimeline.data().getAsJsonObject("palette");
+        if (palette != null && palette.has("t" + tier + "_glow")) {
+            try {
+                return Integer.parseInt(
+                        palette.get("t" + tier + "_glow").getAsString().replace("#", ""), 16);
+            } catch (NumberFormatException ignored) {
+                // fall through to neutral
+            }
+        }
+        return 0xC9D2DB;
     }
 
     // ---------------- parallel recipe execution ----------------
