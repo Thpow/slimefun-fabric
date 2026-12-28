@@ -933,6 +933,8 @@ public final class DataLint {
         if (modelDataBaseline == null) {
             try (var in = DataLint.class.getResourceAsStream("/slimefun/model_data_baseline.json")) {
                 if (in == null) {
+                    error("model_data", "slimefun",
+                            "model_data_baseline.json missing — without it reassignment checks are disabled");
                     return null;
                 }
                 modelDataBaseline = com.google.gson.JsonParser.parseReader(
@@ -967,16 +969,33 @@ public final class DataLint {
         }
         var seen = new java.util.HashSet<String>();
         var duplicates = new java.util.TreeSet<String>();
-        var keyPattern = java.util.regex.Pattern.compile("^\s*\"([^\"]+)\"\s*:");
-        for (String line : lines) {
-            var m = keyPattern.matcher(line);
-            if (m.find() && !seen.add(m.group(1))) {
+        var keyPattern = java.util.regex.Pattern.compile("\"([^\"]+)\"\\s*:");
+        String wholeFile = String.join("\n", lines);
+        for (var m = keyPattern.matcher(wholeFile); m.find();) {
+            if (!seen.add(m.group(1))) {
                 duplicates.add(m.group(1));
             }
         }
         for (String dup : duplicates) {
             error("model_data", "slimefun",
                     "duplicate key '" + dup + "' — last-wins parsing silently reassigns custom model data");
+        }
+        // two ids sharing one number is a merge-time collision: parallel branches
+        // each allocate the lowest free value, and last-wins in the item dispatch
+        // then silently drops one icon
+        JsonObject forValues = com.google.gson.JsonParser.parseString(wholeFile).getAsJsonObject();
+        var byValue = new java.util.HashMap<Integer, String>();
+        var valueCollisions = new java.util.TreeSet<String>();
+        for (var e : forValues.entrySet()) {
+            String prior = byValue.put(e.getValue().getAsInt(), e.getKey());
+            if (prior != null) {
+                valueCollisions.add(prior + " + " + e.getKey() + " = " + e.getValue().getAsInt());
+            }
+        }
+        for (String collision : valueCollisions) {
+            error("model_data", "slimefun",
+                    "custom model data value collision: " + collision
+                            + " — one of the two branches must be reallocated with tools/guitex/allocate_icon_cmd.py");
         }
         JsonObject baseline = modelDataBaseline();
         if (baseline != null) {
