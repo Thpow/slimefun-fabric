@@ -54,7 +54,7 @@ public final class Electric {
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
     public record MachineCfg(long capacity, long energy, int speed, String cls, int tier) {
-        /** Existing callers construct tier-0 machines; data may opt into tiers 1..7. */
+        /** Existing callers construct tier-0 machines; data may opt into tiers 1..9. */
         public MachineCfg(long capacity, long energy, int speed, String cls) {
             this(capacity, energy, speed, cls, 0);
         }
@@ -64,7 +64,7 @@ public final class Electric {
      *  faster for 4^N J per tick. Buffer capacity scales by the same energy
      *  factor so the overclocked tick cost remains reachable. */
     private static MachineCfg overclocked(MachineCfg cfg, int networkTier) {
-        int diff = Math.min(8, networkTier - cfg.tier());
+        int diff = networkTier - cfg.tier();
         if (diff <= 0) {
             return cfg;
         }
