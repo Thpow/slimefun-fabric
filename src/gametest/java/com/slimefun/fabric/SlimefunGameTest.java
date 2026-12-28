@@ -26391,16 +26391,13 @@ public final class SlimefunGameTest {
                 "complete " + structureKey + " should form");
 
         var player = survivalPlayerInLevel(helper);
-        // Output drops are real entities. Keep the interacting player close
-        // enough that the controller chunk is entity-active; otherwise drop
-        // visibility depends on how the parallel GameTest batch aligns with
-        // chunk/ticket borders rather than on the mechanic being tested.
-        player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
-                controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
-        // Output drops are real entities: keep a player close enough that the
-        // controller chunk is entity-ticking. Without this, visibility of the
-        // drop depends on where the parallel test batch happens to align with
-        // chunk/ticket borders, which was the megastructure output flake.
+        // Output drops are real entities. GameTest batch positions do not
+        // reliably make every structure chunk entity-ticking, so force just
+        // the controller chunk for the duration of this interaction. Otherwise
+        // visibility of the drop depends on parallel batch/ticket alignment
+        // rather than on the mechanic being tested.
+        var forcedChunk = new net.minecraft.world.level.ChunkPos(controller.getX() >> 4, controller.getZ() >> 4);
+        level.setChunkForced(forcedChunk.x(), forcedChunk.z(), true);
         player.teleportTo(level, controller.getX() + 8.5, controller.getY() + 1.0,
                 controller.getZ() + 0.5, java.util.Set.of(), 0.0f, 0.0f, true);
         forceClientLoaded(player);
@@ -26426,20 +26423,24 @@ public final class SlimefunGameTest {
         // Item entities can be queued for a tick when validation runs from the
         // GameTest phase; assert the real drop after the entity manager flushes.
         helper.runAfterDelay(2, () -> {
-            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
-                    .validateAndUpdate(level, controller);
-            String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
-                    new AABB(controller).inflate(6, 6, 6))
-                    .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
-                            + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
-                            + "@" + e.blockPosition().toShortString())
-                    .reduce("", (a, b) -> a + " " + b);
-            helper.assertTrue(stillFormed,
-                    structureKey + " must still be formed immediately before output accounting");
-            helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
-                    "formed attuned " + structureKey + " should run one real recipe"
-                            + " (entities=" + entityDebug + ")");
-            helper.succeed();
+            try {
+                boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
+                        .validateAndUpdate(level, controller);
+                String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
+                        new AABB(controller).inflate(6, 6, 6))
+                        .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
+                                + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
+                                + "@" + e.blockPosition().toShortString())
+                        .reduce("", (a, b) -> a + " " + b);
+                helper.assertTrue(stillFormed,
+                        structureKey + " must still be formed immediately before output accounting");
+                helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
+                        "formed attuned " + structureKey + " should run one real recipe"
+                                + " (entities=" + entityDebug + ")");
+                helper.succeed();
+            } finally {
+                level.setChunkForced(forcedChunk.x(), forcedChunk.z(), false);
+            }
         });
     }
 
