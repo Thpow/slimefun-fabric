@@ -159,6 +159,14 @@ public final class GuideGui {
         });
     }
 
+    /** Home-screen pin capacity: the rows 3-4 rail (14 inner slots) shared by
+     *  chapter overflow and the age badges leaves the rest for pinned designs. */
+    private static int pinCapacity() {
+        int chapterCount = 0;
+        for (var chapter : GuideIndex.chapters()) chapterCount++;
+        return 14 - Math.max(0, chapterCount - 14) - GuideIndex.AGES.size();
+    }
+
     private static void openMain(ServerPlayer player, boolean cheat) {
         var c = new SimpleContainer(54);
         Map<Integer, Runnable> actions = new HashMap<>();
@@ -400,8 +408,11 @@ public final class GuideGui {
         boolean pinned = storage.guidePins(player.getUUID()).contains(itemId);
         c.setItem(6, navItem(Items.NAME_TAG, pinned ? "Unpin design" : "Pin to guide home"));
         actions.put(6, () -> {
-            if (!storage.toggleGuidePin(player.getUUID(), itemId)) {
-                player.sendSystemMessage(Component.literal("Unpin a design first. Your guide holds seven."));
+            if (!pinned && storage.guidePins(player.getUUID()).size() >= pinCapacity()) {
+                player.sendSystemMessage(Component.literal(
+                        "Unpin a design first. Your guide home holds " + pinCapacity() + "."));
+            } else if (!storage.toggleGuidePin(player.getUUID(), itemId)) {
+                player.sendSystemMessage(Component.literal("Unpin a design first."));
             }
             openRecipe(player, entry, cheat);
         });
