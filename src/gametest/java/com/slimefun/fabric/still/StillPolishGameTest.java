@@ -550,4 +550,91 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+    /** Tea Shears train a Cultivation sapling over real days, then convert it
+     *  into its species bonsai through the real block-use event path */
+    @GameTest(maxTicks = 120)
+    public void stillBonsaiTrainingRequiresRealDaysAndConverts(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = placePhysical(helper, storage, dim, 2, 2, 2, "CLT_TREE_CHERRY");
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("STILL_SHEARS"));
+
+        var first = click(helper, player, sapling);
+        var state = storage.machineState(key);
+        if (!first.consumesAction() || !state.getBooleanOr("bonsaiTraining", false)
+                || state.getIntOr("bonsaiPrunings", 0) != 1) {
+            helper.fail("the first pruning should start day-counted bonsai training: " + first);
+            return;
+        }
+        click(helper, player, sapling);
+        if (state.getIntOr("bonsaiPrunings", 0) != 1) {
+            helper.fail("a second pruning on the same real day must not advance training");
+            return;
+        }
+
+        long today = System.currentTimeMillis() / 86_400_000L;
+        state.putLong("bonsaiDay", today - 1);
+        click(helper, player, sapling);
+        if (state.getIntOr("bonsaiPrunings", 0) != 2) {
+            helper.fail("a pruning on a later real day should advance training");
+            return;
+        }
+        state.putLong("bonsaiDay", today - 1);
+        click(helper, player, sapling);
+
+        if (!helper.getLevel().getBlockState(sapling).is(net.minecraft.world.level.block.Blocks.FLOWER_POT)
+                || !"STILL_BONSAI_CHERRY".equals(storage.idAt(dim,
+                        sapling.getX(), sapling.getY(), sapling.getZ()))) {
+            helper.fail("the third pruning should convert the sapling into a cherry bonsai");
+            return;
+        }
+        var bonsaiState = storage.machineState(key);
+        if (!bonsaiState.getBooleanOr("bonsai", false)
+                || bonsaiState.getStringOr("rig", "").isEmpty()) {
+            helper.fail("the completed bonsai should record its species state and cosmetic rig");
+            return;
+        }
+        if (!player.getUUID().toString().equals(storage.blockOwner(dim,
+                sapling.getX(), sapling.getY(), sapling.getZ()))) {
+            helper.fail("an untracked training sapling should adopt its pruner as bonsai owner");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** a training sapling consumes full-tree growth attempts without becoming
+     *  the Cultivation tree structure */
+    @GameTest(maxTicks = 80)
+    public void stillBonsaiTrainingSuppressesFullTreeGrowth(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        String dim = helper.getLevel().dimension().identifier().toString();
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        BlockPos sapling = helper.absolutePos(new BlockPos(2, 2, 2));
+        String key = placePhysical(helper, storage, dim, 2, 2, 2, "CLT_TREE_BANANA");
+        player.setItemInHand(InteractionHand.MAIN_HAND, SlimefunItems.stack("STILL_SHEARS"));
+        click(helper, player, sapling);
+        if (!storage.machineState(key).getBooleanOr("bonsaiTraining", false)) {
+            helper.fail("setup pruning should mark the sapling as bonsai training");
+            return;
+        }
+        var stageOne = helper.getLevel().getBlockState(sapling)
+                .setValue(net.minecraft.world.level.block.SaplingBlock.STAGE, 1);
+        helper.getLevel().setBlockAndUpdate(sapling, stageOne);
+        boolean consumed = com.slimefun.fabric.CultivationTrees.growTracked(
+                helper.getLevel(), sapling, stageOne, helper.getLevel().getRandom());
+        if (!consumed || !helper.getLevel().getBlockState(sapling).is(stageOne.getBlock())
+                || !"CLT_TREE_BANANA".equals(storage.idAt(dim,
+                        sapling.getX(), sapling.getY(), sapling.getZ()))) {
+            helper.fail("bonsai training should suppress the full cultivation tree");
+            return;
+        }
+        helper.succeed();
+    }
+
 }

@@ -94,6 +94,9 @@ public final class CultivationTrees {
         if (id == null || !TREE_DESIGN.containsKey(id)) {
             return false;
         }
+        if (com.slimefun.fabric.still.StillBonsai.suppressesGrowth(level, pos)) {
+            return true; // bonsai training consumes the growth attempt but keeps the tree small
+        }
         java.util.List<DesignBlock> design = DESIGNS.get(TREE_DESIGN.get(id));
         if (design == null) {
             return false;

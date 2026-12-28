@@ -42,6 +42,9 @@ public final class StillData {
     public static double sanghaCap = 0.3;
     public static final java.util.Set<String> vowIds = new java.util.HashSet<>();
     public static final List<String> wonderIds = new ArrayList<>();
+    public static int bonsaiPrunings = 3;
+    /** Cultivation tree sapling id -> completed bonsai sf id. */
+    public static final Map<String, String> bonsaiSpecies = new LinkedHashMap<>();
 
     // garden data
     public static final Map<String, String> families = new LinkedHashMap<>();
@@ -97,6 +100,13 @@ public final class StillData {
         if (root.has("wonders")) {
             for (JsonElement el : root.getAsJsonArray("wonders")) {
                 wonderIds.add(el.getAsString());
+            }
+        }
+        if (root.has("bonsai")) {
+            JsonObject bonsai = root.getAsJsonObject("bonsai");
+            bonsaiPrunings = bonsai.has("prunings") ? bonsai.get("prunings").getAsInt() : 3;
+            for (Map.Entry<String, JsonElement> e : bonsai.getAsJsonObject("species").entrySet()) {
+                bonsaiSpecies.put(e.getKey(), e.getValue().getAsString());
             }
         }
         if (root.has("vows")) {

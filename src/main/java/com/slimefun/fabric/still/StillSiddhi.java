@@ -49,6 +49,10 @@ public final class StillSiddhi {
                 return net.minecraft.world.InteractionResult.PASS;
             }
             var heldItem = player.getItemInHand(hand);
+            if ("STILL_SHEARS".equals(com.slimefun.fabric.SlimefunItems.idOf(heldItem))
+                    && StillBonsai.prune(sp, sl, hit.getBlockPos(), hand)) {
+                return net.minecraft.world.InteractionResult.SUCCESS;
+            }
             if (!heldItem.isEmpty() || com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
