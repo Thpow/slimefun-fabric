@@ -126,6 +126,25 @@ def item_dispatches(pack, carrier_map, model_data):
                        "slimefun:item/mat/%s" % mat_id.lower())
         print("material dispatches:", len(materials))
 
+    # Genesis prestige icons (art direction 2.5 continuation): bespoke art for
+    # the three rarest trophies, re-pointed at the SAME custom-model-data
+    # values after the generic material-form pass so they override it.
+    try:
+        import sys as _sys
+        _sys.path.insert(0, str(ROOT / "tools/guitex"))
+        from snh.genesis import PRESTIGE
+        nprestige = 0
+        for prestige_id, base in sorted(PRESTIGE.items()):
+            if prestige_id not in model_data:
+                print("WARNING: prestige", prestige_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(base), model_data[prestige_id],
+                       "slimefun:item/prestige/%s" % prestige_id.lower())
+            nprestige += 1
+        print("prestige dispatches:", nprestige)
+    except ImportError:
+        pass
+
     # animated seal icons (HZ_SEAL_* in addons/horizons.json): same re-pointing
     seals_path = ROOT / "src/main/resources/slimefun/addons/horizons.json"
     if seals_path.exists():

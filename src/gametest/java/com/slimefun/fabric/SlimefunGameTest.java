@@ -291,6 +291,41 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void genesisPrestigeArtAndCountdownGlyphs(GameTestHelper helper) {
+        // worn Atlas Crown: the prestige helmet re-points its equippable asset
+        // to the pack-shipped slimefun:atlas_crown, keeping golden-helmet flags
+        ItemStack crown = SlimefunItems.stack("HZ_ATLAS_CROWN");
+        var equippable = crown.get(DataComponents.EQUIPPABLE);
+        helper.assertTrue(equippable != null, "HZ_ATLAS_CROWN must be equippable");
+        var asset = equippable.assetId().orElse(null);
+        helper.assertTrue(asset != null, "HZ_ATLAS_CROWN must name an equipment asset");
+        helper.assertValueEqual(asset.identifier().toString(), "slimefun:atlas_crown",
+                "HZ_ATLAS_CROWN equipment asset id");
+
+        // countdown glyphs: the ceremony digit component renders through the
+        // U+E480 glyph set in the gui font, hours/minutes/seconds all covered
+        var digits = com.slimefun.fabric.horizons.Megastructures.genesisCountdownDigits(3661 * 20);
+        String flat = digits.getString();
+        helper.assertTrue(flat.indexOf('\uE481') >= 0, "digit 1 must map to U+E481");
+        helper.assertTrue(flat.indexOf('\uE48A') >= 0, "colon must map to U+E48A");
+        helper.assertTrue(flat.chars().allMatch(c -> c >= 0xE480 && c <= 0xE48A),
+                "every countdown char must be a glyph");
+        helper.assertTrue(com.slimefun.fabric.Glyphs.countdownDigit('x') == '\0',
+                "unmappable chars must yield NUL");
+
+        // the three prestige items still resolve at their original custom model
+        // data — the spectacle pass is append-only
+        for (String id : new String[]{"HZ_GENESIS_SEED", "HZ_CREATIVE_CAPACITOR", "HZ_ATLAS_CROWN"}) {
+            ItemStack stack = SlimefunItems.stack(id);
+            helper.assertTrue(stack != null && !stack.isEmpty(), id + " must resolve");
+            var cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+            helper.assertTrue(cmd != null && !cmd.floats().isEmpty(),
+                    id + " must keep its custom model data");
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void guideSearchUsesPrivateSignInput(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {
