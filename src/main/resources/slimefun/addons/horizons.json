@@ -6126,7 +6126,7 @@
    },
    "HZ_CREATIVE_CAPACITOR": {
     "capacity": 1000000000000000000,
-    "tier": 11
+    "tier": 0
    },
    "HZ_CAPACITOR_T10": {
     "capacity": 2097152000000000,

@@ -26388,8 +26388,16 @@ public final class SlimefunGameTest {
         String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
         Electric.tick(server);
         helper.assertTrue(st.charge(machine) > 0,
-                "unprecharged Creative Capacitor should supply the network");
+                "unprecharged Creative Capacitor should supply the tier-11 network");
         removeFromColumn(helper, reg, cap, machine);
+
+        String legacyReg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String legacyCap = placeInColumn(helper, 1, 0, "HZ_CREATIVE_CAPACITOR");
+        String legacyMachine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        Electric.tick(server);
+        helper.assertTrue(st.charge(legacyMachine) > 0,
+                "Creative Capacitor should remain compatible with older networks");
+        removeFromColumn(helper, legacyReg, legacyCap, legacyMachine);
         helper.succeed();
     }
 
