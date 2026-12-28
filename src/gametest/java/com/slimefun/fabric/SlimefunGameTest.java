@@ -3345,6 +3345,73 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** InfinityExpansion upstream parity: EnderEssence is a GEOResource with supply
+     * 12 in the end, 8 in the_void, 4 in the nether, 0 elsewhere (max deviation 4).
+     * A GEO miner physically running in the end must yield END_ESSENCE; one in the
+     * overworld must never produce it. */
+    @GameTest(maxTicks = 200)
+    public void geoMinerEndEssenceOnlyInEnd(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var server = level.getServer();
+        var storage = SlimefunStorage.get(server);
+        var end = server.getLevel(Level.END);
+        helper.assertTrue(end != null && end != level, "the test requires the end dimension");
+
+        var res = com.slimefun.fabric.gps.GeoResources.all().get("ender_essence");
+        helper.assertTrue(res != null && res.geoMiner() && res.deviation() == 4
+                        && "END_ESSENCE".equals(res.itemId()),
+                "ender essence must be a geo-miner resource with upstream deviation 4");
+
+        // Dimension supplies: overworld 0, nether 4+, end 8+ (biome override) or 12+.
+        BlockPos owPos = helper.absolutePos(new BlockPos(1, 1, 1));
+        helper.assertTrue(com.slimefun.fabric.gps.GeoResources.supply(level, owPos, "ender_essence") == 0,
+                "ender essence supply in the overworld must be 0");
+        BlockPos endPos = new BlockPos(1008, 70, 1008);
+        int endSupply = com.slimefun.fabric.gps.GeoResources.supply(end, endPos, "ender_essence");
+        helper.assertTrue(endSupply > 0, "ender essence supply in the end must be positive");
+
+        // A real GEO miner running in the end produces END_ESSENCE.
+        var endDef = SlimefunItems.get("GEO_MINER");
+        end.setBlockAndUpdate(endPos, ((net.minecraft.world.item.BlockItem) endDef.base())
+                .getBlock().defaultBlockState());
+        String endDim = end.dimension().identifier().toString();
+        storage.putBlock(endDim, endPos.getX(), endPos.getY(), endPos.getZ(), "GEO_MINER");
+        String endKey = endDim + ";" + endPos.getX() + ";" + endPos.getY() + ";" + endPos.getZ();
+        storage.setCharge(endKey, com.slimefun.fabric.electric.Electric.machine("GEO_MINER").capacity());
+
+        // Control: the same miner in the overworld test chunk.
+        BlockPos owMiner = helper.absolutePos(new BlockPos(3, 1, 3));
+        level.setBlockAndUpdate(owMiner, ((net.minecraft.world.item.BlockItem) endDef.base())
+                .getBlock().defaultBlockState());
+        String owDim = level.dimension().identifier().toString();
+        storage.putBlock(owDim, owMiner.getX(), owMiner.getY(), owMiner.getZ(), "GEO_MINER");
+        String owKey = owDim + ";" + owMiner.getX() + ";" + owMiner.getY() + ";" + owMiner.getZ();
+        storage.setCharge(owKey, com.slimefun.fabric.electric.Electric.machine("GEO_MINER").capacity());
+
+        boolean endYielded = false;
+        for (int i = 0; i < 60 && !endYielded; i++) {
+            com.slimefun.fabric.electric.Electric.tick(server);
+            var out = storage.machineState(endKey).getListOrEmpty("out");
+            for (int j = 0; j < out.size(); j++) {
+                ItemStack stack = com.slimefun.fabric.electric.Electric
+                        .decodeStack(out.getCompoundOrEmpty(j));
+                if (!stack.isEmpty() && "END_ESSENCE".equals(SlimefunItems.idOf(stack))) {
+                    endYielded = true;
+                }
+            }
+        }
+        helper.assertTrue(endYielded, "a GEO miner in the end must yield END_ESSENCE");
+
+        var owOut = storage.machineState(owKey).getListOrEmpty("out");
+        for (int j = 0; j < owOut.size(); j++) {
+            ItemStack stack = com.slimefun.fabric.electric.Electric
+                    .decodeStack(owOut.getCompoundOrEmpty(j));
+            helper.assertTrue(stack.isEmpty() || !"END_ESSENCE".equals(SlimefunItems.idOf(stack)),
+                    "a GEO miner in the overworld must never yield END_ESSENCE");
+        }
+        helper.succeed();
+    }
+
     /** Non-player destruction (wither/piston/explosion) via Level.destroyBlock:
      * slimefun blocks drop their sf item and all storage is cleared;
      * wither-proof blocks survive wither block-eating. */

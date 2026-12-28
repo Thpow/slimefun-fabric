@@ -49,6 +49,7 @@ public final class DataLint {
             error("tinker_trait_events", "slimetinker", error);
         }
         lintCrystamae();
+        lintGeoResources();
         SlimefunMod.LOGGER.info("DataLint: {} issue(s) across {} items", ERRORS.size(),
                 SlimefunData.items.size());
         return ERRORS;
@@ -696,6 +697,55 @@ public final class DataLint {
                 .isPresent();
         if (!exists) {
             error(id, pack, key + ": unknown enchantment '" + ench + "'");
+        }
+    }
+
+    /** geo_resources.json: every entry needs a resolvable item, sane numbers,
+     * well-formed biome/dimension keys, and at least one supply entry. */
+    private static void lintGeoResources() {
+        JsonObject root;
+        try (var in = DataLint.class.getResourceAsStream("/slimefun/geo_resources.json")) {
+            root = com.google.gson.JsonParser.parseReader(
+                    new java.io.InputStreamReader(in, java.nio.charset.StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+        } catch (Exception e) {
+            error("geo_resources", "core", "failed to load: " + e.getMessage());
+            return;
+        }
+        for (String key : root.keySet()) {
+            JsonObject r = root.getAsJsonObject(key);
+            if (!r.has("item")) {
+                error(key, "geo_resources", "missing 'item'");
+            } else {
+                String item = r.get("item").getAsString();
+                if (SlimefunItems.get(item) == null && vanillaItem(item) == null) {
+                    error(key, "geo_resources", "unknown item '" + item + "'");
+                }
+            }
+            if (!r.has("deviation") || r.get("deviation").getAsInt() < 0) {
+                error(key, "geo_resources", "deviation must be a non-negative integer");
+            }
+            int entries = 0;
+            for (String field : new String[] {"biomes", "dimensions"}) {
+                if (!r.has(field)) {
+                    continue;
+                }
+                for (var e : r.getAsJsonObject(field).entrySet()) {
+                    entries++;
+                    boolean star = "*".equals(e.getKey()) && "biomes".equals(field);
+                    if (!star && net.minecraft.resources.Identifier.tryParse(e.getKey()) == null) {
+                        error(key, "geo_resources",
+                                field + ": malformed id '" + e.getKey() + "'");
+                    }
+                    if (e.getValue().getAsInt() < 0) {
+                        error(key, "geo_resources",
+                                field + "." + e.getKey() + ": negative supply");
+                    }
+                }
+            }
+            if (entries == 0) {
+                error(key, "geo_resources", "no biome or dimension supply entries");
+            }
         }
     }
 

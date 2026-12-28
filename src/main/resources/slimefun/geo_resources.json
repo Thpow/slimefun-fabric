@@ -96,5 +96,18 @@
    "minecraft:meadow": 16,
    "minecraft:badlands": 16
   }
+ },
+ "ender_essence": {
+  "item": "END_ESSENCE",
+  "name": "Ender Essence",
+  "deviation": 4,
+  "geoMiner": true,
+  "dimensions": {
+   "minecraft:the_end": 12,
+   "minecraft:the_nether": 4
+  },
+  "biomes": {
+   "minecraft:the_void": 8
+  }
  }
 }
