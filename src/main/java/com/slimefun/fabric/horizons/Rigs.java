@@ -631,7 +631,12 @@ public final class Rigs implements ModInitializer {
             return true;
         }
         var block = BuiltInRegistries.BLOCK.getValue(Identifier.parse(rig.get("coreBlock").getAsString()));
-        return block != null && level.getBlockState(pos).is(block);
+        // unknown ids resolve to the registry's air default: accepting it
+        // would match the hole left by a destroyed core, so air never matches
+        if (block == null || block == net.minecraft.world.level.block.Blocks.AIR) {
+            return false;
+        }
+        return level.getBlockState(pos).is(block);
     }
 
     private static int countRigEntities(ServerLevel level, int chunkX, int chunkZ) {

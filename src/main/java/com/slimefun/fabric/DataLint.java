@@ -1334,9 +1334,11 @@ public final class DataLint {
                     }
                 }
                 if (rig.has("coreBlock")) {
+                    // the block registry answers unknown ids with its air
+                    // default rather than null — both mean "does not resolve"
                     var core = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getValue(
                             Identifier.parse(rig.get("coreBlock").getAsString()));
-                    if (core == null) {
+                    if (core == null || core == net.minecraft.world.level.block.Blocks.AIR) {
                         error("rigs/" + rigName, "horizons",
                                 "coreBlock '" + rig.get("coreBlock").getAsString() + "' does not resolve");
                     }
