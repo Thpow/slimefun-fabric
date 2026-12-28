@@ -26315,6 +26315,12 @@ public final class SlimefunGameTest {
                 boolean preAlive = sacrifice.isAlive();
                 int preNearby = end.getEntitiesOfClass(ItemEntity.class,
                         new AABB(controller).inflate(40, 70, 40)).size();
+                // The harness does not necessarily entity-tick this remote End
+                // chunk; put the sacrifice back into the falling state being
+                // tested immediately before invoking the real collection scan.
+                sacrifice.setPos(controller.getX() + 0.5, controller.getY() + 1.5,
+                        controller.getZ() + 0.5);
+                sacrifice.setDeltaMovement(0.0, -0.2, 0.0);
                 parked.setDeltaMovement(Vec3.ZERO);
                 com.slimefun.fabric.horizons.Megastructures.updateVoidAnchor(end, controller,
                         st.machineState(key), st);
