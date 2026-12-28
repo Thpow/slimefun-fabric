@@ -114,6 +114,23 @@ public final class FxTimeline implements ModInitializer {
         return handle;
     }
 
+    /** Test hook: number of timelines currently advancing. */
+    public static synchronized int activeCount() {
+        return ACTIVE.size();
+    }
+
+    /** Test hook: active timelines whose name starts with the prefix — lets
+     *  tests assert on their own timelines without cross-test interference. */
+    public static synchronized int activeCount(String prefix) {
+        int n = 0;
+        for (Active a : ACTIVE) {
+            if (a.name.startsWith(prefix)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** Stops a running timeline (ritual cancellation); unknown handles are ignored. */
     public static void stop(int handle) {
         ACTIVE.removeIf(a -> a.handle == handle);
@@ -177,7 +194,7 @@ public final class FxTimeline implements ModInitializer {
         String particleName = cue.has("particle") ? cue.get("particle").getAsString() : "glow";
 
         if ("burst".equals(shape) || "flash".equals(shape)) {
-            ParticleOptions options = particle(particleName, cue);
+            ParticleOptions options = particle(particleName, cue, a.params);
             if (options == null) {
                 return;
             }
@@ -188,9 +205,9 @@ public final class FxTimeline implements ModInitializer {
             return;
         }
 
-        SimpleParticleType star = simple(particleName);
+        ParticleOptions star = particle(particleName, cue, a.params);
         List<Vec3> points = new ArrayList<>();
-        List<SimpleParticleType> pointTypes = new ArrayList<>();
+        List<ParticleOptions> pointTypes = new ArrayList<>();
         double r = num(cue.get("r"), tick, duration, a.params, 1.0);
         double phase = num(cue.get("phase"), tick, duration, a.params, 0)
                 + tick * num(cue.get("phasePerTick"), tick, duration, a.params, 0);
@@ -286,7 +303,7 @@ public final class FxTimeline implements ModInitializer {
         }
         double drop = num(cue.get("drop"), tick, duration, a.params, 0);
         for (int i = 0; i < points.size(); i++) {
-            SimpleParticleType type = pointTypes.get(i);
+            ParticleOptions type = pointTypes.get(i);
             if (type == null) {
                 continue;
             }
@@ -308,24 +325,40 @@ public final class FxTimeline implements ModInitializer {
     }
 
     /** Resolves a particle cue entry, applying colour where the particle type supports it. */
-    static ParticleOptions particle(String name, JsonObject cue) {
+    public static ParticleOptions particle(String name, JsonObject cue) {
+        return particle(name, cue, java.util.Map.of());
+    }
+
+    static ParticleOptions particle(String name, JsonObject cue, java.util.Map<String, Double> params) {
         String normalized = name.contains(":") ? name : "minecraft:" + name;
         if ("minecraft:flash".equals(normalized)) {
-            return ColorParticleOption.create(ParticleTypes.FLASH, colour(cue));
+            return ColorParticleOption.create(ParticleTypes.FLASH, colour(cue, params));
         }
         if ("minecraft:dust".equals(normalized)) {
-            return new net.minecraft.core.particles.DustParticleOptions(colour(cue), 1.0f);
+            return new net.minecraft.core.particles.DustParticleOptions(colour(cue, params), 1.0f);
         }
         if ("minecraft:dust_color_transition".equals(normalized)) {
             return new net.minecraft.core.particles.DustColorTransitionOptions(
-                    colour(cue), 0xFFFFFF, 1.0f);
+                    colour(cue, params), 0xFFFFFF, 1.0f);
         }
         return simple(normalized);
     }
 
-    /** A colour from the cue's {@code colour} field: hex string or palette key, default white. */
+    /** A colour from the cue's {@code colour} field: hex string, palette key or
+     *  {@code {"param": "colour"}} resolved from runtime params, default white. */
     static int colour(JsonObject cue) {
+        return colour(cue, java.util.Map.of());
+    }
+
+    static int colour(JsonObject cue, java.util.Map<String, Double> params) {
         if (!cue.has("colour")) {
+            return 0xFFFFFF;
+        }
+        if (cue.get("colour").isJsonObject()) {
+            JsonObject spec = cue.getAsJsonObject("colour");
+            if (spec.has("param")) {
+                return (int) (double) params.getOrDefault(spec.get("param").getAsString(), (double) 0xFFFFFF);
+            }
             return 0xFFFFFF;
         }
         String raw = cue.get("colour").getAsString();
@@ -340,7 +373,7 @@ public final class FxTimeline implements ModInitializer {
         }
     }
 
-    private static void send(ServerLevel level, ParticleOptions options, Vec3 pos,
+    static void send(ServerLevel level, ParticleOptions options, Vec3 pos,
             double dx, double dy, double dz, float speed, int count) {
         for (ServerPlayer player : level.players()) {
             if (player.distanceToSqr(pos.x, pos.y, pos.z) > VIEW_RANGE * VIEW_RANGE) {
@@ -484,10 +517,14 @@ public final class FxTimeline implements ModInitializer {
                     Identifier.parse(cue.get("sound").getAsString())) == null) {
                 errors.add(name + ": unknown sound '" + cue.get("sound").getAsString() + "'");
             }
-            if (cue.has("colour") && colour(cue) == 0xFFFFFF
+            if (cue.has("colour") && cue.get("colour").isJsonPrimitive() && colour(cue) == 0xFFFFFF
                     && !"white".equalsIgnoreCase(cue.get("colour").getAsString())
                     && !"#ffffff".equalsIgnoreCase(cue.get("colour").getAsString())) {
                 errors.add(name + ": colour '" + cue.get("colour").getAsString() + "' does not resolve");
+            }
+            if (cue.has("colour") && cue.get("colour").isJsonObject()
+                    && !cue.getAsJsonObject("colour").has("param")) {
+                errors.add(name + ": colour object must be a param reference");
             }
             if (cost == 0) {
                 continue;
