@@ -3388,9 +3388,16 @@ public final class SlimefunGameTest {
         String owKey = owDim + ";" + owMiner.getX() + ";" + owMiner.getY() + ";" + owMiner.getZ();
         storage.setCharge(owKey, com.slimefun.fabric.electric.Electric.machine("GEO_MINER").capacity());
 
+        // Drive both miners through the real machine tick path (the end chunk is
+        // not force-loaded, so the network ticker would skip it; the machine logic
+        // itself is what must prove dimensional behavior).
+        var cfg = com.slimefun.fabric.electric.Electric.machine("GEO_MINER");
         boolean endYielded = false;
-        for (int i = 0; i < 60 && !endYielded; i++) {
-            com.slimefun.fabric.electric.Electric.tick(server);
+        for (int i = 0; i < 60; i++) {
+            com.slimefun.fabric.electric.MachineSpecials.tick(
+                    storage, end, endKey, "GEO_MINER", cfg, storage.machineState(endKey));
+            com.slimefun.fabric.electric.MachineSpecials.tick(
+                    storage, level, owKey, "GEO_MINER", cfg, storage.machineState(owKey));
             var out = storage.machineState(endKey).getListOrEmpty("out");
             for (int j = 0; j < out.size(); j++) {
                 ItemStack stack = com.slimefun.fabric.electric.Electric
