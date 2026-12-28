@@ -1,7 +1,7 @@
 {
  "id": "horizons",
  "name": "Slimetech New Horizons",
- "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. The base Programmable Android is gated at Current rather than Verdant so the Verdant offering chain (crop automation depends on android farmers) cannot deadlock. Seal of Matter uses Iridium-193 rather than the unproducible base SlimeChem iridium element. Chemical Combiner calibration recipes combine a proton and captured electron into a neutron, then use neutron capture to produce deuterium and tritium; upstream SlimeChem has no production path for those isotopes despite Galactifun and Horizons requiring them. Seal of Infinity uses an Infinity Pickaxe rather than an Infinity Singularity as its Infinity-forge proof; the singularity's 100-Infinite-Ingot recursive cost created a >30x pacing cliff over the first ingot. Seal of Matter asks for batches of twelve matter-age materials, and Seal of Orbit consumes the full orbital infrastructure chain (all three rocket tiers, a trio of ion rockets, a fusion reactor, and a stargate ring) plus sixteen fusion pellets instead of trivial flavor items; Seal of Void triples its consumed offerings. Structure casing pacing is rebalanced without removing the upgrade chain: T1 yields one casing with batched Thornsteel, T2 uses batched Helionite while keeping two-output prior-casing upgrades, and T3 keeps the original two-output upgrade shape. This keeps post-Infinity tiers inside the configured 1.5x-30x curve without multi-hundred-million-unit jumps. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers. Tiers 4-6 continue the Horizons ladder through the Synchrotron Ring, Stargate Array and Penrose Engine. Solar sails are deployed by rocket cargo to Earth Orbit and tracked per player; the Zero-Point Module runs fuel-free while charged and is rebuilt with a qubit after decay. A formed Space Elevator can crouch-click passengers into Earth Orbit and creates only a non-valuable vanilla dock platform when no orbital surface exists. Zero-Point Module charge is visible item lore and survives breaking plus relocation. Tiers 7-9 extend the ladder through Genesis, Celestial and Omega machinery. The progression spine only names tier 7, so Celestial and Omega are Horizons extrapolations: the Celestial Loom is End-bound and the Omega Spire is rooted at the End void floor. The World Engine attunement offering consumes sixteen seals once: the nine first-spine seals plus seven post-Infinity capstone seals.",
+ "description": "The Horizons progression spine: nine Seals, each a ritual on the Ancient Altar whose offerings are the flagship products of every discipline of its age. Deliberate deviation from upstream recipes (owner-approved Horizons policy): new crafts of the gateway machines listed in horizons/bridges.json additionally require the age's Seal as one grid ingredient. Seals are never consumed by gated crafts, only as the next Seal's catalyst. The base Programmable Android is gated at Current rather than Verdant so the Verdant offering chain (crop automation depends on android farmers) cannot deadlock. Seal of Matter uses Iridium-193 rather than the unproducible base SlimeChem iridium element. Chemical Combiner calibration recipes combine a proton and captured electron into a neutron, then use neutron capture to produce deuterium and tritium; upstream SlimeChem has no production path for those isotopes despite Galactifun and Horizons requiring them. Seal of Infinity uses an Infinity Pickaxe rather than an Infinity Singularity as its Infinity-forge proof; the singularity's 100-Infinite-Ingot recursive cost created a >30x pacing cliff over the first ingot. Seal of Matter asks for batches of twelve matter-age materials, and Seal of Orbit consumes the full orbital infrastructure chain (all three rocket tiers, a trio of ion rockets, a fusion reactor, and a stargate ring) plus sixteen fusion pellets instead of trivial flavor items; Seal of Void triples its consumed offerings. Structure casing pacing is rebalanced without removing the upgrade chain: T1 yields one casing with batched Thornsteel, T2 uses batched Helionite while keeping two-output prior-casing upgrades, and T3 keeps the original two-output upgrade shape. This keeps post-Infinity tiers inside the configured 1.5x-30x curve without multi-hundred-million-unit jumps. Already-crafted items and placed machines are unaffected. Representative picks for the design doc's group placeholders: PART_HEAD_PICKIRON (cast Tinker tool head), STICKY_RESIN (tree tap resin), IRON_ORE_CHUNK (ore chunk), HAMMER (ExtraTools), STT_RUBBER (Rubber Factory output), EMERALD_ESSENCE (magical plant essence), CLT_PINEAPPLE (Cultivation produce), CLT_SHEPHERDS_PIE (Counter Oven meal), GCE_DIAMOND_CHICKEN (sequenced chicken; gene count is runtime state and cannot be matched in data), MOB_EGG_COW (capture specimen), HOTBAR_PET_GOLDEN_COW (pet), FILLED_BLAZE_SOUL_JAR (filled soul jar), EPIC_RELIC_LUMINOUS_PEARL (epic relic), UU_MATTER (UU-matter), CT_CLAY_FUSION_ORE (ClayTech space-line ore; the port has no CMars ores yet). Horizons progression-spine content. Deliberately deviates from upstream Slimefun/addon recipes for progression: megastructure controllers, casings, seals and tier materials are new content with no upstream equivalent (see slimetech-new-horizons-progression-spine.md). Placeholder note-block carriers and item models are temporary until the resource pack generates real carriers. Tiers 4-6 continue the Horizons ladder through the Synchrotron Ring, Stargate Array and Penrose Engine. Solar sails are deployed by rocket cargo to Earth Orbit and tracked per player; the Zero-Point Module runs fuel-free while charged and is rebuilt with a qubit after decay. A formed Space Elevator can crouch-click passengers into Earth Orbit and creates only a non-valuable vanilla dock platform when no orbital surface exists. Zero-Point Module charge is visible item lore and survives breaking plus relocation. Tiers 7-9 extend the ladder through Genesis, Celestial and Omega machinery. The progression spine only names tier 7, so Celestial and Omega are Horizons extrapolations: the Celestial Loom is End-bound and the Omega Spire is rooted at the End void floor. The World Engine attunement offering consumes sixteen seals once: the nine first-spine seals plus seven post-Infinity capstone seals. Tiers 10-11 complete the post-Infinity ladder through the Continuum Engine and Horizon Engine; their capstone seals are prestige proofs rather than ladder gates. The Creative Capacitor remains network-tier-agnostic through tier 11.",
  "items": {
   "HZ_SEAL_FORGE": {
    "base": "NETHER_STAR",
@@ -1880,7 +1880,7 @@
      "color": 11184810
     },
     {
-     "text": "Supplies functionally endless energy to one tier-9 network.",
+     "text": "Supplies functionally endless energy to one EnergyNet.",
      "color": 43690
     },
     {
@@ -2476,6 +2476,328 @@
     },
     {
      "text": "Consumed as part of the World Engine offering.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_CONTINUUM_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Continuum Ingot",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Continuum Ingot",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-10 continuum alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Smelted from eternium, condensed reality and Infinity metal.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_CAUSALITY_CORE": {
+   "base": "ECHO_SHARD",
+   "name": {
+    "text": "Causality Core",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Causality Core",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-10 bound cause-and-effect lattice.",
+     "color": 11184810
+    },
+    {
+     "text": "Output of the Continuum Engine.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_CASING_T10": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Continuum Casing",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Continuum Casing",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-10 megastructure casing.",
+     "color": 11184810
+    },
+    {
+     "text": "Requires tier-9 casing and the Seal of Infinity.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_REGULATOR_T10": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Continuum Energy Regulator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Continuum Energy Regulator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-10 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-10 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_power"
+  },
+  "HZ_CAPACITOR_T10": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Continuum Capacitor",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Continuum Capacitor",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-10 energy storage: 2.0P J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_power"
+  },
+  "HZ_CONTINUUM_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Continuum Engine Controller",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Continuum Engine Controller",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Continuum Engine.",
+     "color": 11184810
+    },
+    {
+     "text": "Weaves continuum alloy into causality cores and generates 512G J/t.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
+  },
+  "HZ_SEAL_CONTINUUM": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Continuum Seal",
+    "color": 11141375
+   },
+   "name_en": {
+    "text": "Continuum Seal",
+    "color": 11141375
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity tier capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Proof that the architect bound causality.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_HORIZONIUM_INGOT": {
+   "base": "NETHERITE_INGOT",
+   "name": {
+    "text": "Horizonium Ingot",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Horizonium Ingot",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-11 horizon alloy.",
+     "color": 11184810
+    },
+    {
+     "text": "Smelted from continuum metal, causality and Infinity metal.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_AXIOM_CRYSTAL": {
+   "base": "AMETHYST_SHARD",
+   "name": {
+    "text": "Axiom Crystal",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Axiom Crystal",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-11 crystallized first principle.",
+     "color": 11184810
+    },
+    {
+     "text": "Output of the Horizon Engine.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_CASING_T11": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Horizon Casing",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Horizon Casing",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-11 megastructure casing.",
+     "color": 11184810
+    },
+    {
+     "text": "Requires tier-10 casing and the Seal of Infinity.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons"
+  },
+  "HZ_REGULATOR_T11": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Horizon Energy Regulator",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Horizon Energy Regulator",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-11 EnergyNet regulator.",
+     "color": 11184810
+    },
+    {
+     "text": "Runs tier-11 machines and overclocks older machines.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_power"
+  },
+  "HZ_CAPACITOR_T11": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Horizon Capacitor",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Horizon Capacitor",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Tier-11 energy storage: 8.0P J.",
+     "color": 11184810
+    },
+    {
+     "text": "Connects and relays an EnergyNet.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_power"
+  },
+  "HZ_HORIZON_CONTROLLER": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Horizon Engine Controller",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Horizon Engine Controller",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": "Forms the Horizon Engine.",
+     "color": 11184810
+    },
+    {
+     "text": "Weaves horizonium into axiom crystals and generates 2.0T J/t.",
+     "color": 43690
+    }
+   ],
+   "class": "SlimefunItem",
+   "group": "horizons_structures"
+  },
+  "HZ_SEAL_HORIZON": {
+   "base": "AMETHYST_CLUSTER",
+   "name": {
+    "text": "Horizon Seal",
+    "color": 11141375
+   },
+   "name_en": {
+    "text": "Horizon Seal",
+    "color": 11141375
+   },
+   "lore_en": [
+    {
+     "text": "Post-Infinity final capstone seal.",
+     "color": 11184810
+    },
+    {
+     "text": "Proof that the architect reached the horizon.",
      "color": 43690
     }
    ],
@@ -5135,6 +5457,394 @@
      "sf": "HZ_COSMIC_WEAVE"
     }
    ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_CONTINUUM_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_ETERNIUM_INGOT"
+    },
+    {
+     "sf": "HZ_REALITY_SHARD"
+    },
+    {
+     "sf": "INFINITE_INGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "SMELTERY",
+   "group": "horizons",
+   "out": "HZ_HORIZONIUM_INGOT",
+   "grid": [
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "INFINITE_INGOT"
+    },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T10",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T9"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T9"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T9"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T9"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CASING_T11",
+   "outCount": 2,
+   "grid": [
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_SEAL_CONTINUUM",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_SEAL_GENESIS"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_SEAL_GENESIS"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_SEAL_GENESIS"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_SEAL_GENESIS"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons",
+   "out": "HZ_SEAL_HORIZON",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_SEAL_CONTINUUM"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_SEAL_CONTINUUM"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_SEAL_CONTINUUM"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_SEAL_CONTINUUM"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T10",
+   "grid": [
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_REGULATOR_T9"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_REGULATOR_T11",
+   "grid": [
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_REGULATOR_T10"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_AXIOM_CRYSTAL"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T10",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T9"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_power",
+   "out": "HZ_CAPACITOR_T11",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CAPACITOR_T10"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_CONTINUUM_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_CONTINUUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_REALITY_SHARD"
+    },
+    {
+     "sf": "HZ_OMEGA_CONTROLLER"
+    },
+    {
+     "sf": "HZ_REALITY_SHARD"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T10"
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "horizons_structures",
+   "out": "HZ_HORIZON_CONTROLLER",
+   "grid": [
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_HORIZONIUM_INGOT"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_CONTINUUM_CONTROLLER"
+    },
+    {
+     "sf": "HZ_CAUSALITY_CORE"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    },
+    {
+     "sf": "HZ_SEAL_INFINITY"
+    },
+    {
+     "sf": "HZ_CASING_T11"
+    }
+   ]
   }
  ],
  "researches": [
@@ -5363,6 +6073,18 @@
     "capacity": 768000000000,
     "kind": "HZOmegaSpire",
     "tier": 9
+   },
+   "HZ_CONTINUUM_CONTROLLER": {
+    "production": 512000000000,
+    "capacity": 3072000000000,
+    "kind": "HZContinuumEngine",
+    "tier": 10
+   },
+   "HZ_HORIZON_CONTROLLER": {
+    "production": 2048000000000,
+    "capacity": 12288000000000,
+    "kind": "HZHorizonEngine",
+    "tier": 11
    }
   },
   "capacitors": {
@@ -5403,8 +6125,16 @@
     "tier": 9
    },
    "HZ_CREATIVE_CAPACITOR": {
-    "capacity": 1000000000000000,
-    "tier": 9
+    "capacity": 1000000000000000000,
+    "tier": 11
+   },
+   "HZ_CAPACITOR_T10": {
+    "capacity": 2097152000000000,
+    "tier": 10
+   },
+   "HZ_CAPACITOR_T11": {
+    "capacity": 8388608000000000,
+    "tier": 11
    }
   },
   "machineRecipes": {
@@ -5483,6 +6213,20 @@
    "HZOmegaSpire": [
     {
      "sf": "HZ_REALITY_SHARD",
+     "count": 1,
+     "seconds": 512
+    }
+   ],
+   "HZContinuumEngine": [
+    {
+     "sf": "HZ_CAUSALITY_CORE",
+     "count": 1,
+     "seconds": 512
+    }
+   ],
+   "HZHorizonEngine": [
+    {
+     "sf": "HZ_AXIOM_CRYSTAL",
      "count": 1,
      "seconds": 512
     }

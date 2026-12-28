@@ -640,15 +640,15 @@ public final class DataLint {
     }
 
 
-    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..9. */
+    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..11. */
     private static void lintTier(String id, JsonObject obj) {
         if (!obj.has("tier")) {
             return;
         }
         try {
             int tier = obj.get("tier").getAsInt();
-            if (tier < 0 || tier > 9) {
-                error(id, "electric", "tier must be in 0..9, got " + tier);
+            if (tier < 0 || tier > 11) {
+                error(id, "electric", "tier must be in 0..11, got " + tier);
             }
         } catch (RuntimeException ex) {
             error(id, "electric", "tier is not an integer");
@@ -935,8 +935,8 @@ public final class DataLint {
                     for (var se : structures.entrySet()) {
                         var sd = se.getValue().getAsJsonObject();
                         int tier = sd.has("tier") ? sd.get("tier").getAsInt() : -1;
-                        if (tier < 1 || tier > 9) {
-                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-9");
+                        if (tier < 1 || tier > 11) {
+                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-11");
                         } else {
                             tiers.add(tier);
                         }

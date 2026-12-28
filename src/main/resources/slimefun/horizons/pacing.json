@@ -44,7 +44,9 @@
     "HZ_CASING_T6",
     "HZ_CASING_T7",
     "HZ_CASING_T8",
-    "HZ_CASING_T9"
+    "HZ_CASING_T9",
+    "HZ_CASING_T10",
+    "HZ_CASING_T11"
   ],
   "observed": [
     "HZ_SEAL_THORNSTEEL",
@@ -53,6 +55,8 @@
     "HZ_SEAL_ISLAND",
     "HZ_SEAL_ZOT",
     "HZ_SEAL_PENROSE",
-    "HZ_SEAL_GENESIS"
+    "HZ_SEAL_GENESIS",
+    "HZ_SEAL_CONTINUUM",
+    "HZ_SEAL_HORIZON"
   ]
 }

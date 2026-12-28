@@ -26230,6 +26230,87 @@ public final class SlimefunGameTest {
                 new BlockPos(2300, 0, 2300), 128_000_000_000L);
     }
 
+    /** Tier 10: the Continuum Engine forms, refuses input before attunement,
+     *  and weaves one causality core through the real megastructure path. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier10ContinuumEngineRunsAndEnforcesGate(GameTestHelper helper) {
+        megastructureRunsAndEnforcesGate(helper, "HZ_CONTINUUM_ENGINE", "HZ_CONTINUUM_CONTROLLER",
+                "HZ_CONTINUUM_INGOT", 2, "HZ_CAUSALITY_CORE", "HZ_CASING_T9");
+    }
+
+    /** Tier 11: the Horizon Engine forms, refuses input before attunement,
+     *  and crystallizes one axiom crystal through the real megastructure path. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier11HorizonEngineRunsAndEnforcesGate(GameTestHelper helper) {
+        megastructureRunsAndEnforcesGate(helper, "HZ_HORIZON_ENGINE", "HZ_HORIZON_CONTROLLER",
+                "HZ_HORIZONIUM_INGOT", 2, "HZ_AXIOM_CRYSTAL", "HZ_CASING_T10");
+    }
+
+    /** Tiers 10-11 are real EnergyNet tiers: their regulators claim networks and
+     *  remain backward compatible with older post-Infinity machines. */
+    @GameTest(maxTicks = 60)
+    public void postInfinityTier10And11RegulatorsPowerLowerTierMachine(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg10 = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T10");
+        String cap10 = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T10");
+        String machine10 = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap10, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine10) > 0,
+                "tier-10 regulator should power the older tier-3 cryo plant");
+        removeFromColumn(helper, reg10, cap10, machine10);
+
+        String reg11 = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
+        String cap11 = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T11");
+        String machine11 = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap11, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine11) > 0,
+                "tier-11 regulator should power the older tier-3 cryo plant");
+        removeFromColumn(helper, reg11, cap11, machine11);
+        helper.succeed();
+    }
+
+    /** Continuum and Horizon controllers are megastructure generators: inert before
+     *  formation, then burning their own output at the tier-10/11 4x power steps. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier10And11GeneratorsRequireFormedStructures(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos continuum = helper.absolutePos(new BlockPos(10, 8, 12));
+        placeHorizonsBlock(helper, st, dim, continuum, "HZ_CONTINUUM_CONTROLLER");
+        String continuumKey = Electric.posKey(dim, continuum);
+        var continuumFuel = new net.minecraft.nbt.ListTag();
+        continuumFuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_CAUSALITY_CORE")));
+        st.machineState(continuumKey).put("in", continuumFuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, continuumKey, "HZ_CONTINUUM_CONTROLLER"),
+                0L, "unformed Continuum Engine must not generate");
+        buildHorizonsStructure(helper, st, dim, continuum, "HZ_CONTINUUM_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, continuum),
+                "complete Continuum Engine should form");
+        helper.assertValueEqual(Electric.tickGenerator(st, level, continuumKey, "HZ_CONTINUUM_CONTROLLER"),
+                512_000_000_000L, "formed Continuum Engine should generate 512G J/t");
+
+        BlockPos horizon = helper.absolutePos(new BlockPos(22, 8, 12));
+        placeHorizonsBlock(helper, st, dim, horizon, "HZ_HORIZON_CONTROLLER");
+        String horizonKey = Electric.posKey(dim, horizon);
+        var horizonFuel = new net.minecraft.nbt.ListTag();
+        horizonFuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_AXIOM_CRYSTAL")));
+        st.machineState(horizonKey).put("in", horizonFuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, horizonKey, "HZ_HORIZON_CONTROLLER"),
+                0L, "unformed Horizon Engine must not generate");
+        buildHorizonsStructure(helper, st, dim, horizon, "HZ_HORIZON_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, horizon),
+                "complete Horizon Engine should form");
+        helper.assertValueEqual(Electric.tickGenerator(st, level, horizonKey, "HZ_HORIZON_CONTROLLER"),
+                2_048_000_000_000L, "formed Horizon Engine should generate 2.048T J/t");
+        helper.succeed();
+    }
+
     /** The first Genesis-capable regulator must not itself cost the reward it
      *  is needed to earn; otherwise fresh survival progression deadlocks. */
     @GameTest(maxTicks = 20)
@@ -26302,7 +26383,7 @@ public final class SlimefunGameTest {
     public void genesisCreativeCapacitorSuppliesNetworkWithoutStoredCharge(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
-        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
         String cap = placeInColumn(helper, 1, 0, "HZ_CREATIVE_CAPACITOR");
         String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
         Electric.tick(server);
