@@ -55,6 +55,18 @@ public final class Visuals {
         }
     }
 
+    /** Discipline key for an atlas chapter id (visual.json chapterDiscipline),
+     *  or null when the chapter is unmapped. Used by the guide restyle (J7). */
+    public static String chapterDiscipline(String chapterId) {
+        init();
+        JsonObject map = visualJson.has("chapterDiscipline")
+                ? visualJson.getAsJsonObject("chapterDiscipline") : null;
+        if (map == null || !map.has(chapterId)) {
+            return null;
+        }
+        return map.get(chapterId).getAsString();
+    }
+
     /** The art look for a machine id, or null when the id has no carrier look. */
     public static Look of(String id) {
         init();

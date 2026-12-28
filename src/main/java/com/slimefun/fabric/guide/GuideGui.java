@@ -49,6 +49,13 @@ public final class GuideGui {
             28, 29, 30, 31, 32, 33, 34,
             37, 38, 39, 40, 41, 42, 43};
 
+    /** J7 chapter pages: 21 cards (rows 1-3) + the painted age ribbon on row 4.
+     *  Paged result listings keep the denser INNER_SLOTS above. */
+    private static final int[] CARD_SLOTS = {
+            10, 11, 12, 13, 14, 15, 16,
+            19, 20, 21, 22, 23, 24, 25,
+            28, 29, 30, 31, 32, 33, 34};
+
     private sealed interface GuideEntry {}
     private record Main() implements GuideEntry {}
     private record Chapter(String id) implements GuideEntry {}
@@ -199,7 +206,7 @@ public final class GuideGui {
             var items = GuideIndex.items(shelf);
             String first = items.stream().filter(id -> visible(player, cheat, id)).findFirst().orElse(null);
             if (first == null) continue;
-            int slot = INNER_SLOTS[index++];
+            int slot = CARD_SLOTS[index++];
             var item = SlimefunItems.stack(first);
             item.set(DataComponents.CUSTOM_NAME, guideLore(shelf, ChatFormatting.AQUA));
             item.set(DataComponents.LORE, new ItemLore(List.of(
@@ -210,7 +217,15 @@ public final class GuideGui {
         }
         addBackAndHome(player, c, actions, cheat);
         addSearch(player, cheat, c, actions);
-        open(player, c, actions, title(chapter.title()));
+        open(player, c, actions, chapterTitle(chapter));
+    }
+
+    /** J7: chapter pages open in the layered frame — tier 2 chrome with the
+     *  chapter's discipline accent strip. Falls back to neutral chrome when
+     *  the chapter is unmapped. */
+    private static Component chapterTitle(GuideIndex.Chapter chapter) {
+        String discipline = com.slimefun.fabric.horizons.Visuals.chapterDiscipline(chapter.id());
+        return ComputerGui.windowTitle(chapter.title(), "guide", 6, 2, discipline);
     }
 
     private static void openJourney(ServerPlayer player, boolean cheat, GuideIndex.Age age) {

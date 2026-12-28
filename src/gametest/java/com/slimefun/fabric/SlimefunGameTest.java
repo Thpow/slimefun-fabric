@@ -5320,6 +5320,74 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    /** J2: the layered windowTitle composes frame+layout+strip glyphs from the
+     *  generated allocation; the legacy overload is byte-identical to before. */
+    @GameTest(maxTicks = 20)
+    public void layeredWindowTitleComposesGlyphs(GameTestHelper helper) {
+        var layered = com.slimefun.fabric.ComputerGui.windowTitle("Furnace", "furnace", 6, 5, "arcana");
+        String s = layered.getString();
+        helper.assertTrue(s.indexOf(com.slimefun.fabric.Glyphs.frame(5, 6)) >= 0,
+                "title must carry the t5 frame glyph");
+        helper.assertTrue(s.indexOf(com.slimefun.fabric.Glyphs.layout("furnace", 6)) >= 0,
+                "title must carry the furnace layout glyph");
+        helper.assertTrue(s.indexOf(com.slimefun.fabric.Glyphs.strip("arcana")) >= 0,
+                "title must carry the arcana accent strip glyph");
+        helper.assertTrue(s.contains("Furnace"), "the machine name renders after the layers");
+        // discipline-less titles skip the strip layer entirely
+        String bare = com.slimefun.fabric.ComputerGui.windowTitle("X", "machine", 6, 2, null).getString();
+        for (char ch = (char) com.slimefun.fabric.Glyphs.STRIP_BASE;
+                ch < (char) (com.slimefun.fabric.Glyphs.STRIP_BASE + 10); ch++) {
+            helper.assertTrue(bare.indexOf(ch) < 0, "neutral titles must not carry accent strips");
+        }
+        // legacy overload: unchanged output — same opaque window glyph as before
+        String legacy = com.slimefun.fabric.ComputerGui.windowTitle("Y", "furnace").getString();
+        helper.assertTrue(legacy.indexOf('\uE001') >= 0, "legacy furnace glyph is U+E001");
+        helper.assertTrue(legacy.indexOf(com.slimefun.fabric.Glyphs.frame(2, 6)) < 0,
+                "legacy titles carry no layered frame glyphs");
+        helper.succeed();
+    }
+
+    /** J8: tier-framed tooltips at stack creation; identity resolution unchanged. */
+    @GameTest(maxTicks = 20)
+    public void tooltipStyleFollowsVisualTier(GameTestHelper helper) {
+        ItemStack forge = SlimefunItems.stack("INFINITY_FORGE");
+        var style = forge.get(DataComponents.TOOLTIP_STYLE);
+        helper.assertTrue(style != null && "slimefun:t5".equals(style.toString()),
+                "INFINITY_FORGE must carry slimefun:t5, got " + style);
+        helper.assertTrue("INFINITY_FORGE".equals(SlimefunItems.idOf(forge)),
+                "tooltip styling must not disturb id resolution");
+        ItemStack furnace = SlimefunItems.stack("ELECTRIC_FURNACE");
+        var fstyle = furnace.get(DataComponents.TOOLTIP_STYLE);
+        helper.assertTrue(fstyle != null && fstyle.toString().startsWith("slimefun:t"),
+                "carrier machines carry their tier tooltip, got " + fstyle);
+        helper.succeed();
+    }
+
+    /** J7: chapter pages lay shelves into the 21-card grid and title in the
+     *  chapter's discipline. */
+    @GameTest(maxTicks = 40)
+    public void guideChapterPagesUseCardGridAndDisciplineTitle(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            Researches.unlockAll(player);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player, stack -> stack.getHoverName().getString().equals("Workshop"), "workshop chapter");
+            var page = guideScreen(helper, player);
+            helper.assertTrue(!page.getItem(10).isEmpty(), "first shelf card sits at slot 10");
+            helper.assertTrue(page.getItem(37).isEmpty() && page.getItem(38).isEmpty(),
+                    "row 4 is the age ribbon lane, not cards");
+            String disc = com.slimefun.fabric.horizons.Visuals.chapterDiscipline("workshop");
+            helper.assertTrue("forge".equals(disc), "workshop maps to the forge discipline, got " + disc);
+            // the chapter page title is built through the layered overload with
+            // that discipline — glyph composition itself is covered in
+            // layeredWindowTitleComposesGlyphs
+            player.closeContainer();
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
     /** J3: the note-block carrier's powered property is the machine's running
      *  visual. A powered ELECTRIC_FURNACE with smeltable input flips
      *  powered=true, going idle flips it back, and breaking the block still

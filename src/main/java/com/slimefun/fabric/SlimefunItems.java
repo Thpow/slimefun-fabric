@@ -267,6 +267,15 @@ public final class SlimefunItems {
             stack.set(DataComponents.LORE, new ItemLore(def.lore()));
         }
 
+        // J8: tier-framed tooltips. slimefun:t<N> resolves to nine-slice
+        // tooltip sprites in the pack; vanilla clients without it ignore the
+        // component (visible-component rule satisfied — no hidden state).
+        var look = com.slimefun.fabric.horizons.Visuals.of(id);
+        if (look != null) {
+            stack.set(DataComponents.TOOLTIP_STYLE,
+                    net.minecraft.resources.Identifier.parse("slimefun:t" + look.tier()));
+        }
+
         CompoundTag tag = new CompoundTag();
         tag.putString(ID_KEY, id);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));

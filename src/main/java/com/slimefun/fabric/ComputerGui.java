@@ -155,6 +155,43 @@ public final class ComputerGui {
                         net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
     }
 
+    /** Layered window title (art direction 2.6, J2): frame glyph for the tier,
+     *  layout glyph for the family, accent strip for the discipline, composited
+     *  over each other with negative-space advances. The legacy overloads are
+     *  untouched — callers that never pass tier/discipline get the exact same
+     *  opaque-window title as before. Without the pack all glyphs are absent
+     *  and the slot-based chrome carries the design, exactly as today. */
+    public static Component windowTitle(String name, String family, int rows, int tier, String discipline) {
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        // advance of every window layer is 177 (176px bitmap + 1). The sequence
+        // starts 8px left of the window edge (legacy offset), draws frame, then
+        // returns to the origin before each later layer so they overlap exactly.
+        String back169 = "\uf807\uf805\uf803\uf800";   // -128-32-8-1 = -169 after the first -8
+        String back177 = "\uf807\uf805\uf804\uf800";   // -128-32-16-1 = -177
+        StringBuilder seq = new StringBuilder();
+        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back169);
+        seq.append(Glyphs.layout(family, rows)).append(back177);
+        char strip = Glyphs.strip(discipline);
+        if (strip != '\0') {
+            seq.append(strip).append(back177);
+        }
+        return Component.empty()
+                .append(Component.literal(seq.toString()).setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** Convenience: resolve tier+discipline from the horizons visual table. */
+    public static Component windowTitle(String name, String family, int rows, String machineId) {
+        var look = com.slimefun.fabric.horizons.Visuals.of(machineId);
+        if (look == null) {
+            return windowTitle(name, family, rows, 2, null);
+        }
+        return windowTitle(name, family, rows, look.tier(), look.discipline());
+    }
+
     /** classify a slimefun machine id into a texture family. */
     public static String familyFor(String machineId) {
         String id = machineId.toUpperCase();
