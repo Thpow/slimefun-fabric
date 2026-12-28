@@ -159,12 +159,36 @@ def item_dispatches(pack, carrier_map, model_data):
             ngear += 1
         print("gear dispatches:", ngear)
 
+    # unified material families (horizons/material_families.json): re-point
+    # each dust/ingot/plate/gem/ore-material dispatch at the SAME custom-model-
+    # data value to the generated form x hue icon — ids and CMDs untouched.
+    fam_path = ROOT / "src/main/resources/slimefun/horizons/material_families.json"
+    if fam_path.exists():
+        fam_items = json.loads(fam_path.read_text())["items"]
+        nfam = 0
+        for fam_id, spec in sorted(fam_items.items()):
+            if fam_id not in model_data:
+                print("WARNING: material", fam_id, "has no custom model data entry")
+                continue
+            set_target(dispatch(spec["base"]), model_data[fam_id],
+                       "slimefun:item/fam/%s" % fam_id.lower())
+            nfam += 1
+        print("material family dispatches:", nfam)
+
     print("note_block dispatch:", len(entries(note_block)), "entries,",
           sum(1 for entry in entries(note_block) if not entry["model"]["model"].startswith("slimefun:block/")),
           "upstream-art")
     for doc in changed.values():
         entries(doc).sort(key=lambda entry: entry["threshold"])
     return {path: json.dumps(doc) for path, doc in changed.items()}
+
+
+# prefixes the generator owns wholesale: files dropped from the output must
+# not survive in the zip from an earlier injection round
+MANAGED_PREFIXES = (
+    "assets/slimefun/textures/item/fam/",
+    "assets/slimefun/models/item/fam/",
+)
 
 
 def main():
@@ -181,7 +205,8 @@ def main():
             for path, doc in dispatches.items():
                 pack.writestr(path, doc)
             for entry in source.infolist():
-                if entry.filename not in generated and entry.filename not in dispatches:
+                if entry.filename not in generated and entry.filename not in dispatches \
+                        and not entry.filename.startswith(MANAGED_PREFIXES):
                     pack.writestr(entry, source.read(entry.filename))
     tmp.replace(PACK)
     print("injected", len(generated.keys() | dispatches.keys()), "files")
