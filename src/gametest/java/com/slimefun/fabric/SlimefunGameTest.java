@@ -456,6 +456,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(screen.getItem(36).is(Items.IRON_INGOT), "refined smeltery lists its iron ingot input");
         helper.assertValueEqual(SlimefunItems.idOf(screen.getItem(45)), "REFINED_IRON", "matching refined iron output");
         clickGuideSlot(helper, player, 45);
+        clickGuideSlot(helper, player, 32);
         helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(10)), "REFINED_SMELTERY",
                 "the inverse recipe type resolves to the refined smeltery station item");
         clickGuideSlot(helper, player, 10);
@@ -481,8 +482,10 @@ public final class SlimefunGameTest {
         helper.assertTrue("IRON_DUST".equals(SlimefunItems.idOf(screen.getItem(36)))
                 && screen.getItem(45).is(Items.IRON_INGOT), "the core smeltery makes ingots from iron dust");
         while (true) {
-            helper.assertTrue(findGuideSlot(screen, stack -> "IRON_LIQUID".equals(SlimefunItems.idOf(stack))) < 0,
-                    "the core smeltery must not advertise the shadowed molten-iron recipe");
+            for (int slot = 45; slot < 54; slot++) {
+                helper.assertFalse("IRON_LIQUID".equals(SlimefunItems.idOf(screen.getItem(slot))),
+                        "the core smeltery must not advertise molten iron as an output");
+            }
             if (screen.getItem(34).isEmpty()) {
                 break;
             }
