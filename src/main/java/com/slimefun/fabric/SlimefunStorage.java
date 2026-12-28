@@ -34,6 +34,7 @@ public final class SlimefunStorage extends SavedData {
             net.minecraft.util.datafix.DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     private CompoundTag data = new CompoundTag();
+    private long stillRevision;
 
     private static SlimefunStorage fromTag(CompoundTag tag) {
         SlimefunStorage s = new SlimefunStorage();
@@ -209,9 +210,25 @@ public final class SlimefunStorage extends SavedData {
 
     // ---------------- The Still Path ----------------
 
+    /** True when this player has any persisted Still Path state. Hot per-tick
+     *  systems use this to skip the overwhelmingly common no-path player without
+     *  materializing empty compounds. */
+    public boolean hasStillState(UUID player) {
+        return data.getCompoundOrEmpty("still").contains(player.toString());
+    }
+
+    /** Monotonic in-process revision for Still Path writes, used by cosmetic and
+     *  passive caches that must notice direct {@link #stillUpdate} writes in the
+     *  same server tick. */
+    public long stillRevision() {
+        return stillRevision;
+    }
+
     /** Read-only view of the player's Still Path state (empty compound when new). */
     public CompoundTag still(UUID player) {
-        return data.getCompoundOrEmpty("still").getCompoundOrEmpty(player.toString());
+        CompoundTag all = data.getCompoundOrEmpty("still");
+        String key = player.toString();
+        return all.contains(key) ? all.getCompoundOrEmpty(key) : new CompoundTag();
     }
 
     /** All persisted Still Path records, keyed by player UUID string. */
@@ -226,6 +243,7 @@ public final class SlimefunStorage extends SavedData {
         edit.accept(mine);
         all.put(player.toString(), mine);
         data.put("still", all);
+        stillRevision++;
         setDirty();
     }
 

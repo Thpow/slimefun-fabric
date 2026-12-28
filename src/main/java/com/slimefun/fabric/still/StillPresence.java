@@ -356,10 +356,10 @@ public final class StillPresence {
         SlimefunStorage storage = SlimefunStorage.get(server);
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
-            int rank = StillPath.rank(storage, id);
             boolean sneaking = player.isShiftKeyDown();
             boolean was = wasSneaking.getOrDefault(id, false);
-            if (sneaking && !was && rank >= 12 && !unbindUntil.containsKey(id)
+            if (sneaking && !was && storage.hasStillState(id)
+                    && StillPath.rank(storage, id) >= 12 && !unbindUntil.containsKey(id)
                         && !StillCloudStep.isActive(id)) {
                 long now = System.currentTimeMillis();
                 long[] presses = sneakPresses.computeIfAbsent(id, k -> new long[2]);

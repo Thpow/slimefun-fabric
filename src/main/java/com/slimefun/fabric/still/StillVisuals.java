@@ -79,6 +79,9 @@ public final class StillVisuals {
 
     /** True while the visual is shown for this player — unset means shown. */
     public static boolean on(SlimefunStorage storage, UUID player, Visual visual) {
+        if (!storage.hasStillState(player)) {
+            return true;
+        }
         return storage.still(player).getCompoundOrEmpty("siddhi")
                 .getBooleanOr(visual.key(), true);
     }
