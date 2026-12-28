@@ -140,9 +140,11 @@ public final class ReachabilityLint {
                 continue;
             }
             List<String> inputs = new ArrayList<>();
+            boolean altarRitual = "ANCIENT_ALTAR".equals(type);
             for (JsonElement cell : recipe.getAsJsonArray("grid")) {
                 String input = typedRef(cell);
-                if (input != null && !isNonConsumedCatalyst(input) && !inputs.contains(input)) {
+                if (input != null && (altarRitual || !isNonConsumedCatalyst(input))
+                        && !inputs.contains(input)) {
                     inputs.add(input);
                 }
             }
