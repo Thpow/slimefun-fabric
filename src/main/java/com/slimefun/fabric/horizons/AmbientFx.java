@@ -144,6 +144,11 @@ public final class AmbientFx implements ModInitializer {
         float speed = variant.has("speed") ? variant.get("speed").getAsFloat() : 0.01f;
         FxTimeline.send(level, particle,
                 Vec3.atBottomCenterOf(pos).add(0, y, 0), spread, spread * 0.4, spread, speed, count);
+        // audio identity: working machines occasionally breathe their run loop —
+        // sparser than the particles, chunk-budgeted inside SnhSounds
+        if (running && level.getRandom().nextInt(8) == 0) {
+            SnhSounds.play(level, pos, "machine_run." + look.discipline());
+        }
     }
 
     /**

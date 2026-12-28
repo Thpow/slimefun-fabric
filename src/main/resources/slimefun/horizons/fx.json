@@ -31,7 +31,13 @@
     "t9_glow": "#FFD9A0",
     "t7_wave": "#8CC06A",
     "t8_wave": "#D7A6FF",
-    "t9_wave": "#8FA2FF"
+    "t9_wave": "#8FA2FF",
+    "t10_glow": "#7FF2E4",
+    "t11_glow": "#F4E7A1",
+    "t10_wave": "#5AE6B4",
+    "t11_wave": "#B45AE6",
+    "seal_continuum": "#5AE6B4",
+    "seal_horizon": "#E6E65A"
   },
   "timelines": {
     "altar_offer": {
@@ -425,6 +431,12 @@
           "at": 5,
           "sound": "minecraft:block.bell.resonate",
           "volume": 0.9,
+          "pitch": 1.0
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
           "pitch": 1.0
         }
       ]
@@ -1093,6 +1105,138 @@
         }
       ]
     },
+    "formation_t10": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t10_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t10_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t10_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t10_glow",
+          "count": 12,
+          "toY": 15.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t11": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t11_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t11_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t11_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t11_glow",
+          "count": 12,
+          "toY": 17.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
     "world_engine_start": {
       "duration": 40,
       "cues": [
@@ -1104,7 +1248,10 @@
           "particle": "dust",
           "colour": "t7_glow",
           "count": 24,
-          "r": {"from": 1.0, "to": 5.0},
+          "r": {
+            "from": 1.0,
+            "to": 5.0
+          },
           "y": 0.6
         },
         {
@@ -1277,6 +1424,12 @@
           "count": 10,
           "r": 0.8,
           "y": 1.8
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
+          "pitch": 1.0
         }
       ]
     },

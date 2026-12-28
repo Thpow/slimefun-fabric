@@ -69,6 +69,7 @@ public final class MultiblockFx {
                     : "multiblock_craft";
             FxTimeline.start(level, Vec3.atBottomCenterOf(corePos), timeline,
                     Map.of("colour", (double) rgb));
+            SnhSounds.play(level, corePos, "craft_complete." + discipline);
         }
         if (entry.has("rig")) {
             SlimefunStorage storage = SlimefunStorage.get(level.getServer());

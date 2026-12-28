@@ -54,7 +54,7 @@ public final class Electric {
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
     public record MachineCfg(long capacity, long energy, int speed, String cls, int tier) {
-        /** Existing callers construct tier-0 machines; data may opt into tiers 1..9. */
+        /** Existing callers construct tier-0 machines; data may opt into tiers 1..11. */
         public MachineCfg(long capacity, long energy, int speed, String cls) {
             this(capacity, energy, speed, cls, 0);
         }
@@ -177,11 +177,12 @@ public final class Electric {
     private static final List<String> COMPONENTS = List.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
             "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3",
             "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6",
-            "HZ_REGULATOR_T7", "HZ_REGULATOR_T8", "HZ_REGULATOR_T9");
+            "HZ_REGULATOR_T7", "HZ_REGULATOR_T8", "HZ_REGULATOR_T9",
+            "HZ_REGULATOR_T10", "HZ_REGULATOR_T11");
 
     private static boolean isRegulator(String id) {
         return "ENERGY_REGULATOR".equals(id)
-                || id.matches("HZ_REGULATOR_T[1-9]");
+                || id.matches("HZ_REGULATOR_T(?:[1-9]|1[01])");
     }
 
     private static int regulatorTier(String id) {
@@ -195,6 +196,8 @@ public final class Electric {
             case "HZ_REGULATOR_T7" -> 7;
             case "HZ_REGULATOR_T8" -> 8;
             case "HZ_REGULATOR_T9" -> 9;
+            case "HZ_REGULATOR_T10" -> 10;
+            case "HZ_REGULATOR_T11" -> 11;
             default -> 0;
         };
     }
@@ -754,7 +757,12 @@ public final class Electric {
                             continue; // incompatible capacitors stay available to a higher-tier grid
                         }
                         net.capacitors().add(pos);
-                        queue.add(pos);
+                        // The Genesis capacitor powers the one network that reaches it;
+                        // it is not a universal junction that merges every grid whose
+                        // regulators happen to scan the same prestige reward.
+                        if (!"HZ_CREATIVE_CAPACITOR".equals(id)) {
+                            queue.add(pos);
+                        }
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
@@ -787,22 +795,29 @@ public final class Electric {
         }
     }
 
+    private static long saturatedAdd(long left, long right) {
+        return left >= Long.MAX_VALUE - right ? Long.MAX_VALUE : left + right;
+    }
+
     private static void tickNet(MinecraftServer server, SlimefunStorage storage,
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
+        boolean creativePower = false;
         for (String cap : new ArrayList<>(net.capacitors())) {
             String capId = electric.get(cap);
             CapCfg capCfg = CAPACITORS.get(capId);
             if (capCfg != null && capCfg.tier() <= net.tier()) {
                 if ("HZ_CREATIVE_CAPACITOR".equals(capId)) {
-                    // prestige creative power: replenished every tick. Using a floor
-                    // rather than adding per capacitor keeps multi-owner edge cases
-                    // far away from long overflow; one network never needs 10^15 J/t.
-                    supply = Math.max(supply, 1_000_000_000_000_000L);
+                    // prestige creative power is generated every tick; it is not
+                    // finite charge stored in (or drained from) the reward block.
+                    creativePower = true;
                 } else {
                     supply += storage.charge(cap);
                 }
             }
+        }
+        if (creativePower) {
+            supply = saturatedAdd(supply, 1_000_000_000_000_000_000L);
         }
 
         // Generation. All four loops iterate copies: reconciliation mutates the
@@ -956,6 +971,9 @@ public final class Electric {
             }
             CapCfg capCfg = CAPACITORS.get(electric.get(cap));
             if (capCfg == null || capCfg.tier() > net.tier()) {
+                continue;
+            }
+            if ("HZ_CREATIVE_CAPACITOR".equals(electric.get(cap))) {
                 continue;
             }
             long storedCharge = Math.min(capCfg.capacity(), remaining);
@@ -1219,7 +1237,8 @@ public final class Electric {
             return g.production();
         }
         if (("HZPenroseEngine".equals(g.kind()) || "HZWorldEngine".equals(g.kind())
-                || "HZCelestialLoom".equals(g.kind()) || "HZOmegaSpire".equals(g.kind()))
+                || "HZCelestialLoom".equals(g.kind()) || "HZOmegaSpire".equals(g.kind())
+                || "HZContinuumEngine".equals(g.kind()) || "HZHorizonEngine".equals(g.kind()))
                 && !state.getBooleanOr("hz_formed", false)) {
             return 0; // the controller only generates while the megastructure shell is formed
         }

@@ -380,6 +380,9 @@ public final class StillSanctuary {
         // tier-composite — halo rings in the tier palette spinning overhead
         com.slimefun.fabric.horizons.Rigs.retarget(
                 player.level(), corePos, "sanctuary_t" + def.tier());
+        if (player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
+            com.slimefun.fabric.horizons.SnhSounds.play(sl, corePos, "still_bell");
+        }
         return "§6The seat is consecrated. Tier " + def.tier() + " — " + def.id() + ".";
     }
 

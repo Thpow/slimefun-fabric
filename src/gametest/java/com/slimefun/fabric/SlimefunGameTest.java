@@ -290,6 +290,87 @@ public final class SlimefunGameTest {
         helper.succeed();
     }
 
+    @GameTest(maxTicks = 60)
+    public void audioCuesFireThroughRealPaths(GameTestHelper helper) {
+        // ore crusher craft -> the craft_complete flourish emits through the
+        // real Machines.interact path and is counted in the chunk budget
+        var crusher = Machines.get("OreCrusher");
+        BlockPos fence = new BlockPos(1, 2, 1);
+        BlockPos below = fence.below();
+        helper.setBlock(fence, Blocks.NETHER_BRICK_FENCE);
+        helper.setBlock(below, Blocks.DISPENSER);
+        helper.setBlock(below.west(), Blocks.IRON_BARS);
+        helper.setBlock(below.east(), Blocks.IRON_BARS);
+        var dispenser = helper.getBlockEntity(below, DispenserBlockEntity.class);
+        var player = helper.makeMockPlayer(GameType.SURVIVAL);
+        BlockPos absFence = helper.absolutePos(fence);
+        BlockPos absDispenser = helper.absolutePos(below);
+        var level = helper.getLevel();
+
+        int beforeEmissions = com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser);
+        dispenser.setItem(0, new ItemStack(Items.COBBLESTONE, 8));
+        Machines.interact(crusher, player, level, absFence);
+        helper.assertTrue(dispenser.getItem(0).is(Items.SAND), "the craft itself must succeed");
+        helper.assertTrue(com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser) > beforeEmissions,
+                "a successful craft must emit the discipline craft-complete cue");
+
+        // cue resolution: custom keys produce playable unregistered events,
+        // unknown keys are silent no-ops
+        helper.assertTrue(com.slimefun.fabric.horizons.SnhSounds.eventFor("slimefun:craft.complete.works") != null,
+                "custom cue keys must resolve to playable events");
+        helper.assertTrue(!com.slimefun.fabric.horizons.SnhSounds.play(level, absDispenser, "no_such_cue"),
+                "unknown cues must not emit");
+
+        // chunk budget: ambience emissions saturate at the data budget per window
+        int emitted = 0;
+        for (int i = 0; i < 40; i++) {
+            if (com.slimefun.fabric.horizons.SnhSounds.play(level, absDispenser, "machine_run.works")) {
+                emitted++;
+            }
+        }
+        int budget = com.slimefun.fabric.horizons.SnhSounds.data().get("chunkBudget").getAsInt();
+        int total = com.slimefun.fabric.horizons.SnhSounds.chunkEmissions(level, absDispenser);
+        helper.assertTrue(total <= budget,
+                "chunk emissions " + total + " must never exceed the budget " + budget);
+        helper.assertTrue(emitted < 40, "the budget must actually gate a 40-cue flood");
+        helper.succeed();
+    }
+
+    @GameTest
+    public void genesisPrestigeArtAndCountdownGlyphs(GameTestHelper helper) {
+        // worn Atlas Crown: the prestige helmet re-points its equippable asset
+        // to the pack-shipped slimefun:atlas_crown, keeping golden-helmet flags
+        ItemStack crown = SlimefunItems.stack("HZ_ATLAS_CROWN");
+        var equippable = crown.get(DataComponents.EQUIPPABLE);
+        helper.assertTrue(equippable != null, "HZ_ATLAS_CROWN must be equippable");
+        var asset = equippable.assetId().orElse(null);
+        helper.assertTrue(asset != null, "HZ_ATLAS_CROWN must name an equipment asset");
+        helper.assertValueEqual(asset.identifier().toString(), "slimefun:atlas_crown",
+                "HZ_ATLAS_CROWN equipment asset id");
+
+        // countdown glyphs: the ceremony digit component renders through the
+        // U+E480 glyph set in the gui font, hours/minutes/seconds all covered
+        var digits = com.slimefun.fabric.horizons.Megastructures.genesisCountdownDigits(3661 * 20);
+        String flat = digits.getString();
+        helper.assertTrue(flat.indexOf('\uE481') >= 0, "digit 1 must map to U+E481");
+        helper.assertTrue(flat.indexOf('\uE48A') >= 0, "colon must map to U+E48A");
+        helper.assertTrue(flat.chars().allMatch(c -> c >= 0xE480 && c <= 0xE48A),
+                "every countdown char must be a glyph");
+        helper.assertTrue(com.slimefun.fabric.Glyphs.countdownDigit('x') == '\0',
+                "unmappable chars must yield NUL");
+
+        // the three prestige items still resolve at their original custom model
+        // data — the spectacle pass is append-only
+        for (String id : new String[]{"HZ_GENESIS_SEED", "HZ_CREATIVE_CAPACITOR", "HZ_ATLAS_CROWN"}) {
+            ItemStack stack = SlimefunItems.stack(id);
+            helper.assertTrue(stack != null && !stack.isEmpty(), id + " must resolve");
+            var cmd = stack.get(DataComponents.CUSTOM_MODEL_DATA);
+            helper.assertTrue(cmd != null && !cmd.floats().isEmpty(),
+                    id + " must keep its custom model data");
+        }
+        helper.succeed();
+    }
+
     @GameTest
     public void guideSearchUsesPrivateSignInput(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
@@ -26458,6 +26539,87 @@ public final class SlimefunGameTest {
                 new BlockPos(2300, 0, 2300), 128_000_000_000L);
     }
 
+    /** Tier 10: the Continuum Engine forms, refuses input before attunement,
+     *  and weaves one causality core through the real megastructure path. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier10ContinuumEngineRunsAndEnforcesGate(GameTestHelper helper) {
+        megastructureRunsAndEnforcesGate(helper, "HZ_CONTINUUM_ENGINE", "HZ_CONTINUUM_CONTROLLER",
+                "HZ_CONTINUUM_INGOT", 2, "HZ_CAUSALITY_CORE", "HZ_CASING_T9");
+    }
+
+    /** Tier 11: the Horizon Engine forms, refuses input before attunement,
+     *  and crystallizes one axiom crystal through the real megastructure path. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier11HorizonEngineRunsAndEnforcesGate(GameTestHelper helper) {
+        megastructureRunsAndEnforcesGate(helper, "HZ_HORIZON_ENGINE", "HZ_HORIZON_CONTROLLER",
+                "HZ_HORIZONIUM_INGOT", 2, "HZ_AXIOM_CRYSTAL", "HZ_CASING_T10");
+    }
+
+    /** Tiers 10-11 are real EnergyNet tiers: their regulators claim networks and
+     *  remain backward compatible with older post-Infinity machines. */
+    @GameTest(maxTicks = 60)
+    public void postInfinityTier10And11RegulatorsPowerLowerTierMachine(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg10 = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T10");
+        String cap10 = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T10");
+        String machine10 = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap10, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine10) > 0,
+                "tier-10 regulator should power the older tier-3 cryo plant");
+        removeFromColumn(helper, reg10, cap10, machine10);
+
+        String reg11 = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
+        String cap11 = placeInColumn(helper, 1, 0, "HZ_CAPACITOR_T11");
+        String machine11 = placeInColumn(helper, 0, 7, "HZ_CRYO_PLANT");
+        st.setCharge(cap11, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(machine11) > 0,
+                "tier-11 regulator should power the older tier-3 cryo plant");
+        removeFromColumn(helper, reg11, cap11, machine11);
+        helper.succeed();
+    }
+
+    /** Continuum and Horizon controllers are megastructure generators: inert before
+     *  formation, then burning their own output at the tier-10/11 4x power steps. */
+    @GameTest(maxTicks = 90)
+    public void postInfinityTier10And11GeneratorsRequireFormedStructures(GameTestHelper helper) {
+        com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
+        var level = helper.getLevel();
+        SlimefunStorage st = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+
+        BlockPos continuum = helper.absolutePos(new BlockPos(10, 8, 12));
+        placeHorizonsBlock(helper, st, dim, continuum, "HZ_CONTINUUM_CONTROLLER");
+        String continuumKey = Electric.posKey(dim, continuum);
+        var continuumFuel = new net.minecraft.nbt.ListTag();
+        continuumFuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_CAUSALITY_CORE")));
+        st.machineState(continuumKey).put("in", continuumFuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, continuumKey, "HZ_CONTINUUM_CONTROLLER"),
+                0L, "unformed Continuum Engine must not generate");
+        buildHorizonsStructure(helper, st, dim, continuum, "HZ_CONTINUUM_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, continuum),
+                "complete Continuum Engine should form");
+        helper.assertValueEqual(Electric.tickGenerator(st, level, continuumKey, "HZ_CONTINUUM_CONTROLLER"),
+                512_000_000_000L, "formed Continuum Engine should generate 512G J/t");
+
+        BlockPos horizon = helper.absolutePos(new BlockPos(22, 8, 12));
+        placeHorizonsBlock(helper, st, dim, horizon, "HZ_HORIZON_CONTROLLER");
+        String horizonKey = Electric.posKey(dim, horizon);
+        var horizonFuel = new net.minecraft.nbt.ListTag();
+        horizonFuel.add(Electric.encodeStack(SlimefunItems.stack("HZ_AXIOM_CRYSTAL")));
+        st.machineState(horizonKey).put("in", horizonFuel);
+        helper.assertValueEqual(Electric.tickGenerator(st, level, horizonKey, "HZ_HORIZON_CONTROLLER"),
+                0L, "unformed Horizon Engine must not generate");
+        buildHorizonsStructure(helper, st, dim, horizon, "HZ_HORIZON_ENGINE", false);
+        helper.assertTrue(com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, horizon),
+                "complete Horizon Engine should form");
+        helper.assertValueEqual(Electric.tickGenerator(st, level, horizonKey, "HZ_HORIZON_CONTROLLER"),
+                2_048_000_000_000L, "formed Horizon Engine should generate 2.048T J/t");
+        helper.succeed();
+    }
+
     /** The first Genesis-capable regulator must not itself cost the reward it
      *  is needed to earn; otherwise fresh survival progression deadlocks. */
     @GameTest(maxTicks = 20)
@@ -26530,13 +26692,59 @@ public final class SlimefunGameTest {
     public void genesisCreativeCapacitorSuppliesNetworkWithoutStoredCharge(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
-        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
         String cap = placeInColumn(helper, 1, 0, "HZ_CREATIVE_CAPACITOR");
         String machine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
         Electric.tick(server);
         helper.assertTrue(st.charge(machine) > 0,
-                "unprecharged Creative Capacitor should supply the network");
+                "unprecharged Creative Capacitor should supply the tier-11 network");
         removeFromColumn(helper, reg, cap, machine);
+
+        String legacyReg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String legacyCap = placeInColumn(helper, 1, 0, "HZ_CREATIVE_CAPACITOR");
+        String legacyMachine = placeInColumn(helper, 0, 7, "ELECTRIC_FURNACE");
+        Electric.tick(server);
+        helper.assertTrue(st.charge(legacyMachine) > 0,
+                "Creative Capacitor should remain compatible with older networks");
+        removeFromColumn(helper, legacyReg, legacyCap, legacyMachine);
+        helper.succeed();
+    }
+
+    /** The Creative Capacitor is a power endpoint for one network, not a
+     *  tier-zero junction that lets a lower-tier grid claim and reject a
+     *  higher-tier regulator on the other side. */
+    @GameTest(maxTicks = 40)
+    public void creativeCapacitorDoesNotBridgeSeparateRegulatorGrids(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String lowReg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T9");
+        String creative = placeInColumn(helper, 0, 7, "HZ_CREATIVE_CAPACITOR");
+        String highReg = placeInColumn(helper, 0, 14, "HZ_REGULATOR_T11");
+        String highCap = placeInColumn(helper, 7, 14, "HZ_CAPACITOR_T11");
+        String highMachine = placeInColumn(helper, 7, 13, "ELECTRIC_FURNACE");
+        st.setCharge(highCap, 64_000_000L);
+        Electric.tick(server);
+        helper.assertTrue(st.charge(highMachine) > 0,
+                "the higher-tier regulator beyond a Creative Capacitor should keep its own network");
+        removeFromColumn(helper, lowReg, creative, highReg, highCap, highMachine);
+        helper.succeed();
+    }
+
+    /** Creative power is additive generation, not a supply floor that makes
+     *  already-counted backup storage vanish during capacitor refill. */
+    @GameTest(maxTicks = 40)
+    public void creativeCapacitorDoesNotDrainBackupStorage(GameTestHelper helper) {
+        var server = helper.getLevel().getServer();
+        var st = SlimefunStorage.get(server);
+        String reg = placeInColumn(helper, 0, 0, "HZ_REGULATOR_T11");
+        String creative = placeInColumn(helper, 0, 7, "HZ_CREATIVE_CAPACITOR");
+        String backup = placeInColumn(helper, 7, 0, "HZ_CAPACITOR_T9");
+        long backupCharge = 524_288_000_000_000L;
+        st.setCharge(backup, backupCharge);
+        Electric.tick(server);
+        helper.assertValueEqual(st.charge(backup), backupCharge,
+                "an idle charged backup capacitor should keep its stored energy");
+        removeFromColumn(helper, reg, creative, backup);
         helper.succeed();
     }
 

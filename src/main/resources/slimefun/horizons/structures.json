@@ -525,6 +525,61 @@
       },
       "skin": {"block": "minecraft:sculk", "scale": 0.9, "height": 2.1},
       "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD", "voidMass": 4}]
+},
+  "HZ_CONTINUUM_ENGINE": {
+      "tier": 10,
+      "controller": "HZ_CONTINUUM_CONTROLLER",
+      "casing": "HZ_CASING_T10",
+      "parallelPerCasing": 4,
+      "maxParallels": 8,
+      "ticks": 512,
+      "name": "Continuum Engine",
+      "attunement": ["HZ_CASING_T9", "HZ_SEAL_INFINITY"],
+      "anchor": {"layer": 2, "row": 2, "col": 2},
+      "layers": [
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"],
+            ["C~C~C", "~~~~~", "C~R~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~X~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~R~C", "~~~~~", "C~C~C"],
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T10"},
+            "R": {"block": "minecraft:reinforced_deepslate"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:prismarine", "scale": 0.9, "height": 2.1},
+      "recipes": [{"in": "HZ_CONTINUUM_INGOT", "cost": 2, "out": "HZ_CAUSALITY_CORE"}]
+},
+  "HZ_HORIZON_ENGINE": {
+      "tier": 11,
+      "controller": "HZ_HORIZON_CONTROLLER",
+      "casing": "HZ_CASING_T11",
+      "parallelPerCasing": 4,
+      "maxParallels": 8,
+      "ticks": 512,
+      "name": "Horizon Engine",
+      "attunement": ["HZ_CASING_T10", "HZ_SEAL_INFINITY"],
+      "anchor": {"layer": 2, "row": 3, "col": 3},
+      "layers": [
+            ["CCCCCCC", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "CCCCCCC"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G.X.G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["CCCCCCC", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "CCCCCCC"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T11"},
+            "G": {"block": "minecraft:tinted_glass"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:gold_block", "scale": 0.95, "height": 2.2},
+      "recipes": [{"in": "HZ_HORIZONIUM_INGOT", "cost": 2, "out": "HZ_AXIOM_CRYSTAL"}]
 }
+
 
 }

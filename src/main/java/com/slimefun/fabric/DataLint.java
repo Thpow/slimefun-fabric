@@ -651,15 +651,15 @@ public final class DataLint {
     }
 
 
-    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..9. */
+    /** Horizons energy-tier metadata: absent means tier 0; present must be 0..11. */
     private static void lintTier(String id, JsonObject obj) {
         if (!obj.has("tier")) {
             return;
         }
         try {
             int tier = obj.get("tier").getAsInt();
-            if (tier < 0 || tier > 9) {
-                error(id, "electric", "tier must be in 0..9, got " + tier);
+            if (tier < 0 || tier > 11) {
+                error(id, "electric", "tier must be in 0..11, got " + tier);
             }
         } catch (RuntimeException ex) {
             error(id, "electric", "tier is not an integer");
@@ -910,6 +910,9 @@ public final class DataLint {
             error(missing.getKey(), "horizons", "unreachable from vanilla items through recipes,"
                     + " machine recipes, GEO resources and drops");
         }
+        if (!report.exemptedByCategory().isEmpty()) {
+            SlimefunMod.LOGGER.info("DataLint reachability: exempted by category {}", report.exemptedByCategory());
+        }
         if (!report.unreachableCraftables().isEmpty()) {
             SlimefunMod.LOGGER.warn("DataLint reachability: {} unreachable craftable item(s): {}",
                     report.unreachableCraftables().size(), report.unreachableCraftables());
@@ -946,8 +949,8 @@ public final class DataLint {
                     for (var se : structures.entrySet()) {
                         var sd = se.getValue().getAsJsonObject();
                         int tier = sd.has("tier") ? sd.get("tier").getAsInt() : -1;
-                        if (tier < 1 || tier > 9) {
-                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-9");
+                        if (tier < 1 || tier > 11) {
+                            error("structures/" + se.getKey(), "horizons", "tier " + tier + " outside 1-11");
                         } else {
                             tiers.add(tier);
                         }
@@ -1063,6 +1066,7 @@ public final class DataLint {
                     }
                 }
             }
+            lintHorizonsSounds();
             lintSealArt(root);
         } catch (RuntimeException ex) {
             error("fx", "horizons", "fx.json failed to load: " + ex.getMessage());
@@ -1316,6 +1320,76 @@ public final class DataLint {
             }
         } catch (RuntimeException | java.io.IOException ex) {
             error("material_families", "horizons", "could not validate material_families.json: " + ex.getMessage());
+        }
+    }
+
+    /** Horizons sounds.json (audio identity): cue sound ids must be well-formed,
+     *  categories inside the vocabulary, vanilla fallbacks must resolve in the
+     *  sound registry, volumes/pitches positive, the chunk budget sane, and the
+     *  per-discipline cue families must cover the palette disciplines. */
+    private static void lintHorizonsSounds() {
+        try {
+            var root = com.slimefun.fabric.horizons.SnhSounds.data();
+            var cues = root.getAsJsonObject("cues");
+            if (cues == null || cues.size() == 0) {
+                error("sounds", "horizons", "sounds.json has no cues");
+                return;
+            }
+            if (!root.has("chunkBudget") || root.get("chunkBudget").getAsInt() < 1
+                    || root.get("chunkBudget").getAsInt() > 100) {
+                error("sounds", "horizons", "chunkBudget must be 1-100");
+            }
+            var categories = java.util.Set.of("critical", "ambience", "flourish");
+            var disciplines = com.slimefun.fabric.horizons.Palette.disciplines();
+            for (var e : cues.entrySet()) {
+                String path = "sounds/" + e.getKey();
+                var cue = e.getValue().getAsJsonObject();
+                if (!cue.has("sound") || !cue.get("sound").getAsString().matches("[a-z0-9_]+:[a-z0-9_.]+")) {
+                    error(path, "horizons", "sound id missing or malformed");
+                    continue;
+                }
+                String sound = cue.get("sound").getAsString();
+                if (sound.startsWith("minecraft:")
+                        && net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
+                                Identifier.parse(sound)) == null) {
+                    error(path, "horizons", "vanilla sound '" + sound + "' does not resolve");
+                }
+                if (!cue.has("category") || !categories.contains(cue.get("category").getAsString())) {
+                    error(path, "horizons", "category must be critical|ambience|flourish");
+                }
+                if (cue.has("fallback")) {
+                    String fb = cue.get("fallback").getAsString();
+                    if (!fb.startsWith("minecraft:")) {
+                        error(path, "horizons", "fallback must be a vanilla sound event");
+                    } else if (net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.getValue(
+                            Identifier.parse(fb)) == null) {
+                        error(path, "horizons", "fallback '" + fb + "' does not resolve");
+                    }
+                }
+                if (cue.has("volume") && cue.get("volume").getAsFloat() <= 0) {
+                    error(path, "horizons", "volume must be positive");
+                }
+                if (cue.has("pitch") && cue.get("pitch").getAsFloat() <= 0) {
+                    error(path, "horizons", "pitch must be positive");
+                }
+                if (cue.has("layers")) {
+                    double raw = cue.get("layers").getAsDouble();
+                    int layers = cue.get("layers").getAsInt();
+                    if (raw != layers || layers < 1 || layers > 4) {
+                        error(path, "horizons", "layers must be an integer in 1-4");
+                    }
+                }
+            }
+            for (String discipline : disciplines.keySet()) {
+                for (String family : new String[]{"machine_run.", "craft_complete."}) {
+                    if (!cues.has(family + discipline)) {
+                        error("sounds/" + family + discipline, "horizons",
+                                "no cue for discipline '" + discipline + "'");
+                    }
+                }
+            }
+        } catch (RuntimeException ex) {
+            error("sounds", "horizons", "sounds.json failed to load: " + ex.getMessage());
         }
     }
 
