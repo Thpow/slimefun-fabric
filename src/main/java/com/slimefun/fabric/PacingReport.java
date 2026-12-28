@@ -477,6 +477,7 @@ public final class PacingReport {
         Map<String, String> leafKinds = new LinkedHashMap<>();
         addGridRecipes(edges, leafKinds);
         addMachineRecipes(edges, leafKinds);
+        addLiteXpansionCustomRecipes(edges);
         addMegastructureRecipes(edges);
         addWorkbenchRecipes(edges);
         addSingularityRecipes(edges);
@@ -550,6 +551,8 @@ public final class PacingReport {
         }
         for (String machine : SlimefunData.electric.getAsJsonObject("machineConfig").keySet()) {
             var cfg = com.slimefun.fabric.electric.Electric.machine(machine);
+            boolean guideOnlyCustom = com.slimefun.fabric.electric.Electric.isSpecialOnlyClass(
+                    com.slimefun.fabric.electric.Electric.classOf(machine));
             if (cfg == null) {
                 continue;
             }
@@ -586,11 +589,42 @@ public final class PacingReport {
                     }
                     continue;
                 }
+                // Recipe-table rows for custom special machines are guide examples,
+                // not the runtime transaction. Real custom edges are modeled
+                // explicitly below (or omitted when their output is irrelevant).
+                if (guideOnlyCustom) {
+                    continue;
+                }
                 double seconds = recipe.seconds() / (double) speed;
                 double energy = cfg.energy() * seconds * 2;
                 edges.add(new Edge("machine:" + machine, List.copyOf(inputs), List.copyOf(outputs),
                         seconds, energy, recipe.chance()));
             }
+        }
+    }
+
+    /** LiteXpansion's custom machine loops do not use their guide recipe rows.
+     *  Recycler accepts any one item and produces one scrap after 5s; cobblestone
+     *  is the representative cheapest vanilla input. Mass Fabricator consumes one
+     *  scrap on each of 200 progress ticks before emitting one UU-Matter. */
+    private static void addLiteXpansionCustomRecipes(List<Edge> edges) {
+        var recycler = com.slimefun.fabric.electric.Electric.machine("SCRAP_MACHINE");
+        if (recycler != null) {
+            List<Counted> inputs = new ArrayList<>();
+            inputs.add(new Counted(vanillaRef("cobblestone"), 1));
+            inputs.addAll(progressionGateInputs("SCRAP_MACHINE"));
+            edges.add(new Edge("machine:SCRAP_MACHINE", List.copyOf(inputs),
+                    List.of(new Counted(canonicalLooseRef("SCRAP"), 1)),
+                    5, recycler.energy() * 10, 100));
+        }
+        var fabricator = com.slimefun.fabric.electric.Electric.machine("MASS_FABRICATOR_MACHINE");
+        if (fabricator != null) {
+            List<Counted> inputs = new ArrayList<>();
+            inputs.add(new Counted(canonicalLooseRef("SCRAP"), 200));
+            inputs.addAll(progressionGateInputs("MASS_FABRICATOR_MACHINE"));
+            edges.add(new Edge("machine:MASS_FABRICATOR_MACHINE", List.copyOf(inputs),
+                    List.of(new Counted(canonicalLooseRef("UU_MATTER"), 1)),
+                    100, fabricator.energy() * 200, 100));
         }
     }
 
