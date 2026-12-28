@@ -104,6 +104,24 @@ public final class PacingReport {
 
     private record Aggregate(double resource, double machineSeconds, double energy) {}
 
+    /** Consumable raw leaves plus the distinct catalysts whose one-time
+     *  production a recipe dependency closure requires. Keeping those two
+     *  halves separate is what makes expansion memoizable: a catalyst is
+     *  needed once per acquisition plan, not once per recipe use. */
+    private record RawExpansion(Map<String, Double> raw, Set<String> catalysts, boolean cyclic) {
+        static RawExpansion single(String key) {
+            Map<String, Double> raw = new LinkedHashMap<>();
+            raw.put(key, 1.0);
+            return new RawExpansion(raw, Set.of(), false);
+        }
+
+        static RawExpansion unresolved(String ref, boolean cyclic) {
+            Map<String, Double> raw = new LinkedHashMap<>();
+            raw.put("unresolved:" + displayRef(ref), 1.0);
+            return new RawExpansion(raw, Set.of(), cyclic);
+        }
+    }
+
     private PacingReport() {}
 
     public static Report analyze() {
@@ -126,6 +144,7 @@ public final class PacingReport {
 
         List<Row> rows = new ArrayList<>();
         Map<String, Aggregate> aggregates = new HashMap<>();
+        Map<String, RawExpansion> rawMemo = new HashMap<>();
         Double previous = null;
         for (String milestone : config.milestones()) {
             String ref = canonicalLooseRef(milestone);
@@ -133,7 +152,7 @@ public final class PacingReport {
             double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            expandRaw(ref, 1, graph, raw, rawMemo);
             double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
             Double ratio = previous != null && previous > 0 && progression < INFINITE / 2
                     ? progression / previous : null;
@@ -149,7 +168,7 @@ public final class PacingReport {
             double progression = acquisitionScalar(cost, sealEstimates);
             Aggregate aggregate = aggregate(ref, graph, aggregates, new HashSet<>());
             Map<String, Double> raw = new LinkedHashMap<>();
-            expandRaw(ref, 1, graph, raw, new HashSet<>(), new HashSet<>());
+            expandRaw(ref, 1, graph, raw, rawMemo);
             double rawUnits = raw.values().stream().mapToDouble(Double::doubleValue).sum();
             observedRows.add(new Row(milestone, progression, rawUnits, null,
                     recipeDepth(ref, graph), aggregate.machineSeconds(), aggregate.energy(), raw));
@@ -752,29 +771,56 @@ public final class PacingReport {
     }
 
     private static void expandRaw(String ref, double amount, Graph graph, Map<String, Double> raw,
-            Set<String> expandedCatalysts, Set<String> visiting) {
-        if (amount <= 0) {
-            return;
+            Map<String, RawExpansion> memo) {
+        RawExpansion root = expandRawUnit(ref, graph, memo, new HashSet<>());
+        for (var entry : root.raw().entrySet()) {
+            raw.merge(entry.getKey(), entry.getValue() * amount, Double::sum);
+        }
+
+        // Catalyst production is a closure problem, not a tree walk: the same
+        // seal/casing catalyst may be reached through thousands of shared
+        // recipe paths but only one physical copy is needed. Expanding the DAG
+        // directly grows exponentially at tiers 10-11 and effectively hangs the
+        // audit, so memoized per-item expansions are combined here once per
+        // distinct catalyst.
+        List<String> queue = new ArrayList<>(root.catalysts());
+        Set<String> expanded = new LinkedHashSet<>(root.catalysts());
+        for (int index = 0; index < queue.size(); index++) {
+            String catalyst = queue.get(index);
+            RawExpansion production = expandRawUnit(catalyst, graph, memo, new HashSet<>());
+            for (var entry : production.raw().entrySet()) {
+                raw.merge(entry.getKey(), entry.getValue(), Double::sum);
+            }
+            for (String nested : production.catalysts()) {
+                if (expanded.add(nested)) {
+                    queue.add(nested);
+                }
+            }
+        }
+    }
+
+    /** Raw leaves needed to craft one unit of {@code ref}, with reusable
+     *  catalysts recorded separately rather than expanded inline. */
+    private static RawExpansion expandRawUnit(String ref, Graph graph,
+            Map<String, RawExpansion> memo, Set<String> visiting) {
+        RawExpansion memoized = memo.get(ref);
+        if (memoized != null) {
+            return memoized;
         }
         if (ref.startsWith("mc:")) {
-            raw.merge("vanilla:" + displayRef(ref), amount, Double::sum);
-            return;
+            return RawExpansion.single("vanilla:" + displayRef(ref));
         }
         String leafKind = graph.leafKinds().get(ref);
         if (leafKind != null) {
-            raw.merge(leafKind + ":" + displayRef(ref), amount, Double::sum);
-            return;
+            return RawExpansion.single(leafKind + ":" + displayRef(ref));
         }
-        if (isCatalyst(ref)) {
-            if (!expandedCatalysts.add(ref)) {
-                return;
-            }
-            amount = 1;
+        if (!visiting.add(ref)) {
+            return RawExpansion.unresolved(ref, true); // cyclic back-edge, same cut as the old tree walk
         }
         Edge edge = graph.choices().get(ref);
-        if (edge == null || !visiting.add(ref)) {
-            raw.merge("unresolved:" + displayRef(ref), amount, Double::sum);
-            return;
+        if (edge == null) {
+            visiting.remove(ref);
+            return RawExpansion.unresolved(ref, false);
         }
         int outputCount = 1;
         for (Counted output : edge.outputs()) {
@@ -783,16 +829,35 @@ public final class PacingReport {
                 break;
             }
         }
-        double inputAmount = amount * (100.0 / Math.max(1, edge.chance())) / outputCount;
+        double inputAmount = 100.0 / Math.max(1, edge.chance()) / outputCount;
+        Map<String, Double> expandedRaw = new LinkedHashMap<>();
+        Set<String> catalysts = new LinkedHashSet<>();
+        boolean cyclic = false;
         for (Counted catalyst : edge.catalysts()) {
-            if (expandedCatalysts.add(catalyst.ref())) {
-                expandRaw(catalyst.ref(), 1, graph, raw, expandedCatalysts, visiting);
-            }
+            catalysts.add(catalyst.ref());
         }
         for (Counted input : edge.inputs()) {
-            expandRaw(input.ref(), inputAmount * input.count(), graph, raw, expandedCatalysts, visiting);
+            if (isCatalyst(input.ref())) {
+                catalysts.add(input.ref());
+                continue;
+            }
+            RawExpansion nested = expandRawUnit(input.ref(), graph, memo, visiting);
+            double scale = inputAmount * input.count();
+            for (var entry : nested.raw().entrySet()) {
+                expandedRaw.merge(entry.getKey(), entry.getValue() * scale, Double::sum);
+            }
+            catalysts.addAll(nested.catalysts());
+            cyclic |= nested.cyclic();
         }
         visiting.remove(ref);
+        RawExpansion out = new RawExpansion(Map.copyOf(expandedRaw), Set.copyOf(catalysts), cyclic);
+        if (!cyclic) {
+            // Cycle-cut expansions depend on the entry point. Cache only the
+            // acyclic majority; caching a cut branch would make later direct
+            // expansions lose real inputs in the other half of the cycle.
+            memo.put(ref, out);
+        }
+        return out;
     }
 
     private static boolean isCatalyst(String ref) {
