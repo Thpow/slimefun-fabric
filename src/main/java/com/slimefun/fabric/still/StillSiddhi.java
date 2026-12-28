@@ -25,7 +25,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  *   feeds the {@code tendStreak} vow counter. Vanilla bonemealable plants get
  *   a real growth tick; ExoticGarden plants get their ripening timer advanced.
  * Rank 4: hand-brewed tea buffs last 2x — applied where the ceremonial tea's
- *   effects are granted ({@link #teaDurationFactor}).
+ *   effects are granted ({@link #teaDurationFactor}) — and Serve lets the
+ *   keeper right-click another player with ceremonial tea to give them the tea.
  */
 public final class StillSiddhi {
 
@@ -57,6 +58,18 @@ public final class StillSiddhi {
                     if (!level.isClientSide() && player instanceof ServerPlayer sp
                             && level instanceof net.minecraft.server.level.ServerLevel sl
                             && tryInfallibleBonemeal(sp, sl, hit.getBlockPos(), hand)) {
+                        return net.minecraft.world.InteractionResult.SUCCESS;
+                    }
+                    return net.minecraft.world.InteractionResult.PASS;
+                });
+        var servePhase = Identifier.fromNamespaceAndPath("slimefun", "still_serve_tea");
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.addPhaseOrdering(
+                servePhase, net.fabricmc.fabric.api.event.Event.DEFAULT_PHASE);
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register(servePhase,
+                (player, level, hand, entity, hit) -> {
+                    if (!level.isClientSide() && player instanceof ServerPlayer keeper
+                            && entity instanceof ServerPlayer guest
+                            && serveTea(keeper, guest, hand)) {
                         return net.minecraft.world.InteractionResult.SUCCESS;
                     }
                     return net.minecraft.world.InteractionResult.PASS;
@@ -146,6 +159,47 @@ public final class StillSiddhi {
         }
         SlimefunStorage storage = SlimefunStorage.get(sp.level().getServer());
         return effectiveRank(sp, storage) >= 4 ? 2 : 1;
+    }
+
+    /** Rank-4 Serve: offer one ceremonial tea to another player by hand. The
+     *  tea keeps its normal duration for the guest; the rank-4 long-tea passive
+     *  belongs to drinking keepers. */
+    public static boolean serveTea(ServerPlayer keeper, ServerPlayer guest,
+            net.minecraft.world.InteractionHand hand) {
+        if (keeper == guest || guest.isSpectator() || !guest.isAlive()) {
+            return false;
+        }
+        var held = keeper.getItemInHand(hand);
+        if (!"STILL_CEREMONIAL_TEA".equals(com.slimefun.fabric.SlimefunItems.idOf(held))) {
+            return false;
+        }
+        SlimefunStorage storage = SlimefunStorage.get(keeper.level().getServer());
+        if (StillPath.rank(storage, keeper.getUUID()) < 4) {
+            return false;
+        }
+        var def = com.slimefun.fabric.SlimefunItems.get("STILL_CEREMONIAL_TEA");
+        if (def == null || def.effects().isEmpty()) {
+            return false;
+        }
+        if (!keeper.getAbilities().instabuild) {
+            held.shrink(1);
+            var bottle = new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.GLASS_BOTTLE);
+            if (!keeper.getInventory().add(bottle) && !bottle.isEmpty()) {
+                keeper.drop(bottle, false, net.minecraft.util.Prediction.SERVER_ONLY);
+            }
+        }
+        com.slimefun.fabric.Consumables.applyItemEffects(def, guest, 1);
+        guest.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§6" + keeper.getGameProfile().name() + " serves you ceremonial tea."), true);
+        keeper.sendSystemMessage(net.minecraft.network.chat.Component.literal(
+                "§6You serve the tea to " + guest.getGameProfile().name() + "."), true);
+        if (keeper.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
+                    guest.getX(), guest.getY() + 1.0, guest.getZ(), 8, 0.35, 0.5, 0.35, 0.0);
+            level.playSound(null, guest.blockPosition(), net.minecraft.sounds.SoundEvents.BELL_BLOCK,
+                    net.minecraft.sounds.SoundSource.PLAYERS, 0.45f, 1.55f);
+        }
+        return true;
     }
 
     /** Extra hand-harvest produce granted at rank 3 inside the keeper's own

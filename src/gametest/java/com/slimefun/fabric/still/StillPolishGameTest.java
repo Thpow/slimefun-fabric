@@ -800,6 +800,98 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+    /** Rank 4 Serve hands tea to another player through the real entity-use path. */
+    @GameTest(maxTicks = 80)
+    public void stillRank4ServeTeaGrantsGuestEffects(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        ServerPlayer keeper = survivalPlayer(helper);
+        ServerPlayer guest = survivalPlayer(helper);
+        Researches.unlockAll(keeper);
+        Researches.unlockAll(guest);
+        storage.stillUpdate(keeper.getUUID(), still -> still.putInt("rank", 4));
+        keeper.setItemInHand(InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("STILL_CEREMONIAL_TEA", 1));
+
+        var result = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker()
+                .interact(keeper, level, InteractionHand.MAIN_HAND, guest,
+                        new net.minecraft.world.phys.EntityHitResult(guest));
+        if (result != InteractionResult.SUCCESS) {
+            helper.fail("rank-4 tea service should succeed, got " + result);
+            return;
+        }
+        if (countItem(keeper, "STILL_CEREMONIAL_TEA") != 0) {
+            helper.fail("serving should consume the ceremonial tea");
+            return;
+        }
+        if (countVanilla(keeper, net.minecraft.world.item.Items.GLASS_BOTTLE) != 1) {
+            helper.fail("serving should return the tea bottle");
+            return;
+        }
+        var regeneration = guest.getEffect(net.minecraft.world.effect.MobEffects.REGENERATION);
+        var speed = guest.getEffect(net.minecraft.world.effect.MobEffects.SPEED);
+        if (regeneration == null || regeneration.getDuration() != 600
+                || speed == null || speed.getDuration() != 1200) {
+            helper.fail("served tea should grant its data-defined normal-duration effects");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** Tea service is an ability of rank 4 and cannot target oneself. */
+    @GameTest(maxTicks = 60)
+    public void stillTeaServiceRequiresRankAndGuest(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        ServerPlayer keeper = survivalPlayer(helper);
+        ServerPlayer guest = survivalPlayer(helper);
+        storage.stillUpdate(keeper.getUUID(), still -> still.putInt("rank", 3));
+        keeper.setItemInHand(InteractionHand.MAIN_HAND,
+                SlimefunItems.stack("STILL_CEREMONIAL_TEA", 1));
+        var useEntity = net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.invoker();
+        var lowRank = useEntity.interact(keeper, level, InteractionHand.MAIN_HAND, guest,
+                new net.minecraft.world.phys.EntityHitResult(guest));
+        if (lowRank != InteractionResult.PASS || countItem(keeper, "STILL_CEREMONIAL_TEA") != 1
+                || guest.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)) {
+            helper.fail("rank 3 must not serve tea");
+            return;
+        }
+
+        storage.stillUpdate(keeper.getUUID(), still -> still.putInt("rank", 4));
+        var self = useEntity.interact(keeper, level, InteractionHand.MAIN_HAND, keeper,
+                new net.minecraft.world.phys.EntityHitResult(keeper));
+        if (self != InteractionResult.PASS || countItem(keeper, "STILL_CEREMONIAL_TEA") != 1
+                || keeper.hasEffect(net.minecraft.world.effect.MobEffects.REGENERATION)) {
+            helper.fail("tea service must require another player as the guest");
+            return;
+        }
+        helper.succeed();
+    }
+
+    private static int countItem(ServerPlayer player, String sfId) {
+        int total = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            var stack = player.getInventory().getItem(slot);
+            if (sfId.equals(SlimefunItems.idOf(stack))) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
+    private static int countVanilla(ServerPlayer player, net.minecraft.world.item.Item item) {
+        int total = 0;
+        for (int slot = 0; slot < player.getInventory().getContainerSize(); slot++) {
+            var stack = player.getInventory().getItem(slot);
+            if (stack.is(item)) {
+                total += stack.getCount();
+            }
+        }
+        return total;
+    }
+
     private static BlockPos matureCrop(GameTestHelper helper, SlimefunStorage storage,
             String dim, int x, int y, int z, String id) {
         BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
