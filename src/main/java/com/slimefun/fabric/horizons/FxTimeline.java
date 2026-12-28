@@ -131,6 +131,18 @@ public final class FxTimeline implements ModInitializer {
         return n;
     }
 
+    /** Test hook: active timelines with the prefix within radius of a point in one level,
+     *  so concurrent tests elsewhere in the world cannot affect the count. */
+    public static synchronized int activeCount(String prefix, ServerLevel level, Vec3 near, double radius) {
+        int n = 0;
+        for (Active a : ACTIVE) {
+            if (a.name.startsWith(prefix) && a.level == level && a.origin.closerThan(near, radius)) {
+                n++;
+            }
+        }
+        return n;
+    }
+
     /** Stops a running timeline (ritual cancellation); unknown handles are ignored. */
     public static void stop(int handle) {
         ACTIVE.removeIf(a -> a.handle == handle);

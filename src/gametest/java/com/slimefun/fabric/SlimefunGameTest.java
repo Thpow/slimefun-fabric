@@ -24482,7 +24482,7 @@ public final class SlimefunGameTest {
         helper.assertTrue(
                 com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller),
                 "complete crucible should form");
-        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_") > 0,
+        helper.assertTrue(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_", level, Vec3.atCenterOf(controller), 16) > 0,
                 "formation must start the tier cinematic");
 
         BlockPos broken = casings.get(0);
@@ -24490,9 +24490,9 @@ public final class SlimefunGameTest {
         st.removeBlock(dim, broken.getX(), broken.getY(), broken.getZ());
         com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
         helper.runAfterDelay(100, () -> {
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_"), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("formation_", level, Vec3.atCenterOf(controller), 16), 0,
                     "formation timeline must finish and clean itself up");
-            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("collapse"), 0,
+            helper.assertValueEqual(com.slimefun.fabric.horizons.FxTimeline.activeCount("collapse", level, Vec3.atCenterOf(controller), 16), 0,
                     "collapse timeline must finish and clean itself up");
             helper.succeed();
         });
