@@ -852,9 +852,19 @@ public final class SlimefunGameTest {
             player.closeContainer();
             GuideGui.disconnect(player);
             GuideGui.open(player);
-            helper.assertValueEqual(SlimefunItems.idOf(guideScreen(helper, player).getItem(37)), "GOLD_PAN",
+            // pins fill the rail after the age badges — locate the pin by scanning
+            // the pinned-designs row rather than assuming a fixed slot
+            int pinSlot = -1;
+            var home = guideScreen(helper, player);
+            for (int scan = 37; scan <= 43; scan++) {
+                if ("GOLD_PAN".equals(SlimefunItems.idOf(home.getItem(scan)))) {
+                    pinSlot = scan;
+                    break;
+                }
+            }
+            helper.assertTrue(pinSlot >= 0,
                     "pinned recipe is available after clearing volatile navigation");
-            clickGuideSlot(helper, player, 37);
+            clickGuideSlot(helper, player, pinSlot);
             clickGuideSlot(helper, player, 6);
             helper.assertTrue(storage.guidePins(player.getUUID()).isEmpty(), "pin can be removed");
             player.setGameMode(GameType.CREATIVE);
