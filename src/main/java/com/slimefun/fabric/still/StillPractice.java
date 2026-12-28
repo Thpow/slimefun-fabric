@@ -58,6 +58,10 @@ public final class StillPractice {
             return swelling;
         }
 
+        int phaseTicksLeft() {
+            return phaseTicksLeft;
+        }
+
         public int tick() {
             return tick;
         }

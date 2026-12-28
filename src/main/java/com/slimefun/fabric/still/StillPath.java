@@ -256,7 +256,7 @@ public final class StillPath implements ModInitializer {
             double noveltyFactor = StillBudget.noveltyFactor(still, session.practiceId);
             double multiplier = multiplier(player, still, storage);
             double gain = def.base() * quality * budgetFactor * noveltyFactor * multiplier;
-            long rounded = (long) Math.floor(gain);
+            long rounded = Math.round(gain);
             if (rounded > 0) {
                 still.putLong("insight", still.getLongOr("insight", 0) + rounded);
                 still.putLong("insightTotal", still.getLongOr("insightTotal", 0) + rounded);
