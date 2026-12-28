@@ -30,6 +30,8 @@ import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.Electric;
 import com.slimefun.fabric.electric.MachineContainer;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -26045,6 +26047,122 @@ public final class SlimefunGameTest {
                 "tier-9 regulator should power the older tier-3 cryo plant");
         removeFromColumn(helper, reg, cap, machine);
         helper.succeed();
+    }
+
+    /** New-player onboarding: a fresh survival player's path to the first Horizons
+     *  seal (HZ_SEAL_FORGE) must be walkable end to end. Every sf ingredient in the
+     *  chain must resolve to vanilla inputs through real recipe lookups — this is
+     *  the sweep that catches dead-end progression before a new player hits it —
+     *  and the chain's keystone crafts must match through the real recipe calls a
+     *  player triggers at the altar, grind stone and workbench. */
+    @GameTest(maxTicks = 40)
+    public void horizonsFirstSealPathWalkable(GameTestHelper helper) {
+        // ---- behavioral: the seal itself must match at the Ancient Altair through
+        // the real rotated-ring call, with its catalyst in hand ----
+        SlimefunRecipes.GridRecipe sealRecipe = null;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+            if (r.out() != null && "HZ_SEAL_FORGE".equals(r.out().sfId())) {
+                sealRecipe = r;
+                break;
+            }
+        }
+        helper.assertTrue(sealRecipe != null, "HZ_SEAL_FORGE must have an Ancient Altar recipe");
+        ItemStack catalyst = sealRecipe.grid()[4].stack();
+        List<ItemStack> ring = new ArrayList<>();
+        for (int j : new int[]{0, 1, 2, 5, 8, 7, 6, 3}) {
+            Ingredient in = sealRecipe.grid()[j];
+            if (in != null) ring.add(in.stack());
+        }
+        var matched = AncientAltar.matchAltar(catalyst, ring);
+        helper.assertTrue(matched != null && "HZ_SEAL_FORGE".equals(matched.out().sfId()),
+                "the first seal must match through the real altar call");
+
+        // ---- walk: every sf ingredient in the chain must itself be craftable ----
+        Set<String> visited = new HashSet<>();
+        List<String> deadEnds = new ArrayList<>();
+        walkFirstSealChain(sealRecipe, visited, deadEnds, 0);
+        helper.assertTrue(deadEnds.isEmpty(),
+                "first-seal chain dead ends (no recipe anywhere): " + deadEnds);
+
+        // ---- behavioral: keystones of the chain must match real recipe calls ----
+        // blank rune (the altar's other gate) matches at the altar
+        SlimefunRecipes.GridRecipe runeRecipe = null;
+        for (SlimefunRecipes.GridRecipe r : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
+            if (r.out() != null && "BLANK_RUNE".equals(r.out().sfId())) {
+                runeRecipe = r;
+                break;
+            }
+        }
+        helper.assertTrue(runeRecipe != null, "BLANK_RUNE must have an Ancient Altar recipe");
+        ItemStack runeCatalyst = runeRecipe.grid()[4].stack();
+        List<ItemStack> runeRing = new ArrayList<>();
+        for (int j : new int[]{0, 1, 2, 5, 8, 7, 6, 3}) {
+            Ingredient in = runeRecipe.grid()[j];
+            if (in != null) runeRing.add(in.stack());
+        }
+        helper.assertTrue(AncientAltar.matchAltar(runeCatalyst, runeRing) != null,
+                "BLANK_RUNE must match through the real altar call");
+
+        // magic lumps: nether wart grinds into lump 1 in a real grind stone dispenser
+        BlockPos dispPos = new BlockPos(1, 1, 1);
+        helper.setBlock(dispPos, Blocks.DISPENSER);
+        DispenserBlockEntity disp = helper.getBlockEntity(dispPos, DispenserBlockEntity.class);
+        disp.setItem(0, new ItemStack(Items.NETHER_WART));
+        var lump = SlimefunRecipes.matchSingle("GRIND_STONE", disp);
+        helper.assertTrue(lump != null && lump.recipe().out() != null
+                && "MAGIC_LUMP_1".equals(lump.recipe().out().sfId()),
+                "nether wart must grind into MAGIC_LUMP_1 through the real grind stone call");
+
+        // lumps upgrade 4 -> 1 at the enhanced crafting table
+        disp.clearContent();
+        disp.setItem(0, SlimefunItems.stack("MAGIC_LUMP_1"));
+        disp.setItem(1, SlimefunItems.stack("MAGIC_LUMP_1"));
+        disp.setItem(3, SlimefunItems.stack("MAGIC_LUMP_1"));
+        disp.setItem(4, SlimefunItems.stack("MAGIC_LUMP_1"));
+        var lump2 = SlimefunRecipes.matchGrid("ENHANCED_CRAFTING_TABLE", disp);
+        helper.assertTrue(lump2 != null && "MAGIC_LUMP_2".equals(lump2.out().sfId()),
+                "four MAGIC_LUMP_1 must craft MAGIC_LUMP_2 at the enhanced crafting table");
+        helper.succeed();
+    }
+
+    private static void walkFirstSealChain(SlimefunRecipes.GridRecipe recipe,
+            Set<String> visited, List<String> deadEnds, int depth) {
+        if (depth > 10) return;
+        for (Ingredient in : recipe.grid()) {
+            if (in == null || in.sfId() == null) continue;
+            walkFirstSealIngredient(in.sfId(), visited, deadEnds, depth);
+        }
+    }
+
+    private static void walkFirstSealIngredient(String sfId,
+            Set<String> visited, List<String> deadEnds, int depth) {
+        if (!visited.add(sfId) || depth > 10) return;
+        List<Ingredient> inputs = SlimefunRecipes.firstRecipeOf(sfId);
+        if (inputs == null) {
+            // single-input machine recipes (grind stone, smeltery, presses) are the
+            // other way a fresh player produces an item
+            boolean found = false;
+            for (String type : new String[]{"GRIND_STONE", "ORE_CRUSHER", "ORE_WASHER",
+                    "SMELTERY", "COMPRESSOR", "GOLD_PAN"}) {
+                for (var single : SlimefunRecipes.singleRecipes(type)) {
+                    if (single.out() != null && sfId.equals(single.out().sfId())) {
+                        inputs = List.of(single.in());
+                        found = true;
+                        break;
+                    }
+                }
+                if (found) break;
+            }
+            if (!found) {
+                deadEnds.add(sfId);
+                return;
+            }
+        }
+        for (Ingredient in : inputs) {
+            if (in != null && in.sfId() != null) {
+                walkFirstSealIngredient(in.sfId(), visited, deadEnds, depth + 1);
+            }
+        }
     }
 
 }

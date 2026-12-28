@@ -121,19 +121,28 @@ public final class StillPresence {
         var v = projectile.getDeltaMovement();
         // impact handlers (GunBullet, arrows) discard the original no matter how
         // the damage event ends — the reflection is a rebounded copy
-        var type = ((net.minecraft.world.entity.Entity) projectile).getType();
-        var copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        // shot-carrying projectiles (gun bullets, energy bolts) are vanilla
+        // entity types whose behavior lives outside NBT — they need their own copy
+        net.minecraft.world.entity.Entity copy =
+                com.slimefun.fabric.ShotProjectiles.copy(projectile, level);
+        boolean shotCopy = copy != null;
+        if (copy == null) {
+            var type = ((net.minecraft.world.entity.Entity) projectile).getType();
+            copy = type.create(level, net.minecraft.world.entity.EntitySpawnReason.NATURAL);
+        }
         if (copy != null) {
-            // clone the original's NBT so a thrown trident keeps its item,
-            // enchantments and name — the default instance carries nothing
-            var nbt = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
-                    net.minecraft.util.ProblemReporter.DISCARDING,
-                    ((net.minecraft.world.entity.Entity) projectile).registryAccess());
-            ((net.minecraft.world.entity.Entity) projectile).saveWithoutId(nbt);
-            var tag = nbt.buildResult();
-            tag.remove("UUID");
-            copy.load(net.minecraft.world.level.storage.TagValueInput.create(
-                    net.minecraft.util.ProblemReporter.DISCARDING, copy.registryAccess(), tag));
+            if (!shotCopy) {
+                // clone the original's NBT so a thrown trident keeps its item,
+                // enchantments and name — the default instance carries nothing
+                var nbt = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                        net.minecraft.util.ProblemReporter.DISCARDING,
+                        ((net.minecraft.world.entity.Entity) projectile).registryAccess());
+                ((net.minecraft.world.entity.Entity) projectile).saveWithoutId(nbt);
+                var tag = nbt.buildResult();
+                tag.remove("UUID");
+                copy.load(net.minecraft.world.level.storage.TagValueInput.create(
+                        net.minecraft.util.ProblemReporter.DISCARDING, copy.registryAccess(), tag));
+            }
             copy.snapTo(((net.minecraft.world.entity.Entity) projectile).getX(),
                     ((net.minecraft.world.entity.Entity) projectile).getY(),
                     ((net.minecraft.world.entity.Entity) projectile).getZ());

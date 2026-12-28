@@ -111,7 +111,11 @@ public final class StillRituals {
                 && player.level() instanceof ServerLevel level0
                 && (com.slimefun.fabric.SlimefunItems.disabledFor(level0.getServer(), id)
                         || !com.slimefun.fabric.Researches.isUnlocked(player, id))) {
-            return false;
+            // the egg stays in hand — returning true here keeps it out of the
+            // offering slot, where it would be destroyed with its captured mob
+            player.sendSystemMessage(Component.literal(
+                    "§8The bowl will not take this creature."), true);
+            return true;
         }
         String mobId = null;
         boolean jar = false;
@@ -250,6 +254,20 @@ public final class StillRituals {
                         "§8The offering is complete, but this rank needs a consecrated tier "
                                 + next.seat() + " sanctuary."), true);
                 return false;
+            }
+            if (next.rank() == 13 && !ceremonies.containsKey(player.getUUID())) {
+                // the ascension must begin at the consecrated seat — a sitting
+                // finished elsewhere neither starts the ceremony nor spends the
+                // offering, or a keeper who never moved would forfeit everything
+                var seatPos0 = seatKey.isEmpty() ? null
+                        : StillSanctuary.parseKey(seatKey,
+                                player.level().dimension().identifier().toString());
+                BlockPos anchor0 = seatPos0 != null ? seatPos0 : seat;
+                if (player.blockPosition().distSqr(anchor0) > 16.0 * 16.0) {
+                    player.sendSystemMessage(Component.literal(
+                            "§8The final ascension must be taken at the consecrated seat."), true);
+                    return false;
+                }
             }
             state.remove("offerings");
             storage.touchMachines();
