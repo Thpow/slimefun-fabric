@@ -23,7 +23,10 @@ public final class CarrierState {
         if (powered == running) {
             return;
         }
-        level.setBlock(pos, state.setValue(BlockStateProperties.POWERED, running), 3);
+        // UPDATE_CLIENTS only: vanilla note blocks re-sync their instrument to the
+        // block below on shape updates, which the mixin cannot cancel — a running
+        // machine under another would otherwise repaint the upper machine.
+        level.setBlock(pos, state.setValue(BlockStateProperties.POWERED, running), 2);
     }
 
     public static boolean isRunning(Level level, BlockPos pos) {

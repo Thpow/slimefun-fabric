@@ -540,6 +540,7 @@ public final class Electric {
         // block is placed/broken — rebuild on version change, not every tick.
         if (cachedNets == null || storage.blockVersion() != cachedTopologyVersion) {
             rebuildTopology(storage);
+            clearOrphanedRunningStates(server);
         }
         // a machine shared by several nets is powered by each but works once
         Set<String> worked = new HashSet<>();
@@ -601,6 +602,35 @@ public final class Electric {
         cachedNets = nets;
         cachedRejectedRegulators = rejected;
         cachedTopologyVersion = storage.blockVersion();
+    }
+
+    /** Machines whose net vanished (regulator broken or net re-partitioned away)
+     *  are never ticked again, so without this sweep their carrier blocks would
+     *  keep the powered=true running model forever. Topology rebuilds are rare
+     *  (only on block version change), so a full scan is cheap here. */
+    private static void clearOrphanedRunningStates(MinecraftServer server) {
+        Set<String> networked = new HashSet<>();
+        for (Net net : cachedNets) {
+            networked.addAll(net.generators());
+            networked.addAll(net.consumers());
+        }
+        for (Map.Entry<String, String> entry : cachedElectric.entrySet()) {
+            String id = entry.getValue();
+            if (!MACHINES.containsKey(id) && !GENERATORS.containsKey(id)) {
+                continue;
+            }
+            if (networked.contains(entry.getKey())) {
+                continue;
+            }
+            ServerLevel level = levelFor(server, entry.getKey());
+            // skip unloaded positions: reading their blockstate would load the
+            // chunk synchronously inside the tick loop. The block keeps its
+            // stale visual until the chunk is loaded and the next rebuild —
+            // same trade-off phantom reconciliation already makes.
+            if (level != null && level.isLoaded(blockPos(entry.getKey()))) {
+                com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(entry.getKey()), false);
+            }
+        }
     }
 
     /** Upstream Network discovery: the regulator, connectors and capacitors scan
@@ -747,7 +777,15 @@ public final class Electric {
             if (didWork) {
                 storage.setCharge(pos, charge - energy);
             }
-            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), powered && didWork);
+            // didWork flickers false on the tick a core-timed machine stages its
+            // next batch (tickCoreTimed returns false when staging), so treat a
+            // machine mid-operation (active recipe or staged special_operation)
+            // as running too — the visual only drops when the machine truly idles.
+            CompoundTag runningState = storage.machineStateOrNull(pos);
+            boolean operating = didWork || (runningState != null
+                    && (runningState.getIntOr("active", -1) >= 0
+                            || runningState.contains("special_operation")));
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), powered && operating);
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
 
