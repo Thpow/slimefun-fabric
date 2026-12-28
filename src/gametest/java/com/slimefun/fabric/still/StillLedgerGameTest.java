@@ -220,4 +220,42 @@ public final class StillLedgerGameTest {
             });
         });
     }
+
+    /** The ledger chunk sweep must be deferred out of the chunk-load callback:
+     *  reading the shelf block there can reenter the chunk pipeline and deadlock
+     *  world startup. Once the chunk is queryable, the deferred sweep still
+     *  rebuilds the missing projection. */
+    @GameTest(maxTicks = 80)
+    public void stillLedgerChunkSweepIsDeferredAndStillRebuilds(GameTestHelper helper) {
+        init();
+        StillLedger.registerOnce();
+        var level = helper.getLevel();
+        var storage = SlimefunStorage.get(level.getServer());
+        String dim = level.dimension().identifier().toString();
+        BlockPos shelf = helper.absolutePos(new BlockPos(3, 1, 3));
+        String shelfKey = placePhysical(helper, storage, dim, 3, 1, 3, "STILL_SUTRA_SHELF");
+        var state = storage.machineState(shelfKey);
+        var entry = new net.minecraft.nbt.CompoundTag();
+        entry.putInt("rank", 1);
+        entry.putString("player", "ledger-mock");
+        entry.putLong("at", System.currentTimeMillis());
+        var sutras = new net.minecraft.nbt.ListTag();
+        sutras.add(entry);
+        state.put("sutras", sutras);
+        storage.touchMachines();
+
+        var chunk = level.getChunkAt(shelf);
+        net.fabricmc.fabric.api.event.lifecycle.v1.ServerChunkEvents.CHUNK_LOAD.invoker()
+                .onChunkLoad(level, chunk, false);
+        helper.assertTrue(state.getStringOr(StillLedger.PARTS_KEY, "").isEmpty(),
+                "the sweep must not refresh inside the chunk-load callback");
+
+        helper.runAfterDelay(20, () -> {
+            helper.assertTrue(!state.getStringOr(StillLedger.PARTS_KEY, "").isEmpty(),
+                    "the deferred sweep must rebuild the missing projection");
+            helper.assertTrue(ledgerDisplays(helper, shelf).size() == 1,
+                    "the rebuilt projection must contain exactly one book");
+            helper.succeed();
+        });
+    }
 }

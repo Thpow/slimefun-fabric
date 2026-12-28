@@ -156,6 +156,9 @@ public final class StillCloudStepGameTest {
             helper.fail("the actual rank-7 keeper should start the cloud-step");
             return;
         }
+        storage.stillUpdate(sun.getUUID(), still -> still.putLong("quietSunUntil", 0));
+        helper.getLevel().getServer().getPlayerList().remove(sun);
+        helper.getLevel().getServer().getPlayerList().remove(low);
         helper.succeed();
     }
 
