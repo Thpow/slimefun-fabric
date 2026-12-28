@@ -366,6 +366,10 @@ public final class StillSanctuary {
         state.putLong("consecratedAt", System.currentTimeMillis());
         storage.touchMachines();
         storage.stillUpdate(player.getUUID(), still -> still.putString("seat", key));
+        // spectacle: the consecrated core retargets its display rig to the
+        // tier-composite — halo rings in the tier palette spinning overhead
+        com.slimefun.fabric.horizons.Rigs.retarget(
+                player.level(), corePos, "sanctuary_t" + def.tier());
         return "§6The seat is consecrated. Tier " + def.tier() + " — " + def.id() + ".";
     }
 
