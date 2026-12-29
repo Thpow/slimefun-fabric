@@ -133,13 +133,15 @@ public final class StillSeatHalo {
      *  active powers), sneaking while airborne without flight. The HALO siddhi
      *  switch hides the nimbus only. */
     private static boolean seated(ServerPlayer player, SlimefunStorage storage) {
-        return StillPath.rank(storage, player.getUUID()) >= 10
-                && StillVisuals.on(storage, player.getUUID(), StillVisuals.Visual.HALO)
-                && player.isShiftKeyDown()
+        // Keep the per-tick no-op path allocation-free and out of persistent
+        // state: almost every player is either standing or not sneaking.
+        return player.isShiftKeyDown()
                 && !player.onGround()
                 && !player.getAbilities().flying
                 && player.isAlive()
-                && !player.isSpectator();
+                && !player.isSpectator()
+                && StillPath.rank(storage, player.getUUID()) >= 10
+                && StillVisuals.on(storage, player.getUUID(), StillVisuals.Visual.HALO);
     }
 
     /** The nimbus' heart: just behind the head, on the opposite side of the
