@@ -59,6 +59,9 @@ public final class CargoNet {
     private static final int RANGE = 5;
     private static final int CARGO_TICK = 10; // cargo-ticker-delay 0 -> every Slimefun tick
     private static int tickCounter = 0;
+    private static SlimefunStorage cachedTopologyStorage;
+    private static long cachedTopologyVersion = -1;
+    private static final Map<String, Set<String>> TOPOLOGY_CACHE = new HashMap<>();
 
     private enum GeneratorCargo {
         NONE(0), FUEL(2), RTG(9), INFINITY(0);
@@ -197,8 +200,20 @@ public final class CargoNet {
         return key.substring(0, key.indexOf(';'));
     }
 
-    /** BFS from the manager; connectors and regulators propagate, termini don't. */
+    /** BFS from the manager; connectors and regulators propagate, termini don't.
+     *  Network shape depends only on placed/broken blocks, so the result is cached
+     *  at the storage block-version instead of being rebuilt for every manager on
+     *  every cargo tick. */
     private static Set<String> discover(SlimefunStorage storage, String managerKey) {
+        if (cachedTopologyStorage != storage || cachedTopologyVersion != storage.blockVersion()) {
+            TOPOLOGY_CACHE.clear();
+            cachedTopologyStorage = storage;
+            cachedTopologyVersion = storage.blockVersion();
+        }
+        return TOPOLOGY_CACHE.computeIfAbsent(managerKey, key -> discoverUncached(storage, key));
+    }
+
+    private static Set<String> discoverUncached(SlimefunStorage storage, String managerKey) {
         Map<String, String> blocks = storage.blockMap();
         String dim = dimOf(managerKey);
         Set<String> seen = new HashSet<>();
@@ -227,7 +242,7 @@ public final class CargoNet {
                 }
             }
         }
-        return seen;
+        return Set.copyOf(seen);
     }
 
     private static boolean isCargoId(String id) {

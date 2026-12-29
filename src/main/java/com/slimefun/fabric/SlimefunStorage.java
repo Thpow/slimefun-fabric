@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.Container;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -402,6 +403,7 @@ public final class SlimefunStorage extends SavedData {
         data.put("blocks", blocks);
         if (mirrorBuilt) {
             String old = mirror.put(key, sfId);
+            byPos.computeIfAbsent(dim, k -> new HashMap<>()).put(BlockPos.asLong(x, y, z), sfId);
             if (old != null && !old.equals(sfId)) {
                 Set<String> oldSet = byId.get(old);
                 if (oldSet != null) oldSet.remove(key);
@@ -409,19 +411,26 @@ public final class SlimefunStorage extends SavedData {
             }
             byId.computeIfAbsent(sfId, k -> new HashSet<>()).add(key);
             byIdSnapshotCache.remove(sfId);
+            String chunk = chunkKeyForBlockKey(key);
+            if (chunk != null) {
+                byChunk.computeIfAbsent(chunk, k -> new HashSet<>()).add(key);
+                byChunkSnapshotCache.remove(chunk);
+            }
         }
         blockVersion++;
         setDirty();
     }
 
     public String blockId(String dim, int x, int y, int z) {
-        // Positional lookups sit inside multiblock scans and other hot loops.
-        // The mirror is already the canonical indexed view used by blockMap();
-        // querying the NBT compound directly makes every lookup pay the tag
-        // container's access cost (and, on versions where compound getters
-        // detach, potentially a copy of the whole placed-block table).
+        // Positional lookups sit inside multiblock scans and other hot loops;
+        // use the packed-position index rather than allocating a string key or
+        // touching the persistent NBT compound for every lookup.
         ensureMirror();
-        return mirror.getOrDefault(blockKey(dim, x, y, z), "");
+        Map<Long, String> positions = byPos.get(dim);
+        if (positions == null) {
+            return "";
+        }
+        return positions.getOrDefault(BlockPos.asLong(x, y, z), "");
     }
 
     public void putBlockOwner(String dim, int x, int y, int z, String uuid) {
@@ -593,10 +602,20 @@ public final class SlimefunStorage extends SavedData {
             blocks.remove(key);
             if (mirrorBuilt) {
                 String old = mirror.remove(key);
+                Map<Long, String> positions = byPos.get(dim);
+                if (positions != null) {
+                    positions.remove(BlockPos.asLong(x, y, z));
+                }
                 if (old != null) {
                     Set<String> oldSet = byId.get(old);
                     if (oldSet != null) oldSet.remove(key);
                     byIdSnapshotCache.remove(old);
+                }
+                String chunk = chunkKeyForBlockKey(key);
+                if (chunk != null) {
+                    Set<String> chunkSet = byChunk.get(chunk);
+                    if (chunkSet != null) chunkSet.remove(key);
+                    byChunkSnapshotCache.remove(chunk);
                 }
             }
             blockVersion++;
@@ -656,23 +675,59 @@ public final class SlimefunStorage extends SavedData {
     }
 
     private final Map<String, String> mirror = new HashMap<>();
+    private final Map<String, Map<Long, String>> byPos = new HashMap<>();
     private final Map<String, Set<String>> byId = new HashMap<>();
     private final Map<String, Set<String>> byIdSnapshotCache = new HashMap<>();
+    private final Map<String, Set<String>> byChunk = new HashMap<>();
+    private final Map<String, Set<String>> byChunkSnapshotCache = new HashMap<>();
     private java.util.Set<String> machineStateKeysCache;
     private boolean mirrorBuilt = false;
 
     private void ensureMirror() {
         if (mirrorBuilt) return;
         mirror.clear();
+        byPos.clear();
         byId.clear();
         byIdSnapshotCache.clear();
+        byChunk.clear();
+        byChunkSnapshotCache.clear();
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
         for (String key : blocks.keySet()) {
             String id = blocks.getStringOr(key, "");
             mirror.put(key, id);
             byId.computeIfAbsent(id, k -> new HashSet<>()).add(key);
+            String[] parts = key.split(";", 4);
+            if (parts.length == 4) {
+                try {
+                    byPos.computeIfAbsent(parts[0], k -> new HashMap<>()).put(
+                            BlockPos.asLong(Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+                                    Integer.parseInt(parts[3])), id);
+                } catch (NumberFormatException ignored) {
+                }
+            }
+            String chunk = chunkKeyForBlockKey(key);
+            if (chunk != null) {
+                byChunk.computeIfAbsent(chunk, k -> new HashSet<>()).add(key);
+            }
         }
         mirrorBuilt = true;
+    }
+
+    private static String chunkKey(String dim, int chunkX, int chunkZ) {
+        return dim + ";" + chunkX + ";" + chunkZ;
+    }
+
+    private static String chunkKeyForBlockKey(String key) {
+        String[] parts = key.split(";", 4);
+        if (parts.length != 4) {
+            return null;
+        }
+        try {
+            return chunkKey(parts[0], Integer.parseInt(parts[1]) >> 4,
+                    Integer.parseInt(parts[3]) >> 4);
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     /** @return keys (copied) of tracked blocks with the given slimefun id — O(1) lookup
@@ -681,6 +736,31 @@ public final class SlimefunStorage extends SavedData {
         ensureMirror();
         return byIdSnapshotCache.computeIfAbsent(id, key -> {
             Set<String> set = byId.get(key);
+            return set == null || set.isEmpty() ? Set.of() : Set.copyOf(set);
+        });
+    }
+
+    /** Keys whose slimefun id starts with {@code prefix}, copied. This scans only
+     *  the distinct-id index rather than every placed block, for ticker families
+     *  whose exact item id is data-driven (androids, generators and similar). */
+    public Set<String> keysWithIdPrefix(String prefix) {
+        ensureMirror();
+        Set<String> out = new HashSet<>();
+        for (Map.Entry<String, Set<String>> entry : byId.entrySet()) {
+            if (entry.getKey().startsWith(prefix)) {
+                out.addAll(entry.getValue());
+            }
+        }
+        return Set.copyOf(out);
+    }
+
+    /** Keys of tracked blocks in one chunk, copied. Chunk-load reattachment
+     *  sweeps use this instead of scanning every placed block in the world. */
+    public Set<String> keysInChunk(String dim, int chunkX, int chunkZ) {
+        ensureMirror();
+        String chunk = chunkKey(dim, chunkX, chunkZ);
+        return byChunkSnapshotCache.computeIfAbsent(chunk, key -> {
+            Set<String> set = byChunk.get(key);
             return set == null || set.isEmpty() ? Set.of() : Set.copyOf(set);
         });
     }
@@ -747,8 +827,11 @@ public final class SlimefunStorage extends SavedData {
     public void clearBlockData() {
         mirrorBuilt = false;
         mirror.clear();
+        byPos.clear();
         byId.clear();
         byIdSnapshotCache.clear();
+        byChunk.clear();
+        byChunkSnapshotCache.clear();
         machineStateKeysCache = null;
         for (String key : new String[] {
                 "blocks", "block_owners", "machines", "charge", "geo", "pedestals",

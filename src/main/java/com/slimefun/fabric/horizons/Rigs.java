@@ -566,19 +566,20 @@ public final class Rigs implements ModInitializer {
             }
         }
         // reattach sweep: rigged blocks in this chunk whose entities are missing
-        for (var entry : storage.blockMap().entrySet()) {
-            String[] parts = entry.getKey().split(";");
-            if (parts.length != 4 || !parts[0].equals(level.dimension().identifier().toString())) {
+        String sweepDim = level.dimension().identifier().toString();
+        for (String key : storage.keysInChunk(sweepDim, chunkX, chunkZ)) {
+            String[] parts = key.split(";");
+            if (parts.length != 4) {
                 continue;
             }
             int x = Integer.parseInt(parts[1]);
             int z = Integer.parseInt(parts[3]);
-            if ((x >> 4) != chunkX || (z >> 4) != chunkZ) {
+            BlockPos pos = new BlockPos(x, Integer.parseInt(parts[2]), z);
+            String sfId = storage.blockMap().get(key);
+            if (sfId == null) {
                 continue;
             }
-            BlockPos pos = new BlockPos(x, Integer.parseInt(parts[2]), z);
-            String key = key(level, pos);
-            String rigName = rigFor(entry.getValue());
+            String rigName = rigFor(sfId);
             // read-only first: creating state for every decorative block in a
             // loading chunk would bloat the machine save with empty entries
             CompoundTag state = storage.machineStateOrNull(key);
