@@ -8,10 +8,12 @@
       "Basic Machines": ["basicMachines", "fl_multiblocks"],
       "Field Tools": ["tools", "extra_tools", "fl_tools"],
       "Workshop Fixtures": ["usefulItems", "fl_misc", "sound_muffler"],
+      "Ghost Blocks": ["foxy_ghost_blocks"],
       "Toolboxes": ["dyed_backpacks"],
       "Clay & Ceramics": ["ct_basics", "ct_makings"],
       "Miniature Workshop": ["miniblocks_machines"],
       "Architectural Models": ["miniblocks_blocks"],
+      "Synthetic Resources": ["miniblocks_synthetic"],
       "Curios & Trophies": ["extra_heads", "ct_decorates", "lucky_blocks"],
       "Seasonal Crafts": ["christmas", "birthday", "easter", "valentinesDay", "halloween"],
       "Supplies": ["misc"]

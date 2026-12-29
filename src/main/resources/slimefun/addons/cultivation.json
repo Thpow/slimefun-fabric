@@ -28703,16 +28703,6 @@
     }
   },
   "groups": {
-    "cultivation_crafting": {
-      "key": "cultivation_crafting",
-      "name": {
-        "text": "Crafting",
-        "color": 14405289
-      },
-      "icon": {
-        "item": "STICK"
-      }
-    },
     "cultivation_tools": {
       "key": "cultivation_tools",
       "name": {

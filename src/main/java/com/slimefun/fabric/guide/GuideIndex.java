@@ -180,8 +180,41 @@ public final class GuideIndex {
                 }
             }
         }
+        // Every defined group that owns visible content must land on a shelf —
+        // unmapped curated groups previously hid content behind derived fallbacks.
+        for (String defined : SlimefunData.groups.keySet()) {
+            if (!groups.contains(defined) && ownsVisibleItems(defined)) {
+                issues.add("Group " + defined + " is never shelved in the atlas");
+            }
+        }
+        // Horizons items must stay inside the Horizons chapter; a missing group
+        // drops them onto the generic misc shelf ("cells in Supplies" regression).
+        String miscShelf = SHELF_BY_GROUP.get("misc");
+        if (miscShelf != null) {
+            for (String id : SHELVES.getOrDefault(miscShelf, Set.of())) {
+                if (id.startsWith("HZ_")) issues.add("Horizons item " + id + " is shelved under " + miscShelf);
+            }
+        }
         if (chapters.size() != 15) issues.add("The atlas has room for fifteen chapters");
         return issues;
+    }
+
+    private static boolean ownsVisibleItems(String group) {
+        for (var item : SlimefunData.items.entrySet()) {
+            JsonObject def = item.getValue().getAsJsonObject();
+            if (group.equals(def.has("group") ? def.get("group").getAsString() : null)
+                    && !isGuideHidden(def)) return true;
+        }
+        for (var recipe : SlimefunRecipes.allGrid()) {
+            String out = recipe.out().sfId();
+            if (group.equals(recipe.group()) && out != null
+                    && !isGuideHidden(SlimefunData.items.getAsJsonObject(out))) return true;
+        }
+        return false;
+    }
+
+    private static boolean isGuideHidden(JsonObject def) {
+        return def != null && def.has("guideHidden") && def.get("guideHidden").getAsBoolean();
     }
 
     private static Item icon(String id) {
