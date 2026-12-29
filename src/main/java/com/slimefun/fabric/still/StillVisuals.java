@@ -130,6 +130,7 @@ public final class StillVisuals {
             case CLOUD -> StillCloudVisuals.end(player.getUUID());
             case MIRROR -> StillMirrorFx.clearForSwitch(player);
             case LOTUS -> StillLotus.clearForSwitch(player);
+            case HALO -> StillSeatHalo.clearForSwitch(player);
             case GAZE -> StillGazeVisuals.clearForSwitch(player);
             case UNBIND -> StillUnbindVisuals.clearForSwitch(player);
             case QUIET_SUN -> StillQuietSun.clearForSwitch(player);
