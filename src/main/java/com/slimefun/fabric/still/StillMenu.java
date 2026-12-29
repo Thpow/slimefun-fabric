@@ -100,12 +100,16 @@ public final class StillMenu {
                     "§7then complete one sitting."));
         }
 
-        // siddhi map: every personal siddhi visual carries a switch here
-        c.setItem(36, named(Items.ENDER_EYE, "§8Siddhi visuals",
+        // siddhi map: every personal siddhi visual carries a switch here.
+        // Two seven-wide shelves keep room for the high-rank visuals without
+        // touching the main practice icons or the lower bezel.
+        c.setItem(27, named(Items.ENDER_EYE, "§8Siddhi visuals",
                 "§7Each flourish of the path can be hidden.",
                 "§7The power beneath it is never switched."));
-        int slot = 37;
+        int[] visualSlots = {28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43};
+        int visualIndex = 0;
         for (StillVisuals.Visual visual : StillVisuals.Visual.values()) {
+            int slot = visualSlots[visualIndex++];
             boolean shown = StillVisuals.on(storage, player.getUUID(), visual);
             var lines = new java.util.ArrayList<String>();
             for (String lore : visual.lore()) {
@@ -123,7 +127,6 @@ public final class StillMenu {
                 }
                 open(player);
             });
-            slot++;
         }
 
         open9x6(player, c, actions, ComputerGui.windowTitle("The Still Path", "magic"));

@@ -29,6 +29,10 @@ public final class StillVisuals {
     public enum Visual {
         LISTEN("listen", Items.SPYGLASS, "Listen outlines", 1,
                 "The glowing outlines Listen draws", "around nearby presences."),
+        SITTING_MOTES("sitting_motes", Items.END_ROD, "Sitting foot motes", 1,
+                "The faint motes at the feet", "during a true sitting."),
+        RAKE_GLOW("rake_glow", Items.BRUSH, "Raked-line glow", 2,
+                "The brief glow following", "a correct rake stroke."),
         WISPS("wisps", Items.SNOWBALL, "Tea steam wisps", 4,
                 "The steam curl a flawless ceremony", "leaves above the tea table."),
         LANTERN("lantern", Items.LANTERN, "Shoulder lantern", 5,
@@ -37,10 +41,18 @@ public final class StillVisuals {
                 "The expanding ground ring and chime", "of a successful toll."),
         CLOUD("cloud", Items.BANNER.white(), "Cloud-step ribbons", 7,
                 "The shoulder ribbons and cloud puffs.", "The air-walk itself is not switched."),
+        MIRROR("mirror", Items.GLASS_PANE, "Mirror flash", 8,
+                "The thin mirror disc and brief eye motes.", "The reflection itself is not switched."),
         LOTUS("lotus", Items.PINK_PETALS, "Lotus bloom", 9,
                 "The walking petals and lotus", "opening beneath each stop."),
         HALO("halo", Items.END_CRYSTAL, "Radiance halo", 10,
-                "The halo and motes of the high ranks.", "Calm and the powers beneath stay.");
+                "The halo and motes of the high ranks.", "Calm and the powers beneath stay."),
+        GAZE("gaze", Items.ENDER_EYE, "Gaze third-eye", 11,
+                "The brow mote, dimming beat and trail", "of a completed gaze."),
+        UNBIND("unbind", Items.END_ROD, "Unbind light column", 12,
+                "The column of motes standing", "where the body is set down."),
+        QUIET_SUN("quiet_sun", Items.SUNFLOWER, "Quiet Sun halo", 13,
+                "The halo, sun disc, motes and chord.", "The sun's lent passives are not switched.");
 
         private final String key;
         private final Item icon;
@@ -113,9 +125,14 @@ public final class StillVisuals {
     static void clearLive(ServerPlayer player, Visual visual) {
         switch (visual) {
             case LISTEN -> StillSiddhi.clearListenGlows(player);
+            case RAKE_GLOW -> StillPracticeFx.clearForSwitch(player);
             case LANTERN -> StillLantern.clearForSwitch(player);
             case CLOUD -> StillCloudVisuals.end(player.getUUID());
+            case MIRROR -> StillMirrorFx.clearForSwitch(player);
             case LOTUS -> StillLotus.clearForSwitch(player);
+            case GAZE -> StillGazeVisuals.clearForSwitch(player);
+            case UNBIND -> StillUnbindVisuals.clearForSwitch(player);
+            case QUIET_SUN -> StillQuietSun.clearForSwitch(player);
             default -> {
             }
         }

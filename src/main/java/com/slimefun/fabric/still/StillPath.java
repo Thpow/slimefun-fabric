@@ -320,6 +320,8 @@ public final class StillPath implements ModInitializer {
             StillLantern.tick(server);
             StillCloudStep.poll(server);
             StillLotus.poll(server);
+            StillQuietSun.poll(server);
+            StillPracticeFx.poll(server);
             tickSessions(server);
             StillSiddhi.tickPassives(server);
         });
@@ -652,6 +654,9 @@ public final class StillPath implements ModInitializer {
             if (session.breath != null && (session.breath.tick() % 10) == 0
                     && player.level() instanceof ServerLevel sl) {
                 ringFx(sl, session);
+            }
+            if ("breath".equals(session.practiceId)) {
+                StillPracticeFx.sitMotes(player);
             }
             if (session.logic.finished()) {
                 completeSession(player, session, it);

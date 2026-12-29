@@ -28,7 +28,9 @@ import net.minecraft.world.level.block.Blocks;
  * Rank 10 — Sky-seat personal sky: while seated in mid-air the player is sent
  *   a personal dawn and clear sky; the world's real time is untouched.
  * Rank 12 — Unbind: a double-sneak slips the player into a ten-second
- *   spectator-like light form on a ten-minute cooldown.
+ *   spectator-like light form on a ten-minute cooldown; while the body is
+ *   set down a bounded column of mote displays stands in its place
+ *   (StillUnbindVisuals), and the return is a white FLASH and one deep bell.
  * Ranks 10/13 — the halo and the golden motes, visible particles bounded to a
  *   few dozen per second per player.
  */
@@ -114,6 +116,8 @@ public final class StillPresence {
         wasSneaking.remove(player);
         skySeated.remove(player);
         quietSky.remove(player);
+        StillMirrorFx.drop(player);
+        StillUnbindVisuals.end(player);
     }
 
     // ---------- rank 5: personal light ----------
@@ -205,6 +209,9 @@ public final class StillPresence {
         ((net.minecraft.world.entity.Entity) projectile).discard();
         player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                 "§7The mirror catches it."), true);
+        // the rank-8 flash: a thin disc between keeper and shot plus two
+        // brief eye motes — cosmetic only, once per real reflection
+        StillMirrorFx.flash(player, level, (net.minecraft.world.entity.Entity) projectile);
         if (!Boolean.getBoolean("slimefun.gametest")) {
             level.sendParticles(net.minecraft.core.particles.ColorParticleOption.create(
                             ParticleTypes.FLASH, 0xFFFFFF),
@@ -328,6 +335,7 @@ public final class StillPresence {
             long finalDeadline = deadline;
             storage0(player).stillUpdate(id, still -> still.remove("unbindUntil"));
             unbindUntil.remove(id);
+            StillUnbindVisuals.end(id);
             if (player.gameMode() == GameType.SPECTATOR) {
                 player.setGameMode(GameType.SURVIVAL);
             }
@@ -345,6 +353,12 @@ public final class StillPresence {
                     "§8The light returns to the body."), true);
             return;
         }
+        if (deadline > 0) {
+            // relog/restart safety net: the persistent deadline is the source
+            // of truth, so a fresh login restores the in-memory flag that
+            // drives the mote column in pollSneakEdges
+            unbindUntil.putIfAbsent(id, player.tickCount + 200);
+        }
     }
 
     /**
@@ -354,8 +368,24 @@ public final class StillPresence {
      */
     public static void pollSneakEdges(net.minecraft.server.MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
+        java.util.Set<UUID> online = new java.util.HashSet<>();
+        for (ServerPlayer player : server.getPlayerList().getPlayers()) {
+            online.add(player.getUUID());
+        }
+        // logout reaping: the persistent deadline still stands, but the
+        // cosmetic entities are real server entities and must be discarded
+        unbindUntil.keySet().removeIf(id -> {
+            if (online.contains(id)) {
+                return false;
+            }
+            StillUnbindVisuals.end(id);
+            return true;
+        });
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             UUID id = player.getUUID();
+            if (unbindUntil.containsKey(id)) {
+                StillUnbindVisuals.tick(player);
+            }
             boolean sneaking = player.isShiftKeyDown();
             boolean was = wasSneaking.getOrDefault(id, false);
             if (sneaking && !was && storage.hasStillState(id)
@@ -373,6 +403,9 @@ public final class StillPresence {
                     SlimefunStorage.get(server).stillUpdate(id, still ->
                             still.putLong("unbindUntil", now + 10_000));
                     player.setGameMode(GameType.SPECTATOR);
+                    if (player.level() instanceof ServerLevel level) {
+                        StillUnbindVisuals.begin(player, level);
+                    }
                     player.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "§8The body is set down. Ten breaths of light."), true);
                 }
