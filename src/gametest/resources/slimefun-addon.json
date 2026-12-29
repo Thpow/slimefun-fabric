@@ -2,7 +2,8 @@
   "items": {
     "TEST_ADDON_ITEM": {
       "base": "SLIME_BALL",
-      "name": { "text": "Addon Test Item", "color": 65280 }
+      "name": { "text": "Addon Test Item", "color": 65280 },
+      "guideHidden": true
     }
   },
   "groups": {

@@ -1082,6 +1082,59 @@ public final class SlimefunGameTest {
     }
 
     @GameTest
+    public void journeyOrdersSmelteryBeforeForgeSealAndListsCapstoneSeals(GameTestHelper helper) {
+        var player = helper.makeMockServerPlayerInLevel();
+        try {
+            Researches.unlockAll(player);
+            GuideGui.open(player);
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("The Journey"), "the Journey badge");
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("Alloys & runes"), "the Alloys & runes age");
+            var alloys = guideScreen(helper, player);
+            int smeltery = findGuideSlot(alloys,
+                    stack -> "TINKERS_SMELTERY_CORE".equals(SlimefunItems.idOf(stack)));
+            int forgeSeal = findGuideSlot(alloys,
+                    stack -> "HZ_SEAL_FORGE".equals(SlimefunItems.idOf(stack)));
+            helper.assertTrue(smeltery >= 0 && forgeSeal >= 0,
+                    "both projects must appear in the Alloys & runes age");
+            helper.assertTrue(smeltery < forgeSeal,
+                    "the Forge Seal recipe needs a Tinker-cast pickaxe head, so the smeltery must come first");
+
+            clickGuideSlot(helper, player, 45);
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("Genesis"), "the Genesis age");
+            var genesis = guideScreen(helper, player);
+            int sealSlot = findGuideSlot(genesis,
+                    stack -> "HZ_SEAL_GENESIS".equals(SlimefunItems.idOf(stack)));
+            helper.assertTrue(sealSlot >= 0, "the Genesis seal must stay on the Journey");
+            var sealLore = genesis.getItem(sealSlot)
+                    .getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+            helper.assertTrue(sealLore.stream().anyMatch(line -> line.getString().contains("Penrose")),
+                    "the Genesis seal hint describes its real craft, not the World Engine attunement");
+            int engineSlot = findGuideSlot(genesis,
+                    stack -> "HZ_WORLD_ENGINE".equals(SlimefunItems.idOf(stack)));
+            helper.assertTrue(engineSlot >= 0, "the World Engine must stay on the Journey");
+            var engineLore = genesis.getItem(engineSlot)
+                    .getOrDefault(DataComponents.LORE, ItemLore.EMPTY).lines();
+            helper.assertTrue(engineLore.stream().anyMatch(line -> line.getString().contains("sixteen")),
+                    "the World Engine project is where the sixteen-seal attunement is explained");
+
+            clickGuideSlot(helper, player, 45);
+            clickGuideSlot(helper, player,
+                    stack -> stack.getHoverName().getString().equals("The far shore"), "the far shore age");
+            for (String id : new String[]{"HZ_SEAL_CONTINUUM", "HZ_SEAL_HORIZON"}) {
+                helper.assertTrue(findGuideSlot(guideScreen(helper, player),
+                        stack -> id.equals(SlimefunItems.idOf(stack))) >= 0,
+                        id + " must appear in the far-shore journey age");
+            }
+        } finally {
+            helper.getLevel().getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
+    }
+
+    @GameTest
     public void horizonsGuideIndexesMegastructureRecipesAndLayouts(GameTestHelper helper) {
         var player = helper.makeMockServerPlayerInLevel();
         try {
@@ -1127,12 +1180,19 @@ public final class SlimefunGameTest {
                     "the World Engine must warn that attunement is consumed");
 
             GuideGui.openSearch(player, "#horizons spine", 0, false);
-            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
-                    stack -> "HZ_HELION_PLASMA".equals(SlimefunItems.idOf(stack))) >= 0,
-                    "Horizons intermediates must shelve with the Horizons spine");
-            helper.assertTrue(findGuideSlot(guideScreen(helper, player),
-                    stack -> "HZ_QUBIT".equals(SlimefunItems.idOf(stack))) >= 0,
-                    "all megastructure intermediates must shelve with the Horizons spine");
+            var spineIds = collectAllGuidePages(helper, player);
+            for (String intermediate : new String[]{"HZ_HELION_PLASMA", "HZ_CRYO_COOLANT",
+                    "HZ_ANTIMATTER_CELL", "HZ_QUBIT", "HZ_HAWKING_CELL"}) {
+                helper.assertTrue(spineIds.contains(intermediate),
+                        intermediate + " must shelve with the Horizons spine");
+            }
+            GuideGui.openSearch(player, "#supplies", 0, false);
+            var supplyIds = collectAllGuidePages(helper, player);
+            for (String intermediate : new String[]{"HZ_HELION_PLASMA", "HZ_CRYO_COOLANT",
+                    "HZ_ANTIMATTER_CELL", "HZ_QUBIT", "HZ_HAWKING_CELL"}) {
+                helper.assertFalse(supplyIds.contains(intermediate),
+                        intermediate + " must not derive into workshop Supplies");
+            }
         } finally {
             helper.getLevel().getServer().getPlayerList().remove(player);
         }
@@ -1193,6 +1253,20 @@ public final class SlimefunGameTest {
     private static Container guideScreen(GameTestHelper helper, ServerPlayer player) {
         helper.assertTrue(player.containerMenu instanceof GuideMenu, "expected the Horizons Field Guide menu");
         return ((GuideMenu) player.containerMenu).getContainer();
+    }
+
+    private static Set<String> collectAllGuidePages(GameTestHelper helper, ServerPlayer player) {
+        var ids = new HashSet<String>();
+        var screen = guideScreen(helper, player);
+        while (true) {
+            for (int i = 0; i < screen.getContainerSize(); i++) {
+                String sfId = SlimefunItems.idOf(screen.getItem(i));
+                if (sfId != null) ids.add(sfId);
+            }
+            if (screen.getItem(53).isEmpty()) return ids;
+            clickGuideSlot(helper, player, 53);
+            screen = guideScreen(helper, player);
+        }
     }
 
     private static int findGuideSlot(Container screen, java.util.function.Predicate<ItemStack> matches) {
