@@ -19,7 +19,8 @@
 			"com.slimefun.fabric.still.StillVisualsGameTest",
 			"com.slimefun.fabric.still.StillGazeVisualsGameTest",
 			"com.slimefun.fabric.still.StillQuietSunGameTest",
-			"com.slimefun.fabric.still.StillPracticeFxGameTest"
+			"com.slimefun.fabric.still.StillPracticeFxGameTest",
+			"com.slimefun.fabric.still.StillSeatHaloGameTest"
 		]
 	},
 	"depends": {

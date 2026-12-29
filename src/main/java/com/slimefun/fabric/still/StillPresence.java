@@ -244,6 +244,12 @@ public final class StillPresence {
         skySeated.put(id, seated);
     }
 
+    /** true while the personal-sky layer holds this player sky-seated;
+     *  package-visible for tests. */
+    static boolean isSkySeated(UUID player) {
+        return skySeated.getOrDefault(player, false);
+    }
+
     private static void sendRealSky(ServerPlayer player, ServerLevel level) {
         // restore the real sky: the overworld clock's actual state
         var clockKey = net.minecraft.world.clock.WorldClocks.OVERWORLD;
@@ -368,6 +374,7 @@ public final class StillPresence {
      */
     public static void pollSneakEdges(net.minecraft.server.MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
+        StillSeatHalo.tick(server);
         java.util.Set<UUID> online = new java.util.HashSet<>();
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
             online.add(player.getUUID());
