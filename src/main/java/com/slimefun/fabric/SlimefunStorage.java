@@ -405,8 +405,10 @@ public final class SlimefunStorage extends SavedData {
             if (old != null && !old.equals(sfId)) {
                 Set<String> oldSet = byId.get(old);
                 if (oldSet != null) oldSet.remove(key);
+                byIdSnapshotCache.remove(old);
             }
             byId.computeIfAbsent(sfId, k -> new HashSet<>()).add(key);
+            byIdSnapshotCache.remove(sfId);
         }
         blockVersion++;
         setDirty();
@@ -588,6 +590,7 @@ public final class SlimefunStorage extends SavedData {
                 if (old != null) {
                     Set<String> oldSet = byId.get(old);
                     if (oldSet != null) oldSet.remove(key);
+                    byIdSnapshotCache.remove(old);
                 }
             }
             blockVersion++;
@@ -648,12 +651,15 @@ public final class SlimefunStorage extends SavedData {
 
     private final Map<String, String> mirror = new HashMap<>();
     private final Map<String, Set<String>> byId = new HashMap<>();
+    private final Map<String, Set<String>> byIdSnapshotCache = new HashMap<>();
+    private java.util.Set<String> machineStateKeysCache;
     private boolean mirrorBuilt = false;
 
     private void ensureMirror() {
         if (mirrorBuilt) return;
         mirror.clear();
         byId.clear();
+        byIdSnapshotCache.clear();
         CompoundTag blocks = data.getCompoundOrEmpty("blocks");
         for (String key : blocks.keySet()) {
             String id = blocks.getStringOr(key, "");
@@ -667,9 +673,10 @@ public final class SlimefunStorage extends SavedData {
      *  for per-tick scanners that would otherwise scan the entire block map. */
     public Set<String> keysWithId(String id) {
         ensureMirror();
-        Set<String> set = byId.get(id);
-        if (set == null || set.isEmpty()) return Set.of();
-        return new HashSet<>(set);
+        return byIdSnapshotCache.computeIfAbsent(id, key -> {
+            Set<String> set = byId.get(key);
+            return set == null || set.isEmpty() ? Set.of() : Set.copyOf(set);
+        });
     }
 
     /** Mutable per-position machine state (virtual inventory + progress + fuel). */
@@ -679,6 +686,7 @@ public final class SlimefunStorage extends SavedData {
             CompoundTag state = new CompoundTag();
             machines.put(key, state);
             data.put("machines", machines);
+            machineStateKeysCache = null;
             setDirty();
         }
         return machines.getCompoundOrEmpty(key);
@@ -695,7 +703,10 @@ public final class SlimefunStorage extends SavedData {
     /** Keys of all blocks carrying machine state — the small working set for
      *  state-driven tickers (vs the full placed-block map). */
     public java.util.Set<String> machineStateKeys() {
-        return new java.util.HashSet<>(data.getCompoundOrEmpty("machines").keySet());
+        if (machineStateKeysCache == null) {
+            machineStateKeysCache = java.util.Set.copyOf(data.getCompoundOrEmpty("machines").keySet());
+        }
+        return machineStateKeysCache;
     }
 
     /** Move a machine's state tag to a new position key (android relocation). */
@@ -705,6 +716,7 @@ public final class SlimefunStorage extends SavedData {
             machines.put(toKey, machines.getCompoundOrEmpty(fromKey));
             machines.remove(fromKey);
             data.put("machines", machines);
+            machineStateKeysCache = null;
             setDirty();
         }
     }
@@ -720,6 +732,7 @@ public final class SlimefunStorage extends SavedData {
         if (machines.contains(key)) {
             machines.remove(key);
             data.put("machines", machines); // getCompoundOrEmpty may be a detached copy in 26.3 — write back or the clear never persists
+            machineStateKeysCache = null;
             setDirty();
         }
     }
@@ -729,6 +742,8 @@ public final class SlimefunStorage extends SavedData {
         mirrorBuilt = false;
         mirror.clear();
         byId.clear();
+        byIdSnapshotCache.clear();
+        machineStateKeysCache = null;
         for (String key : new String[] {
                 "blocks", "block_owners", "machines", "charge", "geo", "pedestals",
                 "block_inventories"}) {
