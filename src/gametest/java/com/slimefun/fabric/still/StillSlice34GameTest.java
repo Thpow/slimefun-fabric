@@ -41,6 +41,27 @@ public final class StillSlice34GameTest {
         return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
     }
 
+    private static String placePhysicalAt(GameTestHelper helper, SlimefunStorage storage,
+            String dim, BlockPos abs, String id) {
+        var def = SlimefunItems.get(id);
+        if (def != null && def.base() instanceof net.minecraft.world.item.BlockItem bi) {
+            helper.getLevel().setBlockAndUpdate(abs, bi.getBlock().defaultBlockState());
+        }
+        storage.putBlock(dim, abs.getX(), abs.getY(), abs.getZ(), id);
+        return dim + ";" + abs.getX() + ";" + abs.getY() + ";" + abs.getZ();
+    }
+
+    /** Walk tests must be vertically isolated: the practice intentionally scans
+     *  sixteen blocks through the shared storage index, and adjacent parallel
+     *  GameTest structures are much closer than that horizontally. */
+    private static BlockPos isolatedGardenPos(GameTestHelper helper, int x, int y, int z) {
+        return isolatedGardenPos(helper, x, y, z, 80);
+    }
+
+    private static BlockPos isolatedGardenPos(GameTestHelper helper, int x, int y, int z, int lift) {
+        return helper.absolutePos(new BlockPos(x, y, z)).above(lift);
+    }
+
     private static ServerPlayer survivalPlayer(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var cookie = net.minecraft.server.network.CommonListenerCookie.createInitial(
@@ -306,10 +327,10 @@ public final class StillSlice34GameTest {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
-        BlockPos l1 = helper.absolutePos(new BlockPos(1, 1, 1));
-        placePhysical(helper, storage, dim, 1, 1, 1, "STILL_STONE_LANTERN");
-        placePhysical(helper, storage, dim, 5, 1, 1, "STILL_STONE_LANTERN");
-        placePhysical(helper, storage, dim, 3, 1, 5, "STILL_STONE_LANTERN");
+        BlockPos l1 = isolatedGardenPos(helper, 1, 1, 1);
+        placePhysicalAt(helper, storage, dim, l1, "STILL_STONE_LANTERN");
+        placePhysicalAt(helper, storage, dim, isolatedGardenPos(helper, 5, 1, 1), "STILL_STONE_LANTERN");
+        placePhysicalAt(helper, storage, dim, isolatedGardenPos(helper, 3, 1, 5), "STILL_STONE_LANTERN");
         ServerPlayer player = playerNear(helper, l1);
         storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 1));
 
@@ -371,6 +392,8 @@ public final class StillSlice34GameTest {
         helper.assertTrue(arrivedOnce[0], "the walker must reach a lantern");
         helper.assertTrue(gain >= 5,
                 "careful walking must pay most of the base 8, got " + gain);
+        player.getInventory().clearContent();
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 
@@ -623,14 +646,16 @@ public final class StillSlice34GameTest {
         var level = helper.getLevel();
         var storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
-        BlockPos l1 = helper.absolutePos(new BlockPos(1, 1, 1));
-        placePhysical(helper, storage, dim, 1, 1, 1, "STILL_STONE_LANTERN");
-        placePhysical(helper, storage, dim, 3, 1, 1, "STILL_STONE_LANTERN");
+        BlockPos l1 = isolatedGardenPos(helper, 1, 1, 1, 160);
+        placePhysicalAt(helper, storage, dim, l1, "STILL_STONE_LANTERN");
+        placePhysicalAt(helper, storage, dim, isolatedGardenPos(helper, 3, 1, 1, 160), "STILL_STONE_LANTERN");
         ServerPlayer player = playerNear(helper, l1);
         storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 1));
         click(helper, player, l1, InteractionHand.MAIN_HAND);
         helper.assertTrue(!StillPath.SESSIONS.containsKey(player.getUUID()),
                 "two lanterns must not start the walk");
+        player.getInventory().clearContent();
+        helper.getLevel().getServer().getPlayerList().remove(player);
         helper.succeed();
     }
 }
