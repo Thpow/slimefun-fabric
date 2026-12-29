@@ -426,9 +426,15 @@ public final class StillSiddhi {
         gazeMarks.put(player.getUUID(), new GazeMark(
                 player.level().dimension().identifier().toString(), pos.immutable(),
                 System.currentTimeMillis()));
+        StillGazeVisuals.onMark(player);
         player.sendSystemMessage(net.minecraft.network.chat.Component
                 .literal("§8The gaze holds the place. Finish a sitting to go there."), true);
         return true;
+    }
+
+    /** True while this keeper holds a gaze mark; package-visible for the mote poll. */
+    static boolean gazeMarkHeld(UUID player) {
+        return gazeMarks.containsKey(player);
     }
 
     /** called from practice completion: a fresh mark sends the player to it,
@@ -448,7 +454,9 @@ public final class StillSiddhi {
         }
         var pos = mark.pos();
         gazeCooldown.put(player.getUUID(), new long[]{now});
+        var from = player.position();
         player.teleportTo(pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5);
+        StillGazeVisuals.onComplete(player, from, pos);
         player.sendSystemMessage(net.minecraft.network.chat.Component
                 .literal("§8The gaze arrives."), true);
         return true;

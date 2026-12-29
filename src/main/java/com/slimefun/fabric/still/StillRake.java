@@ -223,6 +223,7 @@ public final class StillRake implements StillPath.Practice {
         boolean correct = next == targetIndex(pos);
         if (correct) {
             done.add(pos.immutable());
+            StillPracticeFx.rakeGlow(player, sl, pos, next);
         } else {
             done.remove(pos);
         }
@@ -269,16 +270,22 @@ public final class StillRake implements StillPath.Practice {
         double cx = pos.getX() + 0.5;
         double cy = pos.getY() + 1.02 + target * 0.025;
         double cz = pos.getZ() + 0.5;
-        double[][] offsets = switch (target) {
+        double[][] offsets = moteOffsets(target);
+        for (double[] offset : offsets) {
+            level.sendParticles(ParticleTypes.END_ROD,
+                    cx + offset[0], cy, cz + offset[1], 1, 0, 0, 0, 0);
+        }
+    }
+
+    /** Stroke offsets of one cell's motif; package-visible so the rank-2
+     *  raked-line glow can lay its strokes over the same pattern. */
+    static double[][] moteOffsets(int target) {
+        return switch (target) {
             case 1 -> new double[][]{{-0.22, 0}, {0.22, 0}};
             case 2 -> new double[][]{{0, -0.2}, {0.2, 0}, {0, 0.2}, {-0.2, 0}};
             case 3 -> new double[][]{{-0.2, -0.2}, {0, 0}, {0.2, 0.2}};
             default -> new double[][]{{-0.2, -0.2}, {0.2, 0.2}, {-0.2, 0.2}, {0.2, -0.2}};
         };
-        for (double[] offset : offsets) {
-            level.sendParticles(ParticleTypes.END_ROD,
-                    cx + offset[0], cy, cz + offset[1], 1, 0, 0, 0, 0);
-        }
     }
 
     @Override

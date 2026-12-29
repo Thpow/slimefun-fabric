@@ -147,6 +147,139 @@ public final class StillPolishGameTest {
         helper.succeed();
     }
 
+    /** the mirror flash fires exactly once per real reflection — never on the
+     *  cooldown refusal — and its displays reap themselves within the budget */
+    @GameTest(maxTicks = 80)
+    public void stillMirrorFlashSpawnsOncePerReflection(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillMirrorFx.resetForTests();
+        var server = helper.getLevel().getServer();
+        var storage = SlimefunStorage.get(server);
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 8));
+        StillSiddhi.setCalm(player.getUUID(), 80);
+        var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+        snowball.setDeltaMovement(0.0, 0.0, 1.0);
+        helper.getLevel().addFreshEntity(snowball);
+        boolean reflected = StillPresence.tryMirrorReflect(
+                player, player.damageSources().thrown(snowball, null));
+        if (!reflected) {
+            helper.fail("calm rank-8 mirror should reflect the first projectile");
+            return;
+        }
+        if (StillMirrorFx.flashCount(player.getUUID()) != 1) {
+            helper.fail("one reflection should spawn exactly one flash: "
+                    + StillMirrorFx.flashCount(player.getUUID()));
+            return;
+        }
+        if (StillMirrorFx.liveCount(player.getUUID()) != 3) {
+            helper.fail("the flash should be a disc plus two eye motes: "
+                    + StillMirrorFx.liveCount(player.getUUID()));
+            return;
+        }
+        // the cooldown refusal must not add a second presentation
+        var second = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                helper.getLevel(), player, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+        second.setDeltaMovement(0.0, 0.0, 1.0);
+        helper.getLevel().addFreshEntity(second);
+        boolean again = StillPresence.tryMirrorReflect(player, player.damageSources().thrown(second, null));
+        if (again || StillMirrorFx.flashCount(player.getUUID()) != 1) {
+            helper.fail("a refused reflection must not spawn another flash");
+            return;
+        }
+        // the finite effect reaps every display inside its twelve-tick life
+        for (int i = 0; i < 40; i++) {
+            StillMirrorFx.tick(server);
+        }
+        if (StillMirrorFx.liveCount(player.getUUID()) != 0) {
+            helper.fail("the mirror flash should reap itself: "
+                    + StillMirrorFx.liveCount(player.getUUID()) + " displays left");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** no flash without rank or calm, and the switch hides cosmetics only */
+    @GameTest(maxTicks = 60)
+    public void stillMirrorFlashNeedsRankAndCalm(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        StillMirrorFx.resetForTests();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        ServerPlayer unranked = survivalPlayer(helper);
+        ServerPlayer incalm = survivalPlayer(helper);
+        Researches.unlockAll(unranked);
+        Researches.unlockAll(incalm);
+        StillSiddhi.setCalm(unranked.getUUID(), 80);
+        storage.stillUpdate(incalm.getUUID(), still -> still.putInt("rank", 8));
+        StillSiddhi.setCalm(incalm.getUUID(), 10);
+        for (ServerPlayer p : java.util.List.of(unranked, incalm)) {
+            var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                    helper.getLevel(), p, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+            snowball.setDeltaMovement(0.0, 0.0, 1.0);
+            helper.getLevel().addFreshEntity(snowball);
+            boolean reflected = StillPresence.tryMirrorReflect(p, p.damageSources().thrown(snowball, null));
+            if (reflected || StillMirrorFx.flashCount(p.getUUID()) != 0
+                    || StillMirrorFx.liveCount(p.getUUID()) != 0) {
+                helper.fail("no flash without the rank-and-calm gate: " + p.getName().getString());
+                return;
+            }
+        }
+        // the persisted switch hides only the presentation: a hidden keeper
+        // still reflects the projectile, and re-showing restores the flash
+        ServerPlayer keeper = survivalPlayer(helper);
+        Researches.unlockAll(keeper);
+        storage.stillUpdate(keeper.getUUID(), still -> still.putInt("rank", 8));
+        StillSiddhi.setCalm(keeper.getUUID(), 80);
+        var snowball = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                helper.getLevel(), keeper, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+        snowball.setDeltaMovement(0.0, 0.0, 1.0);
+        helper.getLevel().addFreshEntity(snowball);
+        if (!StillPresence.tryMirrorReflect(keeper, keeper.damageSources().thrown(snowball, null))
+                || StillMirrorFx.liveCount(keeper.getUUID()) == 0) {
+            helper.fail("a live flash is needed before the switch can be tested");
+            return;
+        }
+        StillVisuals.set(storage, keeper.getUUID(), StillVisuals.Visual.MIRROR, false);
+        StillMirrorFx.clearForSwitch(keeper);
+        if (StillMirrorFx.liveCount(keeper.getUUID()) != 0) {
+            helper.fail("hiding the mirror visual should discard the live flash");
+            return;
+        }
+        StillPresence.clearMirrorCooldown(keeper.getUUID());
+        var hiddenShot = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                helper.getLevel(), keeper, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+        hiddenShot.setDeltaMovement(0.0, 0.0, 1.0);
+        helper.getLevel().addFreshEntity(hiddenShot);
+        if (!StillPresence.tryMirrorReflect(keeper, keeper.damageSources().thrown(hiddenShot, null))) {
+            helper.fail("hiding the mirror visual must not disable the reflection itself");
+            return;
+        }
+        if (StillMirrorFx.flashCount(keeper.getUUID()) != 1
+                || StillMirrorFx.liveCount(keeper.getUUID()) != 0) {
+            helper.fail("a hidden keeper must reflect without a flash");
+            return;
+        }
+        StillVisuals.set(storage, keeper.getUUID(), StillVisuals.Visual.MIRROR, true);
+        StillPresence.clearMirrorCooldown(keeper.getUUID());
+        var shownShot = new net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(
+                helper.getLevel(), keeper, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.SNOWBALL));
+        shownShot.setDeltaMovement(0.0, 0.0, 1.0);
+        helper.getLevel().addFreshEntity(shownShot);
+        if (!StillPresence.tryMirrorReflect(keeper, keeper.damageSources().thrown(shownShot, null))
+                || StillMirrorFx.liveCount(keeper.getUUID()) == 0) {
+            helper.fail("re-showing the mirror visual should restore the flash");
+            return;
+        }
+        StillMirrorFx.clear();
+        if (StillMirrorFx.liveCount(keeper.getUUID()) != 0) {
+            helper.fail("clear should discard every cosmetic entity");
+            return;
+        }
+        helper.succeed();
+    }
+
     /** double-sneak slips a rank-12 keeper into the light form and back */
     @GameTest(maxTicks = 60)
     public void stillUnbindEntersAndLeavesSpectator(GameTestHelper helper) {
@@ -170,6 +303,31 @@ public final class StillPolishGameTest {
                     + player.gameMode());
             return;
         }
+        // while the body is set down, exactly one bounded column of motes
+        // stands in its place — tagged, owned and never written to the save
+        var motes = StillUnbindVisuals.motesForTest(player.getUUID());
+        if (motes.size() != StillUnbindVisuals.MOTES) {
+            helper.fail("the light form should stand as exactly one column of "
+                    + StillUnbindVisuals.MOTES + " motes, was " + motes.size());
+            return;
+        }
+        for (var mote : motes) {
+            if (!mote.entityTags().contains(StillUnbindVisuals.TAG)
+                    || !mote.entityTags().contains(StillUnbindVisuals.OWNER_TAG + player.getUUID())
+                    || mote.shouldBeSaved()) {
+                helper.fail("a mote must be tagged, owned by the keeper and unsavable");
+                return;
+            }
+        }
+        // the column follows the drifting form each tick
+        player.setPos(player.getX() + 3.0, player.getY(), player.getZ() + 2.0);
+        StillPresence.pollSneakEdges(server);
+        var drifted = StillUnbindVisuals.motesForTest(player.getUUID());
+        if (drifted.size() != StillUnbindVisuals.MOTES
+                || Math.abs(drifted.get(0).getX() - player.getX()) > 1.0) {
+            helper.fail("the mote column should follow the drifting form");
+            return;
+        }
         // ten seconds pass — the deadline is wall-clock in persistent state
         storage.stillUpdate(player.getUUID(), still ->
                 still.putLong("unbindUntil", System.currentTimeMillis() - 1));
@@ -177,6 +335,86 @@ public final class StillPolishGameTest {
         if (player.gameMode() != GameType.SURVIVAL) {
             helper.fail("the light form should return to the body after ten breaths: "
                     + player.gameMode());
+            return;
+        }
+        if (StillUnbindVisuals.moteCount(player.getUUID()) != 0) {
+            helper.fail("the mote column should vanish with the return");
+            return;
+        }
+        helper.succeed();
+    }
+
+    /** unranked keepers and cooldown get no form and no motes; the switch and
+     *  cleanup remove live cosmetics without touching the ability */
+    @GameTest(maxTicks = 60)
+    public void stillUnbindMotesRespectGatesAndHooks(GameTestHelper helper) {
+        StillPath.ensureInitialized();
+        var storage = SlimefunStorage.get(helper.getLevel().getServer());
+        var server = helper.getLevel().getServer();
+        java.util.function.Consumer<ServerPlayer> doubleSneak = p -> {
+            for (int press = 0; press < 3; press++) {
+                p.setShiftKeyDown(press % 2 == 0);
+                StillPresence.pollSneakEdges(server);
+            }
+        };
+
+        // rank 11: a double-sneak stays in the body and spawns nothing
+        ServerPlayer lowRank = survivalPlayer(helper);
+        Researches.unlockAll(lowRank);
+        storage.stillUpdate(lowRank.getUUID(), still -> still.putInt("rank", 11));
+        doubleSneak.accept(lowRank);
+        if (lowRank.gameMode() != GameType.SURVIVAL
+                || StillUnbindVisuals.moteCount(lowRank.getUUID()) != 0) {
+            helper.fail("an unranked double-sneak must not enter the light form");
+            return;
+        }
+
+        ServerPlayer player = survivalPlayer(helper);
+        Researches.unlockAll(player);
+        storage.stillUpdate(player.getUUID(), still -> still.putInt("rank", 12));
+        doubleSneak.accept(player);
+        if (player.gameMode() != GameType.SPECTATOR
+                || StillUnbindVisuals.moteCount(player.getUUID()) != StillUnbindVisuals.MOTES) {
+            helper.fail("activation should enter the light form and raise the column");
+            return;
+        }
+        // the persisted switch clears the cosmetics but not the ability itself
+        StillVisuals.set(storage, player.getUUID(), StillVisuals.Visual.UNBIND, false);
+        StillUnbindVisuals.clearForSwitch(player);
+        if (StillUnbindVisuals.moteCount(player.getUUID()) != 0
+                || player.gameMode() != GameType.SPECTATOR) {
+            helper.fail("hiding the column must not end the light form");
+            return;
+        }
+        StillPresence.pollSneakEdges(server);
+        if (StillUnbindVisuals.moteCount(player.getUUID()) != 0) {
+            helper.fail("a hidden column must stay hidden while the form lasts");
+            return;
+        }
+        StillVisuals.set(storage, player.getUUID(), StillVisuals.Visual.UNBIND, true);
+        StillPresence.pollSneakEdges(server);
+        if (StillUnbindVisuals.moteCount(player.getUUID()) != StillUnbindVisuals.MOTES) {
+            helper.fail("re-showing should let the column reappear on the next tick");
+            return;
+        }
+        StillUnbindVisuals.clearAll();
+        if (StillUnbindVisuals.moteCount(player.getUUID()) != 0) {
+            helper.fail("clearAll should reap every live mote");
+            return;
+        }
+
+        // back in the body: the ten-minute cooldown refuses a second slip
+        storage.stillUpdate(player.getUUID(), still ->
+                still.putLong("unbindUntil", System.currentTimeMillis() - 1));
+        StillPresence.tick(player, storage, 12);
+        if (player.gameMode() != GameType.SURVIVAL) {
+            helper.fail("the expiry path should still return the keeper to the body");
+            return;
+        }
+        doubleSneak.accept(player);
+        if (player.gameMode() != GameType.SURVIVAL
+                || StillUnbindVisuals.moteCount(player.getUUID()) != 0) {
+            helper.fail("a double-sneak inside the cooldown must not re-enter the form");
             return;
         }
         helper.succeed();
