@@ -337,7 +337,6 @@ public final class SlimefunGameTest {
         });
     }
 
-    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 30)
     @GameTest(maxTicks = 30)
     public void mushroomCarrierGuardRestoresStorageTrackedStates(GameTestHelper helper) {
         // the storage-index scan path (not the EXPECTED test map): a tracked
@@ -366,7 +365,7 @@ public final class SlimefunGameTest {
         });
     }
 
-    @GameTest(maxTicks = 30)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 30)
     public void megastructureHatchesPlaceAllocatedMushroomCarrierStates(GameTestHelper helper) {
         var level = helper.getLevel();
         String[] ids = {"HZ_INPUT_BUS", "HZ_OUTPUT_BUS", "HZ_ENERGY_HATCH"};
