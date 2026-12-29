@@ -108,12 +108,15 @@ public final class Androids {
                 return;
             }
             SlimefunStorage st = SlimefunStorage.get(server);
-            List<Map.Entry<String, String>> androids = st.blockMap().entrySet().stream()
-                    .filter(e -> e.getValue().startsWith("PROGRAMMABLE_ANDROID")
-                            && !com.slimefun.fabric.SlimefunCommands.tickSkipped(e.getKey()))
-                    .toList();
-            for (var e : androids) {
-                tick(st, server, e.getKey(), e.getValue());
+            Map<String, String> blocks = st.blockMap();
+            for (String key : st.keysWithIdPrefix("PROGRAMMABLE_ANDROID")) {
+                if (com.slimefun.fabric.SlimefunCommands.tickSkipped(key)) {
+                    continue;
+                }
+                String id = blocks.get(key);
+                if (id != null) {
+                    tick(st, server, key, id);
+                }
             }
         });
     }

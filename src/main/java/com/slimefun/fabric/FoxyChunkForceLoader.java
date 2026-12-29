@@ -1,6 +1,5 @@
 package com.slimefun.fabric;
 
-import java.util.Map;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.core.BlockPos;
@@ -18,7 +17,7 @@ public final class FoxyChunkForceLoader implements ModInitializer {
 
     static void onLoaderBroken(ServerLevel level, BlockPos pos) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
-        if (!hasLoaderInChunk(level, pos, storage.blockMap())) {
+        if (!hasLoaderInChunk(level, pos, storage)) {
             level.setChunkForced(pos.getX() >> 4, pos.getZ() >> 4, false);
         }
     }
@@ -27,9 +26,8 @@ public final class FoxyChunkForceLoader implements ModInitializer {
     public static void reconcile(MinecraftServer server) {
         SlimefunStorage storage = SlimefunStorage.get(server);
         if (storage == null || !Addons.isEnabled("foxymachines")) return;
-        for (Map.Entry<String, String> entry : storage.blockMap().entrySet()) {
-            if (!FoxyChunk.CHUNK_LOADER_ID.equals(entry.getValue())) continue;
-            String[] p = entry.getKey().split(";");
+        for (String key : storage.keysWithId(FoxyChunk.CHUNK_LOADER_ID)) {
+            String[] p = key.split(";");
             if (p.length < 4) continue;
             for (ServerLevel level : server.getAllLevels()) {
                 if (!level.dimension().identifier().toString().equals(p[0])) continue;
@@ -47,11 +45,10 @@ public final class FoxyChunkForceLoader implements ModInitializer {
         }
     }
 
-    private static boolean hasLoaderInChunk(ServerLevel level, BlockPos pos, Map<String, String> blocks) {
+    private static boolean hasLoaderInChunk(ServerLevel level, BlockPos pos, SlimefunStorage storage) {
         String dim = level.dimension().identifier().toString();
-        for (Map.Entry<String, String> e : blocks.entrySet()) {
-            if (!FoxyChunk.CHUNK_LOADER_ID.equals(e.getValue())) continue;
-            String[] p = e.getKey().split(";");
+        for (String key : storage.keysWithId(FoxyChunk.CHUNK_LOADER_ID)) {
+            String[] p = key.split(";");
             if (p.length != 4 || !dim.equals(p[0])) continue;
             try {
                 int x = Integer.parseInt(p[1]);
