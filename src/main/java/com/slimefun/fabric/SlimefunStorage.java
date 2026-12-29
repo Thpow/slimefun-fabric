@@ -766,6 +766,20 @@ public final class SlimefunStorage extends SavedData {
         });
     }
 
+    /** Keys (copied) of tracked blocks whose slimefun id is in {@code ids}. A
+     *  single pass over the id index — for scanners that would otherwise issue
+     *  one {@link #keysWithId} lookup (and one snapshot copy) per family id. */
+    public Set<String> keysWithAnyId(java.util.Collection<String> ids) {
+        ensureMirror();
+        Set<String> out = new HashSet<>();
+        for (Map.Entry<String, Set<String>> entry : byId.entrySet()) {
+            if (ids.contains(entry.getKey())) {
+                out.addAll(entry.getValue());
+            }
+        }
+        return out;
+    }
+
     /** Keys whose slimefun id starts with {@code prefix}, copied. This scans only
      *  the distinct-id index rather than every placed block, for ticker families
      *  whose exact item id is data-driven (androids, generators and similar). */

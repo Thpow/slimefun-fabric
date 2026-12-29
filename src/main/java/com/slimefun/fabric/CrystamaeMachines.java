@@ -1713,11 +1713,7 @@ public final class CrystamaeMachines implements ModInitializer {
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
-        String dim = key.substring(0, key.indexOf(';'));
-        ResourceKey<Level> resourceKey = ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION,
-                net.minecraft.resources.Identifier.parse(dim));
-        return server.getLevel(resourceKey);
+        return com.slimefun.fabric.ChunkGate.levelFor(server, key);
     }
 
     private static BlockPos posFromKey(String key) {

@@ -1242,8 +1242,8 @@ public final class GalactifunSpace {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = level.dimension().identifier().toString();
         for (String padKey : storage.keysWithId("GF_LAUNCH_PAD_CORE")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(level.getServer(), padKey)) continue;
-            if (!padKey.startsWith(dim + ";")) {
+            if (!padKey.startsWith(dim + ";")
+                    || !com.slimefun.fabric.ChunkGate.isLoaded(level.getServer(), padKey)) {
                 continue;
             }
             Map.Entry<String, String> entry = Map.entry(padKey, "GF_LAUNCH_PAD_CORE");
@@ -1414,13 +1414,15 @@ public final class GalactifunSpace {
             int range = (tier - 1) * 500 + 1000;
             long rangeSq = (long) range * range;
             int perTickEnergy = tier * ("HEAT".equals(effect) ? 512 : 256);
+            String dimPrefix = dim + ";";
             for (String key : storage.keysWithId(id)) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
-                String[] parts = key.split(";");
-                if (parts.length != 4 || !parts[0].equals(dim)) continue;
-                long dx = Long.parseLong(parts[1]) - player.getBlockX();
-                long dy = Long.parseLong(parts[2]) - player.getBlockY();
-                long dz = Long.parseLong(parts[3]) - player.getBlockZ();
+                    if (!key.startsWith(dimPrefix)
+                            || !com.slimefun.fabric.ChunkGate.isLoaded(player.level().getServer(), key)) continue;
+                long packed = com.slimefun.fabric.ChunkGate.packedPos(key);
+                if (packed == com.slimefun.fabric.ChunkGate.INVALID_POS) continue;
+                long dx = BlockPos.getX(packed) - player.getBlockX();
+                long dy = BlockPos.getY(packed) - player.getBlockY();
+                long dz = BlockPos.getZ(packed) - player.getBlockZ();
                 if (dx * dx + dy * dy + dz * dz > rangeSq) continue;
                 var state = storage.machineState(key);
                 long now = player.level().getServer().getTickCount();
@@ -1464,13 +1466,15 @@ public final class GalactifunSpace {
     public static boolean oxygenSealedAt(net.minecraft.server.MinecraftServer server, String dim, long x, long y, long z) {
         var storage = com.slimefun.fabric.SlimefunStorage.get(server);
         if (storage == null) return false;
+        String dimPrefix = dim + ";";
         for (String key : storage.keysWithId("GF_OXYGEN_SEALER")) {
-                    if (!com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
-            String[] parts = key.split(";");
-            if (parts.length != 4 || !parts[0].equals(dim)) continue;
-            long dx = Long.parseLong(parts[1]) - x;
-            long dy = Long.parseLong(parts[2]) - y;
-            long dz = Long.parseLong(parts[3]) - z;
+                    if (!key.startsWith(dimPrefix)
+                            || !com.slimefun.fabric.ChunkGate.isLoaded(server, key)) continue;
+            long packed = com.slimefun.fabric.ChunkGate.packedPos(key);
+            if (packed == com.slimefun.fabric.ChunkGate.INVALID_POS) continue;
+            long dx = BlockPos.getX(packed) - x;
+            long dy = BlockPos.getY(packed) - y;
+            long dz = BlockPos.getZ(packed) - z;
             if (dx * dx + dy * dy + dz * dz > 1000L * 1000L) continue;
             var state = storage.machineState(key);
             long now = server.getTickCount();

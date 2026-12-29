@@ -338,6 +338,35 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 30)
+    @GameTest(maxTicks = 30)
+    public void mushroomCarrierGuardRestoresStorageTrackedStates(GameTestHelper helper) {
+        // the storage-index scan path (not the EXPECTED test map): a tracked
+        // carrier whose face bits were lost must be reasserted by the guard
+        var level = helper.getLevel();
+        var server = level.getServer();
+        SlimefunStorage st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos absPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var expected = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor("HZ_INPUT_BUS");
+        helper.assertTrue(expected != null, "HZ_INPUT_BUS must have a carrier allocation");
+        int expectedBits = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(expected);
+        // land the block with the wrong face bits — the storage-tracked id is
+        // what makes the guard own this position
+        level.setBlockAndUpdate(absPos, com.slimefun.fabric.horizons.MushroomCarrierGuard
+                .withFaces(expected, 0));
+        st.putBlock(dim, absPos.getX(), absPos.getY(), absPos.getZ(), "HZ_INPUT_BUS");
+        helper.runAfterDelay(8, () -> {
+            int restored = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
+                    level.getBlockState(absPos));
+            st.removeBlock(dim, absPos.getX(), absPos.getY(), absPos.getZ());
+            helper.assertTrue(restored == expectedBits,
+                    "storage-tracked carrier must be reasserted to " + expectedBits
+                            + ", got " + restored);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(maxTicks = 30)
     public void megastructureHatchesPlaceAllocatedMushroomCarrierStates(GameTestHelper helper) {
         var level = helper.getLevel();
         String[] ids = {"HZ_INPUT_BUS", "HZ_OUTPUT_BUS", "HZ_ENERGY_HATCH"};

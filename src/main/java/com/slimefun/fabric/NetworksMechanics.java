@@ -1395,10 +1395,7 @@ public final class NetworksMechanics implements ModInitializer {
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
         try {
-            ResourceKey<Level> rk = ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION,
-                    Identifier.parse(key.substring(0, key.indexOf(';'))));
-            return server.getLevel(rk);
+            return com.slimefun.fabric.ChunkGate.levelFor(server, key);
         } catch (IllegalArgumentException exception) {
             return null;
         }
@@ -2646,13 +2643,22 @@ public final class NetworksMechanics implements ModInitializer {
     }
 
     private static BlockPos parseKey(String key) {
-        String[] parts = key.split(";", -1);
-        if (parts.length != 4 || parts[0].isEmpty()) {
+        // indexOf parsing avoids the split String[] per call — this runs per
+        // network node per slimefun tick. Requires exactly four segments.
+        int s0 = key.indexOf(';');
+        if (s0 <= 0) {
+            return null;
+        }
+        int s1 = key.indexOf(';', s0 + 1);
+        int s2 = s1 < 0 ? -1 : key.indexOf(';', s1 + 1);
+        if (s1 < 0 || s2 < 0 || key.indexOf(';', s2 + 1) >= 0) {
             return null;
         }
         try {
             return new BlockPos(
-                    Integer.parseInt(parts[1]), Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
+                    Integer.parseInt(key.substring(s0 + 1, s1)),
+                    Integer.parseInt(key.substring(s1 + 1, s2)),
+                    Integer.parseInt(key.substring(s2 + 1)));
         } catch (NumberFormatException ignored) {
             return null;
         }

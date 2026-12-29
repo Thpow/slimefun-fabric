@@ -1000,9 +1000,11 @@ public final class Electric {
                     com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), false);
                     continue; // stalled
                 }
-            } else if (storage.machineStateOrNull(pos) != null
-                    && storage.machineStateOrNull(pos).getBooleanOr("powered", true) == false) {
-                storage.machineState(pos).putBoolean("powered", true);
+            } else {
+                CompoundTag poweredState = storage.machineStateOrNull(pos);
+                if (poweredState != null && !poweredState.getBooleanOr("powered", true)) {
+                    storage.machineState(pos).putBoolean("powered", true);
+                }
             }
             // SF4 /sf tick: frozen machines still draw demand but do not tick.
             // Disabled-addon machines also stop ticking.
@@ -1878,8 +1880,16 @@ public final class Electric {
     // ---------------- helpers ----------------
 
     public static BlockPos blockPos(String key) {
-        String[] p = key.substring(key.indexOf(';') + 1).split(";");
-        return new BlockPos(Integer.parseInt(p[0]), Integer.parseInt(p[1]), Integer.parseInt(p[2]));
+        // indexOf parsing: this runs per machine per slimefun tick, so the
+        // former substring+split String[] allocation showed up in jstack samples
+        int s0 = key.indexOf(';');
+        int s1 = key.indexOf(';', s0 + 1);
+        int s2 = key.indexOf(';', s1 + 1);
+        int s3 = key.indexOf(';', s2 + 1);
+        return new BlockPos(
+                Integer.parseInt(key.substring(s0 + 1, s1)),
+                Integer.parseInt(key.substring(s1 + 1, s2)),
+                Integer.parseInt(s3 < 0 ? key.substring(s2 + 1) : key.substring(s2 + 1, s3)));
     }
 
     public static String posKey(String dim, BlockPos pos) {
@@ -1887,10 +1897,7 @@ public final class Electric {
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
-        String dim = key.substring(0, key.indexOf(';'));
-        ResourceKey<net.minecraft.world.level.Level> rk =
-                ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.parse(dim));
-        return server.getLevel(rk);
+        return com.slimefun.fabric.ChunkGate.levelFor(server, key);
     }
 
     // Menus query decodeStack for every slot on every player tick; the codec
