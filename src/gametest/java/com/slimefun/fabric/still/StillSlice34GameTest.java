@@ -584,6 +584,34 @@ public final class StillSlice34GameTest {
         });
     }
 
+    /** Worlds saved before steam wisps became non-persistent can contain one
+     *  legacy vanilla item-display copy. The load hook must reap exactly that
+     *  persistent tagged copy while fresh non-persistent wisps remain live. */
+    @GameTest(maxTicks = 20)
+    public void stillTeaWispsReapLegacyPersistentCopies(GameTestHelper helper) {
+        init();
+        var level = helper.getLevel();
+        BlockPos table = helper.absolutePos(new BlockPos(2, 1, 2));
+        StillWisps.spawnFlawless(level, table);
+        helper.assertValueEqual(StillWisps.countNearby(level, table), 3,
+                "fresh control wisps must be live non-persistent displays");
+
+        @SuppressWarnings("unchecked")
+        var type = (net.minecraft.world.entity.EntityType<net.minecraft.world.entity.Display.ItemDisplay>)
+                (net.minecraft.world.entity.EntityType<?>) net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE
+                        .getValue(net.minecraft.resources.Identifier.withDefaultNamespace("item_display"));
+        var legacy = new net.minecraft.world.entity.Display.ItemDisplay(type, level);
+        legacy.snapTo(table.getX() + 0.5, table.getY() + 1.2, table.getZ() + 0.5);
+        legacy.addTag(StillWisps.TAG);
+        level.addFreshEntity(legacy);
+
+        helper.assertTrue(legacy.isRemoved(),
+                "a persistent tagged display from an old save must be discarded when it loads");
+        helper.assertValueEqual(StillWisps.countNearby(level, table), 3,
+                "the legacy reap must not remove fresh non-persistent wisps");
+        helper.succeed();
+    }
+
     /** Direct ceremony sequences prove the wisp flourish is gated on both
      *  flawless quality and the rank-4 tea-keeper unlock. */
     @GameTest(maxTicks = 40)
