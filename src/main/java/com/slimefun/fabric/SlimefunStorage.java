@@ -623,6 +623,32 @@ public final class SlimefunStorage extends SavedData {
         }
     }
 
+    /** Removes every per-position artifact for an already-removed test block without
+     *  dropping items or touching the physical world. GameTest structures are never
+     *  reset inside one server run, so the finishing sweep uses this to keep hundreds
+     *  of completed fixtures from ticking as phantom production machines. */
+    public void clearPlacedBlockArtifacts(String key) {
+        String[] parts = key.split(";");
+        if (parts.length != 4) {
+            throw new IllegalArgumentException("positional block key expected: " + key);
+        }
+        removeBlock(parts[0], Integer.parseInt(parts[1]), Integer.parseInt(parts[2]),
+                Integer.parseInt(parts[3]));
+        CompoundTag owners = data.getCompoundOrEmpty("block_owners");
+        if (owners.contains(key)) {
+            owners.remove(key);
+            data.put("block_owners", owners);
+        }
+        CompoundTag pedestals = data.getCompoundOrEmpty("pedestals");
+        if (pedestals.contains(key)) {
+            pedestals.remove(key);
+            data.put("pedestals", pedestals);
+        }
+        deleteBlockInventory(key);
+        clearMachineState(key);
+        clearCharge(key);
+    }
+
     // ---------------- ancient pedestal items ----------------
 
     /** @return the item displayed on the pedestal, or null. */
@@ -738,6 +764,20 @@ public final class SlimefunStorage extends SavedData {
             Set<String> set = byId.get(key);
             return set == null || set.isEmpty() ? Set.of() : Set.copyOf(set);
         });
+    }
+
+    /** Keys (copied) of tracked blocks whose slimefun id is in {@code ids}. A
+     *  single pass over the id index — for scanners that would otherwise issue
+     *  one {@link #keysWithId} lookup (and one snapshot copy) per family id. */
+    public Set<String> keysWithAnyId(java.util.Collection<String> ids) {
+        ensureMirror();
+        Set<String> out = new HashSet<>();
+        for (Map.Entry<String, Set<String>> entry : byId.entrySet()) {
+            if (ids.contains(entry.getKey())) {
+                out.addAll(entry.getValue());
+            }
+        }
+        return out;
     }
 
     /** Keys whose slimefun id starts with {@code prefix}, copied. This scans only

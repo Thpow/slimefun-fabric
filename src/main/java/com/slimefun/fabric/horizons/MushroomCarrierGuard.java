@@ -81,16 +81,20 @@ public final class MushroomCarrierGuard implements ModInitializer {
         if (storage == null) {
             return;
         }
-        for (var entry : MushroomCarriers.MAP.entrySet()) {
-            for (String key : storage.keysWithId(entry.getKey())) {
-                String[] parts = key.split(";");
-                if (parts.length != 4 || !parts[0].equals(dim)) {
-                    continue;
-                }
-                BlockPos pos = new BlockPos(Integer.parseInt(parts[1]),
-                        Integer.parseInt(parts[2]), Integer.parseInt(parts[3]));
-                reassert(level, pos, entry.getValue());
+        var blocks = storage.blockMap();
+        String dimPrefix = dim + ";";
+        // one indexed pass for the whole carrier family instead of a
+        // per-id index scan plus a string split per key
+        for (String key : storage.keysWithAnyId(MushroomCarriers.MAP.keySet())) {
+            if (!key.startsWith(dimPrefix)) {
+                continue;
             }
+            MushroomCarriers.Carrier carrier = MushroomCarriers.MAP.get(blocks.get(key));
+            long packed = com.slimefun.fabric.ChunkGate.packedPos(key);
+            if (carrier == null || packed == com.slimefun.fabric.ChunkGate.INVALID_POS) {
+                continue;
+            }
+            reassert(level, BlockPos.of(packed), carrier);
         }
     }
 

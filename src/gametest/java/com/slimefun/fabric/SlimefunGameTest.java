@@ -338,6 +338,34 @@ public final class SlimefunGameTest {
     }
 
     @GameTest(maxTicks = 30)
+    public void mushroomCarrierGuardRestoresStorageTrackedStates(GameTestHelper helper) {
+        // the storage-index scan path (not the EXPECTED test map): a tracked
+        // carrier whose face bits were lost must be reasserted by the guard
+        var level = helper.getLevel();
+        var server = level.getServer();
+        SlimefunStorage st = SlimefunStorage.get(server);
+        String dim = level.dimension().identifier().toString();
+        BlockPos absPos = helper.absolutePos(new BlockPos(1, 2, 1));
+        var expected = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor("HZ_INPUT_BUS");
+        helper.assertTrue(expected != null, "HZ_INPUT_BUS must have a carrier allocation");
+        int expectedBits = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(expected);
+        // land the block with the wrong face bits — the storage-tracked id is
+        // what makes the guard own this position
+        level.setBlockAndUpdate(absPos, com.slimefun.fabric.horizons.MushroomCarrierGuard
+                .withFaces(expected, 0));
+        st.putBlock(dim, absPos.getX(), absPos.getY(), absPos.getZ(), "HZ_INPUT_BUS");
+        helper.runAfterDelay(8, () -> {
+            int restored = com.slimefun.fabric.horizons.MushroomCarrierGuard.faceBits(
+                    level.getBlockState(absPos));
+            st.removeBlock(dim, absPos.getX(), absPos.getY(), absPos.getZ());
+            helper.assertTrue(restored == expectedBits,
+                    "storage-tracked carrier must be reasserted to " + expectedBits
+                            + ", got " + restored);
+            helper.succeed();
+        });
+    }
+
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 30)
     public void megastructureHatchesPlaceAllocatedMushroomCarrierStates(GameTestHelper helper) {
         var level = helper.getLevel();
         String[] ids = {"HZ_INPUT_BUS", "HZ_OUTPUT_BUS", "HZ_ENERGY_HATCH"};
@@ -25274,7 +25302,7 @@ public final class SlimefunGameTest {
     }
 
     /** Forms only when complete: a missing casing keeps the structure unformed. */
-    @GameTest(maxTicks = 60)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 60)
     public void megastructureFormsOnlyWhenComplete(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -25309,7 +25337,7 @@ public final class SlimefunGameTest {
     /** Formation spectacle (art direction 4.5): forming fires the tier cinematic
      *  and unforming fires the collapse; both timelines run to completion and
      *  clean themselves up — nothing lingers in the active list. */
-    @GameTest(maxTicks = 200)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 200)
     public void megastructureSpectacleFiresAndCleansUp(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -25529,7 +25557,7 @@ public final class SlimefunGameTest {
 
     /** Unforms when broken: breaking one casing invalidates the structure and
      *  the display-entity skin is cleaned up with no lingering entities. */
-    @GameTest(maxTicks = 60)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 60)
     public void megastructureUnformsWhenBroken(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -25559,7 +25587,7 @@ public final class SlimefunGameTest {
 
     /** Parallels scale with casings: optional casings raise the parallel count,
      *  and one processing pass executes exactly `parallels` batches. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 80)
     public void megastructureParallelsScaleWithCasings(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -25621,7 +25649,7 @@ public final class SlimefunGameTest {
 
     /** Ghost preview: missing blocks are projected client-side and the tracking
      *  table empties after expiry — nothing lingers server-side. */
-    @GameTest(maxTicks = 30)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 30)
     public void megastructureGhostPreviewCleansUp(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -25973,7 +26001,7 @@ public final class SlimefunGameTest {
 
     /** Tier 1: the existing Thornium Crucible forms through the real scanner and
      *  its recipe is attunement-gated by the carried Seal of Infinity. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 70)
     public void postInfinityTier1CrucibleRunsAndEnforcesGate(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26009,7 +26037,7 @@ public final class SlimefunGameTest {
 
     /** Tier 2: the Dyson Swarm Uplink forms, refuses helium-3 without the Infinity
      *  seal plus tier-1 casing, then condenses one plasma cell through the real path. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 70)
     public void postInfinityTier2UplinkRunsAndEnforcesGate(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26063,7 +26091,7 @@ public final class SlimefunGameTest {
 
     /** Cargo feeds an input bus, the formed uplink drains it into hz_buffer, and
      *  the product is routed into the output bus instead of dropping. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 100)
     public void megastructureCargoInputBusRoutesToOutputBus(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26131,7 +26159,7 @@ public final class SlimefunGameTest {
 
     /** Shift-click merging into a nonempty input bus stack must persist the
      *  merged count in machine state rather than voiding the player items. */
-    @GameTest(maxTicks = 50)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 50)
     public void megastructureInputBusShiftClickMergePersists(GameTestHelper helper) {
         var level = helper.getLevel();
         SlimefunStorage st = SlimefunStorage.get(level.getServer());
@@ -26211,7 +26239,7 @@ public final class SlimefunGameTest {
 
     /** A full output bus pauses processing without consuming inputs or dropping
      *  products; the ground-drop fallback is only for hatch-free structures. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 90)
     public void megastructureFullOutputBusPausesWithoutDrops(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26259,7 +26287,7 @@ public final class SlimefunGameTest {
     }
 
     /** The energy hatch is the formed controller's EnergyNet attachment point. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 90)
     public void megastructureEnergyHatchAttachesControllerToNetwork(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26320,7 +26348,7 @@ public final class SlimefunGameTest {
 
     /** Breaking a megastructure controller refunds unprocessed buffered inputs
      *  through the real survival break path. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 70)
     public void megastructureBreakRefundsBufferedInputs(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26352,7 +26380,7 @@ public final class SlimefunGameTest {
 
     /** Tier 3: the Space Elevator forms, enforces the Infinity plus tier-2 casing
      *  attunement, then draws one superconductor wire through the real path. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 70)
     public void postInfinityTier3ElevatorRunsAndEnforcesGate(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26541,7 +26569,7 @@ public final class SlimefunGameTest {
 
     /** Tier 4: the fixed 17x17 Synchrotron loop is exactly the documented minimum
      *  64-beamline closed ring, and bottles one antimatter cell through the real path. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 90)
     public void postInfinityTier4SynchrotronRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_SYNCHROTRON", "HZ_SYNCHROTRON_CONTROLLER",
                 "HZ_ISLAND_ALLOY", 2, "HZ_ANTIMATTER_CELL", "HZ_CASING_T3");
@@ -26549,7 +26577,7 @@ public final class SlimefunGameTest {
 
     /** Tier 5: the Stargate Array forms from existing gate ring segments and
      *  condenses one qubit through the real megastructure path. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 80)
     public void postInfinityTier5StargateArrayRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_STARGATE_ARRAY", "HZ_GATE_STABILIZER",
                 "HZ_ZOT_CRYSTAL", 2, "HZ_QUBIT", "HZ_CASING_T4");
@@ -26557,7 +26585,7 @@ public final class SlimefunGameTest {
 
     /** Tier 6: the Penrose shell requires its contained singularity heart and emits
      *  one Hawking cell through the real megastructure path. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 80)
     public void postInfinityTier6PenroseRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_PENROSE", "HZ_PENROSE_CONTROLLER",
                 "HZ_HORIZON_ALLOY", 2, "HZ_HAWKING_CELL", "HZ_CASING_T5");
@@ -26565,7 +26593,7 @@ public final class SlimefunGameTest {
 
     /** Penrose power is megastructure power: the controller is inert before the
      *  shell forms, then burns Hawking cells at the tier-6 2G J/t rate. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 70)
     public void postInfinityPenroseGeneratorRequiresFormedStructure(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26590,7 +26618,7 @@ public final class SlimefunGameTest {
 
     /** Tier 6 regulators are real EnergyNet components: a tier-6 regulator powers
      *  an older tier-3 machine through a tier-6 capacitor. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 40)
     public void postInfinityTier6RegulatorPowersLowerTierMachine(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -26607,7 +26635,7 @@ public final class SlimefunGameTest {
 
     /** Zero-Point Modules follow the tier-5 design: passive generation while
      *  charged, decay, then an in-place rebuild consuming exactly one qubit. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 40)
     public void zeroPointModuleDecaysAndRebuildsWithQubit(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -26635,7 +26663,7 @@ public final class SlimefunGameTest {
 
     /** Frontier mechanic: solar sails in Earth-orbit rocket cargo are consumed
      *  into the launching player's persistent swarm while ordinary cargo lands. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 100)
     public void orbitalSolarSailRocketCargoDeploysToPlayerCounter(GameTestHelper helper) {
         var level = helper.getLevel();
         var server = level.getServer();
@@ -26686,7 +26714,7 @@ public final class SlimefunGameTest {
 
     /** Space Elevator frontier travel uses the real orbital-arrival core: with no
      *  surface in the column it creates only a vanilla dock and places the player on it. */
-    @GameTest(maxTicks = 60)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 60)
     public void spaceElevatorTravelBuildsOrbitalDockWhenNoSurfaceExists(GameTestHelper helper) {
         var level = helper.getLevel();
         var player = survivalPlayerInLevel(helper);
@@ -26707,7 +26735,7 @@ public final class SlimefunGameTest {
 
     /** Orbital sails make the Dyson Uplink a real generator only for its owner and
      *  only while formed: zero before deployment, then 8k J/t per sail. */
-    @GameTest(maxTicks = 60)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 60)
     public void dysonUplinkGeneratesFromOrbitalSailCounter(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26732,7 +26760,7 @@ public final class SlimefunGameTest {
 
     /** Horizons energy tiers are runtime network rules: a tier-3 machine does not
      *  charge on a tier-1 regulator, but does charge after the regulator is upgraded. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 40)
     public void postInfinityEnergyRegulatorTierGatesMachines(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -26757,7 +26785,7 @@ public final class SlimefunGameTest {
 
     /** A higher-tier capacitor is an incompatible endpoint on a lower-tier grid:
      *  it must not become a cable that pulls distant capacitors into that grid. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 40)
     public void postInfinityHigherTierCapacitorDoesNotBridgeLowerTierGrid(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -26779,7 +26807,7 @@ public final class SlimefunGameTest {
 
     /** Generator controllers keep their menus for fuel, but a megastructure recipe
      *  input is claimed by the megastructure phase before the generic machine menu. */
-    @GameTest(maxTicks = 70)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 70)
     public void megastructureRecipeInputBeatsGeneratorMenu(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -26812,7 +26840,7 @@ public final class SlimefunGameTest {
 
     /** A lower-tier overlapping grid must not claim machines or capacitors it cannot
      *  power; the higher-tier regulator can still form its own network around them. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 40)
     public void incompatibleOverlapLeavesHigherTierDevicesClaimable(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -26857,7 +26885,7 @@ public final class SlimefunGameTest {
 
     /** Block Placer placement goes through the same visible-lore restore path as a
      *  player placement, so automation cannot recharge a spent Zero-Point Module. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 40)
     public void zeroPointDecaySurvivesBlockPlacer(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -26887,7 +26915,7 @@ public final class SlimefunGameTest {
 
     /** Creative cleanup ordering and unused-module stacking: creative breaks read the
      *  pre-break capture, while an unused module keeps exactly its crafted components. */
-    @GameTest(maxTicks = 50)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 50)
     public void zeroPointCreativeBreakPreservesDecayAndFullDropsStack(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -26925,7 +26953,7 @@ public final class SlimefunGameTest {
 
     /** ZPM decay is visible item lore: it is written on break and restored when the
      *  same item is placed again, so relocation cannot bypass the qubit rebuild. */
-    @GameTest(maxTicks = 50)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 50)
     public void zeroPointDecaySurvivesBreakAndPlacement(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -26958,7 +26986,7 @@ public final class SlimefunGameTest {
 
     /** Overlapping regulators partition deterministically: tier order wins before
      *  position, so the vanilla regulator keeps an overlapped net away from tier-3. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 40)
     public void postInfinityOverlappingRegulatorOrderIsDeterministic(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -26979,7 +27007,7 @@ public final class SlimefunGameTest {
 
     /** Tier 1 re-homes the existing Supreme generators: they no longer run on a
      *  vanilla tier-0 regulator, but do run after upgrading to HZ_REGULATOR_T1. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 40)
     public void postInfinitySupremeGeneratorRequiresTier1Regulator(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27002,7 +27030,7 @@ public final class SlimefunGameTest {
 
     /** Doc overclock rule: a tier-0 machine one network tier up runs at 2x
      *  progress speed and pays 4x energy per worked tick. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 40)
     public void postInfinityTier1NetworkOverclocksTier0Machine(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27031,7 +27059,7 @@ public final class SlimefunGameTest {
 
     /** Tier-9 overclocking uses the full nine-tier gap: capacity and per-tick
      *  cost scale by 4^9 rather than stopping at the old tier-8 ceiling. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 40)
     public void postInfinityTier9NetworkOverclocksTier0MachineNineSteps(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27058,7 +27086,7 @@ public final class SlimefunGameTest {
 
     /** Material generators use speed as a physical batch size. Tier 9 still
      *  overclocks them to the largest output batch that fits instead of stalling. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 40)
     public void postInfinityTier9NetworkDoesNotStallMaterialGenerator(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27084,7 +27112,7 @@ public final class SlimefunGameTest {
 
     /** Special-machine overclocking is real too: a tier-1 network speeds up a
      *  Supreme quarry instead of only raising its energy price. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 40)
     public void postInfinityTier1NetworkOverclocksSupremeQuarry(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var level = helper.getLevel();
@@ -27119,7 +27147,7 @@ public final class SlimefunGameTest {
     /** Tier 7: the World Engine's frontier offering is sixteen distinct seals.
      *  They are consumed once, then cosmic weave becomes one Genesis Seed and the
      *  formed engine can burn cosmic weave at the tier-7 8G J/t rate. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 100)
     public void postInfinityTier7WorldEngineConsumesSixteenSealsAndRuns(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -27417,7 +27445,7 @@ public final class SlimefunGameTest {
 
     /** Tier 8 frontier: the Celestial Loom only forms in the End. The same physical
      *  pattern in the overworld is inert; in the End it makes Eon Crystals and 32G J/t. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 100)
     public void postInfinityTier8CelestialLoomIsEndBoundAndRuns(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -27445,7 +27473,7 @@ public final class SlimefunGameTest {
     /** Tier 9 frontier: the Omega Spire must start in the End void floor at y=0.
      *  A complete tower higher in the End is inert; at the floor it makes Reality
      *  Shards and generates 128G J/t. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 100)
     public void postInfinityTier9OmegaSpireIsVoidBoundAndRuns(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
@@ -27465,7 +27493,7 @@ public final class SlimefunGameTest {
 
     /** Tier 10: the Continuum Engine forms, refuses input before attunement,
      *  and weaves one causality core through the real megastructure path. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 90)
     public void postInfinityTier10ContinuumEngineRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_CONTINUUM_ENGINE", "HZ_CONTINUUM_CONTROLLER",
                 "HZ_CONTINUUM_INGOT", 2, "HZ_CAUSALITY_CORE", "HZ_CASING_T9");
@@ -27473,7 +27501,7 @@ public final class SlimefunGameTest {
 
     /** Tier 11: the Horizon Engine forms, refuses input before attunement,
      *  and crystallizes one axiom crystal through the real megastructure path. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 90)
     public void postInfinityTier11HorizonEngineRunsAndEnforcesGate(GameTestHelper helper) {
         megastructureRunsAndEnforcesGate(helper, "HZ_HORIZON_ENGINE", "HZ_HORIZON_CONTROLLER",
                 "HZ_HORIZONIUM_INGOT", 2, "HZ_AXIOM_CRYSTAL", "HZ_CASING_T10");
@@ -27481,7 +27509,7 @@ public final class SlimefunGameTest {
 
     /** Tiers 10-11 are real EnergyNet tiers: their regulators claim networks and
      *  remain backward compatible with older post-Infinity machines. */
-    @GameTest(maxTicks = 60)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 60)
     public void postInfinityTier10And11RegulatorsPowerLowerTierMachine(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27507,7 +27535,7 @@ public final class SlimefunGameTest {
 
     /** Continuum and Horizon controllers are megastructure generators: inert before
      *  formation, then burning their own output at the tier-10/11 4x power steps. */
-    @GameTest(maxTicks = 90)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 90)
     public void postInfinityTier10And11GeneratorsRequireFormedStructures(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -27559,7 +27587,7 @@ public final class SlimefunGameTest {
 
     /** Genesis is a real network load: an active World Engine draws exactly
      *  8G J from available capacitor charge before ordinary machine filling. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 40)
     public void genesisCeremonyDrawsEightGJFromEnergyNetwork(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27597,7 +27625,7 @@ public final class SlimefunGameTest {
 
     /** A backpressured final Genesis tick holds completion without repeatedly
      *  burning 8G J; controller validation retries once bus space exists. */
-    @GameTest(maxTicks = 100)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 100)
     public void genesisBlockedOutputBusDoesNotDrainNetwork(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var level = helper.getLevel();
@@ -27685,7 +27713,7 @@ public final class SlimefunGameTest {
     }
 
     /** `/st hall` opens the real vanilla chest ledger, not just a storage blob. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 40)
     public void hallCommandOpensPermanentLedger(GameTestHelper helper) {
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
@@ -27701,7 +27729,7 @@ public final class SlimefunGameTest {
 
     /** Genesis prestige: the Creative Capacitor powers a network without being
      *  precharged. It is reward-only, but electrically it is a real capacitor. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 40)
     public void genesisCreativeCapacitorSuppliesNetworkWithoutStoredCharge(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27726,7 +27754,7 @@ public final class SlimefunGameTest {
     /** The Creative Capacitor is a power endpoint for one network, not a
      *  tier-zero junction that lets a lower-tier grid claim and reject a
      *  higher-tier regulator on the other side. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 40)
     public void creativeCapacitorDoesNotBridgeSeparateRegulatorGrids(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27745,7 +27773,7 @@ public final class SlimefunGameTest {
 
     /** Creative power is additive generation, not a supply floor that makes
      *  already-counted backup storage vanish during capacitor refill. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_a", maxTicks = 40)
     public void creativeCapacitorDoesNotDrainBackupStorage(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);
@@ -27764,7 +27792,7 @@ public final class SlimefunGameTest {
     /** Genesis planets are physical terrain plus a fixed per-profile GEO table.
      *  The harness cannot load the dimensionalhome datapack dimension, so the
      *  same generation/storage path is exercised in a remote overworld chunk. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_b", maxTicks = 80)
     public void genesisPlanetGenerationUsesChosenGeoProfile(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -27790,7 +27818,7 @@ public final class SlimefunGameTest {
     /** The real creation body consumes one seed, writes the owner/profile record,
      *  generates terrain, and adds the return waypoint. The menu and dimension
      *  lookup are thin wrappers around this path. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_c", maxTicks = 80)
     public void genesisSeedProfileChoiceCreatesOwnedPlanet(GameTestHelper helper) {
         var level = helper.getLevel();
         var st = SlimefunStorage.get(level.getServer());
@@ -27820,7 +27848,7 @@ public final class SlimefunGameTest {
 
     /** Atlas Crown is cosmetic but must still be a real wearable reward: the
      *  particle-trail predicate only fires when it occupies the head slot. */
-    @GameTest(maxTicks = 30)
+    @GameTest(environment = "slimefun-test:endgame_d", maxTicks = 30)
     public void atlasCrownTrailRequiresWearingCrown(GameTestHelper helper) {
         var player = survivalPlayerInLevel(helper);
         forceClientLoaded(player);
@@ -27835,7 +27863,7 @@ public final class SlimefunGameTest {
 
     /** Physical Omega frontier collection: a real item entity falling through
      *  the void mouth becomes visible void mass through the spire update path. */
-    @GameTest(maxTicks = 80)
+    @GameTest(environment = "slimefun-test:endgame_e", maxTicks = 80)
     public void omegaSpireCollectsVoidMass(GameTestHelper helper) {
         com.slimefun.fabric.horizons.Megastructures.ensureRegistered();
         var end = helper.getLevel().getServer().getLevel(net.minecraft.world.level.Level.END);
@@ -27893,7 +27921,7 @@ public final class SlimefunGameTest {
 
     /** Tier 9 regulators are real EnergyNet components and remain backward
      *  compatible with older post-Infinity machines. */
-    @GameTest(maxTicks = 40)
+    @GameTest(environment = "slimefun-test:endgame_f", maxTicks = 40)
     public void postInfinityTier9RegulatorPowersLowerTierMachine(GameTestHelper helper) {
         var server = helper.getLevel().getServer();
         var st = SlimefunStorage.get(server);

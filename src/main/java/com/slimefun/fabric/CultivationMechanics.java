@@ -607,23 +607,19 @@ public final class CultivationMechanics implements ModInitializer {
             if (info == null) {
                 continue;
             }
-            String[] p = e.getKey().split(";");
-            if (p.length != 4) {
-                continue;
-            }
-            ResourceKey<Level> dim = ResourceKey.create(
-                    Registries.DIMENSION, Identifier.parse(p[0]));
-            ServerLevel level = server.getLevel(dim);
-            if (level == null) {
-                continue;
-            }
+            ServerLevel level;
             BlockPos pos;
             try {
-                pos = new BlockPos(Integer.parseInt(p[1]),
-                        Integer.parseInt(p[2]), Integer.parseInt(p[3]));
-            } catch (NumberFormatException ex) {
+                level = com.slimefun.fabric.ChunkGate.levelFor(server, e.getKey());
+            } catch (IllegalArgumentException ex) {
                 continue;
             }
+            long packedPos = com.slimefun.fabric.ChunkGate.packedPos(e.getKey());
+            if (level == null || packedPos == com.slimefun.fabric.ChunkGate.INVALID_POS
+                    || !com.slimefun.fabric.ChunkGate.hasExactShape(e.getKey())) {
+                continue;
+            }
+            pos = BlockPos.of(packedPos);
             if (!level.isLoaded(pos)) {
                 continue;
             }

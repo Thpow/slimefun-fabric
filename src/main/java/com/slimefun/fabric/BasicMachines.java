@@ -207,16 +207,11 @@ public final class BasicMachines {
         SlimefunStorage st = SlimefunStorage.get(server);
         for (String hopperKey : st.keysWithId("INFUSED_HOPPER")) {
             if (!com.slimefun.fabric.ChunkGate.isLoaded(server, hopperKey)) continue;
-            var en = java.util.Map.entry(hopperKey, "INFUSED_HOPPER");
-            String[] p = en.getKey().split(";");
-            ServerLevel level = server.getLevel(net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION,
-                    net.minecraft.resources.Identifier.parse(p[0])));
+            ServerLevel level = com.slimefun.fabric.ChunkGate.levelFor(server, hopperKey);
             if (level == null) {
                 continue;
             }
-            BlockPos pos = new BlockPos(Integer.parseInt(p[1]), Integer.parseInt(p[2]),
-                    Integer.parseInt(p[3]));
+            BlockPos pos = BlockPos.of(com.slimefun.fabric.ChunkGate.packedPos(hopperKey));
             if (!level.isLoaded(pos)
                     || !(level.getBlockEntity(pos) instanceof HopperBlockEntity)) {
                 continue;

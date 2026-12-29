@@ -55,6 +55,9 @@ public final class DynaTechAutomation {
     }
 
     public static void tick(MinecraftServer server) {
+        if (!Addons.isEnabled("dynatech")) {
+            return;
+        }
         SlimefunStorage storage = SlimefunStorage.get(server);
         Map<String, String> blocks = storage.blockMap();
         // iterate only blocks carrying machine state — the full-map scan both cost
@@ -62,7 +65,7 @@ public final class DynaTechAutomation {
         // for every stateless block via creating machineState()
         for (String key : storage.machineStateKeys()) {
             String id = blocks.get(key);
-            if (id == null || !Addons.isEnabled("dynatech") || SlimefunItems.disabledFor(server, id)) {
+            if (id == null || SlimefunItems.disabledFor(server, id)) {
                 continue;
             }
             CompoundTag state = storage.machineStateOrNull(key);
@@ -189,12 +192,8 @@ public final class DynaTechAutomation {
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
-        String dim = key.contains(";") ? key.substring(0, key.indexOf(';')) : key;
         try {
-            var dimension = net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION,
-                    net.minecraft.resources.Identifier.parse(dim));
-            return server.getLevel(dimension);
+            return com.slimefun.fabric.ChunkGate.levelFor(server, key);
         } catch (IllegalArgumentException e) {
             return null;
         }

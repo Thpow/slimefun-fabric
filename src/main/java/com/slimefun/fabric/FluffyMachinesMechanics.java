@@ -2087,12 +2087,8 @@ public final class FluffyMachinesMechanics implements ModInitializer {
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
-        int separator = key.indexOf(';');
         try {
-            var dimension = net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION,
-                    Identifier.parse(key.substring(0, separator)));
-            return server.getLevel(dimension);
+            return com.slimefun.fabric.ChunkGate.levelFor(server, key);
         } catch (IllegalArgumentException exception) {
             return null;
         }

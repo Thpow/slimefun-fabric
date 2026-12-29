@@ -1350,12 +1350,8 @@ public final class DynaTechMechanics implements ModInitializer {
     }
 
     private static ServerLevel levelFor(MinecraftServer server, String key) {
-        String dim = key.contains(";") ? key.substring(0, key.indexOf(';')) : key;
         try {
-            var dimension = net.minecraft.resources.ResourceKey.create(
-                    net.minecraft.core.registries.Registries.DIMENSION,
-                    Identifier.parse(dim));
-            return server.getLevel(dimension);
+            return com.slimefun.fabric.ChunkGate.levelFor(server, key);
         } catch (IllegalArgumentException exception) {
             return null;
         }
