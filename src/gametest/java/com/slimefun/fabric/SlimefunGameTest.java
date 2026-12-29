@@ -22445,17 +22445,20 @@ public final class SlimefunGameTest {
                         b -> b.entityTags().contains("slimefun.relics_spawner_mob")),
                 "every spawner blaze must be marked");
         nether.removeBlock(base, false);
-        helper.runAtTickTime(20, () -> {
-            try {
-                relicSpawnerKillChecks(player, nether, base, blazes.get(0));
-            } catch (java.io.IOException e) {
-                throw new java.io.UncheckedIOException(e);
-            } finally {
-                blazes.forEach(net.minecraft.world.entity.Entity::discard);
-                nether.getServer().getPlayerList().remove(player);
-            }
-            helper.succeed();
-        });
+        // Kill immediately: the spawner entities are already visible above, and
+        // keeping them alive for twenty extra ticks only gave unrelated parallel
+        // tests a chance to damage or discard the chosen blaze before the real
+        // drop-suppression assertion. The behavior under test is the kill path,
+        // not spawner aging.
+        try {
+            relicSpawnerKillChecks(player, nether, base, blazes.get(0));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        } finally {
+            blazes.forEach(net.minecraft.world.entity.Entity::discard);
+            nether.getServer().getPlayerList().remove(player);
+        }
+        helper.succeed();
     }
 
     private static void relicSpawnerKillChecks(net.minecraft.server.level.ServerPlayer player,
