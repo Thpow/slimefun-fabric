@@ -168,8 +168,9 @@ public final class StillLedgerGameTest {
 
     /**
      * The projection is capped at the bookshelf's six slots with the newest
-     * entries first, and clearing the ledger retires the displays. Uses
-     * machine state at unregistered positions so no ritual scan can interfere.
+     * entries first, and clearing the ledger retires the displays. The shelf
+     * is registered as it is in production so the orphan sweep treats its
+     * projections as owned.
      */
     @GameTest(maxTicks = 100)
     public void stillLedgerCapsAtSixSlots(GameTestHelper helper) {
@@ -180,6 +181,10 @@ public final class StillLedgerGameTest {
         BlockPos shelf = helper.absolutePos(new BlockPos(3, 1, 3));
         level.setBlockAndUpdate(shelf, net.minecraft.world.level.block.Blocks.CHISELED_BOOKSHELF.defaultBlockState());
         String key = dim + ";" + shelf.getX() + ";" + shelf.getY() + ";" + shelf.getZ();
+        // Register the shelf: the deferred chunk sweep rightly treats projections
+        // at unregistered positions as orphans, which made this test depend on
+        // whether an unrelated concurrent chunk sweep happened within two ticks.
+        storage.putBlock(dim, shelf.getX(), shelf.getY(), shelf.getZ(), "STILL_SUTRA_SHELF");
         var state = storage.machineState(key);
         var sutras = new net.minecraft.nbt.ListTag();
         for (int rank = 1; rank <= 9; rank++) {
