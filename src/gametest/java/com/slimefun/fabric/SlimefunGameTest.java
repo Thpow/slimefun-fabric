@@ -26436,16 +26436,25 @@ public final class SlimefunGameTest {
         // Item entities can be queued while parallel GameTest chunk work catches
         // up. Poll until the real drop becomes visible rather than assuming a
         // fixed two-tick flush; the test timeout remains the failure bound.
+        String controllerStateKey = dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ();
         helper.succeedWhen(() -> {
-            boolean stillFormed = com.slimefun.fabric.horizons.Megastructures
-                    .validateAndUpdate(level, controller);
+            // The attunement validation above has already run one real recipe;
+            // this poll normally only waits for the drop entity to become
+            // visible. Re-scanning an entire megastructure every GameTest tick
+            // multiplied by the parallel endgame batch and starved the server
+            // thread, so full revalidation uses the production one-second
+            // cadence while the cheap persisted formed flag is checked every tick.
+            if (level.getServer().getTickCount() % 20 == 0) {
+                com.slimefun.fabric.horizons.Megastructures.validateAndUpdate(level, controller);
+            }
+            var state = st.machineState(controllerStateKey);
+            boolean stillFormed = state.getBooleanOr("hz_formed", false);
             String entityDebug = level.getEntitiesOfClass(ItemEntity.class,
                     new AABB(controller).inflate(6, 6, 6))
                     .stream().map(e -> String.valueOf(net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(e.getItem().getItem())) + ":"
                             + SlimefunItems.idOf(e.getItem()) + "x" + e.getItem().getCount()
                             + "@" + e.blockPosition().toShortString())
                     .reduce("", (a, b) -> a + " " + b);
-            var state = st.machineState(dim + ";" + controller.getX() + ";" + controller.getY() + ";" + controller.getZ());
             helper.assertTrue(stillFormed,
                     structureKey + " must still be formed immediately before output accounting");
             helper.assertValueEqual((int) droppedCount(level, controller, outputId), 1,
