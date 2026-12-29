@@ -415,7 +415,13 @@ public final class SlimefunStorage extends SavedData {
     }
 
     public String blockId(String dim, int x, int y, int z) {
-        return data.getCompoundOrEmpty("blocks").getStringOr(blockKey(dim, x, y, z), "");
+        // Positional lookups sit inside multiblock scans and other hot loops.
+        // The mirror is already the canonical indexed view used by blockMap();
+        // querying the NBT compound directly makes every lookup pay the tag
+        // container's access cost (and, on versions where compound getters
+        // detach, potentially a copy of the whole placed-block table).
+        ensureMirror();
+        return mirror.getOrDefault(blockKey(dim, x, y, z), "");
     }
 
     public void putBlockOwner(String dim, int x, int y, int z, String uuid) {
@@ -637,7 +643,7 @@ public final class SlimefunStorage extends SavedData {
 
     /** @return the slimefun id tracked at {@code dim;x;y;z}, or {@code null}. */
     public String idAt(String dim, int x, int y, int z) {
-        String id = data.getCompoundOrEmpty("blocks").getStringOr(blockKey(dim, x, y, z), "");
+        String id = blockId(dim, x, y, z);
         return id.isEmpty() ? null : id;
     }
 
