@@ -33,6 +33,8 @@ public final class StillVisuals {
                 "The faint motes at the feet", "during a true sitting."),
         RAKE_GLOW("rake_glow", Items.BRUSH, "Raked-line glow", 2,
                 "The brief glow following", "a correct rake stroke."),
+        LEAN("lean", Items.WHEAT, "Garden lean", 3,
+                "The plants that briefly bow toward", "the keeper after a tend."),
         WISPS("wisps", Items.SNOWBALL, "Tea steam wisps", 4,
                 "The steam curl a flawless ceremony", "leaves above the tea table."),
         LANTERN("lantern", Items.LANTERN, "Shoulder lantern", 5,
@@ -126,6 +128,7 @@ public final class StillVisuals {
         switch (visual) {
             case LISTEN -> StillSiddhi.clearListenGlows(player);
             case RAKE_GLOW -> StillPracticeFx.clearForSwitch(player);
+            case LEAN -> StillLean.clearForSwitch(player);
             case LANTERN -> StillLantern.clearForSwitch(player);
             case CLOUD -> StillCloudVisuals.end(player.getUUID());
             case MIRROR -> StillMirrorFx.clearForSwitch(player);

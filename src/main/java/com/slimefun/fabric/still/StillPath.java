@@ -320,6 +320,7 @@ public final class StillPath implements ModInitializer {
             StillLantern.tick(server);
             StillCloudStep.poll(server);
             StillLotus.poll(server);
+            StillLean.poll(server);
             StillQuietSun.poll(server);
             StillPracticeFx.poll(server);
             tickSessions(server);

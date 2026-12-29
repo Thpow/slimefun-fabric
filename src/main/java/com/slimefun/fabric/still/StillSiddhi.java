@@ -28,6 +28,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
  *   hand gives it one growth tick, at most 30 per server day; tending also
  *   feeds the {@code tendStreak} vow counter. Vanilla bonemealable plants get
  *   a real growth tick; ExoticGarden plants get their ripening timer advanced.
+ *   The garden-lean flourish on a successful tend lives in {@link StillLean}.
  * Rank 4: hand-brewed tea buffs last 2x — applied where the ceremonial tea's
  *   effects are granted ({@link #teaDurationFactor}) — and Serve lets the
  *   keeper right-click another player with ceremonial tea to give them the tea.
@@ -328,6 +329,9 @@ public final class StillSiddhi {
             level.sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
                     pos.getX() + 0.5, pos.getY() + 0.8, pos.getZ() + 0.5, 3, 0.25, 0.25, 0.25, 0);
         }
+        // the design's garden lean: a cosmetic flourish on the real growth
+        // tick only — refused, capped and bloom clicks reach none of it
+        StillLean.onTended(player, level, pos);
         return true;
     }
 
