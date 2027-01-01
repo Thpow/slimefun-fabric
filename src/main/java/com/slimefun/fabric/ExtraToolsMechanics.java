@@ -139,7 +139,7 @@ public final class ExtraToolsMechanics implements ModInitializer {
 
             CompoundTag state = storage.machineState(entry.getKey());
             int phase = state.getIntOr("extratools_cobble_phase", 0);
-            int charge = storage.charge(entry.getKey());
+            long charge = storage.charge(entry.getKey());
             if (phase == 0 && charge >= COBBLESTONE_GENERATOR_COST && canPushCobblestone(state)) {
                 storage.setCharge(entry.getKey(), charge - COBBLESTONE_GENERATOR_COST);
                 pushCobblestone(state);

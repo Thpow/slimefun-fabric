@@ -37,6 +37,24 @@ public abstract class NoteBlockCarrierMixin {
         }
     }
 
+    /** Vanilla re-syncs a note block's instrument to the block below whenever a
+     *  shape update arrives along the Y axis (block placed/broken/changed above or
+     *  below). At machine positions that would repaint the carrier — a machine
+     *  stacked on another takes on whatever instrument the lower block implies. */
+    @Inject(method = "updateShape", at = @At("HEAD"), cancellable = true)
+    private void slimefun$noInstrumentResync(net.minecraft.world.level.block.state.BlockState state,
+                                             net.minecraft.world.level.LevelReader level,
+                                             net.minecraft.world.level.ScheduledTickAccess ticks,
+                                             BlockPos pos, net.minecraft.core.Direction direction,
+                                             BlockPos neighborPos,
+                                             net.minecraft.world.level.block.state.BlockState neighborState,
+                                             net.minecraft.util.RandomSource random,
+                                             CallbackInfoReturnable<net.minecraft.world.level.block.state.BlockState> cir) {
+        if (level instanceof Level realLevel && slimefun$carrierAt(realLevel, pos)) {
+            cir.setReturnValue(state);
+        }
+    }
+
     @Inject(method = "neighborChanged", at = @At("HEAD"), cancellable = true)
     private void slimefun$noPower(net.minecraft.world.level.block.state.BlockState state, Level level, BlockPos pos,
                                   net.minecraft.world.level.block.Block block,

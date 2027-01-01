@@ -73,6 +73,11 @@ public final class SupremeMechanics {
 
     // Called by Electric.tickMachine after power, addon and freeze checks. Null delegates to core.
     public static Boolean tick(SlimefunStorage storage, ServerLevel level, String key, String id) {
+        return tick(storage, level, key, id, 1);
+    }
+
+    // Called by Electric.tickMachine after power, addon and freeze checks. Null delegates to core.
+    public static Boolean tick(SlimefunStorage storage, ServerLevel level, String key, String id, int speed) {
         if (!id.startsWith("SUPREME_")) return null;
         if (!QUARRIES.containsKey(id) && !id.startsWith("SUPREME_TECH_MUTATION_")
                 && !id.startsWith("SUPREME_ELECTRIC_CORE_") && !id.startsWith("SUPREME_ELECTRIC_GEAR_")
@@ -81,7 +86,7 @@ public final class SupremeMechanics {
         var inv = new MachineContainer(storage, key);
         var state = storage.machineState(key);
         BlockPos pos = Electric.blockPos(key);
-        if (isQuarry(id)) return quarry(level, pos, id, state);
+        if (isQuarry(id)) return quarry(level, pos, id, state, speed);
         if (id.startsWith("SUPREME_TECH_MUTATION_")) return SupremeTech.process(inv, state, level, id);
         if (id.startsWith("SUPREME_ELECTRIC_CORE_") || id.startsWith("SUPREME_ELECTRIC_GEAR_")
                 || id.startsWith("SUPREME_ELECTRIC_MAGICAL_"))
@@ -141,11 +146,11 @@ public final class SupremeMechanics {
                     new Drop(20, Items.EMERALD_BLOCK), new Drop(30, Items.DIAMOND_BLOCK), new Drop(40, "SUPREME_THORNIUM_BIT"),
                     new Drop(60, Items.COAL_BLOCK), new Drop(80, Items.IRON_BLOCK), new Drop(100, Items.GOLD_BLOCK)));
 
-    private static boolean quarry(ServerLevel level, BlockPos pos, String id, CompoundTag state) {
+    private static boolean quarry(ServerLevel level, BlockPos pos, String id, CompoundTag state, int speed) {
         var target = pos.below();
         var block = level.getBlockEntity(target);
         if (!(block instanceof ChestBlockEntity || block instanceof BarrelBlockEntity || block instanceof ShulkerBoxBlockEntity)
-                || !advance(state, 1, 3)) return false;
+                || !advance(state, Math.max(1, speed), 3)) return false;
         var targetState = level.getBlockState(target);
         Container inv = targetState.getBlock() instanceof ChestBlock chest
                 ? ChestBlock.getContainer(chest, targetState, level, target, true) : (Container) block;

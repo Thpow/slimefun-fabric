@@ -1,0 +1,57 @@
+{
+ "families": {
+  "comment": "vanilla block id (uppercase, no namespace) -> family for palette entropy",
+  "map": {
+   "STONE": "stone", "COBBLESTONE": "stone", "STONE_BRICKS": "stone", "MOSSY_STONE_BRICKS": "stone",
+   "ANDESITE": "stone", "GRANITE": "stone", "DIORITE": "stone", "DEEPSLATE": "stone",
+   "GRAVEL": "stone", "SAND": "raked_sand", "SANDSTONE": "raked_sand", "SUSPICIOUS_SAND": "raked_sand",
+   "MOSS_BLOCK": "moss", "MOSS_CARPET": "moss", "AZALEA": "moss", "FLOWERING_AZALEA": "moss",
+   "WATER": "water", "ICE": "water", "SNOW": "water", "LILY_PAD": "water", "SUGAR_CANE": "water",
+   "GRASS_BLOCK": "grass", "SHORT_GRASS": "grass", "TALL_GRASS": "grass", "FERN": "grass",
+   "DIRT": "soil", "COARSE_DIRT": "soil", "ROOTED_DIRT": "soil", "PODZOL": "soil", "FARMLAND": "soil",
+   "DIRT_PATH": "path",
+   "LANTERN": "lantern", "SOUL_LANTERN": "lantern", "CANDLE": "lantern",
+   "TORCH": "bare_torch", "GLOWSTONE": "bare_torch",
+   "OAK_LEAVES": "leaves_oak", "SPRUCE_LEAVES": "leaves_spruce", "BIRCH_LEAVES": "leaves_birch",
+   "JUNGLE_LEAVES": "leaves_jungle", "ACACIA_LEAVES": "leaves_acacia", "DARK_OAK_LEAVES": "leaves_dark_oak",
+   "CHERRY_LEAVES": "leaves_cherry", "AZALEA_LEAVES": "leaves_azalea", "MANGROVE_LEAVES": "leaves_mangrove",
+   "PALE_OAK_LEAVES": "leaves_pale_oak",
+   "OAK_LOG": "wood_oak", "SPRUCE_LOG": "wood_spruce", "BIRCH_LOG": "wood_birch", "CHERRY_LOG": "wood_cherry",
+   "OAK_PLANKS": "wood_oak", "SPRUCE_PLANKS": "wood_spruce", "BIRCH_PLANKS": "wood_birch",
+   "DANDELION": "flower", "POPPY": "flower", "BLUE_ORCHID": "flower", "ALLIUM": "flower",
+   "AZURE_BLUET": "flower", "OXEYE_DAISY": "flower", "CORNFLOWER": "flower", "LILY_OF_THE_VALLEY": "flower",
+   "PINK_TULIP": "flower", "RED_TULIP": "flower", "WHITE_TULIP": "flower", "ORANGE_TULIP": "flower",
+   "SUNFLOWER": "flower", "LILAC": "flower", "PEONY": "flower", "ROSE_BUSH": "flower",
+   "TORCHFLOWER": "flower", "PITCHER_PLANT": "flower", "WILDFLOWERS": "flower", "OPEN_EYEBLOSSOM": "flower",
+   "BAMBOO": "bamboo",
+   "OAK_SAPLING": "sapling", "SPRUCE_SAPLING": "sapling", "CHERRY_SAPLING": "sapling",
+   "VINE": "leaves_oak"
+  }
+ },
+ "livingSpecies": {
+  "comment": "block ids counted as distinct plant species for part 2",
+  "vanilla": ["DANDELION","POPPY","BLUE_ORCHID","ALLIUM","AZURE_BLUET","OXEYE_DAISY","CORNFLOWER",
+   "LILY_OF_THE_VALLEY","PINK_TULIP","RED_TULIP","WHITE_TULIP","ORANGE_TULIP","SUNFLOWER","LILAC","PEONY",
+   "ROSE_BUSH","TORCHFLOWER","PITCHER_PLANT","OPEN_EYEBLOSSOM","BAMBOO","AZALEA","FLOWERING_AZALEA",
+   "MOSS_BLOCK","OAK_SAPLING","SPRUCE_SAPLING","BIRCH_SAPLING","CHERRY_SAPLING","JUNGLE_SAPLING",
+   "ACACIA_SAPLING","DARK_OAK_SAPLING","MANGROVE_PROPAGULE","PALE_OAK_SAPLING","SWEET_BERRY_BUSH"],
+  "sfPrefixes": ["CLT_BUSH_", "CLT_TREE_", "STILL_BONSAI_"],
+  "sfSuffixes": ["_BUSH", "_SAPLING"]
+ },
+ "emptiness": {
+  "comment": "surface families that count as open space for part 4 when nothing is above them",
+  "surfaceFamilies": ["raked_sand", "moss", "grass", "water"]
+ },
+ "quiet": {
+  "electricPenalty": 5, "androidPenalty": 10, "mechanicalPenalty": 3, "hostilePenalty": 2, "itemPenalty": 1,
+  "mechanicalBlocks": ["HOPPER", "PISTON", "STICKY_PISTON", "OBSERVER"],
+  "zeroingIds": ["CHUNK_LOADER", "MOB_SIMULATION_CHAMBER"],
+  "zeroingVanilla": ["SPAWNER"]
+ },
+ "weights": {"palette": 100, "living": 100, "emptiness": 100, "quiet": 100},
+ "storySupplement": {
+  "comment": "fills crystamaehistoria_block_shards.json gaps; vector order ELEMENTAL,MECHANICAL,ALCHEMICAL,HISTORICAL,HUMAN,ANIMAL,CELESTIAL,VOID,PHILOSOPHICAL",
+  "WATER": [2,0,0,0,0,0,1,0,1],
+  "CHERRY_LEAVES": [1,0,0,0,0,0,1,0,0]
+ }
+}

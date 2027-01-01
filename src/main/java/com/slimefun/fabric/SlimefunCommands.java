@@ -8,22 +8,29 @@ import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
-/** {@code /sf} commands: guide, item list, and {@code /sf give <id>} for testing. */
+/** The field guide and server commands share one tree under /slimetech, /st and /sf. */
 public final class SlimefunCommands {
 
     public static void register() {
-        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> dispatcher
-                .register(Commands.literal("sf")
-                        .executes(c -> guide(c.getSource()))
+        CommandRegistrationCallback.EVENT.register((dispatcher, context, environment) -> {
+            var root = dispatcher.register(Commands.literal("slimetech")
+                        .executes(c -> fieldGuide(c.getSource()))
                         .then(Commands.literal("guide").executes(c -> guide(c.getSource())))
-                        .then(Commands.literal("cheat").executes(c -> cheat(c.getSource())))
+                        .then(Commands.literal("hall").executes(c -> hall(c.getSource())))
+                        .then(Commands.literal("path").executes(c -> {
+                            if (!(c.getSource().getEntity() instanceof net.minecraft.server.level.ServerPlayer p)) return 0;
+                            com.slimefun.fabric.still.StillMenu.open(p);
+                            return 1;
+                        }))
+                        .then(Commands.literal("cheat").requires(SlimefunCommands::operator).executes(c -> cheat(c.getSource())))
                         .then(Commands.literal("items").executes(c -> list(c.getSource())))
-                        .then(Commands.literal("research")
+                        .then(Commands.literal("research").requires(SlimefunCommands::operator)
                                 .then(Commands.literal("all")
                                         .executes(c -> researchAll(c.getSource()))))
-                        .then(Commands.literal("give")
+                        .then(Commands.literal("give").requires(SlimefunCommands::operator)
                                 .then(Commands.argument("id", StringArgumentType.word())
                                         .suggests((c, builder) -> {
                                             for (SlimefunItems.SfItem item : SlimefunItems.all()) {
@@ -38,7 +45,7 @@ public final class SlimefunCommands {
                                         .executes(c -> give(
                                                 c.getSource(), StringArgumentType.getString(c, "id")))))
                         .then(Commands.literal("id").executes(c -> heldId(c.getSource())))
-                        .then(Commands.literal("open_guide")
+                        .then(Commands.literal("open_guide").requires(SlimefunCommands::operator)
                                 .then(Commands.argument("player",
                                                 net.minecraft.commands.arguments.EntityArgument.player())
                                         .executes(c -> openGuide(c.getSource(),
@@ -55,7 +62,7 @@ public final class SlimefunCommands {
                                                                 .getPlayer(c, "player"),
                                                         com.mojang.brigadier.arguments.IntegerArgumentType
                                                                 .getInteger(c, "slot"))))))
-                        .then(Commands.literal("charge")
+                        .then(Commands.literal("charge").requires(SlimefunCommands::operator)
                                 .then(Commands.argument("amount",
                                                 com.mojang.brigadier.arguments.FloatArgumentType.floatArg(0))
                                         .executes(c -> charge(c.getSource(),
@@ -77,11 +84,11 @@ public final class SlimefunCommands {
                                                 net.minecraft.commands.arguments.EntityArgument.player())
                                         .executes(c -> {
                                             ServerPlayer viewer = serverPlayer(c.getSource());
-                                            if (viewer == null) {
-                                                return 0;
-                                            }
                                             ServerPlayer target = net.minecraft.commands.arguments
                                                     .EntityArgument.getPlayer(c, "player");
+                                            if (viewer == null || (viewer != target && !operator(c.getSource()))) {
+                                                return 0;
+                                            }
                                             com.slimefun.fabric.gps.GpsMenu.openTeleporter(
                                                     viewer, target.getUUID(), null);
                                             return 1;
@@ -114,23 +121,132 @@ public final class SlimefunCommands {
                                 .then(Commands.literal("confirm")
                                         .executes(c -> clearData(c.getSource()))))
                         .then(Commands.literal("migrate").executes(c -> migrate(c.getSource())))
-                        .then(Commands.literal("addons").executes(c -> addons(c.getSource())))
-                        .then(Commands.literal("addon")
-                                .then(Commands.argument("id", StringArgumentType.word())
-                                        .suggests((c, builder) -> {
-                                            for (com.slimefun.fabric.Addons.Addon a
-                                                    : com.slimefun.fabric.Addons.all()) {
-                                                builder.suggest(a.id());
-                                            }
-                                            return builder.buildFuture();
-                                        })
-                                        .then(Commands.literal("on")
-                                                .executes(c -> addonToggle(c.getSource(),
-                                                        StringArgumentType.getString(c, "id"), true)))
-                                        .then(Commands.literal("off")
-                                                .executes(c -> addonToggle(c.getSource(),
-                                                        StringArgumentType.getString(c, "id"), false)))))
-                        .then(Commands.literal("debug").executes(c -> debug(c.getSource())))));
+                        .then(Commands.literal("debug").executes(c -> debug(c.getSource()))));
+            dispatcher.register(Commands.literal("st").executes(root.getCommand()).redirect(root));
+            dispatcher.register(Commands.literal("sf").executes(c -> guide(c.getSource())).redirect(root));
+        });
+    }
+
+    private static boolean operator(CommandSourceStack source) {
+        return source.permissions().hasPermission(
+                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER);
+    }
+
+    /** Permanent Genesis prestige ledger. Entries are stored server-wide in
+     *  SlimefunStorage and shown newest-last in a paginated vanilla chest page. */
+    private static int hall(CommandSourceStack source) {
+        ServerPlayer player = serverPlayer(source);
+        if (player == null) {
+            return 0;
+        }
+        player.openMenu(new net.minecraft.world.SimpleMenuProvider(
+                (syncId, inv, p) -> {
+                    HallMenu menu = new HallMenu(syncId, inv, 0);
+                    menu.rebuild(p);
+                    return menu;
+                },
+                // layered SNH frame title: tier-7 genesis frame, verdant strip —
+                // the hall is the World Engine's prestige record
+                com.slimefun.fabric.ComputerGui.windowTitle(
+                        "Hall of Horizons", "guide", 6, 7, "verdant")));
+        return 1;
+    }
+
+    /** Test hook: the real command handler behind {@code /st hall}. */
+    public static int openHallForTest(CommandSourceStack source) {
+        return hall(source);
+    }
+
+    private static final class HallMenu extends net.minecraft.world.inventory.ChestMenu {
+        private int page;
+
+        private HallMenu(int syncId, net.minecraft.world.entity.player.Inventory inventory, int page) {
+            super(net.minecraft.world.inventory.MenuType.GENERIC_9x6, syncId, inventory,
+                    buildView(page), 6);
+            this.page = page;
+        }
+
+        private static net.minecraft.world.SimpleContainer buildView(int page) {
+            net.minecraft.world.SimpleContainer view = new net.minecraft.world.SimpleContainer(54);
+            var filler = new ItemStack(net.minecraft.world.item.Items.STAINED_GLASS_PANE.black());
+            for (int i = 45; i < 54; i++) {
+                view.setItem(i, filler.copy());
+            }
+            return view;
+        }
+
+        private void rebuild(Player player) {
+            net.minecraft.world.Container view = getContainer();
+            for (int i = 0; i < 45; i++) {
+                view.setItem(i, ItemStack.EMPTY);
+            }
+            var filler = new ItemStack(net.minecraft.world.item.Items.STAINED_GLASS_PANE.black());
+            for (int i = 45; i < 54; i++) {
+                view.setItem(i, filler.copy());
+            }
+            var hall = SlimefunStorage.get(player.level().getServer()).hallOfHorizons();
+            int start = page * 45;
+            for (int slot = 0; slot < 45 && start + slot < hall.size(); slot++) {
+                var entry = hall.getCompoundOrEmpty(start + slot);
+                ItemStack head = new ItemStack(net.minecraft.world.item.Items.PLAYER_HEAD);
+                head.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal(entry.getStringOr("name", "Unknown Architect")));
+                java.util.List<Component> lore = new java.util.ArrayList<>();
+                lore.add(Component.literal("Completed the World Engine Genesis ceremony"));
+                long at = entry.getLongOr("at", 0L);
+                if (at > 0) {
+                    lore.add(Component.literal(java.time.Instant.ofEpochMilli(at).toString()));
+                }
+                head.set(net.minecraft.core.component.DataComponents.LORE,
+                        new net.minecraft.world.item.component.ItemLore(lore));
+                view.setItem(slot, head);
+            }
+            if (hall.isEmpty()) {
+                ItemStack empty = new ItemStack(net.minecraft.world.item.Items.HEART_OF_THE_SEA);
+                empty.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("No architects have completed Genesis yet"));
+                view.setItem(22, empty);
+            }
+            if (page > 0) {
+                ItemStack prev = new ItemStack(net.minecraft.world.item.Items.ARROW);
+                prev.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("Previous page"));
+                view.setItem(48, prev);
+            }
+            if ((page + 1) * 45 < hall.size()) {
+                ItemStack next = new ItemStack(net.minecraft.world.item.Items.ARROW);
+                next.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
+                        Component.literal("Next page"));
+                view.setItem(50, next);
+            }
+        }
+
+        @Override
+        public void clicked(int slot, int button, net.minecraft.world.inventory.ContainerInput input,
+                Player player) {
+            if (slot == 48 && page > 0) {
+                page--;
+                rebuild(player);
+            } else if (slot == 50) {
+                var hall = SlimefunStorage.get(player.level().getServer()).hallOfHorizons();
+                if ((page + 1) * 45 < hall.size()) {
+                    page++;
+                    rebuild(player);
+                }
+            }
+        }
+
+        @Override
+        public ItemStack quickMoveStack(Player player, int slot) {
+            return ItemStack.EMPTY;
+        }
+    }
+
+    private static int fieldGuide(CommandSourceStack source) {
+        ServerPlayer player = serverPlayer(source);
+        if (player == null) return 0;
+        GuideGui.open(player);
+        return 1;
     }
 
     // SF4 TickerTask freeze: when frozen, only TICK_ONLY (if set) still ticks.
@@ -171,7 +287,7 @@ public final class SlimefunCommands {
             return 0;
         }
         Researches.unlockAll(player);
-        player.sendSystemMessage(Component.literal("All Slimefun researches unlocked."));
+        player.sendSystemMessage(Component.literal("All Slimetech researches unlocked."));
         return 1;
     }
 
@@ -180,9 +296,7 @@ public final class SlimefunCommands {
         if (player == null) {
             return 0;
         }
-        for (SlimefunItems.SfItem item : SlimefunItems.all()) {
-            player.sendSystemMessage(Component.literal("- ").append(item.name()));
-        }
+        GuideGui.openSearch(player, "", 0, false);
         return 1;
     }
 
@@ -222,7 +336,7 @@ public final class SlimefunCommands {
                         .sorted(java.util.Comparator.comparingInt(s -> editDistance(s, needle)))
                         .limit(8).toList();
             }
-            player.sendSystemMessage(Component.literal("Unknown Slimefun item: " + id
+            player.sendSystemMessage(Component.literal("Unknown Slimetech item: " + id
                     + (sugg.isEmpty() ? "" : " — did you mean: " + String.join(", ", sugg))));
             return 0;
         }
@@ -243,7 +357,7 @@ public final class SlimefunCommands {
         }
         String id = SlimefunItems.idOf(player.getMainHandItem());
         player.sendSystemMessage(Component.literal(
-                id != null ? "Slimefun id: " + id : "Not a Slimefun item."));
+                id != null ? "Slimetech id: " + id : "Not a Slimetech item."));
         return id != null ? 1 : 0;
     }
 
@@ -255,7 +369,7 @@ public final class SlimefunCommands {
         }
         ItemStack stack = player.getMainHandItem();
         if (SlimefunItems.idOf(stack) == null) {
-            player.sendSystemMessage(Component.literal("Not a Slimefun item."));
+            player.sendSystemMessage(Component.literal("Not a Slimetech item."));
             return 0;
         }
         com.slimefun.fabric.item.Gadgets.setCharge(stack, amount, Float.MAX_VALUE);
@@ -272,13 +386,13 @@ public final class SlimefunCommands {
     /** {@code /sf backpack <player> <slot>} — opens a player's slimefun backpack. */
     private static int backpack(CommandSourceStack source, ServerPlayer target, int slot) {
         ServerPlayer viewer = serverPlayer(source);
-        if (viewer == null) {
+        if (viewer == null || (viewer != target && !operator(source))) {
             return 0;
         }
         ItemStack stack = target.getInventory().getItem(slot);
         if (!com.slimefun.fabric.item.Backpacks.open(viewer, stack)) {
             viewer.sendSystemMessage(Component.literal(
-                    "No Slimefun backpack in " + target.getName().getString()
+                    "No Slimetech backpack in " + target.getName().getString()
                             + "'s slot " + slot + "."));
             return 0;
         }
@@ -318,7 +432,7 @@ public final class SlimefunCommands {
         long total = com.slimefun.fabric.electric.Electric.TICK_TIMINGS.values().stream()
                 .mapToLong(Long::longValue).sum();
         source.sendSystemMessage(Component.literal(
-                "===== Slimefun Timings (machine ticks, cumulative) ====="));
+                "===== Slimetech Timings (machine ticks, cumulative) ====="));
         source.sendSystemMessage(Component.literal(
                 "Total: " + String.format("%.3f", total / 1_000_000.0) + " ms"));
         for (var e : top) {
@@ -335,36 +449,37 @@ public final class SlimefunCommands {
             source.sendSystemMessage(Component.literal("You do not have permission to do that."));
             return 0;
         }
-        source.sendSystemMessage(Component.literal("Reloading Slimefun data..."));
+        source.sendSystemMessage(Component.literal("Reloading Slimetech data..."));
         // Item/recipe/group data is compiled into the jar; re-syncing storage
         // covers the runtime-reloadable surface (SF4 /sf reload).
-        source.sendSystemMessage(Component.literal("Slimefun reloaded (data is packaged with the mod)."));
+        source.sendSystemMessage(Component.literal("Slimetech reloaded (data is packaged with the mod)."));
         return 1;
     }
 
     /** {@code /sf help} — lists the available subcommands. */
     private static int help(CommandSourceStack source) {
-        source.sendSystemMessage(Component.literal("===== Slimefun commands ====="));
+        source.sendSystemMessage(Component.literal("Slimetech New Horizons"));
         for (String line : new String[] {
-                "/sf guide - opens the Slimefun guide",
-                "/sf cheat - cheat-sheet guide (spawn items, op)",
-                "/sf give <id> - gives a Slimefun item",
-                "/sf id - prints the held item's id",
-                "/sf charge <amount> - sets held item charge",
-                "/sf research all - unlocks every research",
-                "/sf backpack <player> <slot> - opens a player's backpack",
-                "/sf open_guide <player> - opens the guide for a player",
-                "/sf teleporter - opens your teleporter menu",
-                "/sf search <query> - searches the guide",
-                "/sf stats - research progress",
-                "/sf blockdata get|set|remove <key> [value] - edit block data",
-                "/sf tick [at] - freeze machine ticking (op)",
-                "/sf timings - machine tick timings (op)",
-                "/sf ban_item / unban_item - disable the held item (op)",
-                "/sf clear_data confirm - wipes all block data (op)",
-                "/sf debug_fish - gives the debug fish (op)",
-                "/sf reload - reloads slimefun data (op)",
-                "/sf versions - version info"}) {
+                "/st - open the Horizons Field Guide",
+                "/st guide - get a new field guide",
+                "/st cheat - cheat-sheet guide (spawn items, op)",
+                "/st give <id> - give an item (op)",
+                "/st id - prints the held item's id",
+                "/st charge <amount> - set held item charge (op)",
+                "/st research all - unlock all research (op)",
+                "/st backpack <player> <slot> - opens a player's backpack",
+                "/st open_guide <player> - open another player’s guide (op)",
+                "/st teleporter - opens your teleporter menu",
+                "/st search <query> - searches the guide",
+                "/st stats - research progress",
+                "/st blockdata get|set|remove <key> [value] - edit block data",
+                "/st tick [at] - freeze machine ticking (op)",
+                "/st timings - machine tick timings (op)",
+                "/st ban_item / unban_item - disable the held item (op)",
+                "/st clear_data confirm - wipes all block data (op)",
+                "/st debug_fish - gives the debug fish (op)",
+                "/st reload - reloads server data (op)",
+                "/st versions - version info"}) {
             source.sendSystemMessage(Component.literal(line));
         }
         return 1;
@@ -377,7 +492,7 @@ public final class SlimefunCommands {
                 .map(m -> m.getMetadata().getVersion().getFriendlyString())
                 .orElse("dev");
         String mcVersion = net.minecraft.SharedConstants.getCurrentVersion().name();
-        source.sendSystemMessage(Component.literal("Slimefun Fabric: " + modVersion));
+        source.sendSystemMessage(Component.literal("Slimetech New Horizons " + modVersion));
         source.sendSystemMessage(Component.literal("Minecraft: " + mcVersion));
         return 1;
     }
@@ -394,6 +509,9 @@ public final class SlimefunCommands {
         int pct = total == 0 ? 100 : (int) (unlocked * 100.0 / total);
         player.sendSystemMessage(Component.literal("Researches unlocked: "
                 + unlocked + "/" + total + " (" + pct + "%)"));
+        player.sendSystemMessage(Component.literal("Solar sails in Earth orbit: "
+                + SlimefunStorage.get(player.level().getServer()).orbitalSails(player.getUUID())
+                + "/1000"));
         return 1;
     }
 
@@ -428,7 +546,7 @@ public final class SlimefunCommands {
         if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bhr)
                 || SlimefunBlocks.idAt(player.level(), bhr.getBlockPos()) == null) {
             player.sendSystemMessage(Component.literal(
-                    "You must be looking at a Slimefun block."));
+                    "You must be looking at a Slimetech block."));
             return 0;
         }
         String posKey = player.level().dimension().identifier() + ";"
@@ -473,7 +591,7 @@ public final class SlimefunCommands {
             if (!(hit instanceof net.minecraft.world.phys.BlockHitResult bhr)
                     || SlimefunBlocks.idAt(player.level(), bhr.getBlockPos()) == null) {
                 player.sendSystemMessage(Component.literal(
-                        "You must be looking at a Slimefun block."));
+                        "You must be looking at a Slimetech block."));
                 return 0;
             }
             TICK_ONLY = player.level().dimension().identifier() + ";"
@@ -502,7 +620,7 @@ public final class SlimefunCommands {
         }
         String id = SlimefunItems.idOf(player.getMainHandItem());
         if (id == null) {
-            player.sendSystemMessage(Component.literal("Not a Slimefun item."));
+            player.sendSystemMessage(Component.literal("Not a Slimetech item."));
             return 0;
         }
         SlimefunStorage.get(player.level().getServer()).setBanned(id, ban);
@@ -518,7 +636,7 @@ public final class SlimefunCommands {
             return 0;
         }
         SlimefunStorage.get(source.getServer()).clearBlockData();
-        source.sendSystemMessage(Component.literal("All Slimefun block data cleared."));
+        source.sendSystemMessage(Component.literal("All Slimetech block data cleared."));
         return 1;
     }
 
@@ -540,39 +658,6 @@ public final class SlimefunCommands {
                 + (TICK_ONLY != null ? " (only " + TICK_ONLY + ")" : "")));
         source.sendSystemMessage(Component.literal("Timings entries: "
                 + com.slimefun.fabric.electric.Electric.TICK_TIMINGS.size()));
-        return 1;
-    }
-
-    /** {@code /sf addons} — modpack-style list of loaded packs and their state. */
-    private static int addons(CommandSourceStack source) {
-        source.sendSystemMessage(Component.literal("===== Slimefun addons ====="));
-        for (com.slimefun.fabric.Addons.Addon a : com.slimefun.fabric.Addons.all()) {
-            boolean on = com.slimefun.fabric.Addons.isEnabled(a.id());
-            source.sendSystemMessage(Component.literal(
-                    (on ? "[ON ] " : "[OFF] ") + a.id() + " - " + a.name()
-                            + (a.description().isEmpty() ? "" : " (" + a.description() + ")")));
-        }
-        source.sendSystemMessage(Component.literal(
-                "Toggle: /sf addon <id> on|off  (or config/slimefun/addons.json)"));
-        return 1;
-    }
-
-    /** {@code /sf addon <id> on|off} — live toggle, persisted to the config file. */
-    private static int addonToggle(CommandSourceStack source, String id, boolean on) {
-        if (!source.permissions().hasPermission(
-                net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)) {
-            source.sendSystemMessage(Component.literal("You do not have permission to do that."));
-            return 0;
-        }
-        if (!com.slimefun.fabric.Addons.exists(id)) {
-            source.sendSystemMessage(Component.literal("Unknown addon: " + id));
-            return 0;
-        }
-        com.slimefun.fabric.Addons.setEnabled(id, on);
-        com.slimefun.fabric.guide.GuideGui.invalidateCaches();
-        source.sendSystemMessage(Component.literal(
-                "Addon '" + id + "' is now " + (on ? "ENABLED" : "DISABLED")
-                        + ". Disabled items stay registered — admins can still /sf give them."));
         return 1;
     }
 

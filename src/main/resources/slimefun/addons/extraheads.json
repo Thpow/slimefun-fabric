@@ -1,6 +1,6 @@
 {
  "id": "extraheads",
- "name": "ExtraHeads",
+ "name": "Trophy Heads",
  "description": "Collectible mob heads currently use unconditional player-kill drops. Upstream's 5% per-head chance and 1.8x Sword of Beheading multiplier are not yet integrated because the generic MOB_DROP handler also processes these recipes.",
  "items": {
   "BAT_HEAD": {

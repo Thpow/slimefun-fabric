@@ -34,7 +34,7 @@ public final class FoxyGhostBlocks {
     static void addDefinitions(JsonObject addon) {
         JsonObject group = new JsonObject();
         group.addProperty("key", GROUP);
-        group.add("name", text("Foxy Machines - Ghost Blocks", 5636090));
+        group.add("name", text("Ghost Blocks", 5636090));
         addon.getAsJsonObject("groups").add(GROUP, group);
         for (Block block : BuiltInRegistries.BLOCK) {
             var key = BuiltInRegistries.BLOCK.getKey(block);

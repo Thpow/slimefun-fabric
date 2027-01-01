@@ -35,7 +35,13 @@ import net.minecraft.world.level.Level;
 public final class GeoResources {
 
     public record Resource(String key, String name, String itemId, int deviation,
-            boolean geoMiner, Map<String, Integer> biomes, int weight) {}
+            boolean geoMiner, Map<String, Integer> biomes, int weight,
+            Map<String, Integer> dimensions) {
+        public Resource(String key, String name, String itemId, int deviation,
+                boolean geoMiner, Map<String, Integer> biomes, int weight) {
+            this(key, name, itemId, deviation, geoMiner, biomes, weight, Map.of());
+        }
+    }
 
     private static Map<String, Resource> resources;
 
@@ -53,9 +59,15 @@ public final class GeoResources {
                     for (var e : r.getAsJsonObject("biomes").entrySet()) {
                         biomes.put(e.getKey(), e.getValue().getAsInt());
                     }
+                    Map<String, Integer> dimensions = new LinkedHashMap<>();
+                    if (r.has("dimensions")) {
+                        for (var e : r.getAsJsonObject("dimensions").entrySet()) {
+                            dimensions.put(e.getKey(), e.getValue().getAsInt());
+                        }
+                    }
                     resources.put(key, new Resource(key, r.get("name").getAsString(),
                             r.get("item").getAsString(), r.get("deviation").getAsInt(),
-                            r.get("geoMiner").getAsBoolean(), biomes, 0));
+                            r.get("geoMiner").getAsBoolean(), biomes, 0, dimensions));
                 }
             } catch (Exception e) {
                 throw new IllegalStateException("Failed to load geo_resources.json", e);
@@ -117,8 +129,14 @@ public final class GeoResources {
         if ("monazite".equals(res.key()) && Addons.isEnabled("infinityexpansion")) {
             return 1;
         }
+        // SF4 ResourceManager order: biome-specific entries override the
+        // dimension-wide (environment) supply, which overrides the "*" fallback.
         Integer v = res.biomes().get(biomeId);
-        return v != null ? v : res.biomes().getOrDefault("*", 0);
+        if (v != null) {
+            return v;
+        }
+        Integer dim = res.dimensions().get(dimension.identifier().toString());
+        return dim != null ? dim : res.biomes().getOrDefault("*", 0);
     }
 
     private static int maxDeviation(Resource res) {
@@ -139,10 +157,18 @@ public final class GeoResources {
         if (stored >= 0) {
             return stored;
         }
-        BlockPos corner = new BlockPos(cx << 4, pos.getY(), cz << 4);
-        String biomeId = level.getBiome(corner).unwrapKey()
-                .map(k -> k.identifier().toString()).orElse("");
-        int value = Math.max(0, defaultSupply(res, level.dimension(), biomeId));
+        String genesisProfile = st.genesisProfileAt(dimKey(level), cx, cz);
+        int value;
+        if (genesisProfile != null) {
+            // Genesis planets use the exact fixed table chosen at creation; the
+            // resource's normal deviation is the only variance, as with normal GEO chunks.
+            value = com.slimefun.fabric.horizons.GenesisPrestige.resourceSupply(genesisProfile, res.key());
+        } else {
+            BlockPos corner = new BlockPos(cx << 4, pos.getY(), cz << 4);
+            String biomeId = level.getBiome(corner).unwrapKey()
+                    .map(k -> k.identifier().toString()).orElse("");
+            value = Math.max(0, defaultSupply(res, level.dimension(), biomeId));
+        }
         if (value > 0) {
             value += ThreadLocalRandom.current().nextInt(Math.max(1, maxDeviation(res)));
         }

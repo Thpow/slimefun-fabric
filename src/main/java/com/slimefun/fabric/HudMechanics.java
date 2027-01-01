@@ -46,7 +46,15 @@ public class HudMechanics implements ModInitializer {
     private static void show(SlimefunStorage storage, ServerPlayer player) {
         Vec3 eye = player.getEyePosition();
         Vec3 look = player.getLookAngle();
-        Vec3 end = eye.add(look.scale(6.0));
+        // rank-8 keepers read machine status at 16 blocks instead of 6
+        double range = 6.0;
+        try {
+            if (com.slimefun.fabric.still.StillSiddhi.effectiveRank(player, storage) >= 8) {
+                range = 16.0;
+            }
+        } catch (Throwable ignored) {
+        }
+        Vec3 end = eye.add(look.scale(range));
         var hit = player.level().clip(new ClipContext(eye, end,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
         if (hit.getType() != HitResult.Type.BLOCK) {
@@ -73,11 +81,11 @@ if (def == null) {
         var out = Component.empty();
         var cfg = com.slimefun.fabric.electric.Electric.machine(id);
         var gen = com.slimefun.fabric.electric.Electric.generator(id);
-        Integer cap = com.slimefun.fabric.electric.Electric.capacitorCapacity(id);
+        Long cap = com.slimefun.fabric.electric.Electric.capacitorCapacity(id);
         if (cfg != null || gen != null || cap != null) {
             String key = dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
-            int charge = storage.charge(key);
-            int capacity = cfg != null ? cfg.capacity() : gen != null ? gen.capacity() : cap != null ? cap : 0;
+            long charge = storage.charge(key);
+            long capacity = cfg != null ? cfg.capacity() : gen != null ? gen.capacity() : cap != null ? cap : 0;
             int pct = capacity > 0 ? Math.min(100, (int) (charge * 100L / capacity)) : 0;
             out.append(Component.literal(BOLT).setStyle(FONT)).append(Component.literal(" "))
                .append(Component.literal(fmt(charge) + " / " + fmt(capacity) + " J")
@@ -109,8 +117,6 @@ if (def == null) {
     }
 
     private static String fmt(long v) {
-        if (v >= 1_000_000) return (v / 1_000_000) + "M";
-        if (v >= 1_000) return (v / 1_000) + "k";
-        return Long.toString(v);
+        return EnergyFormat.format(v);
     }
 }

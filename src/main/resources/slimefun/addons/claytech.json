@@ -1,7 +1,7 @@
 {
  "id": "claytech",
- "name": "ClayTech",
- "description": "ClayTech: magic clay, element extraction, food and drink processing, airlocks and tier-1 rocketry. Machine recipes needing more than two input kinds are display-only. CMoon and CMars are separate from Galactifun. CMoon has ClayTech ore veins, low gravity and suit-based oxygen; charged Galactifun sealers can supply air. CMars is breathable with normal gravity. Owned launchers open the Earth, CMoon and CMars planet picker: 125 fuel to or from Earth and 25 between CMoon and CMars, landing at a signed base or safe surface. Planets are always registered, terrain uses seeded simplex and compact veins, and ClayTech's cold-planet liquid rules are not ported. The rechargeable oxygen distributer shares oxygen among equipped suit pieces. Food and drinks use their upstream hunger changes and effects, clamped to vanilla's food range. Survival harvest and fishing can replace vanilla drops, and washing dirty bottles or tea uses a water bucket. Poseidon's Blessing takes priority over ClayTech fishing drops. Airlocks drop obstructed panels as items instead of overwriting newly placed blocks. ClayTech weapons and Anti Slowness Boots apply their PvP effects. High-speed rails let minecarts travel up to 1.2 blocks per tick.",
+ "name": "Ceramic Engineering",
+ "description": "magic clay, element extraction, food and drink processing, airlocks and tier-1 rocketry. Machine recipes needing more than two input kinds are display-only. CMoon and CMars are separate from Galactifun. CMoon has ClayTech ore veins, low gravity and suit-based oxygen; charged Galactifun sealers can supply air. CMars is breathable with normal gravity. Owned launchers open the Earth, CMoon and CMars planet picker: 125 fuel to or from Earth and 25 between CMoon and CMars, landing at a signed base or safe surface. Planets are always registered, terrain uses seeded simplex and compact veins, and ClayTech's cold-planet liquid rules are not ported. The rechargeable oxygen distributer shares oxygen among equipped suit pieces. Food and drinks use their upstream hunger changes and effects, clamped to vanilla's food range. Survival harvest and fishing can replace vanilla drops, and washing dirty bottles or tea uses a water bucket. Poseidon's Blessing takes priority over ClayTech fishing drops. Airlocks drop obstructed panels as items instead of overwriting newly placed blocks. ClayTech weapons and Anti Slowness Boots apply their PvP effects. High-speed rails let minecarts travel up to 1.2 blocks per tick. Horizons deviation (owner-approved progression spine): new crafts of CT_CLAY_ROCKET_ASSEMBLING_MACHINE (+HZ_SEAL_MATTER) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
  "items": {
   "CT_MAGIC_CLAY": {
    "base": "CLAY_BALL",
@@ -15,7 +15,7 @@
    },
    "lore_en": [
     {
-     "text": "The basic item of ClayTech.",
+     "text": "The foundation of ceramic engineering.",
      "color": 5636095
     }
    ],
@@ -33,7 +33,7 @@
    },
    "lore_en": [
     {
-     "text": "The basic item of ClayTech.",
+     "text": "The foundation of ceramic engineering.",
      "color": 5636095
     }
    ],
@@ -970,6 +970,7 @@
   },
   "CT_CLAY_COFFEE": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Clay Coffee",
     "color": 16777045
@@ -1001,6 +1002,7 @@
   },
   "CT_LEMON_POWDER_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Lemon Juice",
     "color": 16777045
@@ -1032,6 +1034,7 @@
   },
   "CT_TEA_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Tea",
     "color": 16777045
@@ -1063,6 +1066,7 @@
   },
   "CT_LEMON_TEA_DRINK": {
    "base": "PLAYER_HEAD",
+   "group": "ct_drink",
    "name": {
     "text": "Lemon Tea",
     "color": 16777045
@@ -2173,7 +2177,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some ClayTech items.",
+     "text": "Assembles ceramic components.",
      "color": 16777215
     },
     {
@@ -2298,7 +2302,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some food of ClayTech.",
+     "text": "Prepares meals on a ceramic plate.",
      "color": 16777215
     },
     {
@@ -2361,7 +2365,7 @@
      "color": 11184810
     },
     {
-     "text": "Can craft some powder of ClayTech.",
+     "text": "Grinds materials into powder.",
      "color": 16777215
     },
     {
@@ -3066,7 +3070,7 @@
   "ct_basics": {
    "key": "ct_basics",
    "name": {
-    "text": "ClayTech - Basic",
+    "text": "Basic",
     "color": 5636095
    },
    "icon": {
@@ -3076,7 +3080,7 @@
   "ct_weapons": {
    "key": "ct_weapons",
    "name": {
-    "text": "ClayTech - Weapons",
+    "text": "Weapons",
     "color": 5636095
    },
    "icon": {
@@ -3086,7 +3090,7 @@
   "ct_food": {
    "key": "ct_food",
    "name": {
-    "text": "ClayTech - Food",
+    "text": "Food",
     "color": 5636095
    },
    "icon": {
@@ -3096,7 +3100,7 @@
   "ct_foodmakings": {
    "key": "ct_foodmakings",
    "name": {
-    "text": "ClayTech - FoodMakings",
+    "text": "FoodMakings",
     "color": 5636095
    },
    "icon": {
@@ -3106,7 +3110,7 @@
   "ct_drink": {
    "key": "ct_drink",
    "name": {
-    "text": "ClayTech - Drink",
+    "text": "Drink",
     "color": 5636095
    },
    "icon": {
@@ -3116,7 +3120,7 @@
   "ct_makings": {
    "key": "ct_makings",
    "name": {
-    "text": "ClayTech - Makings",
+    "text": "Makings",
     "color": 5636095
    },
    "icon": {
@@ -3126,7 +3130,7 @@
   "ct_armors": {
    "key": "ct_armors",
    "name": {
-    "text": "ClayTech - Armors",
+    "text": "Armors",
     "color": 5636095
    },
    "icon": {
@@ -3136,7 +3140,7 @@
   "ct_decorates": {
    "key": "ct_decorates",
    "name": {
-    "text": "ClayTech - Decorates",
+    "text": "Decorates",
     "color": 5636095
    },
    "icon": {
@@ -3146,7 +3150,7 @@
   "ct_elements": {
    "key": "ct_elements",
    "name": {
-    "text": "ClayTech - Elements",
+    "text": "Elements",
     "color": 5636095
    },
    "icon": {
@@ -3156,7 +3160,7 @@
   "ct_machines": {
    "key": "ct_machines",
    "name": {
-    "text": "ClayTech - Machines",
+    "text": "Machines",
     "color": 5636095
    },
    "icon": {
@@ -3166,7 +3170,7 @@
   "ct_other": {
    "key": "ct_other",
    "name": {
-    "text": "ClayTech - Others",
+    "text": "Others",
     "color": 5636095
    },
    "icon": {
@@ -3176,7 +3180,7 @@
   "ct_tools": {
    "key": "ct_tools",
    "name": {
-    "text": "ClayTech - Tools",
+    "text": "Tools",
     "color": 5636095
    },
    "icon": {
@@ -3186,7 +3190,7 @@
   "ct_orethings": {
    "key": "ct_orethings",
    "name": {
-    "text": "ClayTech - Ores",
+    "text": "Ores",
     "color": 5636095
    },
    "icon": {
@@ -5044,13 +5048,599 @@
     null
    ],
    "out": "CT_SPACESUIT_OXYGEN_TANK"
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_MOTOR_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_SILICON_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "BLISTERING_INGOT_3",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_OBSIDIAN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ENGINE_SHELL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_FUEL_TANK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_MAGIC_CLAY",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "TIN_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ENGINE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_MOTOR_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_MOTOR_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_ANTENNA",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "COPPER_WIRE",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "DAMASCUS_STEEL_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_CPU",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ANTENNA",
+     "count": 1
+    },
+    {
+     "sf": "PROGRAMMABLE_ANDROID",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ANTENNA",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_CONTROL_CORE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ARTIFICIAL_GOLD_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_CPU",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE_SHELL",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_FUEL_TANK",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_FUEL_TANK",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_GLASS",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "WITHER_PROOF_GLASS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_STEEL_PLATE",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_TEMPERATURE_RESISTANCE_OBSIDIAN",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    },
+    null,
+    {
+     "sf": "CT_CLAY_FUSION_INGOT",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_MIXED_ROCKET_FUEL",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "sf": "CT_CLAY_FUEL",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "COAL_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    },
+    {
+     "sf": "NETHER_ICE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ROCKET_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "sf": "CT_ROCKET_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_FUEL_TANK",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_GLASS",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_CONTROL_CORE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_ENGINE",
+     "count": 1
+    },
+    {
+     "sf": "CT_ROCKET_STEEL_PLATE",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "CT_CLAY_CRAFTING_TABLE",
+   "group": "ct_makings",
+   "out": "CT_ELECTRIC_MOTOR_8",
+   "outCount": 1,
+   "grid": [
+    null,
+    null,
+    null,
+    null,
+    {
+     "sf": "ELECTRIC_MOTOR",
+     "count": 1
+    },
+    null,
+    null,
+    null,
+    null
+   ]
   }
  ],
  "researches": [
   {
    "key": "claytech_basic",
    "id": 4100,
-   "name": "The start of ClayTech",
+   "name": "Ceramic Engineering",
    "cost": 20,
    "items": [
     "CT_MAGIC_CLAY",
@@ -5122,7 +5712,7 @@
   {
    "key": "claytech_armors",
    "id": 4106,
-   "name": "ClayTech Armors",
+   "name": "Ceramic Armor",
    "cost": 60,
    "items": [
     "CT_ANTI_SLOWNESS_BOOTS",
@@ -5186,7 +5776,7 @@
   {
    "key": "claytech_food",
    "id": 4110,
-   "name": "ClayTech Food",
+   "name": "Ceramic Cookware",
    "cost": 50,
    "items": [
     "CT_CHICKEN_FOOT",
@@ -6188,78 +6778,78 @@
      ]
     },
     {
-      "seconds": 300,
-      "in": [
-        {
-          "sf": "CT_CLAY_ALLOY_INGOT",
-          "count": 3
-        },
-        {
-          "item": "STICK",
-          "count": 2
-        }
-      ],
-      "out": [
-        {
-          "sf": "CT_CLAY_ALLOY_PICKAXE"
-        }
-      ]
+     "seconds": 300,
+     "in": [
+      {
+       "sf": "CT_CLAY_ALLOY_INGOT",
+       "count": 3
+      },
+      {
+       "item": "STICK",
+       "count": 2
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_ALLOY_PICKAXE"
+      }
+     ]
     },
     {
-      "seconds": 300,
-      "in": [
-        {
-          "sf": "CT_CLAY_ALLOY_INGOT",
-          "count": 5
-        }
-      ],
-      "out": [
-        {
-          "sf": "CT_CLAY_ALLOY_HELMET"
-        }
-      ]
+     "seconds": 300,
+     "in": [
+      {
+       "sf": "CT_CLAY_ALLOY_INGOT",
+       "count": 5
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_ALLOY_HELMET"
+      }
+     ]
     },
     {
-      "seconds": 300,
-      "in": [
-        {
-          "sf": "CT_CLAY_ALLOY_INGOT",
-          "count": 8
-        }
-      ],
-      "out": [
-        {
-          "sf": "CT_CLAY_ALLOY_CHESTPLATE"
-        }
-      ]
+     "seconds": 300,
+     "in": [
+      {
+       "sf": "CT_CLAY_ALLOY_INGOT",
+       "count": 8
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_ALLOY_CHESTPLATE"
+      }
+     ]
     },
     {
-      "seconds": 300,
-      "in": [
-        {
-          "sf": "CT_CLAY_ALLOY_INGOT",
-          "count": 7
-        }
-      ],
-      "out": [
-        {
-          "sf": "CT_CLAY_ALLOY_LEGGINGS"
-        }
-      ]
+     "seconds": 300,
+     "in": [
+      {
+       "sf": "CT_CLAY_ALLOY_INGOT",
+       "count": 7
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_ALLOY_LEGGINGS"
+      }
+     ]
     },
     {
-      "seconds": 300,
-      "in": [
-        {
-          "sf": "CT_CLAY_ALLOY_INGOT",
-          "count": 4
-        }
-      ],
-      "out": [
-        {
-          "sf": "CT_CLAY_ALLOY_BOOTS"
-        }
-      ]
+     "seconds": 300,
+     "in": [
+      {
+       "sf": "CT_CLAY_ALLOY_INGOT",
+       "count": 4
+      }
+     ],
+     "out": [
+      {
+       "sf": "CT_CLAY_ALLOY_BOOTS"
+      }
+     ]
     },
     {
      "seconds": 60,

@@ -67,25 +67,58 @@ public final class ComputerGui {
 
     /** Progress display item: clock with block-bar + percent. */
     public static ItemStack progress(double fraction) {
+        return progress(fraction, null);
+    }
+
+    /** Discipline variant (art direction 4.7): the same clock bar, but the item
+     *  carries the animated per-discipline progress widget model. The clock
+     *  base means pack-less clients still see a clock, exactly as before. */
+    public static ItemStack progress(double fraction, String discipline) {
         ItemStack clock = new ItemStack(Items.CLOCK);
         int pct = (int) Math.round(fraction * 100);
         clock.set(DataComponents.CUSTOM_NAME,
                 Component.literal(bar(fraction, 8) + " §f" + pct + "%"));
+        widgetModel(clock, "progress", discipline);
         return clock;
     }
 
     public static ItemStack idleProgress() {
+        return idleProgress(null);
+    }
+
+    public static ItemStack idleProgress(String discipline) {
         ItemStack clock = new ItemStack(Items.CLOCK);
         clock.set(DataComponents.CUSTOM_NAME, Component.literal("§8████████ §7standby"));
+        widgetModel(clock, "progress", discipline);
         return clock;
     }
 
+    /** Applies the animated widget item_model when the discipline is known. */
+    private static void widgetModel(ItemStack stack, String kind, String discipline) {
+        if (discipline == null || discipline.isEmpty()) {
+            return;
+        }
+        if (com.slimefun.fabric.horizons.Palette.disciplines().containsKey(discipline)) {
+            stack.set(DataComponents.ITEM_MODEL,
+                    net.minecraft.resources.Identifier.parse(
+                            "slimefun:widget/%s_%s".formatted(kind, discipline)));
+        }
+    }
+
     /** Energy gauge pane for the bottom strip: green filled or dark empty. */
-    public static ItemStack energyCell(boolean filled, int pct, int charge, int capacity) {
+    public static ItemStack energyCell(boolean filled, int pct, long charge, long capacity) {
+        return energyCell(filled, pct, charge, capacity, null);
+    }
+
+    /** Discipline variant: filled cells carry the animated energy widget model. */
+    public static ItemStack energyCell(boolean filled, int pct, long charge, long capacity, String discipline) {
         ItemStack pane = new ItemStack(filled
                 ? Items.STAINED_GLASS_PANE.lime() : Items.STAINED_GLASS_PANE.gray());
         pane.set(DataComponents.CUSTOM_NAME, Component.literal(
-                "§e⚡ " + pct + "% §7(" + charge + " / " + capacity + " J)"));
+                "§e⚡ " + pct + "% §7(" + EnergyFormat.format(charge) + " / " + EnergyFormat.format(capacity) + " J)"));
+        if (filled) {
+            widgetModel(pane, "energy", discipline);
+        }
         return pane;
     }
 
@@ -142,6 +175,9 @@ public final class ComputerGui {
             case "energy" -> 4;
             case "magic" -> 5;
             case "guide" -> 6;
+            case "atlas" -> 7;
+            case "blueprint" -> 8;
+            case "assembly" -> 9;
             default -> 0;
         };
         // Start at the window edge, then move back 169px after the 177px bitmap advance.
@@ -150,6 +186,87 @@ public final class ComputerGui {
                 .append(Component.literal(seq).setStyle(font.withColor(0xFFFFFF)))
                 .append(Component.literal(name).setStyle(
                         net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** Layered window title (art direction 2.6, J2): frame glyph for the tier,
+     *  layout glyph for the family, accent strip for the discipline, composited
+     *  over each other with negative-space advances. The legacy overloads are
+     *  untouched — callers that never pass tier/discipline get the exact same
+     *  opaque-window title as before. Without the pack all glyphs are absent
+     *  and the slot-based chrome carries the design, exactly as today. */
+    public static Component windowTitle(String name, String family, int rows, int tier, String discipline) {
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        // advance of every window layer is 177 (176px bitmap + 1). The sequence
+        // starts 8px left of the window edge (legacy offset), draws frame, then
+        // returns to the origin before each later layer so they overlap exactly.
+        // every layer draws at cursor -8 so they overlap exactly: after each
+        // 177-advance glyph, back 177 returns there; the title text then steps
+        // +8 forward to the vanilla inset. (back169 after the first layer would
+        // leave layout/strip 8px right of the frame.)
+        String back177 = "\uf807\uf805\uf804\uf800";   // -128-32-16-1 = -177
+        StringBuilder seq = new StringBuilder();
+        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back177);
+        seq.append(Glyphs.layout(family, rows)).append(back177);
+        char strip = Glyphs.strip(discipline);
+        if (strip != '\0') {
+            seq.append(strip).append(back177);
+        }
+        seq.append("\uf808\uf808\uf808\uf808\uf808\uf808\uf808\uf808");
+        return Component.empty()
+                .append(Component.literal(seq.toString()).setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** Chapter window title (art direction 2.7 continuation): the layered
+     *  title plus the chapter's splash banner layer and its emblem glyph in
+     *  the text flow before the name. Unknown chapters degrade to the plain
+     *  layered title. */
+    public static Component windowTitle(String name, String family, int rows, int tier,
+            String discipline, String chapterId) {
+        if (chapterId == null) {
+            return windowTitle(name, family, rows, tier, discipline);
+        }
+        boolean known = false;
+        for (String c : Glyphs.CHAPTERS) {
+            if (c.equals(chapterId)) {
+                known = true;
+                break;
+            }
+        }
+        if (!known) {
+            return windowTitle(name, family, rows, tier, discipline);
+        }
+        var font = net.minecraft.network.chat.Style.EMPTY.withFont(
+                new net.minecraft.network.chat.FontDescription.Resource(
+                        net.minecraft.resources.Identifier.parse("slimefun:gui")));
+        String back177 = "\uf807\uf805\uf804\uf800";   // -128-32-16-1 = -177
+        StringBuilder seq = new StringBuilder();
+        seq.append('\uf803').append(Glyphs.frame(tier, rows)).append(back177);
+        seq.append(Glyphs.layout(family, rows)).append(back177);
+        char strip = Glyphs.strip(discipline);
+        if (strip != '\0') {
+            seq.append(strip).append(back177);
+        }
+        seq.append(Glyphs.chapterSplash(chapterId)).append(back177);
+        seq.append("\uf808\uf808\uf808\uf808\uf808\uf808\uf808\uf808");
+        return Component.empty()
+                .append(Component.literal(seq.toString()).setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(String.valueOf(Glyphs.chapterEmblem(chapterId)) + " ")
+                        .setStyle(font.withColor(0xFFFFFF)))
+                .append(Component.literal(name).setStyle(
+                        net.minecraft.network.chat.Style.EMPTY.withColor(0xC8D8E8)));
+    }
+
+    /** Convenience: resolve tier+discipline from the horizons visual table. */
+    public static Component windowTitle(String name, String family, int rows, String machineId) {
+        var look = com.slimefun.fabric.horizons.Visuals.of(machineId);
+        if (look == null) {
+            return windowTitle(name, family, rows, 2, null);
+        }
+        return windowTitle(name, family, rows, look.tier(), look.discipline());
     }
 
     /** classify a slimefun machine id into a texture family. */

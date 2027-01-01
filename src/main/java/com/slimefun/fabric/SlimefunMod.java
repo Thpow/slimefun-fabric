@@ -16,7 +16,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Early Fabric port of Slimefun4 for Minecraft 26.3.
+ * Slimetech New Horizons. Retains the original registry and world-save namespace.
  * Server-side only: vanilla clients can join and play.
  */
 public final class SlimefunMod implements ModInitializer {
@@ -58,7 +58,7 @@ public final class SlimefunMod implements ModInitializer {
                     sp2.sendSystemMessage(net.minecraft.network.chat.Component.literal(
                             "You do not have the knowledge to use this. Research it first"
                                     + (rr != null ? " (" + rr.name() + ", "
-                                    + rr.cost() + " XP levels — see the Slimefun Guide)" : ".")));
+                                    + rr.cost() + " XP levels — see the Horizons Field Guide)" : ".")));
                 }
                 return net.minecraft.world.InteractionResult.FAIL;
             }
@@ -83,23 +83,25 @@ public final class SlimefunMod implements ModInitializer {
                 (handler, server) -> {
                     ChatInput.drop(handler.getPlayer());
                     SignInput.clear(handler.getPlayer());
+                    com.slimefun.fabric.guide.GuideGui.disconnect(handler.getPlayer());
                 });
         SlimefunData.init();
-        Addons.loadEmbedded();
-        SlimefunData.loadAddons();
+        // Finish building one catalog before taking any registry snapshots.
+        SlimefunData.loadLegacyContent();
         Addons.loadToggles();
-        // Snapshot electric/talismans tables AFTER addon merges so pack-defined
-        // gadgets and talismans register.
         com.slimefun.fabric.item.Gadgets.load(SlimefunData.electric);
         Talismans.load(SlimefunData.talismans);
         MobDrops.init();
         MobDrops.register();
         SlimefunAddonRegistry addonRegistry = new SlimefunAddonRegistry();
+        new com.slimefun.fabric.addons.GeneticChickengineering().onSlimefunRegister(addonRegistry);
+        new com.slimefun.fabric.addons.MobCapturerMechanics().onSlimefunRegister(addonRegistry);
+        new com.slimefun.fabric.addons.RelicsOfCthoniaMechanics().onSlimefunRegister(addonRegistry);
+        new com.slimefun.fabric.addons.RelicDrops().onSlimefunRegister(addonRegistry);
+        // Older servers may also have third-party registrations on the classpath.
         for (SlimefunAddon addon : FabricLoader.getInstance().getEntrypoints("slimefun:addon", SlimefunAddon.class)) {
             addon.onSlimefunRegister(addonRegistry);
         }
-        new com.slimefun.fabric.addons.MobCapturerMechanics()
-                .onSlimefunRegister(addonRegistry);
         SlimefunItems.init();
         SlimefunRecipes.init();
         KitchenMechanics.register();
@@ -111,6 +113,7 @@ public final class SlimefunMod implements ModInitializer {
         Machines.register();
         Mechanics.init();
         Mechanics.register();
+        com.slimefun.fabric.guide.GuideIndex.init();
         DataLint.run();
         new SoulJarMechanics().onInitialize();
         new ExoticGardenMechanics().onInitialize();
@@ -316,8 +319,13 @@ public final class SlimefunMod implements ModInitializer {
 
                     }
                 });
+        new SimpleMaterialGeneratorsMechanics().onInitialize();
+        new com.slimefun.fabric.horizons.Megastructures().onInitialize();
+        new com.slimefun.fabric.horizons.Rigs().onInitialize();
+        new com.slimefun.fabric.horizons.FxTimeline().onInitialize();
+        new com.slimefun.fabric.still.StillPath().onInitialize();
         LOGGER.info(
-                "Slimefun initialized: {} items, {} recipes, {} machines, {} researches",
+                "Slimetech New Horizons initialized: {} items, {} recipes, {} machines, {} researches",
                 SlimefunItems.count(),
                 SlimefunRecipes.count(),
                 Machines.all().size(),
@@ -329,7 +337,7 @@ public final class SlimefunMod implements ModInitializer {
         return data != null && data.copyTag().getBooleanOr("slimefun_guide", false);
     }
 
-    /** The Slimefun Guide book — right-clicking it opens the guide menu. */
+    /** The Horizons Field Guide book — right-clicking it opens the guide menu. */
     public static net.minecraft.world.item.ItemStack guideBook() {
         var book = new net.minecraft.world.item.ItemStack(
                 net.minecraft.world.item.Items.BOOK);
@@ -338,9 +346,9 @@ public final class SlimefunMod implements ModInitializer {
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
                 net.minecraft.world.item.component.CustomData.of(tag));
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_NAME,
-                net.minecraft.network.chat.Component.literal("Slimefun Guide")
+                net.minecraft.network.chat.Component.literal("Horizons Field Guide")
                         .withStyle(net.minecraft.network.chat.Style.EMPTY
-                                .withColor(0x33E0FF).withItalic(false)));
+                                .withColor(0x50E2CA).withItalic(false)));
         book.set(net.minecraft.core.component.DataComponents.LORE,
                 new net.minecraft.world.item.component.ItemLore(java.util.List.of(
                         net.minecraft.network.chat.Component.literal(
@@ -348,9 +356,9 @@ public final class SlimefunMod implements ModInitializer {
                                 .withStyle(net.minecraft.network.chat.Style.EMPTY
                                         .withColor(0x8A95A8).withItalic(false)),
                         net.minecraft.network.chat.Component.literal(
-                                "Every machine, item and addon")
+                                "Trace a craft from ore to orbit")
                                 .withStyle(net.minecraft.network.chat.Style.EMPTY
-                                        .withColor(0x556070).withItalic(false)))));
+                                        .withColor(0xD5A35E).withItalic(false)))));
         book.set(net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA,
                 new net.minecraft.world.item.component.CustomModelData(
                         java.util.List.of(2300001.0f), java.util.List.of(),

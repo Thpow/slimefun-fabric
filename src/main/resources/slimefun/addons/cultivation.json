@@ -1,7 +1,7 @@
 {
   "id": "cultivation",
-  "name": "Cultivation",
-  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes. Successfully filling a vanilla bucket from water or powder snow has a 5% chance to drop Primal Plant: Water, and filling from lava has a 5% chance to drop Primal Plant: Fire, without changing the fill; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / rolls above 5% through 10% spread and mutate the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. Seeds retain Level, Speed and Strength when placed or recovered. Right-click with the Plant Analyser to reveal the stats and mark the seed so its recovered item shows them in lore. Shift-right-click still shows growth state. Level increases growth chance and harvest yield; same-species spread and matching-pair spread can mutate the profile. Bushes and trees harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche produces harvests from Cultivation seeds without consuming them, using their genetic profile and charging 100 J only on successful rolls. An unstacked Seed Pack collects matching ground seeds with a genetic profile and withdraws analyzed seeds. Its lore shows the bound species and total stored seed count. Cultivation foods are consumed immediately on right-click, with a shared ten-minute cooldown per player; Lemon Drop clears the cooldown and active status effects. Wandering traders sell a breeding document for 64 emeralds and a bush for 20 diamonds; farmers sell bushes for 20 diamonds, fletchers sell saplings for 64 gold ingots, and clerics add three processed byproduct offers for one emerald each. Cultivation offers are appended when the merchant's offers are accessed. Breeding documents name a random breeding child in lore and record your discovery on right-click; the upstream codex UI, horticultural progression and specialized harvesting/trimming tools are not implemented. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce.",
+  "name": "Flora Breeding",
+  "description": "Sefiraat's Cultivation: breedable plants, harvestable bushes/trees, produce processing and kitchen cooking. Seeds can be obtained from the listed mob, block and bucketing recipes. Successfully filling a vanilla bucket from water or powder snow has a 5% chance to drop Primal Plant: Water, and filling from lava has a 5% chance to drop Primal Plant: Fire, without changing the fill; paired-parent INTERACT breeding recipes are usable as inventory combines (hold one parent seed and right-click with the other in your inventory). Crop sticks work on placed CLT_PLANT_* seeds: right-click a planted seed with CROP_STICKS to crop it (required for growth), a second set cross-crops it; plants tick every 10 game ticks and two mature cross-cropped parents placed linearly with an air block between them breed the paired child into the gap (5% per pair / rolls above 5% through 10% spread and mutate the mother / black dust when incompatible). Right-click a mature plant to harvest its rolled produce. Seeds retain Level, Speed and Strength when placed or recovered. Right-click with the Plant Analyser to reveal the stats and mark the seed so its recovered item shows them in lore. Shift-right-click still shows growth state. Level increases growth chance and harvest yield; same-species spread and matching-pair spread can mutate the profile. Bushes and trees harvest through the existing planted-flora interaction. Kitchen counters now execute source-derived preparation, powered frying/grilling/oven, and finishing recipes. The Garden Cloche produces harvests from Cultivation seeds without consuming them, using their genetic profile and charging 100 J only on successful rolls. An unstacked Seed Pack collects matching ground seeds with a genetic profile and withdraws analyzed seeds. Its lore shows the bound species and total stored seed count. Cultivation foods are consumed immediately on right-click, with a shared ten-minute cooldown per player; Lemon Drop clears the cooldown and active status effects. Wandering traders sell a breeding document for 64 emeralds and a bush for 20 diamonds; farmers sell bushes for 20 diamonds, fletchers sell saplings for 64 gold ingots, and clerics add three processed byproduct offers for one emerald each. Cultivation offers are appended when the merchant's offers are accessed. Breeding documents name a random breeding child in lore and record your discovery on right-click; the upstream codex UI, horticultural progression and specialized harvesting/trimming tools are not implemented. The upstream display-entity plant model is approximated with head-skin textures plus item displays for the sticks, sprout and produce. Horizons deviation (owner-approved progression spine): new crafts of CLT_GARDEN_CLOCHE (+HZ_SEAL_CURRENT) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected.",
   "items": {
     "CLT_GARDEN_CLOCHE": {
       "base": "GLASS",
@@ -584,11 +584,11 @@
     "CLT_PLANT_DIRT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Dirt",
+        "text": "Dirt Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Dirt",
+        "text": "Dirt Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -606,11 +606,11 @@
     "CLT_PLANT_GRASS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Grass",
+        "text": "Grass Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Grass",
+        "text": "Grass Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -628,11 +628,11 @@
     "CLT_PLANT_FLOWER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Flowering",
+        "text": "Flowering Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Flowering",
+        "text": "Flowering Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -646,11 +646,11 @@
     "CLT_PLANT_VINE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Vine",
+        "text": "Vine Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Vine",
+        "text": "Vine Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -668,11 +668,11 @@
     "CLT_PLANT_SAND": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Sand",
+        "text": "Sand Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Sand",
+        "text": "Sand Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -690,11 +690,11 @@
     "CLT_PLANT_RED_SAND": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Red Sand",
+        "text": "Red Sand Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Red Sand",
+        "text": "Red Sand Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -712,11 +712,11 @@
     "CLT_PLANT_MOSS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Moss",
+        "text": "Moss Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Moss",
+        "text": "Moss Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -730,11 +730,11 @@
     "CLT_PLANT_SAPLING": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Sapling",
+        "text": "Sapling Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Sapling",
+        "text": "Sapling Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -748,11 +748,11 @@
     "CLT_PLANT_MUSHROOM": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Mushroom",
+        "text": "Mushroom Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Mushroom",
+        "text": "Mushroom Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -770,11 +770,11 @@
     "CLT_PLANT_WITHER_ROSE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Wither Rose",
+        "text": "Wither Rose Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Wither Rose",
+        "text": "Wither Rose Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -792,11 +792,11 @@
     "CLT_PLANT_DARK_FLORA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Dark Flora",
+        "text": "Dark Flora Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Dark Flora",
+        "text": "Dark Flora Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -810,11 +810,11 @@
     "CLT_PLANT_GLOWING_VINE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Glowing Vine",
+        "text": "Glowing Vine Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Glowing Vine",
+        "text": "Glowing Vine Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -828,11 +828,11 @@
     "CLT_PLANT_DIM_LIT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Dim Lit",
+        "text": "Dim Lit Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Dim Lit",
+        "text": "Dim Lit Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -846,11 +846,11 @@
     "CLT_PLANT_COW": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Cow",
+        "text": "Cow Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Cow",
+        "text": "Cow Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -872,11 +872,11 @@
     "CLT_PLANT_CHICKEN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Chicken",
+        "text": "Chicken Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Chicken",
+        "text": "Chicken Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -902,11 +902,11 @@
     "CLT_PLANT_FISH": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Fish",
+        "text": "Fish Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Fish",
+        "text": "Fish Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -920,11 +920,11 @@
     "CLT_PLANT_TURTLE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Turtle",
+        "text": "Turtle Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Turtle",
+        "text": "Turtle Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -938,11 +938,11 @@
     "CLT_PLANT_VILLAGER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Villager",
+        "text": "Villager Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Villager",
+        "text": "Villager Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -960,11 +960,11 @@
     "CLT_PLANT_RABBIT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Rabbit",
+        "text": "Rabbit Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Rabbit",
+        "text": "Rabbit Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -978,11 +978,11 @@
     "CLT_PLANT_SHEEP": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Sheep",
+        "text": "Sheep Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Sheep",
+        "text": "Sheep Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -996,11 +996,11 @@
     "CLT_PLANT_PIG": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Pig",
+        "text": "Pig Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Pig",
+        "text": "Pig Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1014,11 +1014,11 @@
     "CLT_PLANT_BEE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Bee",
+        "text": "Bee Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Bee",
+        "text": "Bee Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1032,11 +1032,11 @@
     "CLT_PLANT_SQUID": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Squid",
+        "text": "Squid Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Squid",
+        "text": "Squid Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1058,11 +1058,11 @@
     "CLT_PLANT_GLOW_SQUID": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Glow Squid",
+        "text": "Glow Squid Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Glow Squid",
+        "text": "Glow Squid Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1076,11 +1076,11 @@
     "CLT_PLANT_FROG": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Frog",
+        "text": "Frog Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Frog",
+        "text": "Frog Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1094,11 +1094,11 @@
     "CLT_PLANT_GOAT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Goat",
+        "text": "Goat Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Goat",
+        "text": "Goat Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1116,11 +1116,11 @@
     "CLT_PLANT_RAINBOW": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Rainbow",
+        "text": "Rainbow Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Rainbow",
+        "text": "Rainbow Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1138,11 +1138,11 @@
     "CLT_PLANT_WAXY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Waxy",
+        "text": "Waxy Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Waxy",
+        "text": "Waxy Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1160,11 +1160,11 @@
     "CLT_PLANT_WOOLLY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Woolly",
+        "text": "Woolly Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Woolly",
+        "text": "Woolly Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1178,11 +1178,11 @@
     "CLT_PLANT_TERRA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Terra",
+        "text": "Terra Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Terra",
+        "text": "Terra Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1196,11 +1196,11 @@
     "CLT_PLANT_GLAZED": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Glazed",
+        "text": "Glazed Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Glazed",
+        "text": "Glazed Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1214,11 +1214,11 @@
     "CLT_PLANT_DUSTY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Dusty",
+        "text": "Dusty Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Dusty",
+        "text": "Dusty Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1240,11 +1240,11 @@
     "CLT_PLANT_CONCRETE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Concrete",
+        "text": "Concrete Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Concrete",
+        "text": "Concrete Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1262,11 +1262,11 @@
     "CLT_PLANT_STAINED": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Stained",
+        "text": "Stained Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Stained",
+        "text": "Stained Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1284,11 +1284,11 @@
     "CLT_PLANT_COBBLESTONE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Cobblestone",
+        "text": "Cobblestone Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Cobblestone",
+        "text": "Cobblestone Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1302,11 +1302,11 @@
     "CLT_PLANT_GRAVEL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Gravel",
+        "text": "Gravel Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Gravel",
+        "text": "Gravel Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1324,11 +1324,11 @@
     "CLT_PLANT_CLAY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Clay",
+        "text": "Clay Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Clay",
+        "text": "Clay Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1350,11 +1350,11 @@
     "CLT_PLANT_IGNEOUS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Igneous",
+        "text": "Igneous Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Igneous",
+        "text": "Igneous Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1376,11 +1376,11 @@
     "CLT_PLANT_DEEPSLATE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Deepslate",
+        "text": "Deepslate Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Deepslate",
+        "text": "Deepslate Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1394,11 +1394,11 @@
     "CLT_PLANT_REINFORCED": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Reinforced",
+        "text": "Reinforced Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Reinforced",
+        "text": "Reinforced Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1416,11 +1416,11 @@
     "CLT_PLANT_BLACKSTONE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Blackstone",
+        "text": "Blackstone Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Blackstone",
+        "text": "Blackstone Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1434,11 +1434,11 @@
     "CLT_PLANT_NETHERRACK": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Netherrack",
+        "text": "Netherrack Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Netherrack",
+        "text": "Netherrack Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1456,11 +1456,11 @@
     "CLT_PLANT_DARK_GRASS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Dark Grass",
+        "text": "Dark Grass Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Dark Grass",
+        "text": "Dark Grass Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1478,11 +1478,11 @@
     "CLT_PLANT_MAGMA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Magma",
+        "text": "Magma Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Magma",
+        "text": "Magma Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1500,11 +1500,11 @@
     "CLT_PLANT_SOUL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Soul",
+        "text": "Soul Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Soul",
+        "text": "Soul Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1522,11 +1522,11 @@
     "CLT_PLANT_BASALT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Basalt",
+        "text": "Basalt Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Basalt",
+        "text": "Basalt Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1540,11 +1540,11 @@
     "CLT_PLANT_GLASS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Glass",
+        "text": "Glass Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Glass",
+        "text": "Glass Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1562,11 +1562,11 @@
     "CLT_PLANT_MUD": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Mud",
+        "text": "Mud Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Mud",
+        "text": "Mud Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1584,11 +1584,11 @@
     "CLT_PLANT_END_STONE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: End Stone",
+        "text": "End Stone Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: End Stone",
+        "text": "End Stone Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1602,11 +1602,11 @@
     "CLT_PLANT_PURPUR": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Purpur",
+        "text": "Purpur Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Purpur",
+        "text": "Purpur Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1624,11 +1624,11 @@
     "CLT_PLANT_COAL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Coal",
+        "text": "Coal Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Coal",
+        "text": "Coal Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1642,11 +1642,11 @@
     "CLT_PLANT_RAW_IRON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Raw Iron",
+        "text": "Raw Iron Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Raw Iron",
+        "text": "Raw Iron Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1664,11 +1664,11 @@
     "CLT_PLANT_RAW_COPPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Raw Copper",
+        "text": "Raw Copper Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Raw Copper",
+        "text": "Raw Copper Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1686,11 +1686,11 @@
     "CLT_PLANT_RAW_GOLD": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Raw Gold",
+        "text": "Raw Gold Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Raw Gold",
+        "text": "Raw Gold Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1708,11 +1708,11 @@
     "CLT_PLANT_REDSTONE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Redstone",
+        "text": "Redstone Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Redstone",
+        "text": "Redstone Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1726,11 +1726,11 @@
     "CLT_PLANT_LAPIS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Lapis",
+        "text": "Lapis Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Lapis",
+        "text": "Lapis Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1744,11 +1744,11 @@
     "CLT_PLANT_DIAMOND": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Diamond",
+        "text": "Diamond Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Diamond",
+        "text": "Diamond Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1762,11 +1762,11 @@
     "CLT_PLANT_EMERALD": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Emerald",
+        "text": "Emerald Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Emerald",
+        "text": "Emerald Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1784,11 +1784,11 @@
     "CLT_PLANT_NETHER_QUARTZ": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Nether Quartz",
+        "text": "Nether Quartz Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Nether Quartz",
+        "text": "Nether Quartz Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1806,11 +1806,11 @@
     "CLT_PLANT_SCRAPPY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Scrappy",
+        "text": "Scrappy Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Scrappy",
+        "text": "Scrappy Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1828,11 +1828,11 @@
     "CLT_PLANT_AMETHYST": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Amethyst",
+        "text": "Amethyst Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Amethyst",
+        "text": "Amethyst Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1850,11 +1850,11 @@
     "CLT_PLANT_ECHO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Echo",
+        "text": "Echo Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Echo",
+        "text": "Echo Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1872,11 +1872,11 @@
     "CLT_PLANT_SKELETON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Skeleton",
+        "text": "Skeleton Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Skeleton",
+        "text": "Skeleton Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1890,11 +1890,11 @@
     "CLT_PLANT_SPIDER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Spider",
+        "text": "Spider Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Spider",
+        "text": "Spider Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1908,11 +1908,11 @@
     "CLT_PLANT_CREEPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Creeper",
+        "text": "Creeper Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Creeper",
+        "text": "Creeper Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1926,11 +1926,11 @@
     "CLT_PLANT_ZOMBIE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Zombie",
+        "text": "Zombie Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Zombie",
+        "text": "Zombie Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1944,11 +1944,11 @@
     "CLT_PLANT_DROWNED": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Drowned",
+        "text": "Drowned Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Drowned",
+        "text": "Drowned Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1966,11 +1966,11 @@
     "CLT_PLANT_GUARDIAN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Guardian",
+        "text": "Guardian Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Guardian",
+        "text": "Guardian Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -1988,11 +1988,11 @@
     "CLT_PLANT_ELDER_GUARDIAN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Elder Guardian",
+        "text": "Elder Guardian Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Elder Guardian",
+        "text": "Elder Guardian Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2010,11 +2010,11 @@
     "CLT_PLANT_GHAST": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Ghast",
+        "text": "Ghast Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Ghast",
+        "text": "Ghast Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2032,11 +2032,11 @@
     "CLT_PLANT_SLIME": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Slime",
+        "text": "Slime Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Slime",
+        "text": "Slime Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2050,11 +2050,11 @@
     "CLT_PLANT_MAGMA_CUBE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Magma Cube",
+        "text": "Magma Cube Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Magma Cube",
+        "text": "Magma Cube Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2072,11 +2072,11 @@
     "CLT_PLANT_BLAZE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Blaze",
+        "text": "Blaze Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Blaze",
+        "text": "Blaze Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2090,11 +2090,11 @@
     "CLT_PLANT_WITHER_SKELETON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Wither Skeleton",
+        "text": "Wither Skeleton Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Wither Skeleton",
+        "text": "Wither Skeleton Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2108,11 +2108,11 @@
     "CLT_PLANT_WITHER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Wither",
+        "text": "Wither Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Wither",
+        "text": "Wither Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2130,11 +2130,11 @@
     "CLT_PLANT_PHANTOM": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Phantom",
+        "text": "Phantom Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Phantom",
+        "text": "Phantom Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2148,11 +2148,11 @@
     "CLT_PLANT_SHULKER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Shulker",
+        "text": "Shulker Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Shulker",
+        "text": "Shulker Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2170,11 +2170,11 @@
     "CLT_PLANT_ENDERMAN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Enderman",
+        "text": "Enderman Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Enderman",
+        "text": "Enderman Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2192,11 +2192,11 @@
     "CLT_PLANT_ENDER_DRAGON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Ender Dragon",
+        "text": "Ender Dragon Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Ender Dragon",
+        "text": "Ender Dragon Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2210,11 +2210,11 @@
     "CLT_PLANT_WITCH": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Plant: Witch",
+        "text": "Witch Plant",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Plant: Witch",
+        "text": "Witch Plant",
         "color": 10633663
       },
       "lore_en": [
@@ -2232,11 +2232,11 @@
     "CLT_BUSH_GRAPE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Grape",
+        "text": "Grape Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Grape",
+        "text": "Grape Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2266,11 +2266,11 @@
     "CLT_BUSH_STRAWBERRY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Strawberry",
+        "text": "Strawberry Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Strawberry",
+        "text": "Strawberry Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2296,11 +2296,11 @@
     "CLT_BUSH_PEANUTS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Peanuts",
+        "text": "Peanuts Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Peanuts",
+        "text": "Peanuts Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2326,11 +2326,11 @@
     "CLT_BUSH_RICE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Rice",
+        "text": "Rice Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Rice",
+        "text": "Rice Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2356,11 +2356,11 @@
     "CLT_BUSH_GARLIC": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Garlic",
+        "text": "Garlic Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Garlic",
+        "text": "Garlic Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2386,11 +2386,11 @@
     "CLT_BUSH_CAYENNE_PEPPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cayenne Pepper",
+        "text": "Cayenne Pepper Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cayenne Pepper",
+        "text": "Cayenne Pepper Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2416,11 +2416,11 @@
     "CLT_BUSH_TOMATO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Tomato",
+        "text": "Tomato Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Tomato",
+        "text": "Tomato Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2446,11 +2446,11 @@
     "CLT_BUSH_BELL_PEPPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Bell Pepper",
+        "text": "Bell Pepper Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Bell Pepper",
+        "text": "Bell Pepper Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2480,11 +2480,11 @@
     "CLT_BUSH_ONION": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Onion",
+        "text": "Onion Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Onion",
+        "text": "Onion Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2510,11 +2510,11 @@
     "CLT_BUSH_PEA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Peas",
+        "text": "Peas Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Peas",
+        "text": "Peas Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2540,11 +2540,11 @@
     "CLT_BUSH_RAPESEED": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Rapeseed",
+        "text": "Rapeseed Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Rapeseed",
+        "text": "Rapeseed Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2570,11 +2570,11 @@
     "CLT_BUSH_LETTUCE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Lettuce",
+        "text": "Lettuce Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Lettuce",
+        "text": "Lettuce Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2604,11 +2604,11 @@
     "CLT_BUSH_MUSTARD": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Mustard Seeds",
+        "text": "Mustard Seeds Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Mustard Seeds",
+        "text": "Mustard Seeds Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2634,11 +2634,11 @@
     "CLT_BUSH_BROCCOLI": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Broccoli",
+        "text": "Broccoli Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Broccoli",
+        "text": "Broccoli Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2664,11 +2664,11 @@
     "CLT_BUSH_CINNAMON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cinnamon",
+        "text": "Cinnamon Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cinnamon",
+        "text": "Cinnamon Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2694,11 +2694,11 @@
     "CLT_BUSH_BASIL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Basil",
+        "text": "Basil Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Basil",
+        "text": "Basil Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2724,11 +2724,11 @@
     "CLT_BUSH_BAY_LEAF": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Bay Leaf",
+        "text": "Bay Leaf Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Bay Leaf",
+        "text": "Bay Leaf Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2754,11 +2754,11 @@
     "CLT_BUSH_CILANTRO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cilantro",
+        "text": "Cilantro Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cilantro",
+        "text": "Cilantro Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2784,20 +2784,20 @@
     "CLT_BUSH_CHICORY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Chicory",
+        "text": "Chicory Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Chicory",
+        "text": "Chicory Bush",
         "color": 10633663
       },
       "lore_en": [
         {
-          "text": "I thought chicory was a root? Does this addon",
+          "text": "Under every flower lies a root",
           "color": 11184810
         },
         {
-          "text": "even do it's research!?",
+          "text": "that tastes a little like coffee.",
           "color": 11184810
         }
       ],
@@ -2818,11 +2818,11 @@
     "CLT_BUSH_CHIVES": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Chives",
+        "text": "Chives Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Chives",
+        "text": "Chives Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2852,11 +2852,11 @@
     "CLT_BUSH_CLOVE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Clove",
+        "text": "Clove Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Clove",
+        "text": "Clove Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2882,11 +2882,11 @@
     "CLT_BUSH_CUMIN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cumin",
+        "text": "Cumin Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cumin",
+        "text": "Cumin Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2912,11 +2912,11 @@
     "CLT_BUSH_CHILLI_PEPPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Chilli Pepper",
+        "text": "Chilli Pepper Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Chilli Pepper",
+        "text": "Chilli Pepper Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2942,11 +2942,11 @@
     "CLT_BUSH_CURRY_LEAF": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Curry Leaf",
+        "text": "Curry Leaf Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Curry Leaf",
+        "text": "Curry Leaf Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -2972,11 +2972,11 @@
     "CLT_BUSH_DILL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Dill",
+        "text": "Dill Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Dill",
+        "text": "Dill Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3002,11 +3002,11 @@
     "CLT_BUSH_FENNEL": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Fennel",
+        "text": "Fennel Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Fennel",
+        "text": "Fennel Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3032,11 +3032,11 @@
     "CLT_BUSH_GINGER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Ginger",
+        "text": "Ginger Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Ginger",
+        "text": "Ginger Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3062,11 +3062,11 @@
     "CLT_BUSH_HORSERADISH": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Horseradish",
+        "text": "Horseradish Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Horseradish",
+        "text": "Horseradish Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3092,11 +3092,11 @@
     "CLT_BUSH_JASMINE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Jasmine",
+        "text": "Jasmine Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Jasmine",
+        "text": "Jasmine Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3122,11 +3122,11 @@
     "CLT_BUSH_JUNIPER_BERRY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Juniper Berry",
+        "text": "Juniper Berry Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Juniper Berry",
+        "text": "Juniper Berry Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3152,11 +3152,11 @@
     "CLT_BUSH_KAFFIR_LIME": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Kaffir Lime",
+        "text": "Kaffir Lime Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Kaffir Lime",
+        "text": "Kaffir Lime Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3182,11 +3182,11 @@
     "CLT_BUSH_LAVENDER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Lavender",
+        "text": "Lavender Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Lavender",
+        "text": "Lavender Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3212,11 +3212,11 @@
     "CLT_BUSH_LICORICE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Licorice",
+        "text": "Licorice Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Licorice",
+        "text": "Licorice Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3242,11 +3242,11 @@
     "CLT_BUSH_MACE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Mace",
+        "text": "Mace Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Mace",
+        "text": "Mace Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3272,11 +3272,11 @@
     "CLT_BUSH_MARJORAM": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Marjoram",
+        "text": "Marjoram Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Marjoram",
+        "text": "Marjoram Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3302,11 +3302,11 @@
     "CLT_BUSH_MINT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Mint",
+        "text": "Mint Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Mint",
+        "text": "Mint Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3332,11 +3332,11 @@
     "CLT_BUSH_OREGANO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Oregano",
+        "text": "Oregano Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Oregano",
+        "text": "Oregano Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3362,11 +3362,11 @@
     "CLT_BUSH_PARSLEY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Parsley",
+        "text": "Parsley Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Parsley",
+        "text": "Parsley Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3392,11 +3392,11 @@
     "CLT_BUSH_ROSEMARY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Rosemary",
+        "text": "Rosemary Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Rosemary",
+        "text": "Rosemary Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3422,11 +3422,11 @@
     "CLT_BUSH_SASSAFRAS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Sassafras",
+        "text": "Sassafras Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Sassafras",
+        "text": "Sassafras Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3456,11 +3456,11 @@
     "CLT_BUSH_SHISO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Shiso",
+        "text": "Shiso Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Shiso",
+        "text": "Shiso Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3494,11 +3494,11 @@
     "CLT_BUSH_STAR_ANISE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Star Anise",
+        "text": "Star Anise Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Star Anise",
+        "text": "Star Anise Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3528,11 +3528,11 @@
     "CLT_BUSH_TARRAGON": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Tarragon",
+        "text": "Tarragon Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Tarragon",
+        "text": "Tarragon Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3558,11 +3558,11 @@
     "CLT_BUSH_THYME": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Thyme",
+        "text": "Thyme Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Thyme",
+        "text": "Thyme Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3588,11 +3588,11 @@
     "CLT_BUSH_TURMERIC": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Turmeric",
+        "text": "Turmeric Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Turmeric",
+        "text": "Turmeric Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3622,11 +3622,11 @@
     "CLT_BUSH_VANILLA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Vanilla",
+        "text": "Vanilla Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Vanilla",
+        "text": "Vanilla Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3652,11 +3652,11 @@
     "CLT_BUSH_WASABI": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Wasabi",
+        "text": "Wasabi Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Wasabi",
+        "text": "Wasabi Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3686,11 +3686,11 @@
     "CLT_BUSH_ARTICHOKE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Artichoke",
+        "text": "Artichoke Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Artichoke",
+        "text": "Artichoke Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3720,11 +3720,11 @@
     "CLT_BUSH_AUBERGINE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Aubergine",
+        "text": "Aubergine Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Aubergine",
+        "text": "Aubergine Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3750,11 +3750,11 @@
     "CLT_BUSH_ASPARAGUS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Asparagus",
+        "text": "Asparagus Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Asparagus",
+        "text": "Asparagus Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3784,11 +3784,11 @@
     "CLT_BUSH_BRUSSELS_SPROUTS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Brussels Sprouts",
+        "text": "Brussels Sprouts Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Brussels Sprouts",
+        "text": "Brussels Sprouts Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3818,11 +3818,11 @@
     "CLT_BUSH_CABBAGE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cabbage",
+        "text": "Cabbage Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cabbage",
+        "text": "Cabbage Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3852,11 +3852,11 @@
     "CLT_BUSH_CAULIFLOWER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cauliflower",
+        "text": "Cauliflower Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cauliflower",
+        "text": "Cauliflower Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3886,11 +3886,11 @@
     "CLT_BUSH_CELERY": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Celery",
+        "text": "Celery Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Celery",
+        "text": "Celery Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3920,11 +3920,11 @@
     "CLT_BUSH_KALE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Kale",
+        "text": "Kale Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Kale",
+        "text": "Kale Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3954,11 +3954,11 @@
     "CLT_BUSH_SPINACH": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Spinach",
+        "text": "Spinach Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Spinach",
+        "text": "Spinach Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -3984,11 +3984,11 @@
     "CLT_BUSH_BLACK_BEANS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Black Beans",
+        "text": "Black Beans Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Black Beans",
+        "text": "Black Beans Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4018,11 +4018,11 @@
     "CLT_BUSH_GREEN_BEANS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Green Beans",
+        "text": "Green Beans Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Green Beans",
+        "text": "Green Beans Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4052,11 +4052,11 @@
     "CLT_BUSH_CHICKPEAS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Chickpeas",
+        "text": "Chickpeas Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Chickpeas",
+        "text": "Chickpeas Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4086,11 +4086,11 @@
     "CLT_BUSH_SOY_BEANS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Soy Beans",
+        "text": "Soy Beans Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Soy Beans",
+        "text": "Soy Beans Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4120,11 +4120,11 @@
     "CLT_BUSH_PINTO_BEANS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Pinto Beans",
+        "text": "Pinto Beans Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Pinto Beans",
+        "text": "Pinto Beans Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4154,11 +4154,11 @@
     "CLT_BUSH_RUNNER_BEANS": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Runner Beans",
+        "text": "Runner Beans Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Runner Beans",
+        "text": "Runner Beans Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4184,11 +4184,11 @@
     "CLT_BUSH_NETTLES": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Nettles",
+        "text": "Nettles Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Nettles",
+        "text": "Nettles Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4214,11 +4214,11 @@
     "CLT_BUSH_OKRA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Okra",
+        "text": "Okra Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Okra",
+        "text": "Okra Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4248,11 +4248,11 @@
     "CLT_BUSH_LEEK": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Leek",
+        "text": "Leek Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Leek",
+        "text": "Leek Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4282,11 +4282,11 @@
     "CLT_BUSH_SHALLOT": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Shallot",
+        "text": "Shallot Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Shallot",
+        "text": "Shallot Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4316,11 +4316,11 @@
     "CLT_BUSH_JALAPENO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Jalapeno",
+        "text": "Jalapeno Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Jalapeno",
+        "text": "Jalapeno Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4350,11 +4350,11 @@
     "CLT_BUSH_RADICCHIO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Radicchio",
+        "text": "Radicchio Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Radicchio",
+        "text": "Radicchio Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4388,11 +4388,11 @@
     "CLT_BUSH_RHUBARB": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Rhubarb",
+        "text": "Rhubarb Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Rhubarb",
+        "text": "Rhubarb Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4422,11 +4422,11 @@
     "CLT_BUSH_CELERIAC": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Celeriac",
+        "text": "Celeriac Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Celeriac",
+        "text": "Celeriac Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4456,11 +4456,11 @@
     "CLT_BUSH_PARSNIP": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Parsnip",
+        "text": "Parsnip Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Parsnip",
+        "text": "Parsnip Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4490,11 +4490,11 @@
     "CLT_BUSH_RUTABAGA": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Rutabaga",
+        "text": "Rutabaga Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Rutabaga",
+        "text": "Rutabaga Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4520,11 +4520,11 @@
     "CLT_BUSH_RADDISH": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Raddish",
+        "text": "Raddish Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Raddish",
+        "text": "Raddish Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4554,11 +4554,11 @@
     "CLT_BUSH_SWEET_POTATO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Sweet Potato",
+        "text": "Sweet Potato Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Sweet Potato",
+        "text": "Sweet Potato Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4588,11 +4588,11 @@
     "CLT_BUSH_TURNIP": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Turnip",
+        "text": "Turnip Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Turnip",
+        "text": "Turnip Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4622,11 +4622,11 @@
     "CLT_BUSH_SWEETCORN": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Sweetcorn",
+        "text": "Sweetcorn Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Sweetcorn",
+        "text": "Sweetcorn Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4656,11 +4656,11 @@
     "CLT_BUSH_COURGETTE": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Courgette",
+        "text": "Courgette Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Courgette",
+        "text": "Courgette Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4690,11 +4690,11 @@
     "CLT_BUSH_CUCUMBER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Cucumber",
+        "text": "Cucumber Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Cucumber",
+        "text": "Cucumber Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4724,11 +4724,11 @@
     "CLT_BUSH_MARROW": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Marrow",
+        "text": "Marrow Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Marrow",
+        "text": "Marrow Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4758,11 +4758,11 @@
     "CLT_BUSH_AVOCADO": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Avocado",
+        "text": "Avocado Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Avocado",
+        "text": "Avocado Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4792,11 +4792,11 @@
     "CLT_BUSH_GREEN_ONION": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Green Onion",
+        "text": "Green Onion Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Green Onion",
+        "text": "Green Onion Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4830,11 +4830,11 @@
     "CLT_BUSH_PEPPER": {
       "base": "PLAYER_HEAD",
       "name": {
-        "text": "Cultivation Bush: Black Pepper",
+        "text": "Black Pepper Bush",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Bush: Black Pepper",
+        "text": "Black Pepper Bush",
         "color": 10633663
       },
       "lore_en": [
@@ -4870,11 +4870,11 @@
     "CLT_TREE_BANANA": {
       "base": "ACACIA_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Banana",
+        "text": "Banana Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Banana",
+        "text": "Banana Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -4901,11 +4901,11 @@
     "CLT_TREE_LEMON": {
       "base": "ACACIA_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Lemon",
+        "text": "Lemon Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Lemon",
+        "text": "Lemon Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -4932,11 +4932,11 @@
     "CLT_TREE_ORANGE": {
       "base": "JUNGLE_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Orange",
+        "text": "Orange Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Orange",
+        "text": "Orange Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -4963,11 +4963,11 @@
     "CLT_TREE_GREEN_APPLE": {
       "base": "BIRCH_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Green Apple",
+        "text": "Green Apple Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Green Apple",
+        "text": "Green Apple Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -4994,11 +4994,11 @@
     "CLT_TREE_PINEAPPLE": {
       "base": "JUNGLE_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Pineapple",
+        "text": "Pineapple Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Pineapple",
+        "text": "Pineapple Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5025,11 +5025,11 @@
     "CLT_TREE_MANGO": {
       "base": "OAK_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Mango",
+        "text": "Mango Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Mango",
+        "text": "Mango Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5056,11 +5056,11 @@
     "CLT_TREE_PEACH": {
       "base": "BIRCH_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Peach",
+        "text": "Peach Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Peach",
+        "text": "Peach Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5087,11 +5087,11 @@
     "CLT_TREE_APRICOT": {
       "base": "BIRCH_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Apricot",
+        "text": "Apricot Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Apricot",
+        "text": "Apricot Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5118,11 +5118,11 @@
     "CLT_TREE_PEAR": {
       "base": "ACACIA_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Pear",
+        "text": "Pear Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Pear",
+        "text": "Pear Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5149,11 +5149,11 @@
     "CLT_TREE_CHERRY": {
       "base": "OAK_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Cherry",
+        "text": "Cherry Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Cherry",
+        "text": "Cherry Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5180,11 +5180,11 @@
     "CLT_TREE_KIWI": {
       "base": "BIRCH_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Kiwi",
+        "text": "Kiwi Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Kiwi",
+        "text": "Kiwi Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5211,11 +5211,11 @@
     "CLT_TREE_LIME": {
       "base": "JUNGLE_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Lime",
+        "text": "Lime Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Lime",
+        "text": "Lime Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5242,11 +5242,11 @@
     "CLT_TREE_CHESTNUT": {
       "base": "OAK_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Chestnut",
+        "text": "Chestnut Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Chestnut",
+        "text": "Chestnut Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5273,11 +5273,11 @@
     "CLT_TREE_HAZELNUT": {
       "base": "OAK_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Hazelnut",
+        "text": "Hazelnut Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Hazelnut",
+        "text": "Hazelnut Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -5304,11 +5304,11 @@
     "CLT_TREE_PECAN": {
       "base": "BIRCH_SAPLING",
       "name": {
-        "text": "Cultivation Tree: Pecan",
+        "text": "Pecan Tree",
         "color": 10633663
       },
       "name_en": {
-        "text": "Cultivation Tree: Pecan",
+        "text": "Pecan Tree",
         "color": 10633663
       },
       "lore_en": [
@@ -7067,7 +7067,7 @@
       },
       "lore_en": [
         {
-          "text": "I put this in the addon under duress.",
+          "text": "An acquired taste among botanists.",
           "color": 11184810
         },
         {
@@ -28468,7 +28468,7 @@
           "color": 11184810
         },
         {
-          "text": "the user to harvest Cultivation Plants.",
+          "text": "the user to harvest cultivated plants.",
           "color": 11184810
         },
         {
@@ -28476,7 +28476,7 @@
           "color": 11184810
         },
         {
-          "text": "Right Click: Harvests a fully grown Cultivation Plant",
+          "text": "Right Click: Harvests a fully grown plant",
           "color": 11184810
         },
         {
@@ -28501,7 +28501,7 @@
           "color": 11184810
         },
         {
-          "text": "the user to trim Cultivation Bushes.",
+          "text": "the user to trim cultivated bushes.",
           "color": 11184810
         },
         {
@@ -28509,7 +28509,7 @@
           "color": 11184810
         },
         {
-          "text": "Right Click: Takes a trimming of a fully grown Cultivation Bush",
+          "text": "Right Click: Takes a trimming of a fully grown bush",
           "color": 11184810
         },
         {
@@ -28521,16 +28521,16 @@
     "CLT_RECIPE_UNLOCK": {
       "base": "PAPER",
       "name": {
-        "text": "Cultivation Knowledge Script",
+        "text": "Botanist\u2019s Field Notes",
         "color": 3315112
       },
       "name_en": {
-        "text": "Cultivation Knowledge Script",
+        "text": "Botanist\u2019s Field Notes",
         "color": 3315112
       },
       "lore_en": [
         {
-          "text": "Right click to learn a Cultivation",
+          "text": "Right click to learn a plant",
           "color": 11184810
         },
         {
@@ -28569,136 +28569,136 @@
     "CLT_LEAVES_TREE_BANANA": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_LEMON": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_ORANGE": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_GREEN_APPLE": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_PINEAPPLE": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_MANGO": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_PEACH": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_APRICOT": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_PEAR": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_CHERRY": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_KIWI": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_LIME": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_CHESTNUT": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_HAZELNUT": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     },
     "CLT_LEAVES_TREE_PECAN": {
       "base": "ACACIA_LEAVES",
       "name": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       },
       "name_en": {
-        "text": "Cultivation Leaves"
+        "text": "Cultivated Leaves"
       }
     }
   },
@@ -28706,7 +28706,7 @@
     "cultivation_crafting": {
       "key": "cultivation_crafting",
       "name": {
-        "text": "Cultivation: Crafting",
+        "text": "Crafting",
         "color": 14405289
       },
       "icon": {
@@ -28716,7 +28716,7 @@
     "cultivation_tools": {
       "key": "cultivation_tools",
       "name": {
-        "text": "Cultivation: Tools",
+        "text": "Tools",
         "color": 3315112
       },
       "icon": {
@@ -28726,7 +28726,7 @@
     "cultivation_machines": {
       "key": "cultivation_machines",
       "name": {
-        "text": "Cultivation: Machines",
+        "text": "Machines",
         "color": 3315112
       },
       "icon": {
@@ -28736,7 +28736,7 @@
     "cultivation_plants": {
       "key": "cultivation_plants",
       "name": {
-        "text": "Cultivation: Plants",
+        "text": "Plants",
         "color": 10633663
       },
       "icon": {
@@ -28746,7 +28746,7 @@
     "cultivation_bushes": {
       "key": "cultivation_bushes",
       "name": {
-        "text": "Cultivation: Bushes",
+        "text": "Bushes",
         "color": 10633663
       },
       "icon": {
@@ -28756,7 +28756,7 @@
     "cultivation_trees": {
       "key": "cultivation_trees",
       "name": {
-        "text": "Cultivation: Trees",
+        "text": "Trees",
         "color": 10633663
       },
       "icon": {
@@ -28766,7 +28766,7 @@
     "cultivation_produce": {
       "key": "cultivation_produce",
       "name": {
-        "text": "Cultivation: Produce",
+        "text": "Produce",
         "color": 13422883
       },
       "icon": {
@@ -28776,7 +28776,7 @@
     "cultivation_by_products": {
       "key": "cultivation_by_products",
       "name": {
-        "text": "Cultivation: By-Products",
+        "text": "By-Products",
         "color": 13422883
       },
       "icon": {
@@ -28786,7 +28786,7 @@
     "cultivation_foods": {
       "key": "cultivation_foods",
       "name": {
-        "text": "Cultivation: Foods",
+        "text": "Foods",
         "color": 13422883
       },
       "icon": {
@@ -30578,7 +30578,10 @@
       "group": "cultivation_plants",
       "out": "CLT_PLANT_WATER",
       "outCount": 1,
-      "bucketSources": ["minecraft:water", "minecraft:powder_snow"],
+      "bucketSources": [
+        "minecraft:water",
+        "minecraft:powder_snow"
+      ],
       "chance": 0.05,
       "grid": [
         null,
@@ -30606,7 +30609,9 @@
       "group": "cultivation_plants",
       "out": "CLT_PLANT_FIRE",
       "outCount": 1,
-      "bucketSources": ["minecraft:lava"],
+      "bucketSources": [
+        "minecraft:lava"
+      ],
       "chance": 0.05,
       "grid": [
         null,
@@ -59158,7 +59163,7 @@
     {
       "key": "cultivation_flora",
       "id": 4190,
-      "name": "Flora Cultivation",
+      "name": "Flora Breeding",
       "cost": 20,
       "items": [
         "CLT_CROP_STICKS",

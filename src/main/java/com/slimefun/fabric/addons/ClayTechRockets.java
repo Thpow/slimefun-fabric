@@ -103,7 +103,7 @@ public final class ClayTechRockets implements ModInitializer {
         if (!ownsLauncher(serverPlayer, serverLevel, pos)) {
             serverPlayer.sendSystemMessage(Component.literal("You do not own this rocket launcher."));
         } else if (origin == null) {
-            serverPlayer.sendSystemMessage(Component.literal("Rockets can launch only from a ClayTech planet."));
+            serverPlayer.sendSystemMessage(Component.literal("This launcher works on Earth, Celadon or Terracotta."));
         } else if (!isRocket(player.getItemInHand(hand))) {
             serverPlayer.sendSystemMessage(Component.literal("Hold a rocket to open the planet picker."));
         } else if (!PENDING.containsKey(player.getUUID())) {
@@ -159,7 +159,7 @@ public final class ClayTechRockets implements ModInitializer {
                             player.closeContainer();
                         }
                     }
-                }, Component.literal("ClayTech Planet Picker")));
+                }, Component.literal("Select a destination")));
     }
 
     private static boolean schedule(ServerPlayer player, ServerLevel originLevel, BlockPos pos,
@@ -318,7 +318,7 @@ public final class ClayTechRockets implements ModInitializer {
      * player's base (one per player per planet). Called from the SlimefunBlocks place hook. */
     public static void onSignerPlaced(net.minecraft.server.level.ServerPlayer player, Level level, BlockPos pos) {
         if (!(level instanceof ServerLevel serverLevel) || ClayTechPlanets.forLevel(level) == null) {
-            player.sendSystemMessage(Component.literal("Planetary bases can be signed only on a ClayTech planet."));
+            player.sendSystemMessage(Component.literal("Planetary bases can be signed only on a frontier world."));
             return;
         }
         var tag = baseTag(serverLevel.getServer());

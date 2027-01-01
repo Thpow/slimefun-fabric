@@ -53,7 +53,38 @@ public final class Electric {
     public static final int TICK_INTERVAL = 10; // one "Slimefun tick" = 0.5s
     private static final int RANGE = 6; // upstream EnergyNet.RANGE: nodes reach RANGE + 1 blocks
 
-    public record MachineCfg(int capacity, int energy, int speed, String cls) {}
+    public record MachineCfg(long capacity, long energy, int speed, String cls, int tier) {
+        /** Existing callers construct tier-0 machines; data may opt into tiers 1..11. */
+        public MachineCfg(long capacity, long energy, int speed, String cls) {
+            this(capacity, energy, speed, cls, 0);
+        }
+    }
+
+    /** Horizons overclock rule: N network tiers above the machine run it 2^N
+     *  faster for 4^N J per tick. Buffer capacity scales by the same energy
+     *  factor so the overclocked tick cost remains reachable. Material generators
+     *  use speed as one physical output batch, so their effective overclock stops
+     *  at 256 items — the largest power-of-two batch the six 64-stack output slots
+     *  can always accept — instead of stalling on an impossible 512-item batch. */
+    private static MachineCfg overclocked(MachineCfg cfg, int networkTier) {
+        int diff = networkTier - cfg.tier();
+        if (diff > 0 && cfg.cls() != null && cfg.cls().startsWith("MaterialGenerator")) {
+            int maxDiff = 0;
+            long batch = Math.max(1, cfg.speed());
+            while (batch * 2 <= 256 && maxDiff < 30) {
+                batch *= 2;
+                maxDiff++;
+            }
+            diff = Math.min(diff, maxDiff);
+        }
+        if (diff <= 0) {
+            return cfg;
+        }
+        int speedMul = 1 << diff;
+        long energyMul = 1L << (2 * diff);
+        return new MachineCfg(cfg.capacity() * energyMul, cfg.energy() * energyMul,
+                cfg.speed() * speedMul, cfg.cls(), cfg.tier());
+    }
 
     /** Advanced Charging Bench capacity and draw scale with its upgrade tier. */
     static MachineCfg configAt(SlimefunStorage storage, String pos, String id) {
@@ -62,7 +93,7 @@ public final class Electric {
             return cfg;
         }
         int scale = 1 + FluffyElectric.chargingTier(storage.machineState(pos));
-        return new MachineCfg(cfg.capacity() * scale, cfg.energy() * scale, cfg.speed(), cfg.cls());
+        return new MachineCfg(cfg.capacity() * scale, cfg.energy() * scale, cfg.speed(), cfg.cls(), cfg.tier());
     }
 
     /** Kinds the runtime actually generates power for — anything else in data is a
@@ -77,7 +108,7 @@ public final class Electric {
             return true;
         }
         return switch (kind) {
-            case "buffer", "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor",
+            case "buffer", "solar", "hydro", "geothermal", "lunar", "infinity", "InfinityReactor", "HZDysonUplink",
             "windmill", "watermill", "eggmill", "ChippingGenerator",
                     "BioGenerator", "CoalGenerator", "CombustionGenerator", "LavaGenerator",
                     "MagnesiumGenerator", "NetherStarReactor", "NuclearReactor" -> true;
@@ -85,8 +116,8 @@ public final class Electric {
         };
     }
 
-    public record GenCfg(int production, int capacity, String kind, int day, int night, boolean litexDims,
-        int minRate, int durability, int mobRange) {}
+    public record GenCfg(long production, long capacity, String kind, long day, long night, boolean litexDims,
+        long minRate, int durability, int mobRange, int tier) {}
 
     public static int parseGeneratorMobRange(JsonObject generator) {
         JsonElement value = generator.get("mobRange");
@@ -124,15 +155,51 @@ public final class Electric {
         }
     }
 
+    private record SavedOutput(ItemStack stack, int weight) {}
+
+    private static void writeJobSnapshot(CompoundTag state, MRecipe recipe) {
+        net.minecraft.nbt.ListTag outputs = new net.minecraft.nbt.ListTag();
+        for (Ingredient output : recipe.out()) {
+            CompoundTag entry = new CompoundTag();
+            entry.put("stack", encodeStack(output.stack()));
+            entry.putInt("weight", output.weight());
+            outputs.add(entry);
+        }
+        state.put("job_outputs", outputs);
+        state.putInt("job_seconds", recipe.seconds());
+        state.putInt("job_chance", recipe.chance());
+    }
+
+    private static List<SavedOutput> readJobSnapshot(CompoundTag state) {
+        List<SavedOutput> outputs = new ArrayList<>();
+        for (int i = 0; i < state.getListOrEmpty("job_outputs").size(); i++) {
+            CompoundTag entry = state.getListOrEmpty("job_outputs").getCompoundOrEmpty(i);
+            ItemStack stack = decodeStack(entry.getCompoundOrEmpty("stack"));
+            if (!stack.isEmpty()) {
+                outputs.add(new SavedOutput(stack, entry.getIntOr("weight", 0)));
+            }
+        }
+        return outputs;
+    }
+
+    private static void clearJobSnapshot(CompoundTag state) {
+        state.remove("job_outputs");
+        state.remove("job_seconds");
+        state.remove("job_chance");
+    }
+
     public record Fuel(Ingredient item, TagKey<net.minecraft.world.item.Item> tag, Ingredient byproduct,
             int seconds) {}
 
     private static final Map<String, MachineCfg> MACHINES = new HashMap<>();
     private static final Map<String, GenCfg> GENERATORS = new HashMap<>();
-    private static final Map<String, Integer> CAPACITORS = new HashMap<>();
+    private record CapCfg(long capacity, int tier) {}
+
+    private static final Map<String, CapCfg> CAPACITORS = new HashMap<>();
     /** Capacitor capacity lookup for HUD display; null if not a capacitor. */
-    public static Integer capacitorCapacity(String sfId) {
-        return CAPACITORS.get(sfId);
+    public static Long capacitorCapacity(String sfId) {
+        CapCfg cfg = CAPACITORS.get(sfId);
+        return cfg == null ? null : cfg.capacity();
     }
 
     private static final Map<String, List<MRecipe>> CLASS_RECIPES = new HashMap<>();
@@ -140,17 +207,44 @@ public final class Electric {
     private static final Map<String, String> CLASSES = new HashMap<>();
     private static final Map<String, List<MRecipe>> TYPE_RECIPES = new HashMap<>();
 
-    private static final Set<String> COMPONENTS = Set.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR");
+    private static final List<String> COMPONENTS = List.of("ENERGY_REGULATOR", "ENERGY_CONNECTOR",
+            "HZ_REGULATOR_T1", "HZ_REGULATOR_T2", "HZ_REGULATOR_T3",
+            "HZ_REGULATOR_T4", "HZ_REGULATOR_T5", "HZ_REGULATOR_T6",
+            "HZ_REGULATOR_T7", "HZ_REGULATOR_T8", "HZ_REGULATOR_T9",
+            "HZ_REGULATOR_T10", "HZ_REGULATOR_T11",
+            com.slimefun.fabric.horizons.Megastructures.ENERGY_HATCH);
+
+    private static boolean isRegulator(String id) {
+        return "ENERGY_REGULATOR".equals(id)
+                || id.matches("HZ_REGULATOR_T(?:[1-9]|1[01])");
+    }
+
+    private static int regulatorTier(String id) {
+        return switch (id) {
+            case "HZ_REGULATOR_T1" -> 1;
+            case "HZ_REGULATOR_T2" -> 2;
+            case "HZ_REGULATOR_T3" -> 3;
+            case "HZ_REGULATOR_T4" -> 4;
+            case "HZ_REGULATOR_T5" -> 5;
+            case "HZ_REGULATOR_T6" -> 6;
+            case "HZ_REGULATOR_T7" -> 7;
+            case "HZ_REGULATOR_T8" -> 8;
+            case "HZ_REGULATOR_T9" -> 9;
+            case "HZ_REGULATOR_T10" -> 10;
+            case "HZ_REGULATOR_T11" -> 11;
+            default -> 0;
+        };
+    }
 
     /** Addon consumers whose own ticker pays from the machine's buffer. */
     private static final Set<String> SELF_TICKING = Set.of("COBBLESTONE_GENERATOR", "SOUND_MUFFLER",
             "BASIC_QUARRY", "ADVANCED_QUARRY", "VOID_QUARRY", "INFINITY_QUARRY", "MOB_SIMULATION_CHAMBER",
             "DYNATECH_WEATHER_CONTROLLER", "DYNATECH_ANTIGRAVITY_BUBBLE", "DYNATECH_POTION_SPRINKLER",
             "DYNATECH_BARBED_WIRE", "DYNATECH_WIRELESS_CHARGER", "DYNATECH_BANDAID_MANAGER",
-            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT",
+            "DYNATECH_WIRELESS_ITEM_INPUT", "DYNATECH_WIRELESS_ITEM_OUTPUT", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
     /** Electric blocks whose right-click belongs to their addon, or does nothing. */
-    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE",
+    private static final Set<String> NO_MENU = Set.of("GENERATOR_CORE", "DATA_INFUSER",
             "NTW_CAPACITOR_1", "NTW_CAPACITOR_2", "NTW_CAPACITOR_3", "NTW_CAPACITOR_4");
 
     public static void init() {
@@ -158,27 +252,35 @@ public final class Electric {
         for (var en : e.getAsJsonObject("machineConfig").entrySet()) {
             JsonObject c = en.getValue().getAsJsonObject();
             MACHINES.put(en.getKey(), new MachineCfg(
-                    c.get("capacity").getAsInt(),
-                    c.get("energy").getAsInt(),
+                    c.get("capacity").getAsLong(),
+                    c.get("energy").getAsLong(),
                     c.get("speed").getAsInt(),
-                    c.get("class").getAsString()));
+                    c.get("class").getAsString(),
+                    c.has("tier") ? c.get("tier").getAsInt() : 0));
             CLASSES.put(en.getKey(), c.get("class").getAsString());
         }
         for (var en : e.getAsJsonObject("generators").entrySet()) {
             JsonObject g = en.getValue().getAsJsonObject();
             GENERATORS.put(en.getKey(), new GenCfg(
-                    g.has("production") ? g.get("production").getAsInt() : 0,
-                    g.get("capacity").getAsInt(),
+                    g.has("production") ? g.get("production").getAsLong() : 0,
+                    g.get("capacity").getAsLong(),
                     g.get("kind").getAsString(),
-                    g.has("day") ? g.get("day").getAsInt() : 0,
-                    g.has("night") ? g.get("night").getAsInt() : 0,
+                    g.has("day") ? g.get("day").getAsLong() : 0,
+                    g.has("night") ? g.get("night").getAsLong() : 0,
                     "litex".equals(g.has("dims") ? g.get("dims").getAsString() : ""),
-                    g.has("min") ? g.get("min").getAsInt() : 0,
+                    g.has("min") ? g.get("min").getAsLong() : 0,
                     g.has("durability") ? g.get("durability").getAsInt() : 0,
-                    parseGeneratorMobRange(g)));
+                    parseGeneratorMobRange(g),
+                    g.has("tier") ? g.get("tier").getAsInt() : 0));
         }
         for (var en : e.getAsJsonObject("capacitors").entrySet()) {
-            CAPACITORS.put(en.getKey(), en.getValue().getAsInt());
+            if (en.getValue().isJsonObject()) {
+                JsonObject c = en.getValue().getAsJsonObject();
+                CAPACITORS.put(en.getKey(), new CapCfg(c.get("capacity").getAsLong(),
+                        c.has("tier") ? c.get("tier").getAsInt() : 0));
+            } else {
+                CAPACITORS.put(en.getKey(), new CapCfg(en.getValue().getAsLong(), 0));
+            }
         }
         for (var en : e.getAsJsonObject("machineRecipes").entrySet()) {
             List<MRecipe> list = new ArrayList<>();
@@ -427,7 +529,8 @@ public final class Electric {
                 || "MassFabricator".equals(cls)
                 || "Recycler".equals(cls)
                 || "ClayCobblestoneGenerator".equals(cls)
-                || "ElectricDustFabricator".equals(cls);
+                || "ElectricDustFabricator".equals(cls)
+                || "AssemblyTable".equals(cls);
     }
 
     /** Pure-string check for core timed machines (safe during mod init before item components bind). */
@@ -460,6 +563,16 @@ public final class Electric {
         return g == null ? List.of() : CLASS_FUELS.getOrDefault(g.kind(), List.of());
     }
 
+    /** True when right-clicking this electric device should open an inventory menu.
+     *  Megastructure controllers use this to yield non-structure clicks instead of
+     *  hard-coding the same machine/generator/capacitor tables. */
+    public static boolean opensInventoryMenu(String id) {
+        return id != null && !"CT_ROCKET_LAUNCHER".equals(id)
+                && !TranscendenceMachines.isConsumer(id)
+                && !NO_MENU.contains(id)
+                && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id));
+    }
+
     /** Right-click a machine/generator -> open its inventory GUI; track breaks. */
     public static void register() {
         net.fabricmc.fabric.api.event.player.UseBlockCallback.EVENT.register((player, level, hand, hit) -> {
@@ -478,10 +591,7 @@ public final class Electric {
                     && com.slimefun.fabric.SlimefunBlocks.bypassesInteraction(player, hand)) {
                 return net.minecraft.world.InteractionResult.PASS;
             }
-            if (id != null && !"CT_ROCKET_LAUNCHER".equals(id)
-                    && !TranscendenceMachines.isConsumer(id)
-                    && !NO_MENU.contains(id)
-                    && (MACHINES.containsKey(id) || GENERATORS.containsKey(id) || CAPACITORS.containsKey(id))) {
+            if (opensInventoryMenu(id)) {
                 String key = posKey(dimKey(level), hit.getBlockPos());
                 var def = SlimefunItems.get(id);
                 String title = def != null ? def.name().getString() : id;
@@ -490,6 +600,12 @@ public final class Electric {
                 } else if (id.equals("UU_CRAFTER")) {
                     com.slimefun.fabric.LitexUUCrafter.open(
                             (net.minecraft.server.level.ServerPlayer) player, level, hit.getBlockPos());
+                } else if ("GF_ASSEMBLY_TABLE".equals(id)) {
+                    // Upstream Galactifun uses a manual six-row assembly grid;
+                    // the abbreviated electric recipes are guide thumbnails only.
+                    if (!SlimefunItems.disabledFor(level.getServer(), id)) {
+                        com.slimefun.fabric.GalactifunAssembly.open(player, key, id);
+                    }
                 } else if (FluffyElectric.owns(id)) {
                     FluffyElectric.open((net.minecraft.server.level.ServerPlayer) player, key, id);
                 } else if (!SupremeMobTechMenu.openForMachine(player, key, id, title)) {
@@ -526,7 +642,7 @@ public final class Electric {
 
     // ---------------- ticking ----------------
 
-    private record Net(String regulator, List<String> positions, List<String> capacitors,
+    private record Net(String regulator, int tier, List<String> positions, List<String> capacitors,
             List<String> generators, List<String> consumers) {}
 
     private static long cachedTopologyVersion = -1;
@@ -540,6 +656,18 @@ public final class Electric {
         // block is placed/broken — rebuild on version change, not every tick.
         if (cachedNets == null || storage.blockVersion() != cachedTopologyVersion) {
             rebuildTopology(storage);
+            clearOrphanedRunningStates(server);
+        }
+        // Ceremony power is a pulse, not sticky state: if the engine leaves every
+        // regulator network, no tickNet runs to clear last tick's flag.
+        for (var e : cachedElectric.entrySet()) {
+            if (!"HZ_WORLD_ENGINE".equals(e.getValue())) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(e.getKey());
+            if (ceremonyState != null && ceremonyState.getIntOr("hz_ceremony_remaining", 0) > 0) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+            }
         }
         // a machine shared by several nets is powered by each but works once
         Set<String> worked = new HashSet<>();
@@ -582,8 +710,14 @@ public final class Electric {
         if (cachedNets != null) {
             cachedNets.forEach(net -> established.add(net.regulator()));
         }
-        List<String> regulators = new ArrayList<>(storage.keysWithId("ENERGY_REGULATOR"));
+        List<String> regulators = new ArrayList<>();
+        for (String id : COMPONENTS) {
+            if (isRegulator(id)) {
+                regulators.addAll(storage.keysWithId(id));
+            }
+        }
         regulators.sort(Comparator.<String, Boolean>comparing(r -> !established.contains(r))
+                .thenComparingInt(r -> regulatorTier(electric.get(r)))
                 .thenComparing(Comparator.naturalOrder()));
 
         List<Net> nets = new ArrayList<>();
@@ -593,7 +727,7 @@ public final class Electric {
             if (claimed.contains(regulator)) {
                 rejected.add(regulator);
             } else {
-                nets.add(discover(electric, regulator, claimed));
+                nets.add(discover(electric, regulator, claimed, storage));
             }
         }
 
@@ -603,13 +737,44 @@ public final class Electric {
         cachedTopologyVersion = storage.blockVersion();
     }
 
+    /** Machines whose net vanished (regulator broken or net re-partitioned away)
+     *  are never ticked again, so without this sweep their carrier blocks would
+     *  keep the powered=true running model forever. Topology rebuilds are rare
+     *  (only on block version change), so a full scan is cheap here. */
+    private static void clearOrphanedRunningStates(MinecraftServer server) {
+        Set<String> networked = new HashSet<>();
+        for (Net net : cachedNets) {
+            networked.addAll(net.generators());
+            networked.addAll(net.consumers());
+        }
+        for (Map.Entry<String, String> entry : cachedElectric.entrySet()) {
+            String id = entry.getValue();
+            if (!MACHINES.containsKey(id) && !GENERATORS.containsKey(id)) {
+                continue;
+            }
+            if (networked.contains(entry.getKey())) {
+                continue;
+            }
+            ServerLevel level = levelFor(server, entry.getKey());
+            // skip unloaded positions: reading their blockstate would load the
+            // chunk synchronously inside the tick loop. The block keeps its
+            // stale visual until the chunk is loaded and the next rebuild —
+            // same trade-off phantom reconciliation already makes.
+            if (level != null && level.isLoaded(blockPos(entry.getKey()))) {
+                com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(entry.getKey()), false);
+            }
+        }
+    }
+
     /** Upstream Network discovery: the regulator, connectors and capacitors scan
      *  offsets 1..RANGE+1 in all six directions; generators and consumers are
      *  endpoints. Every scanned position is added to {@code claimed}. */
-    private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed) {
+    private static Net discover(Map<String, String> electric, String regulator, Set<String> claimed,
+            SlimefunStorage storage) {
         String dim = regulator.substring(0, regulator.indexOf(';'));
-        Net net = new Net(regulator, new ArrayList<>(List.of(regulator)), new ArrayList<>(),
-                new ArrayList<>(), new ArrayList<>());
+        String regulatorId = electric.get(regulator);
+        Net net = new Net(regulator, regulatorTier(regulatorId), new ArrayList<>(List.of(regulator)),
+                new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
         Set<String> scanned = new HashSet<>(Set.of(regulator));
         Deque<String> queue = new ArrayDeque<>(List.of(regulator));
         while (!queue.isEmpty()) {
@@ -618,27 +783,79 @@ public final class Electric {
                 for (int i = 1; i <= RANGE + 1; i++) {
                     String pos = posKey(dim, from.relative(direction, i));
                     String id = electric.get(pos);
-                    if (!scanned.add(pos) || id == null) {
+                    if (scanned.contains(pos) || id == null || claimed.contains(pos)) {
                         continue;
                     }
                     if (CAPACITORS.containsKey(id)) {
+                        CapCfg capCfg = CAPACITORS.get(id);
+                        if (capCfg.tier() > net.tier()) {
+                            continue; // incompatible capacitors stay available to a higher-tier grid
+                        }
                         net.capacitors().add(pos);
-                        queue.add(pos);
+                        // The Genesis capacitor powers the one network that reaches it;
+                        // it is not a universal junction that merges every grid whose
+                        // regulators happen to scan the same prestige reward.
+                        if (!"HZ_CREATIVE_CAPACITOR".equals(id)) {
+                            queue.add(pos);
+                        }
+                    } else if (com.slimefun.fabric.horizons.Megastructures.ENERGY_HATCH.equals(id)) {
+                        if (!attachEnergyHatchController(storage, electric, net, scanned, claimed, pos)) {
+                            continue; // unlinked or tier-incompatible hatches stay available to other grids
+                        }
                     } else if ("ENERGY_CONNECTOR".equals(id)) {
                         queue.add(pos);
                     } else if (GENERATORS.containsKey(id)) {
+                        if (GENERATORS.get(id).tier() > net.tier()) {
+                            continue; // incompatible generators stay available to a higher-tier grid
+                        }
+                        CompoundTag generatorState = storage.machineStateOrNull(pos);
+                        if (generatorState != null
+                                && generatorState.getBooleanOr("hz_energy_hatch", false)) {
+                            continue; // a hatched structure exposes power only at its hatch
+                        }
                         net.generators().add(pos);
                     } else if (MACHINES.containsKey(id)) {
+                        if (MACHINES.get(id).tier() > net.tier()) {
+                            continue; // incompatible machines stay available to a higher-tier grid
+                        }
                         net.consumers().add(pos);
-                    } else {
-                        continue; // another regulator is not a node
+                    } else if (!isRegulator(id)) {
+                        continue;
                     }
+                    scanned.add(pos);
                     net.positions().add(pos);
                 }
             }
         }
         claimed.addAll(scanned);
         return net;
+    }
+
+    /** An energy hatch is the structure's network attachment point: the hatch
+     *  itself is only a casing endpoint, while the linked formed controller is
+     *  the generator that joins the net. Direct controller attachment remains
+     *  valid for hatch-free legacy structures. */
+    private static boolean attachEnergyHatchController(SlimefunStorage storage,
+            Map<String, String> electric, Net net, Set<String> scanned, Set<String> claimed,
+            String hatchKey) {
+        CompoundTag hatchState = storage.machineStateOrNull(hatchKey);
+        if (hatchState == null) {
+            return false;
+        }
+        String controllerKey = hatchState.getStringOr("hz_controller", "");
+        if (controllerKey.isEmpty() || claimed.contains(controllerKey)
+                || net.generators().contains(controllerKey)) {
+            return false;
+        }
+        String controllerId = electric.get(controllerKey);
+        GenCfg genCfg = GENERATORS.get(controllerId);
+        if (genCfg == null || genCfg.tier() > net.tier()) {
+            return false;
+        }
+        net.generators().add(controllerKey);
+        scanned.add(controllerKey);
+        net.positions().add(controllerKey);
+        return true;
     }
 
     private static void showStatus(MinecraftServer server, String regulator, String text) {
@@ -649,11 +866,29 @@ public final class Electric {
         }
     }
 
+    private static long saturatedAdd(long left, long right) {
+        return left >= Long.MAX_VALUE - right ? Long.MAX_VALUE : left + right;
+    }
+
     private static void tickNet(MinecraftServer server, SlimefunStorage storage,
             Map<String, String> electric, Net net, Set<String> worked) {
         long supply = 0;
+        boolean creativePower = false;
         for (String cap : new ArrayList<>(net.capacitors())) {
-            supply += storage.charge(cap);
+            String capId = electric.get(cap);
+            CapCfg capCfg = CAPACITORS.get(capId);
+            if (capCfg != null && capCfg.tier() <= net.tier()) {
+                if ("HZ_CREATIVE_CAPACITOR".equals(capId)) {
+                    // prestige creative power is generated every tick; it is not
+                    // finite charge stored in (or drained from) the reward block.
+                    creativePower = true;
+                } else {
+                    supply += storage.charge(cap);
+                }
+            }
+        }
+        if (creativePower) {
+            supply = saturatedAdd(supply, 1_000_000_000_000_000_000L);
         }
 
         // Generation. All four loops iterate copies: reconciliation mutates the
@@ -667,6 +902,10 @@ public final class Electric {
                 continue;
             }
             String id = electric.get(pos);
+            GenCfg genCfg = GENERATORS.get(id);
+            if (genCfg != null && genCfg.tier() > net.tier()) {
+                continue;
+            }
             if (!physicallyPresent(level, blockPos(pos), id)) {
                 // same phantom class as consumers: /fill-removed generators otherwise
                 // keep ticking forever (burning phantom fuel) and never clean up
@@ -674,16 +913,47 @@ public final class Electric {
                 net.generators().remove(pos);
                 continue;
             }
-            int generated = tickGenerator(storage, level, pos, id);
+            long generated = tickGenerator(storage, level, pos, id);
             providers.add(pos);
             supply += generated;
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), generated > 0);
             if (GENERATORS.get(id).capacity() > 0) supply += storage.charge(pos);
         }
-        supply = Math.min(Integer.MAX_VALUE, supply);
-        int remaining = (int) supply;
+        long remaining = supply;
 
-        // EnergyNet fills local buffers even when machines are idle or stalled.
+        // A World Engine in Genesis is an 8 G J/t network load, not a free
+        // timer. The draw happens after generation but before ordinary machine
+        // charging; Megastructures pauses the countdown when this flag is false.
         long demand = 0;
+        for (String pos : providers) {
+            if (!"HZ_WORLD_ENGINE".equals(electric.get(pos))) {
+                continue;
+            }
+            CompoundTag ceremonyState = storage.machineStateOrNull(pos);
+            if (ceremonyState == null || ceremonyState.getIntOr("hz_ceremony_remaining", 0) <= 0) {
+                continue;
+            }
+            if (ceremonyState.getBooleanOr("hz_ceremony_output_blocked", false)) {
+                continue; // backpressured final completion retries without burning ceremony power
+            }
+            if (!ceremonyState.getBooleanOr("hz_formed", false)) {
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
+            demand += 8_000_000_000L;
+            if (remaining < 8_000_000_000L) {
+                // A partial draw neither advances Genesis nor may starve capacitor
+                // charging: leave insufficient energy in the network until one
+                // whole Slimefun tick of ceremony power is available.
+                ceremonyState.putBoolean("hz_ceremony_powered", false);
+                continue;
+            }
+            remaining -= 8_000_000_000L;
+            ceremonyState.putBoolean("hz_ceremony_powered", true);
+            ceremonyState.putLong("hz_ceremony_energy",
+                    ceremonyState.getLongOr("hz_ceremony_energy", 0L) + 8_000_000_000L);
+            storage.touchMachines();
+        }
         for (String pos : new ArrayList<>(net.consumers())) {
             ServerLevel level = levelFor(server, pos);
             if (level == null || !level.isLoaded(blockPos(pos))) {
@@ -702,10 +972,14 @@ public final class Electric {
                 continue;
             }
             MachineCfg cfg = configAt(storage, pos, registered);
-            int charge = storage.charge(pos);
-            int space = Math.max(0, cfg.capacity() - charge);
-            demand = Math.min(Integer.MAX_VALUE, demand + space);
-            int transfer = Math.min(space, remaining);
+            if (cfg == null || cfg.tier() > net.tier()) {
+                continue;
+            }
+            cfg = overclocked(cfg, net.tier());
+            long charge = storage.charge(pos);
+            long space = Math.max(0L, cfg.capacity() - charge);
+            demand += space;
+            long transfer = Math.min(space, remaining);
             remaining -= transfer;
             charge += transfer;
             if (transfer > 0) storage.setCharge(pos, charge);
@@ -714,7 +988,7 @@ public final class Electric {
             }
             boolean mobTech = SupremeMobTechCards.isSupremeMachine(registered);
             CompoundTag state = mobTech ? storage.machineState(pos) : null;
-            int energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
+            long energy = mobTech ? SupremeMobTechCards.energyUse(registered, state, cfg.energy()) : cfg.energy();
             boolean powered = charge >= energy;
             if (!powered) {
                 var unpoweredState = storage.machineState(pos);
@@ -722,6 +996,7 @@ public final class Electric {
                 if (!mobTech && !MachineSpecials.isCoreTimed(registered)
                         && !("ELECTRIC_GOLD_REFINERY".equals(registered)
                                 && com.slimefun.fabric.FoxyProduction.refineryReady(unpoweredState))) {
+                    com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), false);
                     continue; // stalled
                 }
             } else if (storage.machineStateOrNull(pos) != null
@@ -742,9 +1017,20 @@ public final class Electric {
             }
             worked.add(pos);
             long t0 = System.nanoTime();
-            if (tickMachine(storage, level, pos, registered, cfg, powered)) {
+            boolean didWork = tickMachine(storage, level, pos, registered, cfg, powered);
+            if (didWork) {
                 storage.setCharge(pos, charge - energy);
             }
+            // didWork flickers false on the tick a core-timed machine stages its
+            // next batch (tickCoreTimed returns false when staging), so treat a
+            // machine mid-operation (active recipe or staged special_operation)
+            // as running too — the visual only drops when the machine truly idles.
+            CompoundTag runningState = storage.machineStateOrNull(pos);
+            boolean operating = didWork || (runningState != null
+                    && (runningState.getIntOr("active", -1) >= 0
+                            || runningState.contains("special_operation")));
+            com.slimefun.fabric.horizons.CarrierState.setRunning(level, blockPos(pos), powered && operating);
+            com.slimefun.fabric.horizons.AmbientFx.offer(level, blockPos(pos), registered, powered, operating);
             TICK_TIMINGS.merge(electric.get(pos), System.nanoTime() - t0, Long::sum);
         }
 
@@ -757,14 +1043,20 @@ public final class Electric {
                 net.capacitors().remove(cap);
                 continue;
             }
-            int capMax = CAPACITORS.get(electric.get(cap));
-            int storedCharge = Math.min(capMax, remaining);
+            CapCfg capCfg = CAPACITORS.get(electric.get(cap));
+            if (capCfg == null || capCfg.tier() > net.tier()) {
+                continue;
+            }
+            if ("HZ_CREATIVE_CAPACITOR".equals(electric.get(cap))) {
+                continue;
+            }
+            long storedCharge = Math.min(capCfg.capacity(), remaining);
             storage.setCharge(cap, storedCharge);
             remaining -= storedCharge;
         }
 
         for (String pos : new ArrayList<>(providers)) {
-            int stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
+            long stored = Math.min(remaining, GENERATORS.get(electric.get(pos)).capacity());
             storage.setCharge(pos, stored);
             remaining -= stored;
         }
@@ -774,9 +1066,9 @@ public final class Electric {
         if (net.positions().size() <= 1) {
             text = "Unable to find an Energy Net";
         } else if (demand > supply) {
-            text = "- " + (demand - supply) + " J ⚡";
+            text = "- " + com.slimefun.fabric.EnergyFormat.format(demand - supply) + " J ⚡";
         } else {
-            text = "+ " + (supply - demand) + " J ⚡";
+            text = "+ " + com.slimefun.fabric.EnergyFormat.format(supply - demand) + " J ⚡";
         }
         showStatus(server, net.regulator(), text);
     }
@@ -816,14 +1108,14 @@ public final class Electric {
      * waterlogged wall block, egg mills require a dragon egg directly above and
      * decrement durability even when no egg is present (upstream quirk).
      */
-    private static int dynatechMill(SlimefunStorage storage, ServerLevel level, String pos, GenCfg g) {
+    private static long dynatechMill(SlimefunStorage storage, ServerLevel level, String pos, GenCfg g) {
         CompoundTag state = storage.machineState(pos);
         int durability = state.getIntOr("durability", -1);
         if (durability < 0) {
             durability = g.durability();
             state.putInt("durability", durability);
         }
-        int energy = 0;
+        long energy = 0;
         BlockPos bp = blockPos(pos);
         if (durability > 0) {
             switch (g.kind()) {
@@ -900,7 +1192,7 @@ public final class Electric {
         return map;
     }
 
-    public static int tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
+    public static long tickGenerator(SlimefunStorage storage, ServerLevel level, String pos, String id) {
         GenCfg g = GENERATORS.get(id);
         // upstream providers that only export their own stored charge
         if (g == null || "buffer".equals(g.kind())) {
@@ -984,6 +1276,56 @@ public final class Electric {
             return g.production();
         }
         CompoundTag state = storage.machineState(pos);
+        if ("HZDysonUplink".equals(g.kind())) {
+            if (!state.getBooleanOr("hz_formed", false)) {
+                return 0;
+            }
+            String dim = pos.substring(0, pos.indexOf(';'));
+            BlockPos bp = blockPos(pos);
+            String owner = storage.blockOwner(dim, bp.getX(), bp.getY(), bp.getZ());
+            if (owner.isEmpty()) {
+                return 0;
+            }
+            try {
+                return storage.orbitalSails(java.util.UUID.fromString(owner)) * 8_000L;
+            } catch (IllegalArgumentException badUuid) {
+                return 0;
+            }
+        }
+        if ("HZZeroPointModule".equals(g.kind())) {
+            // Horizons ZPMs are fuel-free while charged, decay after a long run,
+            // and are rebuilt in place with one qubit rather than burning continuously.
+            long zpmCharge = storage.charge(pos);
+            if (g.capacity() - zpmCharge < g.production()) {
+                return 0;
+            }
+            int decay = state.getIntOr("zpm_decay", 0);
+            if (decay >= ZPM_CHARGE_TICKS) {
+                Fuel rebuild = findFuel(state, id);
+                if (rebuild == null) {
+                    return 0;
+                }
+                decay = 0;
+            }
+            state.putInt("zpm_decay", decay + 1);
+            return g.production();
+        }
+        if (("HZPenroseEngine".equals(g.kind()) || "HZWorldEngine".equals(g.kind())
+                || "HZCelestialLoom".equals(g.kind()) || "HZOmegaSpire".equals(g.kind())
+                || "HZContinuumEngine".equals(g.kind()) || "HZHorizonEngine".equals(g.kind()))
+                && !state.getBooleanOr("hz_formed", false)) {
+            return 0; // the controller only generates while the megastructure shell is formed
+        }
+        if ("HZWorldEngine".equals(g.kind())
+                && state.getIntOr("hz_ceremony_remaining", 0) > 0) {
+            return 0; // during Genesis the 8 G J/t output is diverted into the ceremony
+        }
+        if ("HZCelestialLoom".equals(g.kind()) && !state.getBooleanOr("hz_frontier_ready", false)) {
+            return 0; // outer-End placement alone is inert without crystal resonance
+        }
+        if ("HZOmegaSpire".equals(g.kind()) && state.getIntOr("hz_void_mass", 0) <= 0) {
+            return 0; // check before findFuel: an empty void-mass anchor must not eat fuel
+        }
         if ("InfinityReactor".equals(g.kind())) {
             return infinityReactor(state, g);
         }
@@ -996,7 +1338,7 @@ public final class Electric {
             // buffer-room check must precede fuel consumption — findFuel shrinks
             // the input stack, and returning early after that voided the fuel
             // with no generation (round-32 release blocker)
-            int headroom = storage.charge(pos);
+            long headroom = storage.charge(pos);
             if (g.capacity() - headroom < g.production()) {
                 return 0;
             }
@@ -1032,9 +1374,21 @@ public final class Electric {
         // upstream AGenerator.getGeneratedOutput: the fuel operation only
         // progresses when the generator buffer has room for the output — a
         // saturated network pauses the burn instead of wasting fuel.
-        int genCharge = storage.charge(pos);
+        long genCharge = storage.charge(pos);
         if (g.capacity() - genCharge < g.production()) {
             return 0;
+        }
+        if ("HZOmegaSpire".equals(g.kind())) {
+            int mass = state.getIntOr("hz_void_mass", 0);
+            if (mass <= 0) {
+                return 0;
+            }
+            int burn = state.getIntOr("hz_void_burn", 0) + 1;
+            if (burn >= 20) {
+                burn = 0;
+                state.putInt("hz_void_mass", mass - 1);
+            }
+            state.putInt("hz_void_burn", burn);
         }
         state.putInt("fuelLeft", fuelLeft - 1);
         return g.production();
@@ -1045,7 +1399,7 @@ public final class Electric {
      * start a 196000-tick cycle, then 1 more VOID_INGOT every 32000 ticks; generates
      * constantly while fueled (no coolant, no explosion — unlike NetherStarReactor).
      */
-    private static int infinityReactor(CompoundTag state, GenCfg g) {
+    private static long infinityReactor(CompoundTag state, GenCfg g) {
         int progress = state.getIntOr("ir_progress", 0);
         if (progress <= 0 || progress >= 196000) {
             // cycle start: need one of each ingot
@@ -1211,7 +1565,7 @@ public final class Electric {
             return com.slimefun.fabric.FoxyProduction.tickRefinery(storage, state, powered);
         }
         if (SupremeMechanics.isQuarry(id)) {
-            return SupremeMechanics.tick(storage, level, pos, id);
+            return SupremeMechanics.tick(storage, level, pos, id, cfg.speed());
         }
         if (com.slimefun.fabric.addons.GeneticChickengineering.ownsMachine(id)) {
             return !com.slimefun.fabric.SlimefunItems.disabledFor(level.getServer(), id)
@@ -1249,18 +1603,32 @@ public final class Electric {
 
         if (active >= 0) {
             List<MRecipe> recipes = recipesFor(id);
-            if (active >= recipes.size()) {
-                state.putInt("active", -1);
-                return false;
+            List<SavedOutput> outputs = readJobSnapshot(state);
+            int seconds;
+            int chance;
+            if (outputs.isEmpty()) {
+                // Jobs saved before recipe snapshots existed only carry the list index.
+                if (active >= recipes.size()) {
+                    state.putInt("active", -1);
+                    return false;
+                }
+                MRecipe legacy = recipes.get(active);
+                seconds = legacy.seconds();
+                chance = legacy.chance();
+                for (Ingredient output : legacy.out()) {
+                    outputs.add(new SavedOutput(output.stack(), output.weight()));
+                }
+            } else {
+                seconds = state.getIntOr("job_seconds", 0);
+                chance = state.getIntOr("job_chance", 100);
             }
-            MRecipe recipe = recipes.get(active);
             // upstream registerRecipe(seconds) — the extraction copies the SECONDS
             // constructor argument raw (verified: furnace 4, carbon press 15,
             // bullet press 10, boominator 600 all match upstream call sites).
             // MachineRecipe doubles seconds into slimefun-tick targets and progress
             // advances by machine speed per tick, so completion is at
             // seconds*2 slimefun ticks accumulated at speed-per-tick.
-            int target = state.getIntOr("apiary_seconds", recipe.seconds()) * 2;
+            int target = state.getIntOr("apiary_seconds", seconds) * 2;
             if (growthChamber) target /= cfg.speed();
             state.putInt("progress_max", target);
             int progress = state.getIntOr("progress", 0);
@@ -1268,32 +1636,33 @@ public final class Electric {
             if (progress >= target) {
                 // upstream supreme TechMutation chance recipes: failure consumes inputs,
                 // produces nothing (upgradeLuck tier multiplier handled via cfg.speed-independent luck)
-                if (recipe.chance() < 100) {
-                    int effChance = recipe.chance() * luckOf(id);
+                if (chance < 100) {
+                    int effChance = chance * luckOf(id);
                     if (level.getRandom().nextInt(100) >= Math.min(100, effChance)) {
                         state.putInt("progress", 0);
                         state.putInt("active", -1);
+                        clearJobSnapshot(state);
                         return true;
                     }
                 }
                 // upstream supreme weighted outputs: exactly one output is chosen
                 // weighted-random per craft when weights are present
-                boolean weighted = recipe.out().stream().anyMatch(o -> o.weight() > 0);
+                boolean weighted = outputs.stream().anyMatch(o -> o.weight() > 0);
                 List<ItemStack> results = new ArrayList<>();
                 if (weighted) {
-                    int total = recipe.out().stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
+                    int total = outputs.stream().mapToInt(o -> Math.max(o.weight(), 0)).sum();
                     int roll = total > 0 ? level.getRandom().nextInt(total) : 0;
                     int acc = 0;
-                    for (Ingredient out : recipe.out()) {
+                    for (SavedOutput out : outputs) {
                         acc += Math.max(out.weight(), 0);
                         if (roll < acc) {
-                            results.add(out.stack());
+                            results.add(out.stack().copy());
                             break;
                         }
                     }
                 } else {
-                    for (Ingredient out : recipe.out()) {
-                        results.add(out.stack());
+                    for (SavedOutput out : outputs) {
+                        results.add(out.stack().copy());
                     }
                 }
                 // Keep the job active until the whole batch can be committed.
@@ -1304,6 +1673,7 @@ public final class Electric {
                 }
                 state.putInt("progress", 0);
                 state.putInt("active", -1);
+                clearJobSnapshot(state);
             } else {
                 state.putInt("progress", growthChamber ? progress + 1 : progress);
             }
@@ -1338,6 +1708,7 @@ public final class Electric {
             }
             consumeInputs(state, recipe.in());
             state.putInt("active", bestIdx);
+            writeJobSnapshot(state, recipe);
             state.putInt("progress", 0);
             if (id.endsWith("MINERALIZED_APIARY")) {
                 state.putInt("apiary_seconds", apiarySeconds(level, pos, recipe.seconds()));
@@ -1387,6 +1758,59 @@ public final class Electric {
      * Drop every item stored in a machineState tag (SF4 drops machine inventory
      * contents on break). Scans every ListTag for decodable stacks.
      */
+    public static final int ZPM_CHARGE_TICKS = 4096;
+    private static final java.util.regex.Pattern ZPM_LORE = java.util.regex.Pattern.compile(
+            "Zero-point charge: (\\d+) / " + ZPM_CHARGE_TICKS);
+
+    /** Reads the ZPM's vanilla-visible remaining charge lore; full when absent. */
+    public static int zeroPointRemaining(net.minecraft.world.item.ItemStack stack) {
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore != null) {
+            for (net.minecraft.network.chat.Component line : lore.lines()) {
+                var matcher = ZPM_LORE.matcher(line.getString());
+                if (matcher.matches()) {
+                    return Integer.parseInt(matcher.group(1));
+                }
+            }
+        }
+        return ZPM_CHARGE_TICKS;
+    }
+
+    /** Writes the ZPM's remaining charge solely into visible lore (vanilla-client rule). */
+    public static void writeZeroPointRemaining(net.minecraft.world.item.ItemStack stack, int remaining) {
+        remaining = Math.max(0, Math.min(ZPM_CHARGE_TICKS, remaining));
+        java.util.List<net.minecraft.network.chat.Component> lines = new java.util.ArrayList<>();
+        var lore = stack.get(net.minecraft.core.component.DataComponents.LORE);
+        if (lore != null) {
+            lines.addAll(lore.lines());
+        }
+        net.minecraft.network.chat.Component line = net.minecraft.network.chat.Component.literal(
+                "Zero-point charge: " + remaining + " / " + ZPM_CHARGE_TICKS).withColor(0xAA00FF);
+        boolean replaced = false;
+        for (int i = 0; i < lines.size(); i++) {
+            if (ZPM_LORE.matcher(lines.get(i).getString()).matches()) {
+                lines.set(i, line);
+                replaced = true;
+                break;
+            }
+        }
+        if (!replaced) {
+            lines.add(line);
+        }
+        stack.set(net.minecraft.core.component.DataComponents.LORE,
+                new net.minecraft.world.item.component.ItemLore(lines));
+    }
+
+    /** ZPM drops carry their decay visibly on the item, so moving one cannot reset it. */
+    public static net.minecraft.world.item.ItemStack decorateZeroPointDrop(
+            net.minecraft.world.item.ItemStack drop, CompoundTag state) {
+        int decay = state == null ? 0 : state.getIntOr("zpm_decay", 0);
+        if (decay > 0) {
+            writeZeroPointRemaining(drop, ZPM_CHARGE_TICKS - decay);
+        }
+        return drop;
+    }
+
     public static void dropStateItems(Level level, BlockPos pos, CompoundTag state) {
         for (String k : state.keySet()) {
             var list = state.getList(k);
@@ -1489,6 +1913,13 @@ public final class Electric {
         }
         ItemStack decoded = ItemStackNbt.decode(tag).orElse(ItemStack.EMPTY);
         if (!decoded.isEmpty()) {
+            if (com.slimefun.fabric.LegacyCompat.normalizeStack(decoded)) {
+                CompoundTag migrated = encodeStack(decoded);
+                for (String key : java.util.List.copyOf(tag.keySet())) {
+                    tag.remove(key);
+                }
+                migrated.forEach((key, value) -> tag.put(key, value));
+            }
             if (DECODE_CACHE.size() > 8192) {
                 DECODE_CACHE.clear();
             }

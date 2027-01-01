@@ -1,7 +1,7 @@
 {
  "id": "galactifun",
- "name": "Galactifun",
- "description": "Galactifun: rockets, space suits, gases and planetary machinery. World-gen resources are geo-mineable. The Atmospheric Harvester produces gas canisters according to planetary pressure and composition, without catalyst blocks. The space-travel core loop is ported: eight planet dimensions with per-world terrain generators, per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Enceladus enables the upstream schematic and water-pocket populator recovered from the Fabric worker branch. Deviations: ClayTech ores are also generated on the Moon; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Use the powered Assembly Table book for exact 6x6 patterns instead of guide thumbnails; items return on close. The Electrolyzer splits materials; the Chemical Reactor reverses gas and bucket conversions (legacy recipe previews may show splitting). Processing requires consecutive matching inputs over powered ticks, with no idle draw. The Space Suit Upgrader installs upgrades in 5s. The Oxygen Filler tops up suit oxygen using energy only and requires sealed oxygen at an adjacent position on oxygen-poor worlds. Full suits move to output without spending energy.",
+ "name": "Astronautics",
+ "description": "rockets, space suits, gases and planetary machinery. World-gen resources are geo-mineable. The Atmospheric Harvester produces gas canisters according to planetary pressure and composition, without catalyst blocks. The space-travel core loop is ported: eight planet dimensions with per-world terrain generators, per-planet gravity (jump boost/slow falling), cold/heat/radiation atmospheric effects reduced by suit upgrade stats, suit oxygen drain with doubling suffocation damage, launch pad fuel+cargo loading, rocket tier fuel capacities/efficiencies matching upstream exactly, world selection with chat coordinate input, the 200-tick launch countdown, entity carry-over within 5 blocks and the landing chest with remaining fuel/rocket/cargo. Enceladus enables the upstream schematic and water-pocket populator recovered from the Fabric worker branch. Deviations: ClayTech ores are also generated on the Moon; distances are static orbit values instead of live orbital positions; the launch armor-stand animation, knowledge levels, stargates, relic structures and protection hooks are not yet ported. Use the powered Assembly Table book for exact 6x6 patterns instead of guide thumbnails; items return on close. The Electrolyzer splits materials; the Chemical Reactor reverses gas and bucket conversions (legacy recipe previews may show splitting). Processing requires consecutive matching inputs over powered ticks, with no idle draw. The Space Suit Upgrader installs upgrades in 5s. The Oxygen Filler tops up suit oxygen using energy only and requires sealed oxygen at an adjacent position on oxygen-poor worlds. Full suits move to output without spending energy. Horizons deviation (owner-approved progression spine): new crafts of GF_ASSEMBLY_TABLE (+HZ_SEAL_MATTER), GF_LAUNCH_PAD_CORE (+HZ_SEAL_MATTER) require the named Horizons seal as one additional grid ingredient; the seal is not consumed. Already-crafted items and placed machines are unaffected. Horizons material bridges: GF_ROCKET_ENGINE_2/3 gain NDFEB_ALLOY/TERFENOL_D, space suits gain CRY_SPIRITUAL_SILKEN and CT_CLAY_AIR_LOCK_PLATE, GF_FUSION_PELLET requires SlimeChem hydrogen isotopes, GF_LIFE_SUPPORT_MODULE packs a Cultivation meal, and GF_CIRCUIT_PRESS centres on DYNATECH_STAR_DUST.",
  "items": {
   "GF_MOON_DUST": {
    "base": "LIGHT_GRAY_CONCRETE_POWDER",
@@ -1313,7 +1313,10 @@
      "3": "GF_ROCKET_ENGINE_3",
      "R": "GF_FUSION_REACTOR",
      "K": "ENERGIZED_CAPACITOR",
-     "i": "GF_ION_ENGINE"
+     "i": "GF_ION_ENGINE",
+     "b": "NDFEB_ALLOY",
+     "r": "TERFENOL_D",
+     "m": "CLT_SHEPHERDS_PIE"
     },
     "patterns": {
      "GF_ROCKET_ENGINE": [
@@ -1326,7 +1329,7 @@
      ],
      "GF_ROCKET_ENGINE_2": [
       ".CCCC.",
-      "..CC..",
+      "b.CC..",
       ".DNND.",
       ".PSSP.",
       "P....P",
@@ -1334,7 +1337,7 @@
      ],
      "GF_ROCKET_ENGINE_3": [
       ".CCCC.",
-      "..CC..",
+      "r.CC..",
       ".DNND.",
       ".pssp.",
       "p....p",
@@ -1349,7 +1352,7 @@
       "pA..Ap"
      ],
      "GF_LIFE_SUPPORT_MODULE": [
-      "IICCII",
+      "mICCII",
       "IUCCUI",
       "ILOOLI",
       "ILOOLI",
@@ -2767,7 +2770,7 @@
   "gf_blocks": {
    "key": "gf_blocks",
    "name": {
-    "text": "Galactifun - World Resources",
+    "text": "World Resources",
     "color": 5636095
    },
    "icon": {
@@ -2777,7 +2780,7 @@
   "gf_components": {
    "key": "gf_components",
    "name": {
-    "text": "Galactifun - Components",
+    "text": "Components",
     "color": 16755200
    },
    "icon": {
@@ -2787,7 +2790,7 @@
   "gf_equipment": {
    "key": "gf_equipment",
    "name": {
-    "text": "Galactifun - Space Suits",
+    "text": "Space Suits",
     "color": 16777215
    },
    "icon": {
@@ -2797,7 +2800,7 @@
   "gf_machines": {
    "key": "gf_machines",
    "name": {
-    "text": "Galactifun - Machines",
+    "text": "Machines",
     "color": 5636095
    },
    "icon": {
@@ -2807,7 +2810,7 @@
   "gf_items": {
    "key": "gf_items",
    "name": {
-    "text": "Galactifun - Items",
+    "text": "Items",
     "color": 16755200
    },
    "icon": {
@@ -6245,6 +6248,12 @@
       {
        "sf": "GF_MOON_DUST",
        "count": 8
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_2"
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_3"
       }
      ],
      "out": [
@@ -6260,6 +6269,12 @@
       {
        "sf": "GF_ATMOSPHERIC_GAS_HELIUM",
        "count": 4
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_2"
+      },
+      {
+       "sf": "ISOTOPE_HYDROGEN_3"
       }
      ],
      "out": [
@@ -6297,23 +6312,23 @@
      ]
     },
     {
-      "seconds": 10,
-      "in": [
-        {
-          "sf": "GF_TUNGSTEN_CARBIDE"
-        },
-        {
-          "sf": "CARBONADO"
-        },
-        {
-          "sf": "SYNTHETIC_DIAMOND"
-        }
-      ],
-      "out": [
-        {
-          "sf": "GF_DIAMOND_ANVIL_CELL"
-        }
-      ]
+     "seconds": 10,
+     "in": [
+      {
+       "sf": "GF_TUNGSTEN_CARBIDE"
+      },
+      {
+       "sf": "CARBONADO"
+      },
+      {
+       "sf": "SYNTHETIC_DIAMOND"
+      }
+     ],
+     "out": [
+      {
+       "sf": "GF_DIAMOND_ANVIL_CELL"
+      }
+     ]
     }
    ],
    "ChemicalReactor": [

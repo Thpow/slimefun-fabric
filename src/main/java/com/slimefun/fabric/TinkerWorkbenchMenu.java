@@ -63,7 +63,7 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
         var container = new WorkbenchContainer(level, pos);
         player.openMenu(new SimpleMenuProvider(
                 (id, inventory, p) -> new TinkerWorkbenchMenu(id, inventory, container),
-                Component.literal("Tinker's Workbench")));
+                Component.literal("Artisan Workbench")));
     }
 
     @Override
@@ -122,7 +122,7 @@ final class TinkerWorkbenchMenu extends AbstractContainerMenu {
             return;
         }
         if (!Researches.isUnlocked(player, recipe.out().sfId())) {
-            player.sendSystemMessage(Component.literal("Unlock this item in the Slimefun Guide first."));
+            player.sendSystemMessage(Component.literal("Unlock this item in the Horizons Field Guide first."));
             return;
         }
         ItemStack result = recipe.out().stack();

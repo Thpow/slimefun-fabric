@@ -50,7 +50,7 @@ public final class Behaviors {
                     storage.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
                     storage.removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
                     player.sendSystemMessage(net.minecraft.network.chat.Component
-                            .literal("Slimefun block data cleared."));
+                            .literal("Slimetech block data cleared."));
                     return InteractionResult.SUCCESS;
                 });
     }
@@ -313,7 +313,7 @@ public final class Behaviors {
                                 + data.keySet()));
             }
         }
-        int charge = storage.charge(key);
+        long charge = storage.charge(key);
         if (charge > 0) {
             p.sendSystemMessage(net.minecraft.network.chat.Component
                     .literal("Charge: " + charge + " J"));

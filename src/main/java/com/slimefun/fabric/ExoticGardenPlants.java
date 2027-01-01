@@ -75,14 +75,14 @@ public final class ExoticGardenPlants implements ModInitializer {
                     || player.isShiftKeyDown() || player.getItemInHand(hand).is(Items.BONE_MEAL)) {
                 return InteractionResult.PASS;
             }
-            return harvest(serverLevel, hit.getBlockPos())
+            return harvest(serverLevel, hit.getBlockPos(), player)
                     ? InteractionResult.SUCCESS : InteractionResult.PASS;
         });
         PlayerBlockBreakEvents.BEFORE.register((level, player, pos, state, entity) -> {
             if (!(level instanceof ServerLevel serverLevel)) {
                 return true;
             }
-            if (harvest(serverLevel, pos)) {
+            if (harvest(serverLevel, pos, player)) {
                 return false;
             }
             String id = SlimefunBlocks.idAt(level, pos);
@@ -192,28 +192,44 @@ public final class ExoticGardenPlants implements ModInitializer {
     }
 
     private static boolean harvest(ServerLevel level, BlockPos clicked) {
+        return harvest(level, clicked, null);
+    }
+
+    /** A ripe crop at {@code clicked} (or its root below), or null. */
+    private record RipeCrop(Crop crop, String id, BlockPos root) {}
+
+    private static RipeCrop ripeCropAt(ServerLevel level, BlockPos clicked) {
         String id = SlimefunBlocks.idAt(level, clicked);
         Crop crop = id == null ? null : CROPS.get(id);
         if (crop == null) {
-            return false;
+            return null;
         }
         BlockPos root = isUpperHalf(level, clicked, id) ? clicked.below() : clicked;
         if (!id.equals(SlimefunBlocks.idAt(level, root))) {
-            return false;
+            return null;
         }
         CompoundTag state = plantState(level, root);
         if (!state.getBooleanOr("ripe", false)
                 || !(level.getBlockState(root).is(Blocks.PLAYER_HEAD)
                      || level.getBlockState(root).is(Blocks.OAK_LEAVES))) {
-            return false;
+            return null;
         }
+        return new RipeCrop(crop, id, root);
+    }
+
+    /** The regrowth transition of a manual harvest: the plant resets to an
+     *  oak sapling (or is removed when the soil is gone); double plants lose
+     *  their tracked upper half. No drops. */
+    private static void resetForRegrowth(ServerLevel level, RipeCrop ripe) {
         var storage = SlimefunStorage.get(level.getServer());
+        BlockPos root = ripe.root();
+        CompoundTag state = plantState(level, root);
         BlockPos top = root.above();
-        if (crop.doublePlant() && id.equals(SlimefunBlocks.idAt(level, top))
-                && isUpperHalf(level, top, id)) {
+        if (ripe.crop().doublePlant() && ripe.id().equals(SlimefunBlocks.idAt(level, top))
+                && isUpperHalf(level, top, ripe.id())) {
             removeTrackedPlantBlock(level, top);
         }
-        if (crop.hasSoil(level, root)) {
+        if (ripe.crop().hasSoil(level, root)) {
             level.setBlockAndUpdate(root, Blocks.OAK_SAPLING.defaultBlockState());
             state.remove("ripe");
             state.putLong("t", level.getGameTime());
@@ -221,7 +237,46 @@ public final class ExoticGardenPlants implements ModInitializer {
         } else {
             removeTrackedPlantBlock(level, root);
         }
-        Block.popResource(level, clicked, SlimefunItems.stack(crop.produce(), crop.count()));
+    }
+
+    /**
+     * What an android harvest would yield at {@code clicked}: the crop's
+     * produce stack when ripe (player bonuses excluded), empty otherwise.
+     * No world mutation — pair with {@link #harvestForAndroid}.
+     */
+    public static ItemStack ripeProduce(ServerLevel level, BlockPos clicked) {
+        RipeCrop ripe = ripeCropAt(level, clicked);
+        return ripe == null ? ItemStack.EMPTY
+                : SlimefunItems.stack(ripe.crop().produce(), ripe.crop().count());
+    }
+
+    /** Performs the harvest regrowth transition without any drops; the caller
+     *  collects {@link #ripeProduce} itself. */
+    public static boolean harvestForAndroid(ServerLevel level, BlockPos clicked) {
+        RipeCrop ripe = ripeCropAt(level, clicked);
+        if (ripe == null) {
+            return false;
+        }
+        resetForRegrowth(level, ripe);
+        return true;
+    }
+
+    private static boolean harvest(ServerLevel level, BlockPos clicked,
+            net.minecraft.world.entity.player.Player player) {
+        RipeCrop ripe = ripeCropAt(level, clicked);
+        if (ripe == null) {
+            return false;
+        }
+        resetForRegrowth(level, ripe);
+        Crop crop = ripe.crop();
+        String produce = crop.produce();
+        if ("TEA_LEAF".equals(produce) && player != null
+                && "STILL_SHEARS".equals(SlimefunItems.idOf(player.getMainHandItem()))) {
+            produce = "STILL_HANDPICKED_LEAF";
+        }
+        int bonus = player instanceof net.minecraft.server.level.ServerPlayer serverPlayer
+                ? com.slimefun.fabric.still.StillSiddhi.handHarvestBonus(serverPlayer, ripe.root()) : 0;
+        Block.popResource(level, clicked, SlimefunItems.stack(produce, crop.count() + bonus));
         return true;
     }
 
@@ -234,12 +289,12 @@ public final class ExoticGardenPlants implements ModInitializer {
         level.removeBlock(pos, false);
     }
 
-    static String plantKey(ServerLevel level, BlockPos pos) {
+    public static String plantKey(ServerLevel level, BlockPos pos) {
         return "plant:" + level.dimension().identifier() + ";"
                 + pos.getX() + ";" + pos.getY() + ";" + pos.getZ();
     }
 
-    private static CompoundTag plantState(ServerLevel level, BlockPos pos) {
+    public static CompoundTag plantState(ServerLevel level, BlockPos pos) {
         return SlimefunStorage.get(level.getServer()).machineState(plantKey(level, pos));
     }
 }

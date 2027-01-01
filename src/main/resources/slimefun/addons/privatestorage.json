@@ -1,6 +1,6 @@
 {
  "id": "privatestorage",
- "name": "PrivateStorage",
+ "name": "Private Storage",
  "description": "Expandable chests and private safes (12 public chests, 12 private safes). All upstream capacities (18/27/36/45/54 slots), persisted inventories, owner-only safe access and break protection are implemented.",
  "items": {
   "PRIVATE_SAFE_OAK": {
@@ -864,7 +864,7 @@
   "privatestorage": {
    "key": "privatestorage",
    "name": {
-    "text": "PrivateStorage",
+    "text": "Private Storage",
     "color": 16755200
    },
    "icon": {

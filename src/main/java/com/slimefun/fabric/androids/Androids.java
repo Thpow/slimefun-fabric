@@ -237,8 +237,10 @@ public final class Androids {
             case MOVE_AND_DIG_DOWN -> digAndMove(st, level, pos, pos.below(), key, state, facing);
             case CHOP_TREE -> chop(st, level, front, state);
             case CATCH_FISH -> fish(level, pos, state, kind);
-            case FARM_FORWARD, FARM_EXOTIC_FORWARD -> harvestAt(level, front, state);
-            case FARM_DOWN, FARM_EXOTIC_DOWN -> harvestAt(level, pos.below(), state);
+            case FARM_FORWARD -> harvestAt(level, front, state);
+            case FARM_DOWN -> harvestAt(level, pos.below(), state);
+            case FARM_EXOTIC_FORWARD -> harvestExoticAt(level, front, state);
+            case FARM_EXOTIC_DOWN -> harvestExoticAt(level, pos.below(), state);
             case ATTACK_MOBS_ANIMALS -> attack(level, front, state, e -> true);
             case ATTACK_MOBS -> attack(level, front, state,
                     e -> e instanceof net.minecraft.world.entity.monster.Monster);
@@ -362,6 +364,21 @@ public final class Androids {
         if (canFitOut(state, drop)) {
             pushOut(state, drop);
             level.setBlock(p, crop.setValue(age, 0), 3);
+        }
+    }
+
+    /** Advanced-farmer instructions: vanilla crops plus ripe ExoticGarden
+     *  plants. The plant regrows exactly as after a manual harvest, and the
+     *  produce goes into the output slots all-or-nothing. */
+    private static void harvestExoticAt(ServerLevel level, BlockPos p, CompoundTag state) {
+        harvestAt(level, p, state);
+        if (!level.getWorldBorder().isWithinBounds(p)) {
+            return;
+        }
+        ItemStack produce = com.slimefun.fabric.ExoticGardenPlants.ripeProduce(level, p);
+        if (!produce.isEmpty() && canFitOut(state, produce)
+                && com.slimefun.fabric.ExoticGardenPlants.harvestForAndroid(level, p)) {
+            pushOut(state, produce);
         }
     }
 

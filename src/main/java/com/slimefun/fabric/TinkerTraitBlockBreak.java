@@ -288,7 +288,7 @@ public final class TinkerTraitBlockBreak {
     }
 
     static void plateBronze(TinkerTraits.Friend friend) {
-        // Upstream: breaking a crop replants one seed/item drop beside the block.
+        // Upstream: breaking a crop adds one crop/item drop beside the block.
         if (friend.blockState == null || friend.blockPos == null) {
             return;
         }
@@ -299,9 +299,12 @@ public final class TinkerTraitBlockBreak {
         List<ItemStack> natural = Block.getDrops(friend.blockState, level, friend.blockPos, null,
                 friend.player, friend.tool == null ? ItemStack.EMPTY : friend.tool);
         if (!natural.isEmpty()) {
-            ItemStack seed = natural.get(0).copy();
-            seed.setCount(1);
-            Block.popResource(level, friend.blockPos, seed);
+            ItemStack cropDrop = natural.stream()
+                    .filter(stack -> !net.minecraft.core.registries.BuiltInRegistries.ITEM
+                            .getKey(stack.getItem()).getPath().endsWith("_seeds"))
+                    .findFirst().orElse(natural.get(0)).copy();
+            cropDrop.setCount(1);
+            Block.popResource(level, friend.blockPos, cropDrop);
         }
     }
 

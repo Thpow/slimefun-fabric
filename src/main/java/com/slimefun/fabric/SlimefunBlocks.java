@@ -61,10 +61,16 @@ public final class SlimefunBlocks {
                     String droppedId = get(level).blockId(dim, pos.getX(), pos.getY(), pos.getZ());
                     var def = SlimefunItems.get(droppedId);
                     if (def != null) {
-                        var machineState = get(level).machineStateOrNull(
-                                dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
-                        net.minecraft.world.level.block.Block.popResource(level, pos,
-                                CultivationMechanics.blockDrop(droppedId, machineState));
+                        var machineState = BreakDropCapture.consumeState(level, pos);
+                        if (machineState == null) {
+                            machineState = get(level).machineStateOrNull(
+                                    dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ());
+                        }
+                        var drop = CultivationMechanics.blockDrop(droppedId, machineState);
+                        if ("HZ_ZERO_POINT_MODULE".equals(droppedId)) {
+                            drop = com.slimefun.fabric.electric.Electric.decorateZeroPointDrop(drop, machineState);
+                        }
+                        net.minecraft.world.level.block.Block.popResource(level, pos, drop);
                     }
                 }
                 // pedestals drop their displayed item (SF4 VanillaInventoryDropHandler)
@@ -73,12 +79,16 @@ public final class SlimefunBlocks {
                     net.minecraft.world.level.block.Block.popResource(level, pos, item);
                 }
                 get(level).clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
+                if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    com.slimefun.fabric.horizons.Megastructures.onBroken(sl, pos);
+                }
                 get(level).removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());
                 get(level).removeBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ());
                 // Unprefixed machine state (hologram projector text/entity,
                 // elevator floor name) + its hologram entity.
                 SlimefunStorage st = SlimefunStorage.get(level.getServer());
                 if (level instanceof net.minecraft.server.level.ServerLevel sl) {
+                    com.slimefun.fabric.horizons.Rigs.onBroken(sl, pos);
                     Holograms.clear(sl, st.machineState(
                             dim + ";" + pos.getX() + ";" + pos.getY() + ";" + pos.getZ()));
                 }
@@ -172,6 +182,17 @@ public final class SlimefunBlocks {
         return InteractionResult.PASS;
     }
 
+    /** Restores visible item-carried state after any placement path (player or block placer). */
+    public static void restorePlacedItemState(Level level, BlockPos pos, String sfId,
+            net.minecraft.world.item.ItemStack placedStack) {
+        if ("HZ_ZERO_POINT_MODULE".equals(sfId) && placedStack != null && get(level) != null) {
+            int remaining = com.slimefun.fabric.electric.Electric.zeroPointRemaining(placedStack);
+            get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"
+                    + pos.getY() + ";" + pos.getZ()).putInt("zpm_decay",
+                    com.slimefun.fabric.electric.Electric.ZPM_CHARGE_TICKS - remaining);
+        }
+    }
+
     /**
      * Exact placement registration, called from BlockItemPlaceMixin at the moment
      * vanilla placement succeeds — position, owner and timing are never guessed.
@@ -182,6 +203,13 @@ public final class SlimefunBlocks {
     public static void onExactPlacement(Level level, BlockPos pos, String sfId,
             java.util.UUID owner, String displayName, float placerYaw, String spawnerEntity,
             net.minecraft.nbt.CompoundTag storageContents) {
+        onExactPlacement(level, pos, sfId, owner, displayName, placerYaw, spawnerEntity,
+                storageContents, null);
+    }
+
+    public static void onExactPlacement(Level level, BlockPos pos, String sfId,
+            java.util.UUID owner, String displayName, float placerYaw, String spawnerEntity,
+            net.minecraft.nbt.CompoundTag storageContents, net.minecraft.world.item.ItemStack placedStack) {
         if ("BIRTHDAY_CAKE".equals(sfId)) {
             return;
         }
@@ -207,12 +235,22 @@ public final class SlimefunBlocks {
                             level.setBlock(pos, placed
                                     .setValue(net.minecraft.world.level.block.NoteBlock.INSTRUMENT,
                                             net.minecraft.world.level.block.state.properties.NoteBlockInstrument.valueOf(
-                                                    carrier.instrument().toUpperCase()))
+                                                    carrier.instrument().toUpperCase(java.util.Locale.ROOT)))
                                     .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.NOTE,
                                             carrier.note())
                                     .setValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.POWERED, false), 3);
                         } catch (IllegalArgumentException ignored) {
                         }
+                    }
+                    // mushroom multipart carriers (second capacity family): items based on
+                    // a mushroom block type rewrite the placed default state into the
+                    // allocated face-bit combination. client-only flag: neighbours were
+                    // already notified by the vanilla placement, and mushroom faces do
+                    // not connect to anything
+                    var mushState = com.slimefun.fabric.horizons.MushroomCarrierGuard.stateFor(sfId);
+                    if (mushState != null && placed.is(mushState.getBlock())) {
+                        level.setBlock(pos, mushState, 2);
+                        com.slimefun.fabric.horizons.MushroomCarrierGuard.registerOnce();
                     }
                     if (get(level) != null) {
                         String dim = level.dimension().identifier().toString();
@@ -227,6 +265,10 @@ public final class SlimefunBlocks {
                         get(level).putBlock(dim, pos.getX(), pos.getY(), pos.getZ(), sfId);
                         get(level).putBlockOwner(dim, pos.getX(), pos.getY(), pos.getZ(),
                                 owner.toString());
+                        if (level instanceof net.minecraft.server.level.ServerLevel serverLevel) {
+                            com.slimefun.fabric.horizons.Rigs.onPlaced(serverLevel, pos, sfId);
+                            com.slimefun.fabric.still.StillWonders.onPlaced(serverLevel, pos, sfId);
+                        }
                         if ("CARGO_NODE_INPUT".equals(sfId) || "CARGO_NODE_OUTPUT_ADVANCED".equals(sfId)) {
                             var cargo = get(level).machineState("cargo:" + key);
                             cargo.putString("filter_type", "whitelist");
@@ -240,6 +282,7 @@ public final class SlimefunBlocks {
                             com.slimefun.fabric.addons.ClayTechRockets.onSignerPlaced(placer, level, pos);
                         }
                     }
+                    restorePlacedItemState(level, pos, sfId, placedStack);
                     if (storageContents != null) {
                         // placed a storage unit item carrying contents — restore them
                         var ms = get(level).machineState(dimKey(level) + ";" + pos.getX() + ";"

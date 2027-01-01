@@ -1390,7 +1390,10 @@ public final class CrystamaeHistoriaMagic implements ModInitializer {
                 // upstream: players in range get REGENERATION (amplifier scales with tier) 10s
                 double range = spell.range(tier);
                 var box = new net.minecraft.world.phys.AABB(sp.blockPosition()).inflate(range);
-                for (var player : level.getEntitiesOfClass(ServerPlayer.class, box)) {
+                // Scan live players rather than entity sections: a freshly teleported caster can
+                // momentarily occupy a section that is not yet entity-accessible.
+                for (var player : level.players()) {
+                    if (!player.getBoundingBox().intersects(box)) continue;
                     var effect = net.minecraft.core.registries.BuiltInRegistries.MOB_EFFECT.get(net.minecraft.resources.Identifier.parse("minecraft:regeneration"));
                     effect.ifPresent(holder -> player.addEffect(new net.minecraft.world.effect.MobEffectInstance(holder, 200, tier)));
                     level.sendParticles(net.minecraft.core.particles.ParticleTypes.HEART, player.getX(), player.getY() + 1, player.getZ(), 5, .4, .4, .4, 0);

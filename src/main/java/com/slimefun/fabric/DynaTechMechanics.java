@@ -852,7 +852,7 @@ public final class DynaTechMechanics implements ModInitializer {
      * tick while powered; the key item is not consumed.
      */
     private static void tickWeather(SlimefunStorage storage, String key, ServerLevel level, CompoundTag state) {
-        int cost = Electric.machine(WEATHER_CONTROLLER).energy();
+        long cost = Electric.machine(WEATHER_CONTROLLER).energy();
         if (!takeTickerCharge(storage, key, state, cost) || storage.charge(key) < cost) return;
         ListTag inv = state.getListOrEmpty("in");
         ItemStack catalyst = ItemStack.EMPTY;
@@ -896,7 +896,14 @@ public final class DynaTechMechanics implements ModInitializer {
         boolean powered = takeTickerCharge(storage, key, state, Electric.machine(ANTIGRAVITY_BUBBLE).energy());
         if (!powered && !BUBBLES.containsKey(key)) return;
         Set<UUID> granted = BUBBLES.computeIfAbsent(key, k -> new HashSet<>());
-        List<Player> nearby = level.getEntitiesOfClass(Player.class, new AABB(pos).inflate(16));
+        // Scan the live player list rather than entity sections: teleporting players can
+        // momentarily be in a section that is not yet entity-accessible even though their
+        // position is already inside the bubble's range.
+        var bubbleRange = new AABB(pos).inflate(16);
+        List<Player> nearby = level.players().stream()
+                .filter(p -> p.getBoundingBox().intersects(bubbleRange))
+                .map(p -> (Player) p)
+                .toList();
         for (Player entity : nearby) {
             if (!powered || !(entity instanceof ServerPlayer p) || p.isCreative() || p.isSpectator()) {
                 continue;
@@ -936,7 +943,7 @@ public final class DynaTechMechanics implements ModInitializer {
      */
     private static void tickSprinkler(SlimefunStorage storage, String key, ServerLevel level,
             BlockPos pos, CompoundTag state) {
-        int cost = Electric.machine(POTION_SPRINKLER).energy();
+        long cost = Electric.machine(POTION_SPRINKLER).energy();
         if (!takeTickerCharge(storage, key, state, cost) || storage.charge(key) < cost) return;
         Set<UUID> applied = SPRINKLERS.computeIfAbsent(key, k -> new HashSet<>());
 
@@ -1025,9 +1032,9 @@ public final class DynaTechMechanics implements ModInitializer {
      */
     private static void tickWirelessCharger(SlimefunStorage storage, String key, ServerLevel level,
             BlockPos pos, CompoundTag state) {
-        int cost = Electric.machine(WIRELESS_CHARGER).energy();
+        long cost = Electric.machine(WIRELESS_CHARGER).energy();
         Vec3 center = Vec3.atLowerCornerOf(pos);
-        int charge = storage.charge(key);
+        long charge = storage.charge(key);
         if (charge < cost) {
             state.putBoolean("powered", false);
             return;
@@ -1207,9 +1214,9 @@ public final class DynaTechMechanics implements ModInitializer {
                 slot++;
             }
         }
-        int bankCharge = storage.charge(link);
-        int pointCharge = storage.charge(key);
-        int moved = Math.min(WIRELESS_POINT_RATE,
+        long bankCharge = storage.charge(link);
+        long pointCharge = storage.charge(key);
+        long moved = Math.min(WIRELESS_POINT_RATE,
                 Math.min(bankCharge, (tesseract ? 65535 : WIRELESS_POINT_CAPACITY) - pointCharge));
         if (moved > 0) {
             storage.setCharge(link, bankCharge - moved);
@@ -1238,8 +1245,8 @@ public final class DynaTechMechanics implements ModInitializer {
             if (stack.isEmpty()) {
                 continue;
             }
-            int sourceCharge = storage.charge(link);
-            int destinationCharge = storage.charge(key);
+            long sourceCharge = storage.charge(link);
+            long destinationCharge = storage.charge(key);
             if (sourceCharge < WIRELESS_ITEM_COST || destinationCharge < WIRELESS_ITEM_COST) {
                 break;
             }
@@ -1329,15 +1336,15 @@ public final class DynaTechMechanics implements ModInitializer {
 
     // ================= energy network =================
 
-    private static boolean takeTickerCharge(SlimefunStorage storage, String key, CompoundTag state, int cost) {
-        int charge = storage.charge(key);
+    private static boolean takeTickerCharge(SlimefunStorage storage, String key, CompoundTag state, long cost) {
+        long charge = storage.charge(key);
         boolean powered = charge >= cost;
         state.putBoolean("powered", powered);
         if (powered) storage.setCharge(key, charge - cost);
         return powered;
     }
 
-    private static int energy(String id, int fallback) {
+    private static long energy(String id, long fallback) {
         Electric.MachineCfg cfg = Electric.machine(id);
         return cfg != null ? cfg.energy() : fallback;
     }

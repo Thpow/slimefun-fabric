@@ -91,6 +91,10 @@ public final class MachineMenu extends AbstractContainerMenu {
 
     private static final Layout WIDE_INPUT_LAYOUT = new Layout(
             new int[] {10, 11, 12, 19, 20, 21}, new int[] {24, 25, 33, 34, 42, 43});
+    private static final int[] BUS_SLOTS = {10, 11, 12, 19, 20, 21, 28, 29, 30};
+    private static final Layout INPUT_BUS_LAYOUT = new Layout(BUS_SLOTS, new int[0]);
+    private static final Layout OUTPUT_BUS_LAYOUT = new Layout(new int[0], BUS_SLOTS);
+    private static final Layout ASSEMBLY_LAYOUT = new Layout(new int[36], new int[1]);
 
     /** Number of input slots the machine's menu layout exposes — cargo insertion
      *  uses it as the capacity bound for machine input inventories. */
@@ -111,6 +115,7 @@ public final class MachineMenu extends AbstractContainerMenu {
         if ("BACKPACK_UNLOADER".equals(id)) return UNLOADER_LAYOUT;
         if (id != null) {
             switch (id) {
+                case "GF_ASSEMBLY_TABLE": return ASSEMBLY_LAYOUT;
                 case "AUTO_CRAFTING_TABLE": return FLUFFY_TABLE_LAYOUT;
                 case "AUTO_ENHANCED_CRAFTING_TABLE", "AUTO_MAGIC_WORKBENCH", "AUTO_ARMOR_FORGE",
                         "AUTO_ANCIENT_ALTAR": return FLUFFY_CRAFTER_LAYOUT;
@@ -120,6 +125,8 @@ public final class MachineMenu extends AbstractContainerMenu {
                 case "WATER_SPRINKLER": return SPRINKLER_LAYOUT;
                 case "SUPERHEATED_FURNACE": return FOUNDRY_LAYOUT;
                 case "ADVANCED_CHARGING_BENCH": return CHARGING_LAYOUT;
+                case "HZ_INPUT_BUS": return INPUT_BUS_LAYOUT;
+                case "HZ_OUTPUT_BUS": return OUTPUT_BUS_LAYOUT;
                 default:
             }
         }
@@ -247,6 +254,31 @@ public final class MachineMenu extends AbstractContainerMenu {
         super.clicked(slotId, button, type, player);
     }
 
+    /** Shift-click insertion follows the layout's ordered recipe cells. Unlike
+     *  bulk cargo compaction, an empty earlier cell wins before merging into a
+     *  later matching cell; shaped crafters encode meaning in those positions.
+     *  Merges are written back through the container because MachineContainer
+     *  decodes immutable state copies on every read. */
+    private static int insertIntoFirstInput(MachineContainer machine, ItemStack stack) {
+        for (int input : machine.layout.inputs()) {
+            ItemStack current = machine.getItem(input);
+            if (current.isEmpty()) {
+                int moved = Math.min(stack.getCount(), stack.getMaxStackSize());
+                machine.setItem(input, stack.copyWithCount(moved));
+                return moved;
+            }
+            if (!ItemStack.isSameItemSameComponents(current, stack)
+                    || current.getCount() >= current.getMaxStackSize()) {
+                continue;
+            }
+            int moved = Math.min(stack.getCount(), current.getMaxStackSize() - current.getCount());
+            current.grow(moved);
+            machine.setItem(input, current);
+            return moved;
+        }
+        return 0;
+    }
+
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
         Slot slot = getSlot(index);
@@ -255,23 +287,32 @@ public final class MachineMenu extends AbstractContainerMenu {
         }
         ItemStack stack = slot.getItem();
         ItemStack copy = stack.copy();
+        MachineContainer machine = slots.getFirst().container instanceof MachineContainer mc ? mc : null;
+        boolean machineSource = index < 54 && machine != null;
         if (index < 54) {
+            int before = stack.getCount();
             if (!moveItemStackTo(stack, 54, slots.size(), true)) {
                 return ItemStack.EMPTY;
             }
-        } else {
-            boolean moved = false;
-            for (int input : layout.inputs()) {
-                if (moveItemStackTo(stack, input, input + 1, false)) {
-                    moved = true;
-                    break;
+            if (machineSource) {
+                int moved = before - stack.getCount();
+                if (moved > 0) {
+                    machine.removeItem(index, moved);
                 }
             }
-            if (!moved) {
+        } else {
+            if (layout.inputs().length == 0 || machine == null) {
                 return ItemStack.EMPTY;
             }
+            int moved = insertIntoFirstInput(machine, stack);
+            if (moved <= 0) {
+                return ItemStack.EMPTY;
+            }
+            stack.shrink(moved);
         }
-        if (stack.isEmpty()) {
+        if (machineSource) {
+            slot.setChanged();
+        } else if (stack.isEmpty()) {
             slot.setByPlayer(ItemStack.EMPTY);
         } else {
             slot.setChanged();
@@ -398,8 +439,8 @@ public final class MachineMenu extends AbstractContainerMenu {
             if (layout == LOADER_LAYOUT || layout == UNLOADER_LAYOUT) {
                 return backpackBorder(layout, slot);
             }
-            int charge = storage.charge(key);
-            int capacity = 0;
+            long charge = storage.charge(key);
+            long capacity = 0;
             var cfg = id != null ? Electric.machine(id) : null;
             if (cfg != null) {
                 capacity = cfg.capacity();
@@ -419,9 +460,11 @@ public final class MachineMenu extends AbstractContainerMenu {
                 if (capacity <= 0) {
                     return ItemStack.EMPTY;
                 }
-                int pct = Math.min(100, charge * 100 / capacity);
+                int pct = (int) Math.min(100, charge * 100 / capacity);
                 boolean filled = (slot - 45) < Math.round(charge * 9.0 / capacity);
-                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity);
+                var energyLook = id != null ? com.slimefun.fabric.horizons.Visuals.of(id) : null;
+                return com.slimefun.fabric.ComputerGui.energyCell(filled, pct, charge, capacity,
+                        energyLook != null ? energyLook.discipline() : null);
             }
             // texture-driven interface: the window texture carries the frame,
             // labels and slot wells — dead chrome slots stay empty so nothing
@@ -500,10 +543,13 @@ public final class MachineMenu extends AbstractContainerMenu {
                             Component.literal(" " + ComputerGui.bar(fraction, 8) + " §f" + Math.round(fraction * 100) + "%")));
                     return icon;
                 }
+                String machineId = storage.blockMap().get(key);
+                var look = machineId != null ? com.slimefun.fabric.horizons.Visuals.of(machineId) : null;
+                String discipline = look != null ? look.discipline() : null;
                 if (progress <= 0 || max <= 0) {
-                    return ComputerGui.idleProgress();
+                    return ComputerGui.idleProgress(discipline);
                 }
-                return ComputerGui.progress(Math.min(1.0, (double) progress / max));
+                return ComputerGui.progress(Math.min(1.0, (double) progress / max), discipline);
             }
             String section = section(slot);
             if (section == null) {

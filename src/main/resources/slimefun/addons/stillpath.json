@@ -1,0 +1,4252 @@
+{
+ "id": "stillpath",
+ "name": "The Still Path",
+ "description": "Anti-AFK monk/garden ascension pathway for Slimetech New Horizons. Insight is server-side per-player state, never an item, never passive: it is earned only by completing server-prompted hand practices under a daily budget with a rested bank. Deviations from still-path-design.md in slices 1-4: rank-up is the slice-4 alms-bowl ritual — offerings are inserted into a bowl near the seat and consumed exactly-match by the next completed sitting (the slice 1-2 menu ascension was removed); the survey scans blocks directly in a tick-budgeted pass instead of chunk-section palettes (correctness-equivalent at the tier-1 radius); the 12 bonsai species use flower-pot anchors with species-specific vanilla-item rigs; fixture visuals are horizons rigs (rigs.json) rather than a bespoke StillFixtures display class — same spawn-on-place/cleanup-on-break semantics; the walking-practice leash is garden-scale (20 blocks) since lantern circuits are larger than the cushion radius; STILL_SAND_COURT uses note-block carriers per owner decision, with 4 synthetic line states appended to the carrier map; rested bank: unused full-rate budget converts into the next day's bank, capped at 3 days.  Slice 5-6 deviations: offer payouts value each offered item at 1 (cap 10) since the design does not price items, and the offering is destroyed at insertion rather than held in the bowl; stone groupings in harmony part 3 are approximated on a coarse 2x2 grid and light spacing in part 7 as coverage density; cloud-step is true air-walking: after leaving a ledge a rank-7+ keeper walks for up to six seconds on barrier footholds that exist only as packets to that one client (double-sneak within one second steps down early; the plane is fixed at the step-off height so it can never rise, ghosts are painted only into real air, and there is no benefit while flying, gliding, swimming or in creative/spectator); the calm gravity modifier remains alongside it; the sutra shelf ledger projects its machine-state record as small book item displays over the shelf front-face slots (newest first, capped at the bookshelf's six slots) rather than writing real bookshelf slot state; emptiness starts at the mirror and chant at the striker since the design leaves starters open; bloom activates through the sneaking tend click; gaze marking is a sneaking empty-hand click. Seal recipes 5-6 use the Ancient Altar rather than the Infinity Forge because the forge's shaped-recipe book lives in the core items.json entry owned by other slices. Calm does not yet drain on powered-tool use specifically; sprint and combat drains carry the anti-combat lever until the polish slice.  Polish-slice deviations: the mirror-reflect is always polished while calm rather than armed for a two-second window — the design never names the arming gesture, and the thirty-second cooldown already bounds it; unbind is the literal spectator game mode for ten seconds (spectator already forbids pickup and interaction) activated by a double-sneak within one second; the personal sky is sent as a frozen-clock packet at dawn plus clear-sky game events while the sky-seat is held (sneaking airborne without flight) and restores the real overworld clock state on standing; the moving personal light is painted only into air so real blocks are never hidden, and restored one step behind the keeper. Powered-tool calm drain keys on the gadget registry in electric.json (any jetpack, powered tool or armor piece with a joule capacity) while a swing is in progress. The rank-13 ascension is a ten-breath ceremony at the seat — offering and Insight are spent at the start and the rank is granted only if the keeper stays near the seat to the end; leaving early forfeits the offering without the rank.  Pacing-slice deviations: the Empty Seat itself is deliberately humble — its cost is carried by the Seal of the Empty Seat, built around an Infinity Singularity so the final sanctuary steepens past the sky hermitage; fixtures, tools, roof and mandala tiles and incense are ordinary enhanced/magic-workbench crafts priced as construction pieces, while the ceremonial tea, hand-picked leaf and written sutras stay practice products with no recipe by design. The pacing audit (horizons/pacing.json) measures material cost per rank and tier and treats inversions below the flavor-cost floor as design wiggle rather than violations. Reachability fix: STILL_SEAL_7 uses five single INFINITE_INGOT cells instead of INFINITY_SINGULARITY (altar slots are always single items) because the singularity has no production recipe anywhere in the ported catalog. Quiet Sun activation is a sneaking empty-hand touch on the Empty Seat (the design leaves the gesture open); it shares only the rank 1-9 passives, never the active abilities, and its golden-hour sky is per-player packets only. Kalpa implementation: the first Kalpa uses k=0 and the cost then multiplies by the data factor; the renunciation is deterministic per keeper and Kalpa from the data pool so restarts cannot reroll it; aura-radius growth becomes half-rate after Kalpa 10; wonder slots are recorded and surfaced; the first three wonders are one-block anchors whose large silhouettes are display rigs plus ambient particle motion, and slot use is derived from tracked block ownership so breaking or exploding a wonder frees the slot. Bonsai training is pruning a planted Cultivation fruit-tree sapling with Tea Shears once per real day; three prunings convert it in place, the training state suppresses full-tree growth, and acquisition is documented as a HARVEST_TREE recipe even though the real mechanism is the repeated interaction. Rank 3 garden passives are implemented literally: hand bonemeal bypasses the random failure roll only for tracked slimefun plants, and hand harvests inside the keeper's own consecrated sanctuary yield one extra produce. Rank 4 Serve is the explicit hand-to-hand use: right-clicking another player with ceremonial tea consumes one serving, returns the bottle, and grants the guest the tea's normal data-defined effects. Rank 1 Listen uses client-local entity metadata packets: the server mobs never gain the glowing tag, but the still listener receives a ten-second outline view only for their own client. A flawless rank-4 tea ceremony projects three ephemeral item-display steam puffs in an ascending curl for four seconds; they are cosmetic entities with expiry tags and no item or block state. A successful rank-6 Toll layers a low bell with an amethyst chime and emits a finite ground-following dust ring that expands to the toll radius; cooldown and failed rings emit neither.",
+ "items": {
+  "STILL_CUSHION": {
+   "base": "MOSS_CARPET",
+   "name": {
+    "text": "Meditation Cushion",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Meditation Cushion",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Right-click to sit and practise.",
+     "color": 11184810
+    },
+    {
+     "text": "Nothing here is automated.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_RAKE": {
+   "base": "STICK",
+   "name": {
+    "text": "Garden Rake",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Garden Rake",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Rake the sand court by hand.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_SHEARS": {
+   "base": "SHEARS",
+   "name": {
+    "text": "Tea Shears",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Tea Shears",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Hand-pick tea leaves.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune fruit-tree saplings into bonsai.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_WHISK": {
+   "base": "BAMBOO",
+   "name": {
+    "text": "Tea Whisk",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Tea Whisk",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Whisk the ceremonial tea.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_STRIKER": {
+   "base": "STICK",
+   "name": {
+    "text": "Bell Striker",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Bell Striker",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Strike bells in order.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_SURVEY_SCROLL": {
+   "base": "PAPER",
+   "name": {
+    "text": "Surveyor's Scroll",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Surveyor's Scroll",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on a sanctuary core to survey",
+     "color": 11184810
+    },
+    {
+     "text": "the garden's harmony.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_practice"
+  },
+  "STILL_HANDPICKED_LEAF": {
+   "base": "OAK_LEAVES",
+   "name": {
+    "text": "Hand-Picked Tea Leaf",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Hand-Picked Tea Leaf",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Picked by hand, never machine.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_CEREMONIAL_TEA": {
+   "base": "HONEY_BOTTLE",
+   "effects": [
+    {"effect": "regeneration", "duration": 600, "level": 1},
+    {"effect": "speed", "duration": 1200, "level": 1}
+   ],
+   "name": {
+    "text": "Ceremonial Tea",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Ceremonial Tea",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Steamed, whisked, shared.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_JASMINE": {
+   "base": "STICK",
+   "name": {
+    "text": "Jasmine Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Jasmine Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_LAVENDER": {
+   "base": "STICK",
+   "name": {
+    "text": "Lavender Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Lavender Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_MINT": {
+   "base": "STICK",
+   "name": {
+    "text": "Mint Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Mint Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_VOID": {
+   "base": "STICK",
+   "name": {
+    "text": "Void Incense",
+    "color": 43690
+   },
+   "name_en": {
+    "text": "Void Incense",
+    "color": 43690
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Burns for one offering.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_ALMS_BOWL": {
+   "base": "DECORATED_POT",
+   "name": {
+    "text": "Alms Bowl",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Alms Bowl",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Offerings placed here are given away.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_INCENSE_BURNER": {
+   "base": "CANDLE",
+   "name": {
+    "text": "Incense Burner",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Incense Burner",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Stick count shows time left.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_offerings"
+  },
+  "STILL_STANDING_STONE": {
+   "base": "PLAYER_HEAD",
+   "name": {
+    "text": "Standing Stone",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Standing Stone",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "One of four, in a square.",
+     "color": 11184810
+    }
+   ],
+   "texture": "8e140dc30e7bd57d0c5ff71a6818500434692f492479a5426aa231d7ad994d8a",
+   "group": "still_fixtures"
+  },
+  "STILL_STONE_LANTERN": {
+   "base": "MUSHROOM_STEM",
+   "name": {
+    "text": "Stone Lantern",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Stone Lantern",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Lit by hand each evening.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_PILLAR": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Sanctuary Pillar",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Sanctuary Pillar",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A pillar of the tea court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_RED": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Red Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Red Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_GREEN": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Green Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Green Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_BLUE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Blue Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Blue Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_TILE_GOLD": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Gold Roof Tile",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Gold Roof Tile",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_ROOF_FINIAL": {
+   "base": "LIGHTNING_ROD",
+   "name": {
+    "text": "Roof Finial",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Roof Finial",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_EAVE_CORNER": {
+   "base": "END_ROD",
+   "name": {
+    "text": "Eave Corner",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Eave Corner",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_TORII": {
+   "base": "OAK_FENCE",
+   "name": {
+    "text": "Garden Gate",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Garden Gate",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_TEA_TABLE": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Tea Table",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Tea Table",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ceremony station.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BELL_BRONZE": {
+   "base": "BELL",
+   "name": {
+    "text": "Bronze Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Bronze Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Tea Court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_BELL_SILVER": {
+   "base": "BELL",
+   "name": {
+    "text": "Silver Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Silver Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Mandala Court.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_BELL_VOID": {
+   "base": "BELL",
+   "name": {
+    "text": "Void Bell",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Void Bell",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Sky Hermitage.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_SHELF": {
+   "base": "CHISELED_BOOKSHELF",
+   "name": {
+    "text": "Sutra Shelf",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra Shelf",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "One book per two ranks.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SAND_COURT": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Raked Sand",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Raked Sand",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Rake it by hand.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_LOTUS_LAMP": {
+   "base": "LILY_PAD",
+   "name": {
+    "text": "Lotus Lamp",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Lotus Lamp",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Opens at dawn.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MIRROR": {
+   "base": "GLASS_PANE",
+   "name": {
+    "text": "Centre Mirror",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Centre Mirror",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_1": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 1",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 1",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_2": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 2",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 2",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_3": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 3",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 3",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_4": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 4",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 4",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_5": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 5",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 5",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_6": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 6",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 6",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_7": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 7",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 7",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_MANDALA_TILE_8": {
+   "base": "NOTE_BLOCK",
+   "name": {
+    "text": "Mandala Tile 8",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Mandala Tile 8",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_VOID_LENS": {
+   "base": "BEACON",
+   "name": {
+    "text": "Void Lens",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Void Lens",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Core of the Sky Hermitage.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_EMPTY_SEAT": {
+   "base": "GLASS",
+   "name": {
+    "text": "The Empty Seat",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "The Empty Seat",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A frame around nothing.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_WONDER_FLOATING_ISLAND": {
+    "base": "MOSS_BLOCK",
+    "name": {
+      "text": "Wonder: Floating Island",
+      "color": 16766720
+    },
+    "name_en": {
+      "text": "Wonder: Floating Island",
+      "color": 16766720
+    },
+    "lore_en": [
+      {
+        "text": ""
+      },
+      {
+        "text": "A small world that has forgotten gravity.",
+        "color": 11184810
+      },
+      {
+        "text": "Consumes one Kalpa wonder slot.",
+        "color": 5592575
+      },
+      {
+        "text": "Place inside your consecrated sanctuary.",
+        "color": 11184810
+      }
+    ],
+    "group": "still_sanctuaries"
+  },
+  "STILL_WONDER_ORBITING_MOON": {
+    "base": "LODESTONE",
+    "name": {
+      "text": "Wonder: Orbiting Moon",
+      "color": 16766720
+    },
+    "name_en": {
+      "text": "Wonder: Orbiting Moon",
+      "color": 16766720
+    },
+    "lore_en": [
+      {
+        "text": ""
+      },
+      {
+        "text": "The armillary remembers a sky that never was.",
+        "color": 11184810
+      },
+      {
+        "text": "Consumes one Kalpa wonder slot.",
+        "color": 5592575
+      },
+      {
+        "text": "Place inside your consecrated sanctuary.",
+        "color": 11184810
+      }
+    ],
+    "group": "still_sanctuaries"
+  },
+  "STILL_WONDER_UPWARD_WATERFALL": {
+    "base": "BLUE_ICE",
+    "name": {
+      "text": "Wonder: Upward Waterfall",
+      "color": 16766720
+    },
+    "name_en": {
+      "text": "Wonder: Upward Waterfall",
+      "color": 16766720
+    },
+    "lore_en": [
+      {
+        "text": ""
+      },
+      {
+        "text": "Water practises the return journey.",
+        "color": 11184810
+      },
+      {
+        "text": "Consumes one Kalpa wonder slot.",
+        "color": 5592575
+      },
+      {
+        "text": "Place inside your consecrated sanctuary.",
+        "color": 11184810
+      }
+    ],
+    "group": "still_sanctuaries"
+  },
+  "STILL_BONSAI_BANANA": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Banana Bonsai",
+    "color": 10633663
+   },
+   "name_en": {
+    "text": "Banana Bonsai",
+    "color": 10633663
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_BANANA with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_LEMON": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Lemon Bonsai",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Lemon Bonsai",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_LEMON with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_ORANGE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Orange Bonsai",
+    "color": 16755200
+   },
+   "name_en": {
+    "text": "Orange Bonsai",
+    "color": 16755200
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_ORANGE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_GREEN_APPLE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Green Apple Bonsai",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Green Apple Bonsai",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_GREEN_APPLE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PINEAPPLE": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Pineapple Bonsai",
+    "color": 16777045
+   },
+   "name_en": {
+    "text": "Pineapple Bonsai",
+    "color": 16777045
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PINEAPPLE with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_MANGO": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Mango Bonsai",
+    "color": 16733696
+   },
+   "name_en": {
+    "text": "Mango Bonsai",
+    "color": 16733696
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_MANGO with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PEACH": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Peach Bonsai",
+    "color": 16752520
+   },
+   "name_en": {
+    "text": "Peach Bonsai",
+    "color": 16752520
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PEACH with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_APRICOT": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Apricot Bonsai",
+    "color": 16747520
+   },
+   "name_en": {
+    "text": "Apricot Bonsai",
+    "color": 16747520
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_APRICOT with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_PEAR": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Pear Bonsai",
+    "color": 8453920
+   },
+   "name_en": {
+    "text": "Pear Bonsai",
+    "color": 8453920
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_PEAR with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_CHERRY": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Cherry Bonsai",
+    "color": 16738740
+   },
+   "name_en": {
+    "text": "Cherry Bonsai",
+    "color": 16738740
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_CHERRY with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_KIWI": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Kiwi Bonsai",
+    "color": 8453920
+   },
+   "name_en": {
+    "text": "Kiwi Bonsai",
+    "color": 8453920
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_KIWI with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_BONSAI_LIME": {
+   "base": "FLOWER_POT",
+   "name": {
+    "text": "Lime Bonsai",
+    "color": 5635925
+   },
+   "name_en": {
+    "text": "Lime Bonsai",
+    "color": 5635925
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "A fruit tree persuaded to remain small.",
+     "color": 11184810
+    },
+    {
+     "text": "Prune a planted CLT_TREE_LIME with Tea Shears",
+     "color": 11184810
+    },
+    {
+     "text": "once per real day. Three prunings shape it.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_WIND_CHIME": {
+   "base": "IRON_CHAIN",
+   "name": {
+    "text": "Wind Chime",
+    "color": 16777215
+   },
+   "name_en": {
+    "text": "Wind Chime",
+    "color": 16777215
+   },
+   "lore_en": [
+    {
+     "text": ""
+    }
+   ],
+   "group": "still_fixtures"
+  },
+  "STILL_SEAL_1": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 1",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 1",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 1 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_2": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 2",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 2",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 2 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_3": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 3",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 3",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 3 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_4": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 4",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 4",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 4 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_5": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 5",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 5",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 5 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_6": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 6",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 6",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 6 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SEAL_7": {
+   "base": "PAPER",
+   "name": {
+    "text": "Consecration Seal 7",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Consecration Seal 7",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "Use on the core to consecrate",
+     "color": 11184810
+    },
+    {
+     "text": "a tier 7 sanctuary.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_1": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 1",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 1",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_2": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 2",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 2",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_3": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 3",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 3",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_4": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 4",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 4",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_5": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 5",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 5",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_6": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 6",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 6",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_7": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 7",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 7",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_8": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 8",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 8",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_9": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 9",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 9",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_10": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 10",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 10",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_11": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 11",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 11",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_12": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 12",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 12",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  },
+  "STILL_SUTRA_13": {
+   "base": "BOOK",
+   "name": {
+    "text": "Sutra of Rank 13",
+    "color": 16766720
+   },
+   "name_en": {
+    "text": "Sutra of Rank 13",
+    "color": 16766720
+   },
+   "lore_en": [
+    {
+     "text": ""
+    },
+    {
+     "text": "The ledger remembers.",
+     "color": 11184810
+    }
+   ],
+   "group": "still_sanctuaries"
+  }
+ },
+ "groups": {
+  "still_practice": {
+   "key": "still_practice",
+   "name": {
+    "text": "The Still Path",
+    "color": 43690
+   },
+   "icon": {
+    "item": "MOSS_CARPET"
+   }
+  },
+  "still_offerings": {
+   "key": "still_offerings",
+   "name": {
+    "text": "Offerings",
+    "color": 43690
+   },
+   "icon": {
+    "item": "DECORATED_POT"
+   }
+  },
+  "still_fixtures": {
+   "key": "still_fixtures",
+   "name": {
+    "text": "Garden Fixtures",
+    "color": 43690
+   },
+   "icon": {
+    "item": "STONE_BRICK_WALL"
+   }
+  },
+  "still_sanctuaries": {
+   "key": "still_sanctuaries",
+   "name": {
+    "text": "Sanctuaries",
+    "color": 43690
+   },
+   "icon": {
+    "item": "BELL"
+   }
+  }
+ },
+ "recipes": [
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_practice",
+   "out": "STILL_CUSHION",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "MOSS_BLOCK",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "MOSS_BLOCK",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    },
+    {
+     "item": "WHITE_WOOL",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_fixtures",
+   "out": "STILL_STANDING_STONE",
+   "outCount": 2,
+   "grid": [
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STONE",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_fixtures",
+   "out": "STILL_STONE_LANTERN",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "GLOWSTONE",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICK_WALL",
+     "count": 1
+    },
+    {
+     "item": "STONE_BRICKS",
+     "count": 1
+    }
+   ]
+  },
+  {
+   "type": "ENHANCED_CRAFTING_TABLE",
+   "group": "still_practice",
+   "out": "STILL_SURVEY_SCROLL",
+   "outCount": 1,
+   "grid": [
+    null,
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    null,
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    null,
+    {
+     "item": "STICK",
+     "count": 1
+    },
+    null
+   ]
+  },
+  {
+   "type": "MAGIC_WORKBENCH",
+   "group": "still_sanctuaries",
+   "out": "STILL_SEAL_1",
+   "outCount": 1,
+   "grid": [
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_3",
+     "count": 1
+    },
+    {
+     "sf": "SALT",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    },
+    {
+     "sf": "MAGIC_LUMP_2",
+     "count": 1
+    },
+    {
+     "item": "PAPER",
+     "count": 1
+    }
+   ]
+  }
+ ,
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_2",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "GOLD_24K",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_WATER",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_EARTH",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_3",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "ESSENCE_OF_AFTERLIFE",
+   "count": 1
+  },
+  {
+   "sf": "ANCIENT_RUNE_RAINBOW",
+   "count": 1
+  },
+  {
+   "sf": "AV_GOOD_ESSENCE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_RARE_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_4",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_EPIC_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "DYNATECH_STAR_DUST",
+   "count": 1
+  },
+  {
+   "sf": "REINFORCED_PLATE",
+   "count": 1
+  },
+  {
+   "sf": "CARBONADO",
+   "count": 1
+  },
+  {
+   "sf": "SYNTHETIC_SAPPHIRE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_5",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MYTHRIL",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_SINGULARITY",
+   "count": 1
+  },
+  {
+   "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_6",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_EMPTY_SEAT",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "GLASS",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "item": "GLASS",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "sf": "NTW_OPTIC_STAR",
+   "count": 1
+  },
+  {
+   "item": "GLASS",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "item": "GLASS",
+   "count": 1
+  }
+ ]
+}
+ ,
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_STRIKER",
+ "outCount": 1,
+ "grid": [
+  null,
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "STICK",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_PILLAR",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  },
+  {
+   "item": "STONE_BRICKS",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_LOTUS_LAMP",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  {
+   "item": "LANTERN",
+   "count": 1
+  },
+  {
+   "item": "LILY_PAD",
+   "count": 1
+  },
+  null,
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_EAVE_CORNER",
+ "outCount": 4,
+ "grid": [
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "END_ROD",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  },
+  null,
+  {
+   "item": "QUARTZ_BLOCK",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_TORII",
+ "outCount": 2,
+ "grid": [
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  {
+   "item": "RED_TERRACOTTA",
+   "count": 1
+  },
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null,
+  null,
+  {
+   "item": "OAK_FENCE",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_MIRROR",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  },
+  {
+   "item": "GLASS_PANE",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_VOID_LENS",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "END_CRYSTAL",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "BEACON",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "item": "CRYING_OBSIDIAN",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_WIND_CHIME",
+ "outCount": 2,
+ "grid": [
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  {
+   "item": "IRON_CHAIN",
+   "count": 1
+  },
+  null,
+  {
+   "item": "AMETHYST_SHARD",
+   "count": 1
+  },
+  null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_SUTRA_SHELF",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "sf": "SALT",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  },
+  {
+   "item": "PAPER",
+   "count": 1
+  },
+  {
+   "item": "BOOKSHELF",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_SILVER",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "sf": "SILVER_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_VOID",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+  },
+  {
+   "sf": "VOID_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_BELL_BRONZE",
+ "outCount": 1,
+ "grid": [
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "BELL",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+  },
+  {
+   "item": "COPPER_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ALMS_BOWL",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_INCENSE_BURNER",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "COAL",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_TEA_TABLE",
+ "outCount": 1,
+ "grid": [
+   {
+   "item": "OAK_SLAB",
+   "count": 1
+   },
+   {
+   "item": "WHITE_WOOL",
+   "count": 1
+   },
+   {
+   "item": "OAK_SLAB",
+   "count": 1
+   },
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   null,
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   },
+   null,
+   {
+   "item": "OAK_PLANKS",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_SAND_COURT",
+ "outCount": 4,
+ "grid": [
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_STONE",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   },
+   {
+   "item": "SAND",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_FINIAL",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "GOLD_INGOT",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_RAKE",
+ "outCount": 1,
+ "grid": [
+   null,
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_WHISK",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "STRING",
+   "count": 1
+   },
+   null,
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   {
+   "item": "BAMBOO",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_practice",
+ "out": "STILL_SHEARS",
+ "outCount": 1,
+ "grid": [
+   null,
+   {
+   "item": "IRON_INGOT",
+   "count": 1
+   },
+   null,
+   {
+   "item": "IRON_INGOT",
+   "count": 1
+   },
+   {
+   "item": "SHEARS",
+   "count": 1
+   },
+   null,
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE",
+ "outCount": 4,
+ "grid": [
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "STONE",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   },
+   {
+   "item": "BRICK",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_BLUE",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "LAPIS_LAZULI",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_RED",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "RED_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_GREEN",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "GREEN_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "ENHANCED_CRAFTING_TABLE",
+ "group": "still_fixtures",
+ "out": "STILL_ROOF_TILE_GOLD",
+ "outCount": 4,
+ "grid": [
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "item": "YELLOW_DYE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   },
+   {
+   "sf": "STILL_ROOF_TILE",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_1",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "WHITE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_2",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "LIGHT_GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_3",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "GRAY_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_4",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLACK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_5",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "BLUE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_6",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PURPLE_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_7",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "MAGENTA_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_fixtures",
+ "out": "STILL_MANDALA_TILE_8",
+ "outCount": 2,
+ "grid": [
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "SMOOTH_QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   },
+   {
+   "item": "PINK_DYE",
+   "count": 1
+   },
+   {
+   "item": "QUARTZ",
+   "count": 1
+   }
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_JASMINE",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "WHITE_TULIP",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_LAVENDER",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "ALLIUM",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_MINT",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "FERN",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "MAGIC_LUMP_2",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "MAGIC_WORKBENCH",
+ "group": "still_practice",
+ "out": "STILL_INCENSE_VOID",
+ "outCount": 2,
+ "grid": [
+   null,
+   {
+   "item": "ENDER_PEARL",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   {
+   "sf": "ENDER_LUMP_3",
+   "count": 1
+   },
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null,
+   {
+   "item": "STICK",
+   "count": 1
+   },
+   null
+ ]
+},
+{
+ "type": "ANCIENT_ALTAR",
+ "group": "still_sanctuaries",
+ "out": "STILL_SEAL_7",
+ "outCount": 1,
+ "grid": [
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "ZOT_OVERLOADER",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  },
+  {
+   "sf": "STABLEBLOCK",
+   "count": 1
+  },
+  {
+   "sf": "INFINITE_INGOT",
+   "count": 1
+  }
+ ]
+},
+{
+  "type": "ANCIENT_ALTAR",
+  "group": "still_sanctuaries",
+  "out": "STILL_WONDER_FLOATING_ISLAND",
+  "outCount": 1,
+  "grid": [
+   {
+    "count": 1,
+    "item": "MOSS_BLOCK"
+   },
+   {
+    "count": 1,
+    "item": "FLOWERING_AZALEA"
+   },
+   {
+    "count": 1,
+    "item": "MOSS_BLOCK"
+   },
+   {
+    "count": 1,
+    "sf": "ANCIENT_RUNE_WATER"
+   },
+   {
+    "count": 1,
+    "sf": "INFINITE_INGOT"
+   },
+   {
+    "count": 1,
+    "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL"
+   },
+   {
+    "count": 1,
+    "item": "MOSS_BLOCK"
+   },
+   {
+    "count": 1,
+    "sf": "AV_GOOD_ESSENCE"
+   },
+   {
+    "count": 1,
+    "item": "MOSS_BLOCK"
+   }
+  ]
+ },
+{
+  "type": "ANCIENT_ALTAR",
+  "group": "still_sanctuaries",
+  "out": "STILL_WONDER_ORBITING_MOON",
+  "outCount": 1,
+  "grid": [
+   {
+    "count": 1,
+    "item": "END_STONE"
+   },
+   {
+    "count": 1,
+    "item": "END_CRYSTAL"
+   },
+   {
+    "count": 1,
+    "item": "END_STONE"
+   },
+   {
+    "count": 1,
+    "sf": "VOID_INGOT"
+   },
+   {
+    "count": 1,
+    "sf": "STABLEINGOT"
+   },
+   {
+    "count": 1,
+    "sf": "VOID_INGOT"
+   },
+   {
+    "count": 1,
+    "item": "END_STONE"
+   },
+   {
+    "count": 1,
+    "item": "END_CRYSTAL"
+   },
+   {
+    "count": 1,
+    "item": "END_STONE"
+   }
+  ]
+ },
+{
+  "type": "ANCIENT_ALTAR",
+  "group": "still_sanctuaries",
+  "out": "STILL_WONDER_UPWARD_WATERFALL",
+  "outCount": 1,
+  "grid": [
+   {
+    "count": 1,
+    "item": "BLUE_ICE"
+   },
+   {
+    "count": 1,
+    "item": "PRISMARINE_SHARD"
+   },
+   {
+    "count": 1,
+    "item": "BLUE_ICE"
+   },
+   {
+    "count": 1,
+    "sf": "ANCIENT_RUNE_WATER"
+   },
+   {
+    "count": 1,
+    "item": "HEART_OF_THE_SEA"
+   },
+   {
+    "count": 1,
+    "sf": "CRY_CRYSTAL_MYTHICAL_PHILOSOPHICAL"
+   },
+   {
+    "count": 1,
+    "item": "BLUE_ICE"
+   },
+   {
+    "count": 1,
+    "sf": "INFINITE_INGOT"
+   },
+   {
+    "count": 1,
+    "item": "BLUE_ICE"
+   }
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_BANANA",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_BANANA",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_LEMON",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_LEMON",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_ORANGE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_ORANGE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_GREEN_APPLE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_GREEN_APPLE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PINEAPPLE",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PINEAPPLE",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_MANGO",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_MANGO",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PEACH",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PEACH",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_APRICOT",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_APRICOT",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_PEAR",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_PEAR",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_CHERRY",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_CHERRY",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_KIWI",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_KIWI",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ },
+ {
+  "type": "HARVEST_TREE",
+  "group": "still_fixtures",
+  "out": "STILL_BONSAI_LIME",
+  "outCount": 1,
+  "grid": [
+   null,
+   null,
+   null,
+   null,
+   {
+    "sf": "CLT_TREE_LIME",
+    "count": 1
+   },
+   null,
+   null,
+   null,
+   null
+  ]
+ }
+ ],
+ "researches": [
+  {
+   "key": "still_first_breath",
+   "id": 9200,
+   "name": "The First Breath",
+   "cost": 8,
+   "items": [
+    "STILL_CUSHION",
+    "STILL_STANDING_STONE",
+    "STILL_STONE_LANTERN"
+   ]
+  },
+  {
+   "key": "still_raking",
+   "id": 9201,
+   "name": "Raking",
+   "cost": 12,
+   "items": [
+    "STILL_RAKE",
+    "STILL_SAND_COURT"
+   ]
+  },
+  {
+   "key": "still_tea",
+   "id": 9202,
+   "name": "The Tea Ceremony",
+   "cost": 20,
+   "items": [
+    "STILL_SHEARS",
+    "STILL_WHISK",
+    "STILL_TEA_TABLE",
+    "STILL_CEREMONIAL_TEA"
+   ]
+  },
+  {
+   "key": "still_offerings",
+   "id": 9203,
+   "name": "Offerings",
+   "cost": 30,
+   "items": [
+    "STILL_ALMS_BOWL",
+    "STILL_INCENSE_BURNER",
+    "STILL_INCENSE_JASMINE",
+    "STILL_INCENSE_LAVENDER",
+    "STILL_INCENSE_MINT",
+    "STILL_INCENSE_VOID"
+   ]
+  },
+  {
+   "key": "still_bells",
+   "id": 9204,
+   "name": "The Bells",
+   "cost": 45,
+   "items": [
+    "STILL_BELL_BRONZE",
+    "STILL_BELL_SILVER",
+    "STILL_BELL_VOID",
+    "STILL_STRIKER",
+    "STILL_WIND_CHIME"
+   ]
+  },
+  {
+   "key": "still_architecture",
+   "id": 9205,
+   "name": "Sanctuary Architecture",
+   "cost": 45,
+   "items": [
+    "STILL_PILLAR",
+    "STILL_ROOF_TILE",
+    "STILL_ROOF_FINIAL",
+    "STILL_EAVE_CORNER",
+    "STILL_TORII"
+   ]
+  },
+  {
+   "key": "still_mandala",
+   "id": 9206,
+   "name": "The Mandala",
+   "cost": 80,
+   "items": [
+    "STILL_MANDALA_TILE_1",
+    "STILL_MIRROR"
+   ]
+  },
+  {
+   "key": "still_sky",
+   "id": 9207,
+   "name": "The Sky Seat",
+   "cost": 120,
+   "items": [
+    "STILL_VOID_LENS"
+   ]
+  },
+  {
+   "key": "still_empty_seat",
+   "id": 9208,
+   "name": "The Empty Seat",
+   "cost": 150,
+   "items": [
+    "STILL_EMPTY_SEAT"
+   ]
+  },
+  {
+   "key": "still_wonders",
+   "id": 9209,
+   "name": "Garden Wonders",
+   "cost": 180,
+   "items": [
+    "STILL_WONDER_FLOATING_ISLAND",
+    "STILL_WONDER_ORBITING_MOON",
+    "STILL_WONDER_UPWARD_WATERFALL"
+   ]
+  },
+ {
+  "key": "still_bonsai",
+  "id": 9210,
+  "name": "The Small Trees",
+  "cost": 35,
+  "items": [
+   "STILL_BONSAI_BANANA",
+   "STILL_BONSAI_LEMON",
+   "STILL_BONSAI_ORANGE",
+   "STILL_BONSAI_GREEN_APPLE",
+   "STILL_BONSAI_PINEAPPLE",
+   "STILL_BONSAI_MANGO",
+   "STILL_BONSAI_PEACH",
+   "STILL_BONSAI_APRICOT",
+   "STILL_BONSAI_PEAR",
+   "STILL_BONSAI_CHERRY",
+   "STILL_BONSAI_KIWI",
+   "STILL_BONSAI_LIME"
+  ]
+ }
+
+ ]
+}

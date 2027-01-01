@@ -1,7 +1,7 @@
 {
  "id": "supreme",
- "name": "Supreme",
- "description": "Supreme: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Unlocked Supreme armor protects against bee stings and protects against glide impacts only with an eligible Slimefun helmet. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Guide workbench recipes remain available. Quarries use per-block timers and the container directly below. Tech generators have a card slot and four modifier slots; mob-tech tiers use lore. Collectors match bees, iron golems and zombies (including zombie villagers). All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and dedicated vanilla MobTech menus. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: cards are catalysts and are not consumed; mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collectors remove matching mobs at setup after checking output space, charge for the second capsule attempt, and wait for blocked output while powered (tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Electric Crafter tiers use the fixed 11-recipe upstream table. Completed Tech Generator and Tech Robotic batches retain uninserted output until space is available. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only).",
+ "name": "Pristine",
+ "description": "Pristine: fabricators, mutation, robotics, mob collection, card production, quarries and tiered armor. Thornium armor tiers grant their configured slot effects, scaling from amplifier I through III; basic Adamantium, Aurum and Titanium armor has no potion effects. Unlocked Pristine armor protects against bee stings and protects against glide impacts only with an eligible Slimefun helmet. Electric fabricators use a dispenser above for shaped inputs; manual core/magical output returns to the dispenser. Quarries use per-block timers and the container directly below. Tech generators have a card slot and four modifier slots; mob-tech tiers use lore. Collectors match bees, iron golems and zombies (including zombie villagers). All 15 power generators are fuel-free: mob tiers use nearby cows (including mooshrooms), sheep or pigs; the other tiers use upstream environmental conditions. Mob scans use synchronous range checks without retaining Bukkit's cached animal selection. Uses default settings and dedicated vanilla MobTech menus. VirtualGarden upstream-verified (43 recipes, 15s base). VirtualAquarium upstream-verified weighted-random outputs (rod/trident/hoe); deviation: input tool is consumed per craft instead of taking +2 durability damage. MagicAltar (19 recipes) and Foundry (7 recipes) upstream-extracted. TechGenerator: cards are catalysts and are not consumed; mob proximity in lore is flavor only (no entity logic upstream). TechMutation card-tier mutation chains (chance 20/25%) omitted: engine lacks probabilistic outputs. MobTech chain complete: 162 mob tech card items (bee/golem/zombie x simple/mutation/robotic x tiers I-IX), MobTech Collectors remove matching mobs at setup after checking output space, charge for the second capsule attempt, and wait for blocked output while powered (tier ranges 3/6/9), Tech Mutation chance recipes (simple+gene tier-1 at 20/25%, tier upgrades consume 2x previous tier, machine tier luck multiplier x1/x2/x4), Tech Robotic tier upgrades + 9 tier-1 crafting recipes. Electric Crafter tiers use the fixed 11-recipe upstream table. Completed Tech Generator and Tech Robotic batches retain uninserted output until space is available. Deviation: robotic card production-boost effects on mob drops not ported (cards are progression items only). Horizons deviation (policy J2): Magic Workbench entries for items the Core/Magical/Gear Fabricator also produce are guide-only and not craftable in the workbench; robotic tier-I mob cards craft in the Enhanced Crafting Table as upstream; mutation genes come only from the Tech Mutation machine. Horizons material bridge: the magical fabricator recipes for SUPREME_CORE_OF_LIFE/_DEATH/_NATURE replace one input slot with AV_GOOD_ESSENCE/AV_EVIL_ESSENCE/CLT_PLANT_ENDER_DRAGON respectively. Horizons deviation (owner-approved progression spine): new crafts of SUPREME_THORNIUM_GENERATOR, SUPREME_SUPREME_GENERATOR, SUPREME_THORNIUM_CAPACITOR, SUPREME_SUPREME_CAPACITOR, SUPREME_FOUNDRY_III and SUPREME_MAGIC_ALTAR_III each require one HZ_CASING_T1; the Seal of Infinity inside that casing is not consumed. The same two generators are Horizons tier-1 energy devices and therefore need a tier-1-or-higher regulator for new network operation. SUPREME_SUPREME_NUGGETS_QUARRY stays before the Seal of Infinity because it is the only source of the nuggets needed for the ascension. Already-crafted items themselves are unaffected.",
  "items": {
   "SUPREME_ADAMANTIUM_HELMET": {
    "base": "DIAMOND_HELMET",
@@ -23,7 +23,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -84,7 +84,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -145,7 +145,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -206,7 +206,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -266,7 +266,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -326,7 +326,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -386,7 +386,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -446,7 +446,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -506,7 +506,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -566,7 +566,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -626,7 +626,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -686,7 +686,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -747,7 +747,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -830,7 +830,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -913,7 +913,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -996,7 +996,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1079,7 +1079,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1145,16 +1145,16 @@
    "unbreakable": true,
    "base": "NETHERITE_BOOTS",
    "name": {
-    "text": "Supreme Boots",
+    "text": "Pristine Boots",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Boots",
+    "text": "Pristine Boots",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme boots of Thornium",
+     "text": "A Pristine boots of Thornium",
      "color": 16777215
     },
     {
@@ -1162,7 +1162,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1245,7 +1245,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1334,7 +1334,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1423,7 +1423,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1512,7 +1512,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1601,7 +1601,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1673,16 +1673,16 @@
    "unbreakable": true,
    "base": "NETHERITE_CHESTPLATE",
    "name": {
-    "text": "Supreme Chestplate",
+    "text": "Pristine Chestplate",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Chestplate",
+    "text": "Pristine Chestplate",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme chestplate of Thornium",
+     "text": "A Pristine chestplate of Thornium",
      "color": 16777215
     },
     {
@@ -1690,7 +1690,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1779,7 +1779,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1876,7 +1876,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -1973,7 +1973,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2070,7 +2070,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2167,7 +2167,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2247,16 +2247,16 @@
    "unbreakable": true,
    "base": "NETHERITE_HELMET",
    "name": {
-    "text": "Supreme Helmet",
+    "text": "Pristine Helmet",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Helmet",
+    "text": "Pristine Helmet",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme helmet of Thornium",
+     "text": "A Pristine helmet of Thornium",
      "color": 16777215
     },
     {
@@ -2264,7 +2264,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2361,7 +2361,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2450,7 +2450,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2539,7 +2539,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2628,7 +2628,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2717,7 +2717,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2789,16 +2789,16 @@
    "unbreakable": true,
    "base": "NETHERITE_LEGGINGS",
    "name": {
-    "text": "Supreme Leggings",
+    "text": "Pristine Leggings",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Leggings",
+    "text": "Pristine Leggings",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme leggings of Thornium",
+     "text": "A Pristine leggings of Thornium",
      "color": 16777215
     },
     {
@@ -2806,7 +2806,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Armor",
+     "text": "Pristine Armor",
      "color": 43690
     }
    ],
@@ -2894,7 +2894,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -2930,7 +2930,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -2966,7 +2966,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3007,7 +3007,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3052,7 +3052,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3097,7 +3097,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3142,7 +3142,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3191,7 +3191,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3223,16 +3223,16 @@
    "unbreakable": true,
    "base": "BOW",
    "name": {
-    "text": "Supreme Bow",
+    "text": "Pristine Bow",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Bow",
+    "text": "Pristine Bow",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Bow of Thornium",
+     "text": "A Pristine Bow of Thornium",
      "color": 16777215
     },
     {
@@ -3240,7 +3240,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3289,7 +3289,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3334,7 +3334,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3379,7 +3379,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3424,7 +3424,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3469,7 +3469,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3497,16 +3497,16 @@
    "unbreakable": true,
    "base": "SHIELD",
    "name": {
-    "text": "Supreme Shield",
+    "text": "Pristine Shield",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Shield",
+    "text": "Pristine Shield",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Shield of Thornium",
+     "text": "A Pristine Shield of Thornium",
      "color": 16777215
     },
     {
@@ -3514,7 +3514,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3559,7 +3559,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3604,7 +3604,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3649,7 +3649,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3694,7 +3694,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3739,7 +3739,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3767,16 +3767,16 @@
    "unbreakable": true,
    "base": "NETHERITE_SWORD",
    "name": {
-    "text": "Supreme Sword",
+    "text": "Pristine Sword",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Sword",
+    "text": "Pristine Sword",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Sword of Thornium",
+     "text": "A Pristine Sword of Thornium",
      "color": 16777215
     },
     {
@@ -3784,7 +3784,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Weapons",
+     "text": "Pristine Weapons",
      "color": 43690
     }
    ],
@@ -3836,7 +3836,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3869,7 +3869,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3902,7 +3902,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3924,7 +3924,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3946,7 +3946,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3968,7 +3968,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3990,7 +3990,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -3999,11 +3999,11 @@
    "base": "PLAYER_HEAD",
    "texture": "77400ea19dbd84f75c39ad6823ac4ef786f39f48fc6f84602366ac29b837422",
    "name": {
-    "text": "Supreme Capacitor",
+    "text": "Pristine Capacitor",
     "color": 5592575
    },
    "name_en": {
-    "text": "Supreme Capacitor",
+    "text": "Pristine Capacitor",
     "color": 5592575
    },
    "lore_en": [
@@ -4020,7 +4020,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4045,7 +4045,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4070,7 +4070,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4099,7 +4099,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4128,7 +4128,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4153,7 +4153,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4161,11 +4161,11 @@
   "SUPREME_AQUA_GENERATOR": {
    "base": "BLUE_GLAZED_TERRACOTTA",
    "name": {
-    "text": "Supreme Machine",
+    "text": "Pristine Machine",
     "color": 43690
    },
    "name_en": {
-    "text": "Supreme Machine",
+    "text": "Pristine Machine",
     "color": 43690
    },
    "lore_en": [
@@ -4178,7 +4178,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4207,7 +4207,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4236,7 +4236,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4261,7 +4261,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4286,7 +4286,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4311,7 +4311,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4319,11 +4319,11 @@
   "SUPREME_SUPREME_GENERATOR": {
    "base": "PURPLE_GLAZED_TERRACOTTA",
    "name": {
-    "text": "Supreme Generator",
+    "text": "Pristine Generator",
     "color": 5592575
    },
    "name_en": {
-    "text": "Supreme Generator",
+    "text": "Pristine Generator",
     "color": 5592575
    },
    "lore_en": [
@@ -4336,7 +4336,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Machine",
+     "text": "Pristine Machine",
      "color": 43690
     }
    ]
@@ -4650,11 +4650,11 @@
    "base": "PLAYER_HEAD",
    "texture": "ec7007d16abcfac9c6830c74d37cfd439a26373457d91452c1a96b8e04a6d",
    "name": {
-    "text": "Nuggets of Supreme Quarry",
+    "text": "Pristine Quarry Nuggets",
     "color": 16777045
    },
    "name_en": {
-    "text": "Nuggets of Supreme Quarry",
+    "text": "Pristine Quarry Nuggets",
     "color": 16777045
    },
    "class": "SlimefunItem"
@@ -5003,11 +5003,11 @@
    "base": "PLAYER_HEAD",
    "texture": "cffc977cc7e10e564a09638a53bbc4c54c9c8dac7450ba3dfa3c9099d94f5",
    "name": {
-    "text": "Nugget Supreme",
+    "text": "Pristine Nugget",
     "color": 5635925
    },
    "name_en": {
-    "text": "Nugget Supreme",
+    "text": "Pristine Nugget",
     "color": 5635925
    },
    "group": "supreme_main"
@@ -5016,11 +5016,11 @@
    "base": "PLAYER_HEAD",
    "texture": "c69e3e6e5b2b92f0beb368b738b993d7ba225bf9bb2758bfc9fc2daba4a5a7d",
    "name": {
-    "text": "Supreme",
+    "text": "Pristine",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme",
+    "text": "Pristine",
     "color": 5635925
    }
   },
@@ -5513,11 +5513,11 @@
    "base": "PLAYER_HEAD",
    "texture": "d7f5766d2928dc0df1b3404c3bd073c9476d26c80573b0332e7cce73df15482a",
    "name": {
-    "text": "Supreme coal",
+    "text": "Pristine coal",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme coal",
+    "text": "Pristine coal",
     "color": 5635925
    }
   },
@@ -5525,11 +5525,11 @@
    "base": "PLAYER_HEAD",
    "texture": "126b772329cf32f8643c4928626b6a325233ff61aa9c7725873a4bd66db3d692",
    "name": {
-    "text": "Supreme iron",
+    "text": "Pristine iron",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme iron",
+    "text": "Pristine iron",
     "color": 5635925
    }
   },
@@ -5537,11 +5537,11 @@
    "base": "PLAYER_HEAD",
    "texture": "54bf893fc6defad218f7836efefbe636f1c2cc1bb650c82fccd99f2c1ee6",
    "name": {
-    "text": "Supreme gold",
+    "text": "Pristine gold",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme gold",
+    "text": "Pristine gold",
     "color": 5635925
    }
   },
@@ -5549,11 +5549,11 @@
    "base": "PLAYER_HEAD",
    "texture": "d08ee6edfa98db5eae9b9c9936e94489b2d4bbbd3d2b4b6b4885a32240613c",
    "name": {
-    "text": "Supreme redstone",
+    "text": "Pristine redstone",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme redstone",
+    "text": "Pristine redstone",
     "color": 5635925
    }
   },
@@ -5561,11 +5561,11 @@
    "base": "PLAYER_HEAD",
    "texture": "55189b379a7880ff9a4bbd588adb4e1b7b9c3341de7d6d006d362ae5450da986",
    "name": {
-    "text": "Supreme lapis",
+    "text": "Pristine lapis",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme lapis",
+    "text": "Pristine lapis",
     "color": 5635925
    }
   },
@@ -5573,11 +5573,11 @@
    "base": "PLAYER_HEAD",
    "texture": "9631597dce4e4051e8d5a543641966ab54fbf25a0ed6047f11e6140d88bf48f",
    "name": {
-    "text": "Supreme diamond",
+    "text": "Pristine diamond",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme diamond",
+    "text": "Pristine diamond",
     "color": 5635925
    }
   },
@@ -5585,11 +5585,11 @@
    "base": "PLAYER_HEAD",
    "texture": "bc0e6d9e242735481918c5fd14498bd760bb9f4ff6430ad4696b38e8a883da97",
    "name": {
-    "text": "Supreme emerald",
+    "text": "Pristine emerald",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme emerald",
+    "text": "Pristine emerald",
     "color": 5635925
    }
   },
@@ -5597,11 +5597,11 @@
    "base": "PLAYER_HEAD",
    "texture": "d3b5001a67007a93ade6659175e9054a92976b087fc629f042bcd57e7757646a",
    "name": {
-    "text": "Supreme quartz",
+    "text": "Pristine quartz",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme quartz",
+    "text": "Pristine quartz",
     "color": 5635925
    }
   },
@@ -5609,11 +5609,11 @@
    "base": "PLAYER_HEAD",
    "texture": "27957f895d7bc53423a35aac59d584b41cc30e040269c955e451fe680a1cc049",
    "name": {
-    "text": "Supreme netherite",
+    "text": "Pristine netherite",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme netherite",
+    "text": "Pristine netherite",
     "color": 5635925
    }
   },
@@ -5621,11 +5621,11 @@
    "base": "PLAYER_HEAD",
    "texture": "454d9c488c3fbde5454e38619f9cc5b5ba8c6c0186f8aa1da60900fcbc3ea6",
    "name": {
-    "text": "Supreme cobblestone",
+    "text": "Pristine cobblestone",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme cobblestone",
+    "text": "Pristine cobblestone",
     "color": 5635925
    }
   },
@@ -5633,11 +5633,11 @@
    "base": "PLAYER_HEAD",
    "texture": "a0285bea3c8a02db139fa8ec5cc588615a98550725f8e676c93fdbc33b6b",
    "name": {
-    "text": "Supreme granite",
+    "text": "Pristine granite",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme granite",
+    "text": "Pristine granite",
     "color": 5635925
    }
   },
@@ -5645,11 +5645,11 @@
    "base": "PLAYER_HEAD",
    "texture": "13fa5265a336abde301a9d59af4783e82a10dad0817716ead2962ab7c6d3dff",
    "name": {
-    "text": "Supreme diorite",
+    "text": "Pristine diorite",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme diorite",
+    "text": "Pristine diorite",
     "color": 5635925
    }
   },
@@ -5657,11 +5657,11 @@
    "base": "PLAYER_HEAD",
    "texture": "adb7bf059a62d27b1e1e2f34394f3f38ed8cda45471f6f4d5b47c3912d181135",
    "name": {
-    "text": "Supreme andesite",
+    "text": "Pristine andesite",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme andesite",
+    "text": "Pristine andesite",
     "color": 5635925
    }
   },
@@ -5669,11 +5669,11 @@
    "base": "PLAYER_HEAD",
    "texture": "7788b61fcd46cad9235cc32ac57a54f708110329447bb24c0877886e3f4907f1",
    "name": {
-    "text": "Supreme gravel",
+    "text": "Pristine gravel",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme gravel",
+    "text": "Pristine gravel",
     "color": 5635925
    }
   },
@@ -5681,11 +5681,11 @@
    "base": "PLAYER_HEAD",
    "texture": "53398ab3cb696b34430be944b14afbd227fd87e99026bcfc8b7387a861bde",
    "name": {
-    "text": "Supreme sand",
+    "text": "Pristine sand",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme sand",
+    "text": "Pristine sand",
     "color": 5635925
    }
   },
@@ -5693,11 +5693,11 @@
    "base": "PLAYER_HEAD",
    "texture": "19f21f5d883316fd65a9366f32a33013182e3381dec21c17c78355d9bf4f0",
    "name": {
-    "text": "Supreme endstone",
+    "text": "Pristine endstone",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme endstone",
+    "text": "Pristine endstone",
     "color": 5635925
    }
   },
@@ -5705,11 +5705,11 @@
    "base": "PLAYER_HEAD",
    "texture": "67826829eab5ad62f0c11d9faafdc9954364871160dd839e1ab5a3b213a33",
    "name": {
-    "text": "Supreme clay",
+    "text": "Pristine clay",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme clay",
+    "text": "Pristine clay",
     "color": 5635925
    }
   },
@@ -5717,11 +5717,11 @@
    "base": "PLAYER_HEAD",
    "texture": "5dd6fe267a418dcc7f37a8f76855b5328b1303897b342a107cf162f14fe3d",
    "name": {
-    "text": "Supreme snow",
+    "text": "Pristine snow",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme snow",
+    "text": "Pristine snow",
     "color": 5635925
    }
   },
@@ -5729,11 +5729,11 @@
    "base": "PLAYER_HEAD",
    "texture": "a5d53ef428b369fd5cce94ce205d0d2d7b095fad676a9b383971ee1049e367ad",
    "name": {
-    "text": "Supreme Red",
+    "text": "Pristine Red",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Red",
+    "text": "Pristine Red",
     "color": 5635925
    }
   },
@@ -5741,11 +5741,11 @@
    "base": "PLAYER_HEAD",
    "texture": "8a03a8a877de7a4d6b167633a96ae3983998fd9d9a4c5e3fa817d138e81e4499",
    "name": {
-    "text": "Supreme Yellow",
+    "text": "Pristine Yellow",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Yellow",
+    "text": "Pristine Yellow",
     "color": 5635925
    }
   },
@@ -5753,11 +5753,11 @@
    "base": "PLAYER_HEAD",
    "texture": "b21f8f3e52fa21b45ff56f3f73dd21661ff257d97bd52ed958f2d757be89a961",
    "name": {
-    "text": "Supreme Purple",
+    "text": "Pristine Purple",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Purple",
+    "text": "Pristine Purple",
     "color": 5635925
    }
   },
@@ -5765,11 +5765,11 @@
    "base": "PLAYER_HEAD",
    "texture": "5f1e18cd9f9d3822196f0ccf1a8e071d87bb32ab50df4d6cfed93a1a948835ca",
    "name": {
-    "text": "Supreme Blue",
+    "text": "Pristine Blue",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Blue",
+    "text": "Pristine Blue",
     "color": 5635925
    }
   },
@@ -5777,11 +5777,11 @@
    "base": "PLAYER_HEAD",
    "texture": "3e1e5c81fb9d64b74996fd171489deadbb8cb772d52cf8b566e3bc102301044",
    "name": {
-    "text": "Supreme Black",
+    "text": "Pristine Black",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Black",
+    "text": "Pristine Black",
     "color": 5635925
    }
   },
@@ -5789,11 +5789,11 @@
    "base": "PLAYER_HEAD",
    "texture": "db3bcc1a668fb3397507359674128a42c26f344974189ec322a33d13168428ea",
    "name": {
-    "text": "Supreme Green",
+    "text": "Pristine Green",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Green",
+    "text": "Pristine Green",
     "color": 5635925
    }
   },
@@ -5801,11 +5801,11 @@
    "base": "PLAYER_HEAD",
    "texture": "2b5ad8ead60ca895c0d706cf3ad381be0540f28c5294d2b6e145675c963325cf",
    "name": {
-    "text": "Supreme pink",
+    "text": "Pristine pink",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme pink",
+    "text": "Pristine pink",
     "color": 5635925
    }
   },
@@ -5813,11 +5813,11 @@
    "base": "PLAYER_HEAD",
    "texture": "145fd2c3736af4bd2811296661e0cb49bab2cfa65f5c9e598aa43bebfa1ea368",
    "name": {
-    "text": "Supreme Gray",
+    "text": "Pristine Gray",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Gray",
+    "text": "Pristine Gray",
     "color": 5635925
    }
   },
@@ -5825,11 +5825,11 @@
    "base": "PLAYER_HEAD",
    "texture": "de73a8675ec1be13b1932627533212b1ded2b1773e54b06ea489a35d9744d615",
    "name": {
-    "text": "Supreme Cyan",
+    "text": "Pristine Cyan",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Cyan",
+    "text": "Pristine Cyan",
     "color": 5635925
    }
   },
@@ -5837,11 +5837,11 @@
    "base": "PLAYER_HEAD",
    "texture": "42e0bb88d8bd55d1f946461b3ee6c22f353ba74847ed2412856bb85cf9f63",
    "name": {
-    "text": "Supreme bacon",
+    "text": "Pristine bacon",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme bacon",
+    "text": "Pristine bacon",
     "color": 5635925
    }
   },
@@ -5849,11 +5849,11 @@
    "base": "PLAYER_HEAD",
    "texture": "f660e91e1f5fc510b5f86520a5516a921f37657f965fdbb233dad8474029a96f",
    "name": {
-    "text": "Supreme beef",
+    "text": "Pristine beef",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme beef",
+    "text": "Pristine beef",
     "color": 5635925
    }
   },
@@ -5861,11 +5861,11 @@
    "base": "PLAYER_HEAD",
    "texture": "f31f9ccc6b3e32ecf13b8a11ac29cd33d18c95fc73db8a66c5d657ccb8be70",
    "name": {
-    "text": "Supreme mutton",
+    "text": "Pristine mutton",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme mutton",
+    "text": "Pristine mutton",
     "color": 5635925
    }
   },
@@ -5873,11 +5873,11 @@
    "base": "PLAYER_HEAD",
    "texture": "277695e697a2247377349fe8271d8e6b888aef354f8cc751f739c6b4c7f492d3",
    "name": {
-    "text": "Supreme chicken",
+    "text": "Pristine chicken",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme chicken",
+    "text": "Pristine chicken",
     "color": 5635925
    }
   },
@@ -5885,11 +5885,11 @@
    "base": "PLAYER_HEAD",
    "texture": "8aeb21a25e46806ce8537fbd6668281cf176ceafe95af90e94a5fd84924878",
    "name": {
-    "text": "Supreme salmon",
+    "text": "Pristine salmon",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme salmon",
+    "text": "Pristine salmon",
     "color": 5635925
    }
   },
@@ -5897,11 +5897,11 @@
    "base": "PLAYER_HEAD",
    "texture": "7892d7dd6aadf35f86da27fb63da4edda211df96d2829f691462a4fb1cab0",
    "name": {
-    "text": "Supreme cod",
+    "text": "Pristine cod",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme cod",
+    "text": "Pristine cod",
     "color": 5635925
    }
   },
@@ -5909,11 +5909,11 @@
    "base": "PLAYER_HEAD",
    "texture": "b5a1f7566f4b68227f90678100b3b09e2533731c2ce84dc2fdd1c851039f7a7",
    "name": {
-    "text": "Supreme lead",
+    "text": "Pristine lead",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme lead",
+    "text": "Pristine lead",
     "color": 5635925
    }
   },
@@ -5921,11 +5921,11 @@
    "base": "PLAYER_HEAD",
    "texture": "442cf8ce487b78fa203d56cf01491434b4c33e5d236802c6d69146a51435b03d",
    "name": {
-    "text": "Supreme eye",
+    "text": "Pristine eye",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme eye",
+    "text": "Pristine eye",
     "color": 5635925
    }
   },
@@ -5933,11 +5933,11 @@
    "base": "PLAYER_HEAD",
    "texture": "78f77eeeef6ffb2f6818e57698794ae0351ab32ba234d621c22fe4ce8e1599d2",
    "name": {
-    "text": "Supreme tear",
+    "text": "Pristine tear",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme tear",
+    "text": "Pristine tear",
     "color": 5635925
    }
   },
@@ -5945,11 +5945,11 @@
    "base": "PLAYER_HEAD",
    "texture": "cf4624ebf7d419a11e43ed0c2038d32cd09ad1d7a6c6e20f6339cbcfe386fd1c",
    "name": {
-    "text": "Supreme Potato",
+    "text": "Pristine Potato",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Potato",
+    "text": "Pristine Potato",
     "color": 5635925
    }
   },
@@ -5957,11 +5957,11 @@
    "base": "PLAYER_HEAD",
    "texture": "4abd703e5b8c88d4b1fcfa94a936a0d6a4f6aba44569663d3391d4883223c5",
    "name": {
-    "text": "Supreme Apple",
+    "text": "Pristine Apple",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Apple",
+    "text": "Pristine Apple",
     "color": 5635925
    }
   },
@@ -5969,11 +5969,11 @@
    "base": "PLAYER_HEAD",
    "texture": "18f36ea228c4fd9afed5add6d0526de71b7ac0559eabfc2f60de6c4aa733f5",
    "name": {
-    "text": "Supreme Beetroot",
+    "text": "Pristine Beetroot",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Beetroot",
+    "text": "Pristine Beetroot",
     "color": 5635925
    }
   },
@@ -5981,11 +5981,11 @@
    "base": "PLAYER_HEAD",
    "texture": "2c680149ad17e46fbbf7606b284cc83a03b1a67cd8a52717b44bfa3ad5914f14",
    "name": {
-    "text": "Supreme Wheat",
+    "text": "Pristine Wheat",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Wheat",
+    "text": "Pristine Wheat",
     "color": 5635925
    }
   },
@@ -5993,11 +5993,11 @@
    "base": "PLAYER_HEAD",
    "texture": "8624bacb5f1986e6477abce4ae7dca1820a5260b6233b55ba1d9ba936c84b",
    "name": {
-    "text": "Supreme Sugar Cane",
+    "text": "Pristine Sugar Cane",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Sugar Cane",
+    "text": "Pristine Sugar Cane",
     "color": 5635925
    }
   },
@@ -6005,11 +6005,11 @@
    "base": "PLAYER_HEAD",
    "texture": "b4ec3fcd557269a1a0b9bfa8a02dae1a39fa0ee8ff40e0cb8a96479be04b6609",
    "name": {
-    "text": "Supreme Barries",
+    "text": "Pristine Berries",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Barries",
+    "text": "Pristine Berries",
     "color": 5635925
    }
   },
@@ -6017,11 +6017,11 @@
    "base": "PLAYER_HEAD",
    "texture": "84df0bfe450f0b8623f3accbc0d606f72891a6cfa9667898251ae73ebdd2646a",
    "name": {
-    "text": "Supreme Melon",
+    "text": "Pristine Melon",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Melon",
+    "text": "Pristine Melon",
     "color": 5635925
    }
   },
@@ -6029,11 +6029,11 @@
    "base": "PLAYER_HEAD",
    "texture": "4d3a6bd98ac1833c664c4909ff8d2dc62ce887bdcf3cc5b3848651ae5af6b",
    "name": {
-    "text": "Supreme Carrot",
+    "text": "Pristine Carrot",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Carrot",
+    "text": "Pristine Carrot",
     "color": 5635925
    }
   },
@@ -6041,11 +6041,11 @@
    "base": "PLAYER_HEAD",
    "texture": "b41ad148e33c81dca3f1a6ce13aa70e4fe6bc2c79e87185d8d176bdda1c98a3",
    "name": {
-    "text": "Supreme Pumpkin",
+    "text": "Pristine Pumpkin",
     "color": 5635925
    },
    "name_en": {
-    "text": "Supreme Pumpkin",
+    "text": "Pristine Pumpkin",
     "color": 5635925
    }
   },
@@ -7120,7 +7120,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7150,7 +7150,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7180,7 +7180,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7206,7 +7206,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7242,7 +7242,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7278,7 +7278,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7314,7 +7314,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7350,7 +7350,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7386,7 +7386,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7422,7 +7422,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7458,7 +7458,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7494,7 +7494,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7531,7 +7531,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7576,7 +7576,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7621,7 +7621,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7666,7 +7666,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7711,7 +7711,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7739,16 +7739,16 @@
    "unbreakable": true,
    "base": "NETHERITE_AXE",
    "name": {
-    "text": "Supreme Axe",
+    "text": "Pristine Axe",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Axe",
+    "text": "Pristine Axe",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Axe of Thornium",
+     "text": "A Pristine Axe of Thornium",
      "color": 16777215
     },
     {
@@ -7756,7 +7756,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7801,7 +7801,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7846,7 +7846,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7891,7 +7891,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7936,7 +7936,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -7981,7 +7981,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8009,16 +8009,16 @@
    "unbreakable": true,
    "base": "NETHERITE_PICKAXE",
    "name": {
-    "text": "Supreme Pickaxe",
+    "text": "Pristine Pickaxe",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Pickaxe",
+    "text": "Pristine Pickaxe",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Pickaxe of Thornium",
+     "text": "A Pristine Pickaxe of Thornium",
      "color": 16777215
     },
     {
@@ -8026,7 +8026,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8071,7 +8071,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8116,7 +8116,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8161,7 +8161,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8189,11 +8189,11 @@
    "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
-    "text": "Supreme Shovel Epic",
+    "text": "Pristine Shovel Epic",
     "color": 16777215
    },
    "name_en": {
-    "text": "Supreme Shovel Epic",
+    "text": "Pristine Shovel Epic",
     "color": 16777215
    },
    "class": "SlimefunItem",
@@ -8237,7 +8237,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -8265,16 +8265,16 @@
    "unbreakable": true,
    "base": "NETHERITE_SHOVEL",
    "name": {
-    "text": "Supreme Shovel",
+    "text": "Pristine Shovel",
     "color": 11141120
    },
    "name_en": {
-    "text": "Supreme Shovel",
+    "text": "Pristine Shovel",
     "color": 11141120
    },
    "lore_en": [
     {
-     "text": "A Supreme Shovel of Thornium",
+     "text": "A Pristine Shovel of Thornium",
      "color": 16777215
     },
     {
@@ -8282,7 +8282,7 @@
      "color": 11184810
     },
     {
-     "text": "Supreme Tools",
+     "text": "Pristine Tools",
      "color": 43690
     }
    ],
@@ -10570,7 +10570,7 @@
   "supreme_main": {
    "key": "supreme_main",
    "name": {
-    "text": "Supreme 2.0",
+    "text": "Pristine",
     "color": 11141120
    },
    "icon": {
@@ -10640,7 +10640,7 @@
   "supreme_tools": {
    "key": "supreme_tools",
    "name": {
-    "text": "Supreme Tools",
+    "text": "Pristine Tools",
     "color": 11141120
    },
    "icon": {
@@ -10650,7 +10650,7 @@
   "supreme_armor": {
    "key": "supreme_armor",
    "name": {
-    "text": "Supreme Armor",
+    "text": "Pristine Armor",
     "color": 11141120
    },
    "icon": {
@@ -10660,7 +10660,7 @@
   "supreme_weapons": {
    "key": "supreme_weapons",
    "name": {
-    "text": "Supreme Weapons",
+    "text": "Pristine Weapons",
     "color": 11141120
    },
    "icon": {
@@ -10701,7 +10701,8 @@
     {
      "item": "NETHER_STAR"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10735,7 +10736,8 @@
     {
      "item": "SHROOMLIGHT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10769,7 +10771,8 @@
     {
      "item": "ENDER_PEARL"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10803,7 +10806,8 @@
     {
      "item": "WATER_BUCKET"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10837,7 +10841,8 @@
     {
      "item": "LAVA_BUCKET"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10871,7 +10876,8 @@
     {
      "sf": "SUPREME_CORE_OF_NATURE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10905,7 +10911,8 @@
     {
      "sf": "SUPREME_CETRUS_IGNIS"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10939,7 +10946,8 @@
     {
      "item": "NETHER_STAR"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -10973,7 +10981,8 @@
     {
      "sf": "SUPREME_CETRUS_LUMIUM"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11007,7 +11016,8 @@
     {
      "item": "COBBLESTONE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11041,7 +11051,8 @@
     {
      "item": "GRANITE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11075,7 +11086,8 @@
     {
      "item": "DIORITE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11109,7 +11121,8 @@
     {
      "item": "ANDESITE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11143,7 +11156,8 @@
     {
      "item": "GRAVEL"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11177,7 +11191,8 @@
     {
      "item": "SAND"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11211,7 +11226,8 @@
     {
      "item": "END_STONE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11245,7 +11261,8 @@
     {
      "item": "CLAY"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11279,7 +11296,8 @@
     {
      "item": "SNOW_BLOCK"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11313,7 +11331,8 @@
     {
      "item": "PORKCHOP"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11347,7 +11366,8 @@
     {
      "item": "BEEF"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11381,7 +11401,8 @@
     {
      "item": "MUTTON"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11415,7 +11436,8 @@
     {
      "item": "CHICKEN"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11449,7 +11471,8 @@
     {
      "item": "SALMON"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11483,7 +11506,8 @@
     {
      "item": "COD"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11517,7 +11541,8 @@
     {
      "item": "STRING"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11551,7 +11576,8 @@
     {
      "item": "SPIDER_EYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11585,7 +11611,8 @@
     {
      "item": "GHAST_TEAR"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11619,7 +11646,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11653,7 +11681,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11687,7 +11716,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11721,7 +11751,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11755,7 +11786,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11789,7 +11821,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11823,7 +11856,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11857,7 +11891,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11891,7 +11926,8 @@
     {
      "item": "HONEY_BOTTLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11925,7 +11961,8 @@
     {
      "item": "RED_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11959,7 +11996,8 @@
     {
      "item": "YELLOW_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -11993,7 +12031,8 @@
     {
      "item": "PURPLE_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12027,7 +12066,8 @@
     {
      "item": "BLUE_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12061,7 +12101,8 @@
     {
      "item": "BLACK_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12095,7 +12136,8 @@
     {
      "item": "GREEN_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12129,7 +12171,8 @@
     {
      "item": "PINK_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12163,7 +12206,8 @@
     {
      "item": "GRAY_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12197,7 +12241,8 @@
     {
      "item": "CYAN_DYE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12231,7 +12276,8 @@
     {
      "item": "OAK_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12265,7 +12311,8 @@
     {
      "item": "SPRUCE_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12299,7 +12346,8 @@
     {
      "item": "BIRCH_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12333,7 +12381,8 @@
     {
      "item": "JUNGLE_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12367,7 +12416,8 @@
     {
      "item": "ACACIA_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12401,7 +12451,8 @@
     {
      "item": "DARK_OAK_LOG"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12435,7 +12486,8 @@
     {
      "item": "CRIMSON_STEM"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12469,7 +12521,8 @@
     {
      "item": "WARPED_STEM"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12503,7 +12556,8 @@
     {
      "item": "WITHER_ROSE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12537,7 +12591,8 @@
     {
      "item": "COAL"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12571,7 +12626,8 @@
     {
      "item": "IRON_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12605,7 +12661,8 @@
     {
      "item": "GOLD_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12639,7 +12696,8 @@
     {
      "item": "REDSTONE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12673,7 +12731,8 @@
     {
      "item": "LAPIS_LAZULI"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12707,7 +12766,8 @@
     {
      "item": "DIAMOND"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12741,7 +12801,8 @@
     {
      "item": "EMERALD"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12775,7 +12836,8 @@
     {
      "item": "QUARTZ_BLOCK"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -12809,7 +12871,8 @@
     {
      "item": "NETHERITE_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "SMELTERY",
@@ -13569,7 +13632,8 @@
     {
      "sf": "SUPREME_SUPREME_NUGGET"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -13875,7 +13939,8 @@
     {
      "sf": "SUPREME_CONVEYANCE_MACHINE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13909,7 +13974,8 @@
     {
      "sf": "SUPREME_CORE_SNOW"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13943,7 +14009,8 @@
     {
      "sf": "SUPREME_CORE_TEAR"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -13977,7 +14044,8 @@
     {
      "sf": "SUPREME_CORE_APPLE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14011,7 +14079,8 @@
     {
      "sf": "SUPREME_CORE_CYAN"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14045,7 +14114,8 @@
     {
      "sf": "SUPREME_CORE_WARPED_STEM"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -14079,7 +14149,8 @@
     {
      "sf": "SUPREME_CORE_NETHERITE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -16700,7 +16771,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16726,7 +16798,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16752,7 +16825,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16778,7 +16852,8 @@
     null,
     null,
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16812,7 +16887,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16846,7 +16922,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16880,7 +16957,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16914,7 +16992,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16948,7 +17027,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -16980,7 +17060,8 @@
     {
      "sf": "SUPREME_TITANIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17012,7 +17093,8 @@
     {
      "sf": "SUPREME_AURUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17044,7 +17126,8 @@
     {
      "sf": "SUPREME_ADAMANTIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17076,7 +17159,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17110,7 +17194,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17144,7 +17229,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17178,7 +17264,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17212,7 +17299,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17246,7 +17334,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17276,7 +17365,8 @@
     {
      "sf": "SUPREME_TITANIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17306,7 +17396,8 @@
     {
      "sf": "SUPREME_AURUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17336,7 +17427,8 @@
     {
      "sf": "SUPREME_ADAMANTIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17366,7 +17458,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17400,7 +17493,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17434,7 +17528,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17468,7 +17563,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17502,7 +17598,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17536,7 +17633,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17560,7 +17658,8 @@
     {
      "sf": "SUPREME_TITANIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17584,7 +17683,8 @@
     {
      "sf": "SUPREME_AURUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17608,7 +17708,8 @@
     {
      "sf": "SUPREME_ADAMANTIUM_PLATE"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17632,7 +17733,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17666,7 +17768,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17700,7 +17803,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17734,7 +17838,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17768,7 +17873,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17802,7 +17908,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17830,7 +17937,8 @@
     {
      "sf": "SUPREME_CORE_STRING"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17864,7 +17972,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17898,7 +18007,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17932,7 +18042,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -17966,7 +18077,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18000,7 +18112,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18022,7 +18135,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18044,7 +18158,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18066,7 +18181,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18088,7 +18204,8 @@
      "sf": "SUPREME_CETRUS_LUMIUM"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18122,7 +18239,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18156,7 +18274,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18190,7 +18309,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18224,7 +18344,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18258,7 +18379,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18288,7 +18410,8 @@
      "sf": "SUPREME_CORE_OAK_LOG"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18322,7 +18445,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18356,7 +18480,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18390,7 +18515,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18424,7 +18550,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18458,7 +18585,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18484,7 +18612,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18510,7 +18639,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18536,7 +18666,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18562,7 +18693,8 @@
      "sf": "STAFF_ELEMENTAL"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18596,7 +18728,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18630,7 +18763,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18664,7 +18798,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18698,7 +18833,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18732,7 +18868,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18758,7 +18895,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18784,7 +18922,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18810,7 +18949,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18836,7 +18976,8 @@
      "sf": "STAFF_ELEMENTAL"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18870,7 +19011,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18904,7 +19046,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18938,7 +19081,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -18972,7 +19116,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19006,7 +19151,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19028,7 +19174,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19050,7 +19197,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19072,7 +19220,8 @@
      "item": "STICK"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19094,7 +19243,8 @@
      "sf": "STAFF_ELEMENTAL"
     },
     null
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19128,7 +19278,8 @@
     {
      "sf": "SUPREME_THORNIUM_BIT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19162,7 +19313,8 @@
     {
      "sf": "SUPREME_THORNIUM_DUST_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19196,7 +19348,8 @@
     {
      "sf": "SUPREME_THORNIUM_INGOT_SYNTHETIC"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19230,7 +19383,8 @@
     {
      "sf": "SUPREME_THORNIUM_CARBONADO"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "MAGIC_WORKBENCH",
@@ -19264,7 +19418,8 @@
     {
      "sf": "SUPREME_THORNIUM_ENERGIZED"
     }
-   ]
+   ],
+   "guideOnly": true
   },
   {
    "type": "ENHANCED_CRAFTING_TABLE",
@@ -21713,67 +21868,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
-   "group": "supreme_components",
-   "out": "SUPREME_GENE_BERSERK",
-   "grid": [
-    {
-     "sf": "SUPREME_DUST_NETHERITE"
-    },
-    {
-     "sf": "ANCIENT_RUNE_FIRE"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "supreme_components",
-   "out": "SUPREME_GENE_LUCK",
-   "grid": [
-    {
-     "sf": "SUPREME_DUST_GLOW_INK"
-    },
-    {
-     "sf": "ANCIENT_RUNE_LIGHTNING"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
-   "group": "supreme_components",
-   "out": "SUPREME_GENE_INTELLIGENCE",
-   "grid": [
-    {
-     "sf": "SUPREME_DUST_AMETHYST"
-    },
-    {
-     "sf": "ANCIENT_RUNE_RAINBOW"
-    },
-    null,
-    null,
-    null,
-    null,
-    null,
-    null,
-    null
-   ]
-  },
-  {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_ACCELERATION_BEE_I",
    "grid": [
@@ -21807,7 +21902,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_ACCELERATION_GOLEM_I",
    "grid": [
@@ -21841,7 +21936,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_ACCELERATION_ZOMBIE_I",
    "grid": [
@@ -21875,7 +21970,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_CLONING_BEE_I",
    "grid": [
@@ -21909,7 +22004,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_CLONING_GOLEM_I",
    "grid": [
@@ -21943,7 +22038,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_CLONING_ZOMBIE_I",
    "grid": [
@@ -21977,7 +22072,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_EFFICIENCY_BEE_I",
    "grid": [
@@ -22011,7 +22106,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_EFFICIENCY_GOLEM_I",
    "grid": [
@@ -22045,7 +22140,7 @@
    ]
   },
   {
-   "type": "MAGIC_WORKBENCH",
+   "type": "ENHANCED_CRAFTING_TABLE",
    "group": "supreme_techmob",
    "out": "SUPREME_EFFICIENCY_ZOMBIE_I",
    "grid": [
@@ -28504,7 +28599,7 @@
   {
    "key": "supreme_resource",
    "id": 3270,
-   "name": "Supreme Resource Cores",
+   "name": "Pristine Resource Cores",
    "cost": 20,
    "items": [
     "SUPREME_CORE_COAL",
@@ -28566,7 +28661,7 @@
   {
    "key": "supreme_magical",
    "id": 3271,
-   "name": "Supreme Magical Components",
+   "name": "Pristine Magical Components",
    "cost": 30,
    "items": [
     "SUPREME_ATTRIBUTE_MAGIC",
@@ -28589,7 +28684,7 @@
   {
    "key": "supreme_alloys",
    "id": 3272,
-   "name": "Supreme Alloys",
+   "name": "Pristine Alloys",
    "cost": 25,
    "items": [
     "SUPREME_BOOTS_THORNIUM",
@@ -28655,7 +28750,7 @@
   {
    "key": "supreme_materials",
    "id": 3274,
-   "name": "Supreme Materials",
+   "name": "Pristine Materials",
    "cost": 40,
    "items": [
     "SUPREME_SUPREME_NUGGET",
@@ -28786,7 +28881,7 @@
   {
    "key": "supreme_machines_r",
    "id": 3277,
-   "name": "Supreme Machines",
+   "name": "Pristine Machines",
    "cost": 35,
    "items": [
     "SUPREME_CHECK_INVENTORY",
@@ -28845,7 +28940,7 @@
   {
    "key": "supreme_power",
    "id": 3278,
-   "name": "Supreme Power",
+   "name": "Pristine Power",
    "cost": 45,
    "items": [
     "SUPREME_GENERATOR_MOB_BASIC",
@@ -28874,7 +28969,7 @@
   {
    "key": "supreme_tools_r",
    "id": 3279,
-   "name": "Supreme Tools",
+   "name": "Pristine Tools",
    "cost": 50,
    "items": [
     "SUPREME_MOB_COLLECTOR_TOOL_I",
@@ -28912,7 +29007,7 @@
   {
    "key": "supreme_armor_r",
    "id": 3280,
-   "name": "Supreme Armor",
+   "name": "Pristine Armor",
    "cost": 50,
    "items": [
     "SUPREME_ADAMANTIUM_HELMET",
@@ -28956,7 +29051,7 @@
   {
    "key": "supreme_weapons_r",
    "id": 3281,
-   "name": "Supreme Weapons",
+   "name": "Pristine Weapons",
    "cost": 50,
    "items": [
     "SUPREME_ADAMANTIUM_SWORD",
@@ -32757,7 +32852,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_PORKCHOP",
+       "sf": "AV_EVIL_ESSENCE",
        "count": 1
       },
       {
@@ -32804,7 +32899,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_POTATO",
+       "sf": "AV_GOOD_ESSENCE",
        "count": 1
       },
       {
@@ -32898,7 +32993,7 @@
      "seconds": 15,
      "in": [
       {
-       "sf": "SUPREME_CORE_OAK_LOG",
+       "sf": "CLT_PLANT_ENDER_DRAGON",
        "count": 1
       },
       {

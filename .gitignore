@@ -9,3 +9,4 @@ tools/playthrough/node_modules/
 
 nul
 nohup.out
+__pycache__/

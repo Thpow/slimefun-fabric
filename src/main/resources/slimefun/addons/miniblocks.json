@@ -1,7 +1,7 @@
 {
  "id": "miniblocks",
- "name": "MiniBlocks",
- "description": "MiniBlocks: miniature head-sized versions of vanilla blocks, produced by the Block Reducer and reverted by the Block Expander (community addon by TheRealEzCoins).",
+ "name": "Miniature Workshop",
+ "description": "miniature head-sized versions of vanilla blocks, produced by the Block Reducer and reverted by the Block Expander (community addon by TheRealEzCoins).",
  "items": {
   "STONEMINIBLOCK": {
    "base": "PLAYER_HEAD",
@@ -5345,7 +5345,7 @@
    },
    "lore_en": [
     {
-     "text": "A synthetic book used by MiniBlocks machines",
+     "text": "A synthetic book used by miniature workshop machines",
      "color": 11184810
     }
    ],
@@ -5357,7 +5357,7 @@
   "miniblocks_blocks": {
    "key": "miniblocks_blocks",
    "name": {
-    "text": "MiniBlocks - Blocks",
+    "text": "Blocks",
     "color": 11184810
    },
    "icon": {
@@ -5367,7 +5367,7 @@
   "miniblocks_machines": {
    "key": "miniblocks_machines",
    "name": {
-    "text": "MiniBlocks - Machines",
+    "text": "Machines",
     "color": 11184810
    },
    "icon": {
@@ -5377,7 +5377,7 @@
   "miniblocks_synthetic": {
    "key": "miniblocks_synthetic",
    "name": {
-    "text": "MiniBlocks - Synthetic Resources",
+    "text": "Synthetic Resources",
     "color": 11184810
    },
    "icon": {
@@ -12077,7 +12077,7 @@
   {
    "key": "miniblocks",
    "id": 4030,
-   "name": "MiniBlocks",
+   "name": "Miniature Workshop",
    "cost": 20,
    "items": [
     "STONEMINIBLOCK",

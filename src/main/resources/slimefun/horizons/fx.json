@@ -1,0 +1,1759 @@
+{
+  "palette": {
+    "arcana": "#A58CC8",
+    "arcana_signal": "#E2D3FF",
+    "t1_glow": "#D9A865",
+    "t5_glow": "#7FF2E4",
+    "dawn": "#FFC57A",
+    "ink": "#12141A",
+    "t2_glow": "#D7A6FF",
+    "t3_glow": "#FF7A5E",
+    "t4_glow": "#8FA2FF",
+    "t6_glow": "#FFD9A0",
+    "seal_forge": "#D7975C",
+    "seal_current": "#D4AD5B",
+    "seal_verdant": "#8CC06A",
+    "seal_industry": "#72AD99",
+    "seal_arcane": "#A58CC8",
+    "seal_matter": "#C6D65A",
+    "seal_orbit": "#8FC7EA",
+    "seal_void": "#5A4A8A",
+    "seal_infinity": "#FFC57A",
+    "seal_cryo": "#A8E0F0",
+    "seal_genesis": "#8FD46A",
+    "seal_helion": "#FFD75E",
+    "seal_island": "#5EC8A8",
+    "seal_penrose": "#E0A050",
+    "seal_thornsteel": "#A8A060",
+    "seal_zot": "#C8A0F0",
+    "t7_glow": "#F4E7A1",
+    "t8_glow": "#E9EEF7",
+    "t9_glow": "#FFD9A0",
+    "t7_wave": "#8CC06A",
+    "t8_wave": "#D7A6FF",
+    "t9_wave": "#8FA2FF",
+    "t10_glow": "#7FF2E4",
+    "t11_glow": "#F4E7A1",
+    "t10_wave": "#5AE6B4",
+    "t11_wave": "#B45AE6",
+    "seal_continuum": "#5AE6B4",
+    "seal_horizon": "#E6E65A"
+  },
+  "timelines": {
+    "altar_offer": {
+      "duration": 10,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "helix",
+          "particle": "glow",
+          "count": 10,
+          "r": 0.45,
+          "h": 1.0,
+          "y": 1.1
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.7,
+          "pitch": {
+            "base": 0.9,
+            "param": "filled",
+            "scale": 0.12
+          }
+        }
+      ]
+    },
+    "altar_ready": {
+      "duration": 6,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "constellation",
+          "count": 8,
+          "lit": 8,
+          "r": 2.2,
+          "y": 2.3,
+          "star": "end_rod",
+          "line": "enchant",
+          "linePoints": 2,
+          "phasePerTick": 0.4
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.8,
+          "pitch": 1.2
+        }
+      ]
+    },
+    "altar_takeback": {
+      "duration": 4,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "reverse_portal",
+          "count": 10,
+          "y": 1.2,
+          "spread": 0.15,
+          "speed": 0.02
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_cluster.break",
+          "volume": 0.5,
+          "pitch": 0.7
+        }
+      ]
+    },
+    "altar_reject": {
+      "duration": 6,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "large_smoke",
+          "count": 10,
+          "r": 1.6,
+          "y": 1.3
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 0.4,
+          "pitch": 0.6
+        }
+      ]
+    },
+    "altar_start": {
+      "duration": 8,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 26,
+          "r": 2.6,
+          "y": 1.4,
+          "drop": 0.05
+        },
+        {
+          "at": 0,
+          "shape": "constellation",
+          "count": 8,
+          "lit": 1,
+          "r": 2.2,
+          "y": 2.3,
+          "star": "end_rod",
+          "line": "enchant",
+          "linePoints": 2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.end_portal.spawn",
+          "volume": 0.7,
+          "pitch": 1.4
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.5,
+          "pitch": 1.6
+        }
+      ]
+    },
+    "altar_craft": {
+      "duration": 288,
+      "cues": [
+        {
+          "at": 0,
+          "every": 1,
+          "shape": "ring",
+          "particle": "glow",
+          "count": 8,
+          "r": {
+            "from": 3.2,
+            "to": 1.2
+          },
+          "y": 1.15,
+          "phasePerTick": 0.22
+        },
+        {
+          "at": 0,
+          "every": 2,
+          "shape": "constellation",
+          "count": 8,
+          "lit": {
+            "from": 1,
+            "to": 8
+          },
+          "r": 2.2,
+          "y": 2.3,
+          "phasePerTick": 0.02,
+          "star": "end_rod",
+          "line": "enchant",
+          "linePoints": 2
+        }
+      ]
+    },
+    "altar_consume": {
+      "duration": 6,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "witch",
+          "count": 14,
+          "y": 1.2,
+          "spread": 0.25,
+          "speed": 0.02
+        },
+        {
+          "at": 0,
+          "shape": "beam",
+          "particle": "sculk_soul",
+          "count": 12,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:entity.illusioner.cast_spell",
+          "volume": 0.6,
+          "pitch": 1.3
+        }
+      ]
+    },
+    "altar_cancel": {
+      "duration": 8,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "large_smoke",
+          "count": 24,
+          "r": 2.4,
+          "y": 1.4,
+          "drop": 0.05
+        },
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "squid_ink",
+          "count": 8,
+          "r": 2.2,
+          "y": 2.3,
+          "phase": 0.3
+        },
+        {
+          "at": 2,
+          "shape": "burst",
+          "particle": "ash",
+          "count": 30,
+          "y": 2.2,
+          "spread": 1.4,
+          "speed": 0.01
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 0.8,
+          "pitch": 0.8
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.glass.break",
+          "volume": 0.5,
+          "pitch": 0.5
+        }
+      ]
+    },
+    "altar_finish": {
+      "duration": 10,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 24,
+          "r": 3.0,
+          "y": 1.4,
+          "drop": 0.05
+        },
+        {
+          "at": 2,
+          "shape": "constellation",
+          "count": 8,
+          "lit": 8,
+          "r": 2.2,
+          "y": 2.3,
+          "star": "glow",
+          "line": "end_rod",
+          "linePoints": 2
+        },
+        {
+          "at": 4,
+          "shape": "helix",
+          "particle": "glow",
+          "count": 16,
+          "r": 0.8,
+          "h": 2.4,
+          "y": 1.4
+        },
+        {
+          "at": 4,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t1_glow",
+          "count": 1,
+          "y": 1.4
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 1.0,
+          "pitch": 1.5
+        },
+        {
+          "at": 2,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.7,
+          "pitch": 1.8
+        },
+        {
+          "at": 4,
+          "sound": "minecraft:block.end_portal_frame.fill",
+          "volume": 0.8,
+          "pitch": 1.2
+        }
+      ]
+    },
+    "altar_consume_core": {
+      "duration": 4,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "glow",
+          "count": 14,
+          "y": 2.2,
+          "spread": 0.25,
+          "speed": 0.02
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_cluster.break",
+          "volume": 0.6,
+          "pitch": {
+            "base": 0.9,
+            "param": "consumed",
+            "scale": 0.12
+          }
+        }
+      ]
+    },
+    "altar_sparkle": {
+      "duration": 4,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "enchant",
+          "count": {
+            "base": 6,
+            "param": "stage",
+            "scale": 0.8
+          },
+          "y": 1.3,
+          "spread": 1.0,
+          "speed": 0.05
+        }
+      ]
+    },
+    "still_renunciation": {
+      "duration": 30,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "column",
+          "particle": "dust_color_transition",
+          "count": 6,
+          "r": 0.3,
+          "h": 2.0,
+          "y": 0.4
+        },
+        {
+          "at": 10,
+          "shape": "helix",
+          "particle": "soul",
+          "count": 10,
+          "r": 0.5,
+          "h": 1.8,
+          "y": 0.4
+        },
+        {
+          "at": 20,
+          "shape": "burst",
+          "particle": "end_rod",
+          "count": 12,
+          "y": 2.2,
+          "spread": 0.2,
+          "speed": 0.02
+        },
+        {
+          "at": 20,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.8,
+          "pitch": 0.8
+        }
+      ]
+    },
+    "still_rank_up": {
+      "duration": 20,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 16,
+          "r": 1.2,
+          "y": 0.2
+        },
+        {
+          "at": 5,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 16,
+          "r": 0.8,
+          "y": 1.0
+        },
+        {
+          "at": 5,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.9,
+          "pitch": 1.0
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
+          "pitch": 1.0
+        }
+      ]
+    },
+    "formation_t1": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t1_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t1_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t1_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t1_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t2": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t2_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t2_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t2_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t2_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t3": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t3_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t3_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t3_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t3_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t4": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t4_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t4_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t4_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t4_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t5": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t5_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t5_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t5_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t5_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t6": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t6_glow",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t6_glow",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t6_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t6_glow",
+          "count": 12,
+          "toY": 7.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "collapse": {
+      "duration": 30,
+      "cues": [
+        {
+          "at": 0,
+          "until": 20,
+          "every": 4,
+          "shape": "ring",
+          "particle": "large_smoke",
+          "count": 14,
+          "r": {
+            "from": 4.2,
+            "to": 0.5
+          },
+          "y": 0.5
+        },
+        {
+          "at": 8,
+          "shape": "burst",
+          "particle": "reverse_portal",
+          "count": 16,
+          "y": 1.2,
+          "spread": 0.3,
+          "speed": 0.05
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 0.7,
+          "pitch": 0.7
+        }
+      ]
+    },
+    "seal_rite": {
+      "duration": 24,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 12,
+          "r": 0.7,
+          "y": 1.3
+        },
+        {
+          "at": 4,
+          "until": 20,
+          "every": 4,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 8,
+          "r": 0.4,
+          "h": 1.0,
+          "turns": 1.5,
+          "y": 1.1
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.resonate",
+          "volume": 0.6,
+          "pitch": 1.4
+        }
+      ]
+    },
+    "formation_t7": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t7_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t7_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t7_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 12,
+          "toY": 9.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t8": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t8_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t8_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t8_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t8_glow",
+          "count": 12,
+          "toY": 11.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t9": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t9_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t9_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t9_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t9_glow",
+          "count": 12,
+          "toY": 13.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t10": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t10_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t10_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t10_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t10_glow",
+          "count": 12,
+          "toY": 15.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "formation_t11": {
+      "duration": 60,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t11_wave",
+          "count": 14,
+          "r": {
+            "from": 0.6,
+            "to": 4.6
+          },
+          "y": 0.4
+        },
+        {
+          "at": 6,
+          "until": 30,
+          "every": 6,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": "t11_wave",
+          "count": 8,
+          "r": 1.2,
+          "h": 2.6,
+          "turns": 1.5,
+          "y": 0.4
+        },
+        {
+          "at": 30,
+          "shape": "flash",
+          "particle": "flash",
+          "colour": "t11_glow",
+          "y": 1.2
+        },
+        {
+          "at": 30,
+          "until": 44,
+          "every": 2,
+          "shape": "beam",
+          "particle": "dust",
+          "colour": "t11_glow",
+          "count": 12,
+          "toY": 17.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.beacon.power_select",
+          "volume": 0.6,
+          "pitch": 0.8
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.activate",
+          "volume": 0.9,
+          "pitch": {
+            "base": 0.9,
+            "param": "tier",
+            "scale": 0.06
+          }
+        }
+      ]
+    },
+    "world_engine_start": {
+      "duration": 40,
+      "cues": [
+        {
+          "at": 0,
+          "until": 30,
+          "every": 3,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": "t7_glow",
+          "count": 24,
+          "r": {
+            "from": 1.0,
+            "to": 5.0
+          },
+          "y": 0.6
+        },
+        {
+          "at": 5,
+          "until": 35,
+          "every": 2,
+          "shape": "beam",
+          "particle": "end_rod",
+          "count": 8,
+          "toY": 20.0,
+          "y": 1.2
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.end_portal.spawn",
+          "volume": 0.7,
+          "pitch": 0.7
+        }
+      ]
+    },
+    "world_engine_complete": {
+      "duration": 80,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "burst",
+          "particle": "end_rod",
+          "count": 24,
+          "y": 1.6,
+          "spread": 0.7,
+          "speed": 0.05
+        },
+        {
+          "at": 8,
+          "until": 60,
+          "every": 4,
+          "shape": "constellation",
+          "count": 6,
+          "lit": 6,
+          "r": 3.2,
+          "y": 3.0,
+          "star": "end_rod",
+          "line": "enchant",
+          "linePoints": 3,
+          "phasePerTick": 0.08
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:ui.toast.challenge_complete",
+          "volume": 0.9,
+          "pitch": 1.0
+        },
+        {
+          "at": 30,
+          "sound": "minecraft:block.beacon.deactivate",
+          "volume": 0.6,
+          "pitch": 1.4
+        }
+      ]
+    },
+    "still_ascension": {
+      "duration": 200,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.5,
+          "y": 0.3
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.6
+        },
+        {
+          "at": 10,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 0.2
+        },
+        {
+          "at": 40,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.3,
+          "y": 0.8
+        },
+        {
+          "at": 40,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.75
+        },
+        {
+          "at": 50,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 0.6000000000000001
+        },
+        {
+          "at": 80,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 1.1,
+          "y": 1.3
+        },
+        {
+          "at": 80,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 0.9
+        },
+        {
+          "at": 90,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.0
+        },
+        {
+          "at": 120,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 0.8999999999999999,
+          "y": 1.8
+        },
+        {
+          "at": 120,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 1.05
+        },
+        {
+          "at": 130,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.4000000000000001
+        },
+        {
+          "at": 160,
+          "shape": "ring",
+          "particle": "end_rod",
+          "count": 12,
+          "r": 0.7,
+          "y": 2.3
+        },
+        {
+          "at": 160,
+          "sound": "minecraft:block.bell.resonate",
+          "volume": 0.8,
+          "pitch": 1.2
+        },
+        {
+          "at": 170,
+          "shape": "helix",
+          "particle": "end_rod",
+          "count": 10,
+          "r": 0.8,
+          "y": 1.8
+        },
+        {
+          "at": 0,
+          "sound": "slimefun:still.bell",
+          "volume": 0.8,
+          "pitch": 1.0
+        }
+      ]
+    },
+    "multiblock_craft": {
+      "duration": 18,
+      "cues": [
+        {
+          "at": 0,
+          "shape": "ring",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 12,
+          "r": {
+            "from": 0.3,
+            "to": 1.1
+          },
+          "y": 1.2
+        },
+        {
+          "at": 2,
+          "until": 14,
+          "every": 4,
+          "shape": "helix",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 6,
+          "r": 0.45,
+          "h": 1.2,
+          "turns": 1.2,
+          "y": 0.9
+        },
+        {
+          "at": 6,
+          "shape": "burst",
+          "particle": "dust",
+          "colour": {
+            "param": "colour"
+          },
+          "count": 10,
+          "spread": 0.4,
+          "speed": 0.02,
+          "y": 1.3
+        },
+        {
+          "at": 0,
+          "sound": "minecraft:block.amethyst_block.chime",
+          "volume": 0.5,
+          "pitch": 1.2
+        }
+      ]
+    }
+  },
+  "ambient": {
+    "_doc": "Per-discipline ambient signatures for powered machines (art direction 4.5). idle fires while powered but not running, working while running. count/spread/speed per emission; cadence is counted in offer rounds (the electric runtime offers every 10 ticks, so 2 ~= once a second per machine); the per-chunk budget lives in AmbientFx.",
+    "interval": 2,
+    "chunkBudget": 24,
+    "shimmer": {
+      "_doc": "formed megastructure casing shimmer: tier-glow sparkles rotating round-robin through the casing shell; shares the machine cadence counter and the per-chunk budget",
+      "interval": 3,
+      "count": 2,
+      "positionsPerRound": 3,
+      "spread": 0.3,
+      "speed": 0.005,
+      "y": 0.6
+    },
+    "forge": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#D7975C",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "flame",
+        "colour": "#D7975C",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "grid": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#D4AD5B",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "electric_spark",
+        "colour": "#D4AD5B",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "works": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#72AD99",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "happy_villager",
+        "colour": "#72AD99",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "route": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#779ED3",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "bubble_pop",
+        "colour": "#779ED3",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "verdant": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#8CC06A",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "spore_blossom_air",
+        "colour": "#8CC06A",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "arcana": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#A58CC8",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "enchant",
+        "colour": "#A58CC8",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "matter": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#C6D65A",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "glow",
+        "colour": "#C6D65A",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "arms": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#CF6A62",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "lava",
+        "colour": "#CF6A62",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "aether": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#8FC7EA",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "end_rod",
+        "colour": "#8FC7EA",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    },
+    "dawn": {
+      "idle": {
+        "particle": "dust",
+        "colour": "#FFC57A",
+        "count": 1,
+        "spread": 0.25,
+        "speed": 0.005,
+        "y": 1.05
+      },
+      "working": {
+        "particle": "glow",
+        "colour": "#FFC57A",
+        "count": 2,
+        "spread": 0.3,
+        "speed": 0.02,
+        "y": 1.05
+      }
+    }
+  },
+  "multiblock": {
+    "_doc": "Classic multiblock dressing (art direction 4.5): a successful Machines.interact craft fires the shared multiblock_craft timeline in the machine discipline accent colour, rate-limited per dispenser core by cooldown ticks. Machines with a rig entry get a display-rig accent attached to the dispenser core on first successful craft; the rig is data in rigs.json (mb_<discipline>) and carries coreBlock so the sweep can tell a live core from a broken one.",
+    "timeline": "multiblock_craft",
+    "cooldown": 16,
+    "machines": {
+      "EnhancedCraftingTable": {
+        "discipline": "works",
+        "rig": "mb_works"
+      },
+      "ArmorForge": {
+        "discipline": "arms",
+        "rig": "mb_arms"
+      },
+      "MagicWorkbench": {
+        "discipline": "arcana",
+        "rig": "mb_arcana"
+      },
+      "Smeltery": {
+        "discipline": "forge",
+        "rig": "mb_forge"
+      },
+      "MakeshiftSmeltery": {
+        "discipline": "forge"
+      },
+      "GrindStone": {
+        "discipline": "works"
+      },
+      "OreCrusher": {
+        "discipline": "works",
+        "rig": "mb_works"
+      },
+      "Compressor": {
+        "discipline": "works"
+      },
+      "PressureChamber": {
+        "discipline": "forge"
+      },
+      "Juicer": {
+        "discipline": "verdant",
+        "rig": "mb_verdant"
+      },
+      "OreWasher": {
+        "discipline": "verdant"
+      },
+      "Kitchen": {
+        "discipline": "verdant"
+      },
+      "NanobotCrafter": {
+        "discipline": "matter"
+      },
+      "ElementForge": {
+        "discipline": "arcana"
+      },
+      "AlchemicStation": {
+        "discipline": "arcana"
+      },
+      "RefinedSmeltery": {
+        "discipline": "forge"
+      },
+      "ManualMill": {
+        "discipline": "works"
+      },
+      "MetalForge": {
+        "discipline": "forge"
+      },
+      "MultiBlockCoreFabricator": {
+        "discipline": "matter"
+      },
+      "MultiBlockMagicalFabricator": {
+        "discipline": "arcana"
+      },
+      "MultiBlockGearFabricator": {
+        "discipline": "works"
+      }
+    }
+  }
+}

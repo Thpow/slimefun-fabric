@@ -267,12 +267,28 @@ public final class SlimefunItems {
             stack.set(DataComponents.LORE, new ItemLore(def.lore()));
         }
 
+        // J8: tier-framed tooltips. slimefun:t<N> resolves to nine-slice
+        // tooltip sprites in the pack; vanilla clients without it ignore the
+        // component (visible-component rule satisfied — no hidden state).
+        var look = com.slimefun.fabric.horizons.Visuals.of(id);
+        if (look != null) {
+            stack.set(DataComponents.TOOLTIP_STYLE,
+                    net.minecraft.resources.Identifier.parse("slimefun:t" + look.tier()));
+        }
+
         CompoundTag tag = new CompoundTag();
         tag.putString(ID_KEY, id);
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
 
         if (def.texture() != null && def.base() == Items.PLAYER_HEAD) {
             stack.set(DataComponents.PROFILE, headProfile(def.texture()));
+        }
+        // SNH worn armor (art direction 2.4): gear pieces listed in visual.json
+        // equipmentAsset re-point their equippable component's asset to a
+        // pack-shipped equipment asset, keeping slot/sound/flags of the base.
+        String equipAsset = com.slimefun.fabric.horizons.Visuals.equipmentAsset(id);
+        if (equipAsset != null) {
+            com.slimefun.fabric.horizons.Visuals.applyEquipmentAsset(stack, equipAsset);
         }
         if (def.unbreakable()) {
             stack.set(DataComponents.UNBREAKABLE, net.minecraft.util.Unit.INSTANCE);

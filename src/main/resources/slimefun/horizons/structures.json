@@ -1,0 +1,585 @@
+{
+  "HZ_CRUCIBLE": {
+    "tier": 1,
+    "name": "Thornium Crucible",
+    "controller": "HZ_CRUCIBLE_CONTROLLER",
+    "casing": "HZ_CASING_T1",
+    "parallelPerCasing": 4,
+    "maxParallels": 16,
+    "attunement": ["HZ_SEAL_INFINITY"],
+    "anchor": { "layer": 3, "row": 2, "col": 2 },
+    "layers": [
+      [
+        "CCCCC",
+        "CCCCC",
+        "CCCCC",
+        "CCCCC",
+        "CCCCC"
+      ],
+      [
+        "CCCCC",
+        "CLLLC",
+        "CLLLC",
+        "CLLLC",
+        "CCCCC"
+      ],
+      [
+        "CCCCC",
+        "CLLLC",
+        "CLLLC",
+        "CLLLC",
+        "CCCCC"
+      ],
+      [
+        "ccccc",
+        "c...c",
+        "c.X.c",
+        "c...c",
+        "ccccc"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T1" },
+      "c": { "sf": "HZ_CASING_T1", "optional": true },
+      "L": { "block": "minecraft:lava" },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:magma_block", "scale": 0.6, "height": 1.4 },
+    "recipes": [
+      { "in": "minecraft:netherite_ingot", "cost": 50, "out": "NETHERITE_SINGULARITY" },
+      { "in": "minecraft:diamond", "cost": 125, "out": "DIAMOND_SINGULARITY" },
+      { "in": "minecraft:emerald", "cost": 125, "out": "EMERALD_SINGULARITY" },
+      { "in": "minecraft:iron_ingot", "cost": 500, "out": "IRON_SINGULARITY" },
+      { "in": "minecraft:gold_ingot", "cost": 500, "out": "GOLD_SINGULARITY" },
+      { "in": "minecraft:coal", "cost": 375, "out": "COAL_SINGULARITY" },
+      { "in": "minecraft:redstone", "cost": 375, "out": "REDSTONE_SINGULARITY" },
+      { "in": "minecraft:lapis_lazuli", "cost": 375, "out": "LAPIS_SINGULARITY" },
+      { "in": "minecraft:quartz", "cost": 375, "out": "QUARTZ_SINGULARITY" },
+      { "in": "COPPER_INGOT", "cost": 750, "out": "COPPER_SINGULARITY" },
+      { "in": "ZINC_INGOT", "cost": 750, "out": "ZINC_SINGULARITY" },
+      { "in": "TIN_INGOT", "cost": 750, "out": "TIN_SINGULARITY" },
+      { "in": "ALUMINUM_INGOT", "cost": 750, "out": "ALUMINUM_SINGULARITY" },
+      { "in": "SILVER_INGOT", "cost": 750, "out": "SILVER_SINGULARITY" },
+      { "in": "MAGNESIUM_INGOT", "cost": 750, "out": "MAGNESIUM_SINGULARITY" },
+      { "in": "LEAD_INGOT", "cost": 750, "out": "LEAD_SINGULARITY" }
+    ]
+  },
+  "HZ_UPLINK": {
+    "tier": 2,
+    "name": "Dyson Swarm Uplink",
+    "controller": "HZ_UPLINK_CONTROLLER",
+    "casing": "HZ_CASING_T2",
+    "parallelPerCasing": 4,
+    "maxParallels": 8,
+    "attunement": ["HZ_SEAL_INFINITY", "HZ_CASING_T1"],
+    "anchor": { "layer": 2, "row": 2, "col": 2 },
+    "layers": [
+      [
+        "~~~~~",
+        "~CCC~",
+        "~CCC~",
+        "~CCC~",
+        "~~~~~"
+      ],
+      [
+        "~~~~~",
+        "~CCC~",
+        "~C.C~",
+        "~CCC~",
+        "~~~~~"
+      ],
+      [
+        "~~~~~",
+        "~ccc~",
+        "~cXc~",
+        "~ccc~",
+        "~~~~~"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T2" },
+      "c": { "sf": "HZ_CASING_T2", "optional": true },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:beacon", "scale": 0.45, "height": 1.2 },
+    "recipes": [
+      { "in": "ISOTOPE_HELIUM_3", "cost": 4, "out": "HZ_HELION_PLASMA" }
+    ]
+  },
+  "HZ_ELEVATOR": {
+    "tier": 3,
+    "name": "Space Elevator",
+    "controller": "HZ_ELEVATOR_BASE",
+    "casing": "HZ_CASING_T3",
+    "parallelPerCasing": 8,
+    "maxParallels": 8,
+    "attunement": ["HZ_SEAL_INFINITY", "HZ_CASING_T2"],
+    "anchor": { "layer": 4, "row": 1, "col": 1 },
+    "layers": [
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "CCC",
+        "C.C",
+        "CCC"
+      ],
+      [
+        "ccc",
+        "cXc",
+        "ccc"
+      ]
+    ],
+    "legend": {
+      "C": { "sf": "HZ_CASING_T3" },
+      "c": { "sf": "HZ_CASING_T3", "optional": true },
+      "X": { "controller": true },
+      ".": { "air": true },
+      "~": { "any": true }
+    },
+    "skin": { "block": "minecraft:lightning_rod", "scale": 0.5, "height": 1.8 },
+    "recipes": [
+      { "in": "HZ_CRYOSTEEL_INGOT", "cost": 2, "out": "HZ_SUPERCONDUCTOR_WIRE" }
+    ]
+  },
+  "HZ_SYNCHROTRON": {
+    "tier": 4,
+      "name": "Synchrotron Ring",
+      "controller": "HZ_SYNCHROTRON_CONTROLLER",
+      "casing": "HZ_CASING_T4",
+      "parallelPerCasing": 4,
+      "maxParallels": 16,
+      "attunement": [
+            "HZ_SEAL_INFINITY",
+            "HZ_CASING_T3"
+      ],
+      "anchor": {
+            "layer": 2,
+            "row": 8,
+            "col": 8
+      },
+      "layers": [
+            [
+                  "C~~~~~~~C~~~~~~~C",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "C~~~~~~~~~~~~~~~C",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "C~~~~~~~C~~~~~~~C"
+            ],
+            [
+                  "BBBBBBBBBBBBBBBBB",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "B...............B",
+                  "BBBBBBBBBBBBBBBBB"
+            ],
+            [
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~ccc~~~~~~~",
+                  "~~~~~~~cXc~~~~~~~",
+                  "~~~~~~~ccc~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~",
+                  "~~~~~~~~~~~~~~~~~"
+            ]
+      ],
+      "legend": {
+            "C": {
+                  "sf": "HZ_CASING_T4"
+            },
+            "c": {
+                  "sf": "HZ_CASING_T4",
+                  "optional": true
+            },
+            "B": {
+                  "sf": "HZ_BEAMLINE"
+            },
+            "X": {
+                  "controller": true
+            },
+            ".": {
+                  "air": true
+            },
+            "~": {
+                  "any": true
+            }
+      },
+      "skin": {
+            "block": "minecraft:sculk_catalyst",
+            "scale": 0.55,
+            "height": 1.5
+      },
+      "recipes": [
+            {
+                  "in": "HZ_ISLAND_ALLOY",
+                  "cost": 2,
+                  "out": "HZ_ANTIMATTER_CELL"
+            }
+      ]
+},
+  "HZ_STARGATE_ARRAY": {
+    "tier": 5,
+      "name": "Stargate Array",
+      "controller": "HZ_GATE_STABILIZER",
+      "casing": "HZ_CASING_T5",
+      "parallelPerCasing": 4,
+      "maxParallels": 12,
+      "attunement": [
+            "HZ_SEAL_INFINITY",
+            "HZ_CASING_T4"
+      ],
+      "anchor": {
+            "layer": 2,
+            "row": 3,
+            "col": 3
+      },
+      "layers": [
+            [
+                  "C~~C~~C",
+                  "~~~~~~~",
+                  "~~~~~~~",
+                  "C~~~~~C",
+                  "~~~~~~~",
+                  "~~~~~~~",
+                  "C~~C~~C"
+            ],
+            [
+                  "RRRRRRR",
+                  "R.....R",
+                  "R.....R",
+                  "R.....R",
+                  "R.....R",
+                  "R.....R",
+                  "RRRRRRR"
+            ],
+            [
+                  "~~~~~~~",
+                  "~~~~~~~",
+                  "~~ccc~~",
+                  "~~cXc~~",
+                  "~~ccc~~",
+                  "~~~~~~~",
+                  "~~~~~~~"
+            ]
+      ],
+      "legend": {
+            "C": {
+                  "sf": "HZ_CASING_T5"
+            },
+            "c": {
+                  "sf": "HZ_CASING_T5",
+                  "optional": true
+            },
+            "R": {
+                  "sf": "GF_STARGATE_RING"
+            },
+            "X": {
+                  "controller": true
+            },
+            ".": {
+                  "air": true
+            },
+            "~": {
+                  "any": true
+            }
+      },
+      "skin": {
+            "block": "minecraft:end_gateway",
+            "scale": 0.55,
+            "height": 1.5
+      },
+      "recipes": [
+            {
+                  "in": "HZ_ZOT_CRYSTAL",
+                  "cost": 2,
+                  "out": "HZ_QUBIT"
+            }
+      ]
+},
+  "HZ_PENROSE": {
+    "tier": 6,
+      "name": "Penrose Engine",
+      "controller": "HZ_PENROSE_CONTROLLER",
+      "casing": "HZ_CASING_T6",
+      "parallelPerCasing": 4,
+      "maxParallels": 16,
+      "attunement": [
+            "HZ_SEAL_INFINITY",
+            "HZ_CASING_T5"
+      ],
+      "anchor": {
+            "layer": 4,
+            "row": 2,
+            "col": 2
+      },
+      "layers": [
+            [
+                  "CCCCC",
+                  "C~~~C",
+                  "C~~~C",
+                  "C~~~C",
+                  "CCCCC"
+            ],
+            [
+                  "c~c~c",
+                  "~~~~~",
+                  "c~~~c",
+                  "~~~~~",
+                  "c~c~c"
+            ],
+            [
+                  "C~C~C",
+                  "~~~~~",
+                  "C~S~C",
+                  "~~~~~",
+                  "C~C~C"
+            ],
+            [
+                  "c~c~c",
+                  "~~~~~",
+                  "c~~~c",
+                  "~~~~~",
+                  "c~c~c"
+            ],
+            [
+                  "ccccc",
+                  "c~~~c",
+                  "c~X~c",
+                  "c~~~c",
+                  "ccccc"
+            ]
+      ],
+      "legend": {
+            "C": {
+                  "sf": "HZ_CASING_T6"
+            },
+            "c": {
+                  "sf": "HZ_CASING_T6",
+                  "optional": true
+            },
+            "S": {
+                  "sf": "HZ_CONTAINED_SINGULARITY"
+            },
+            "X": {
+                  "controller": true
+            },
+            ".": {
+                  "air": true
+            },
+            "~": {
+                  "any": true
+            }
+      },
+      "skin": {
+            "block": "minecraft:black_concrete",
+            "scale": 0.7,
+            "height": 1.6
+      },
+      "recipes": [
+            {
+                  "in": "HZ_HORIZON_ALLOY",
+                  "cost": 2,
+                  "out": "HZ_HAWKING_CELL"
+            }
+      ]
+}
+,
+  "HZ_WORLD_ENGINE": {
+      "tier": 7,
+      "controller": "HZ_WORLD_ENGINE",
+      "casing": "HZ_CASING_T7",
+      "parallelPerCasing": 4,
+      "maxParallels": 7,
+      "ticks": 512,
+      "name": "World Engine",
+      "attunement": ["HZ_SEAL_FORGE", "HZ_SEAL_CURRENT", "HZ_SEAL_VERDANT", "HZ_SEAL_INDUSTRY", "HZ_SEAL_ARCANE", "HZ_SEAL_MATTER", "HZ_SEAL_ORBIT", "HZ_SEAL_VOID", "HZ_SEAL_INFINITY", "HZ_SEAL_THORNSTEEL", "HZ_SEAL_HELION", "HZ_SEAL_CRYO", "HZ_SEAL_ISLAND", "HZ_SEAL_ZOT", "HZ_SEAL_PENROSE", "HZ_SEAL_GENESIS"],
+      "consumeAttunement": true,
+      "anchor": {"layer": 4, "row": 2, "col": 2},
+      "layers": [
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"],
+            ["C~C~C", "~~~~~", "C~~~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~B~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~~~C", "~~~~~", "C~C~C"],
+            ["ccccc", "c~~~c", "c~X~c", "c~~~c", "ccccc"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T7"},
+            "c": {"sf": "HZ_CASING_T7", "optional": true},
+            "B": {"block": "minecraft:beacon"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:white_concrete", "scale": 0.85, "height": 1.9},
+      "recipes": [{"in": "HZ_COSMIC_WEAVE", "cost": 2, "out": "HZ_GENESIS_SEED"}]
+},
+  "HZ_CELESTIAL_LOOM": {
+      "tier": 8,
+      "controller": "HZ_LOOM_CONTROLLER",
+      "casing": "HZ_CASING_T8",
+      "parallelPerCasing": 4,
+      "maxParallels": 4,
+      "ticks": 512,
+      "name": "Celestial Loom",
+      "attunement": ["HZ_CASING_T7", "HZ_SEAL_INFINITY"],
+      "dimension": "minecraft:the_end",
+      "minRadius": 1000,
+      "resonanceEntity": "minecraft:end_crystal",
+      "resonanceCount": 4,
+      "resonanceRange": 32,
+      "anchor": {"layer": 2, "row": 3, "col": 3},
+      "layers": [
+            ["C~~~~~C", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "~~~~~~~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G.X.G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T8"},
+            "G": {"block": "minecraft:tinted_glass"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:amethyst_block", "scale": 0.8, "height": 1.8},
+      "recipes": [{"in": "HZ_STARSTEEL_INGOT", "cost": 2, "out": "HZ_EON_CRYSTAL"}]
+},
+  "HZ_OMEGA_SPIRE": {
+      "tier": 9,
+      "controller": "HZ_OMEGA_CONTROLLER",
+      "casing": "HZ_CASING_T9",
+      "parallelPerCasing": 4,
+      "maxParallels": 8,
+      "ticks": 512,
+      "name": "Omega Spire",
+      "attunement": ["HZ_CASING_T8", "HZ_SEAL_INFINITY"],
+      "dimension": "minecraft:the_end",
+      "maxY": 0,
+      "voidAnchor": true,
+      "anchor": {"layer": 0, "row": 2, "col": 2},
+      "layers": [
+            ["ccccc", "c~~~c", "c~X~c", "c~~~c", "ccccc"],
+            ["C~C~C", "~~~~~", "C~~~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~S~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~~~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~S~C", "~~~~~", "C~C~C"],
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T9"},
+            "c": {"sf": "HZ_CASING_T9", "optional": true},
+            "S": {"block": "minecraft:sculk_catalyst"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:sculk", "scale": 0.9, "height": 2.1},
+      "recipes": [{"in": "HZ_ETERNIUM_INGOT", "cost": 2, "out": "HZ_REALITY_SHARD", "voidMass": 4}]
+},
+  "HZ_CONTINUUM_ENGINE": {
+      "tier": 10,
+      "controller": "HZ_CONTINUUM_CONTROLLER",
+      "casing": "HZ_CASING_T10",
+      "parallelPerCasing": 4,
+      "maxParallels": 8,
+      "ticks": 512,
+      "name": "Continuum Engine",
+      "attunement": ["HZ_CASING_T9", "HZ_SEAL_INFINITY"],
+      "anchor": {"layer": 2, "row": 2, "col": 2},
+      "layers": [
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"],
+            ["C~C~C", "~~~~~", "C~R~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~X~C", "~~~~~", "C~C~C"],
+            ["C~C~C", "~~~~~", "C~R~C", "~~~~~", "C~C~C"],
+            ["CCCCC", "C~~~C", "C~~~C", "C~~~C", "CCCCC"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T10"},
+            "R": {"block": "minecraft:reinforced_deepslate"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:prismarine", "scale": 0.9, "height": 2.1},
+      "recipes": [{"in": "HZ_CONTINUUM_INGOT", "cost": 2, "out": "HZ_CAUSALITY_CORE"}]
+},
+  "HZ_HORIZON_ENGINE": {
+      "tier": 11,
+      "controller": "HZ_HORIZON_CONTROLLER",
+      "casing": "HZ_CASING_T11",
+      "parallelPerCasing": 4,
+      "maxParallels": 8,
+      "ticks": 512,
+      "name": "Horizon Engine",
+      "attunement": ["HZ_CASING_T10", "HZ_SEAL_INFINITY"],
+      "anchor": {"layer": 2, "row": 3, "col": 3},
+      "layers": [
+            ["CCCCCCC", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "CCCCCCC"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G.X.G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["C~~~~~C", "~GGGGG~", "~G...G~", "~G...G~", "~G...G~", "~GGGGG~", "C~~~~~C"],
+            ["CCCCCCC", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "C~~~~~C", "CCCCCCC"]
+      ],
+      "legend": {
+            "C": {"sf": "HZ_CASING_T11"},
+            "G": {"block": "minecraft:tinted_glass"},
+            "X": {"controller": true},
+            ".": {"air": true},
+            "~": {"any": true}
+      },
+      "skin": {"block": "minecraft:gold_block", "scale": 0.95, "height": 2.2},
+      "recipes": [{"in": "HZ_HORIZONIUM_INGOT", "cost": 2, "out": "HZ_AXIOM_CRYSTAL"}]
+}
+
+
+}

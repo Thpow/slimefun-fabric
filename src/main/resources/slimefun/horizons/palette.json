@@ -1,0 +1,226 @@
+{
+ "tiers": [
+  {
+   "tier": 0,
+   "name": "First fire",
+   "body": "#6B5238",
+   "frame": "#3B2C1E",
+   "glow": "#A58A63"
+  },
+  {
+   "tier": 1,
+   "name": "Alloys & runes",
+   "body": "#8A6238",
+   "frame": "#4A3220",
+   "glow": "#D9A865"
+  },
+  {
+   "tier": 2,
+   "name": "Current",
+   "body": "#565D69",
+   "frame": "#2A2E37",
+   "glow": "#9AA5B2"
+  },
+  {
+   "tier": 3,
+   "name": "Factory floor",
+   "body": "#3F4651",
+   "frame": "#1D2027",
+   "glow": "#7C8896"
+  },
+  {
+   "tier": 4,
+   "name": "Deep space",
+   "body": "#C9D2DB",
+   "frame": "#6D7783",
+   "glow": "#FFFFFF"
+  },
+  {
+   "tier": 5,
+   "name": "Infinity",
+   "body": "#20222A",
+   "frame": "#0C0D12",
+   "glow": "#7FF2E4"
+  },
+  {
+   "tier": 6,
+   "name": "Starlight",
+   "body": "#2B2A3A",
+   "frame": "#14131F",
+   "glow": "#F4E7A1"
+  },
+  {
+   "tier": 7,
+   "name": "Resonance",
+   "body": "#34204A",
+   "frame": "#190E27",
+   "glow": "#D7A6FF"
+  },
+  {
+   "tier": 8,
+   "name": "Singularity",
+   "body": "#3A1418",
+   "frame": "#16070A",
+   "glow": "#FF7A5E"
+  },
+  {
+   "tier": 9,
+   "name": "Event horizon",
+   "body": "#0B0D24",
+   "frame": "#03040D",
+   "glow": "#8FA2FF"
+  },
+  {
+   "tier": 10,
+   "name": "Continuum",
+   "body": "#E9EEF7",
+   "frame": "#8C96AB",
+   "glow": "#FFFFFF"
+  },
+  {
+   "tier": 11,
+   "name": "Horizon",
+   "body": "#050507",
+   "frame": "#000000",
+   "glow": "#FFD9A0"
+  }
+ ],
+ "disciplines": {
+  "forge": {
+   "accent": "#D7975C",
+   "chapters": [
+    "workshop",
+    "foundry"
+   ],
+   "ramp": {
+    "shadow": "#BB7B40",
+    "base": "#D7975C",
+    "light": "#F0B075",
+    "signal": "#FFE7AC"
+   }
+  },
+  "grid": {
+   "accent": "#D4AD5B",
+   "chapters": [
+    "power"
+   ],
+   "ramp": {
+    "shadow": "#B8913F",
+    "base": "#D4AD5B",
+    "light": "#EDC674",
+    "signal": "#FFFDAB"
+   }
+  },
+  "works": {
+   "accent": "#72AD99",
+   "chapters": [
+    "industry"
+   ],
+   "ramp": {
+    "shadow": "#56917D",
+    "base": "#72AD99",
+    "light": "#8BC6B2",
+    "signal": "#C2FDE9"
+   }
+  },
+  "route": {
+   "accent": "#779ED3",
+   "chapters": [
+    "logistics"
+   ],
+   "ramp": {
+    "shadow": "#5B82B7",
+    "base": "#779ED3",
+    "light": "#90B7EC",
+    "signal": "#C7EEFF"
+   }
+  },
+  "verdant": {
+   "accent": "#8CC06A",
+   "chapters": [
+    "garden",
+    "kitchen",
+    "life"
+   ],
+   "ramp": {
+    "shadow": "#70A44E",
+    "base": "#8CC06A",
+    "light": "#A5D983",
+    "signal": "#DCFFBA"
+   }
+  },
+  "arcana": {
+   "accent": "#A58CC8",
+   "chapters": [
+    "arcana",
+    "memory"
+   ],
+   "ramp": {
+    "shadow": "#8970AC",
+    "base": "#A58CC8",
+    "light": "#BEA5E1",
+    "signal": "#F5DCFF"
+   }
+  },
+  "matter": {
+   "accent": "#C6D65A",
+   "chapters": [
+    "science"
+   ],
+   "ramp": {
+    "shadow": "#AABA3E",
+    "base": "#C6D65A",
+    "light": "#DFEF73",
+    "signal": "#FFFFAA"
+   }
+  },
+  "arms": {
+   "accent": "#CF6A62",
+   "chapters": [
+    "arsenal"
+   ],
+   "ramp": {
+    "shadow": "#B34E46",
+    "base": "#CF6A62",
+    "light": "#E8837B",
+    "signal": "#FFBAB2"
+   }
+  },
+  "aether": {
+   "accent": "#8FC7EA",
+   "chapters": [
+    "orbit"
+   ],
+   "ramp": {
+    "shadow": "#73ABCE",
+    "base": "#8FC7EA",
+    "light": "#A8E0FF",
+    "signal": "#DFFFFF"
+   }
+  },
+  "dawn": {
+   "accent": "#FFC57A",
+   "chapters": [
+    "horizon"
+   ],
+   "ramp": {
+    "shadow": "#E3A95E",
+    "base": "#FFC57A",
+    "light": "#FFDE93",
+    "signal": "#FFFFCA"
+   }
+  }
+ },
+ "neutral": {
+  "machine": "#60B2BB",
+  "guide": "#83B6C2"
+ },
+ "lamps": {
+  "run": "#6CE08A",
+  "idle": "#F2B84B",
+  "fault": "#E5534B",
+  "locked": "#5B6470"
+ },
+ "ink": "#12141A",
+ "paper": "#E8E4D8"
+}

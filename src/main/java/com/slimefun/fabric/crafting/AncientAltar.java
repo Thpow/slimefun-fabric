@@ -6,6 +6,7 @@ import com.slimefun.fabric.Researches;
 import com.slimefun.fabric.SlimefunBlocks;
 import com.slimefun.fabric.SlimefunItems;
 import com.slimefun.fabric.SlimefunStorage;
+import com.slimefun.fabric.horizons.FxTimeline;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -28,6 +29,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * The Ancient Altar: an ENCHANTING_TABLE slimefun block surrounded by 8
@@ -47,7 +49,7 @@ public final class AncientAltar {
 
     private record Offering(BlockPos pos, String display, ItemStack stack) {}
 
-    private record Ritual(ResourceKey<Level> dim, BlockPos altar, List<Offering> offerings, ItemStack output, int step) {}
+    private record Ritual(ResourceKey<Level> dim, BlockPos altar, List<Offering> offerings, ItemStack output, int step, int fx) {}
 
     private static final List<Ritual> RITUALS = new ArrayList<>();
 
@@ -91,6 +93,9 @@ public final class AncientAltar {
             if (!player.getInventory().add(held)) {
                 dropAt(level, pos.above(), held);
             }
+            if (level instanceof ServerLevel sl) {
+                FxTimeline.start(sl, Vec3.atBottomCenterOf(pos), "altar_takeback");
+            }
             return InteractionResult.FAIL;
         }
 
@@ -126,7 +131,46 @@ public final class AncientAltar {
         if (!player.isCreative()) {
             hand.shrink(1);
         }
+        if (level instanceof ServerLevel sl) {
+            offeringFeedback(sl, storage, dim, pos);
+        }
         return InteractionResult.FAIL;
+    }
+
+    /**
+     * Progressive offering feedback: a teal swirl ascending the pedestal and a
+     * chime whose pitch rises with the number of filled pedestals in the
+     * surrounding ring. When the ring of a nearby altar is fully loaded, a
+     * constellation preview pulses once over that altar — the "ready" hint.
+     */
+    private static void offeringFeedback(ServerLevel level, SlimefunStorage storage, String dim, BlockPos pos) {
+        int filled = 0;
+        BlockPos ringAltar = null;
+        for (BlockPos off : PEDESTAL_OFFSETS) {
+            // A pedestal at `pos` belongs to the altar at pos - off if that
+            // altar's ring offset +off reaches back here.
+            BlockPos altar = pos.subtract(off);
+            if (!"ANCIENT_ALTAR".equals(SlimefunBlocks.idAt(level, altar))) {
+                continue;
+            }
+            int count = 0;
+            for (BlockPos ringOff : PEDESTAL_OFFSETS) {
+                BlockPos p = altar.offset(ringOff);
+                if ("ANCIENT_PEDESTAL".equals(SlimefunBlocks.idAt(level, p))
+                        && !storage.pedestalItem(dim, p.getX(), p.getY(), p.getZ()).isEmpty()) {
+                    count++;
+                }
+            }
+            filled = Math.max(filled, count);
+            if (count == 8) {
+                ringAltar = altar;
+            }
+        }
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "altar_offer",
+                java.util.Map.of("filled", (double) filled));
+        if (ringAltar != null) {
+            FxTimeline.start(level, Vec3.atBottomCenterOf(ringAltar), "altar_ready");
+        }
     }
 
     // ---------------- altar ----------------
@@ -155,16 +199,26 @@ public final class AncientAltar {
         if (pedestals.size() != 8) {
             player.sendSystemMessage(Component.literal(
                     "The altar needs 8 Ancient Pedestals (" + pedestals.size() + " found)."));
+            rejectFx(level, altarPos);
             return InteractionResult.FAIL;
         }
 
         SlimefunRecipes.GridRecipe recipe = matchAltar(catalyst, inputs);
         if (recipe == null) {
-            player.sendSystemMessage(Component.literal("Unknown recipe."));
+            int filled = (int) inputs.stream().filter(s -> !s.isEmpty()).count();
+            if (filled < 8) {
+                player.sendSystemMessage(Component.literal(
+                        "The ring is incomplete — " + filled + "/8 pedestals hold offerings."));
+            } else {
+                player.sendSystemMessage(Component.literal(
+                        "The offerings do not align with any known ritual."));
+            }
+            rejectFx(level, altarPos);
             return InteractionResult.FAIL;
         }
         if (recipe.out().sfId() != null && !Researches.isUnlocked(player, recipe.out().sfId())) {
             player.sendSystemMessage(Component.literal("You have not researched this yet."));
+            rejectFx(level, altarPos);
             return InteractionResult.FAIL;
         }
 
@@ -172,9 +226,22 @@ public final class AncientAltar {
         if (!player.isCreative()) {
             player.getMainHandItem().shrink(1);
         }
-        level.playSound(null, altarPos, SoundEvents.END_PORTAL_SPAWN, SoundSource.BLOCKS, 0.7f, 1.4f);
-        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0));
+        int fx = -1;
+        if (level instanceof ServerLevel sl) {
+            Vec3 center = Vec3.atBottomCenterOf(altarPos);
+            FxTimeline.start(sl, center, "altar_start");
+            fx = FxTimeline.start(sl, center, "altar_craft");
+        }
+        RITUALS.add(new Ritual(level.dimension(), altarPos, pedestals, output, 0, fx));
         return InteractionResult.FAIL;
+    }
+
+    /** Rejection feedback: a dim smoke ring collapsing onto the altar and a low discordant tone. */
+    private static void rejectFx(Level level, BlockPos altarPos) {
+        if (!(level instanceof ServerLevel sl)) {
+            return;
+        }
+        FxTimeline.start(sl, Vec3.atBottomCenterOf(altarPos), "altar_reject");
     }
 
     /** A broken spawner for a Bukkit entity enum name, or empty if there is no such entity. */
@@ -223,7 +290,16 @@ public final class AncientAltar {
         if (inputs.size() != 8 || inputs.stream().anyMatch(ItemStack::isEmpty)) return null;
         for (SlimefunRecipes.GridRecipe recipe : SlimefunRecipes.gridRecipes("ANCIENT_ALTAR")) {
             Ingredient cat = recipe.grid()[4];
-            if (cat == null || !cat.matches(catalyst)) {
+            if (cat == null) {
+                continue;
+            }
+            // The ascension catalyst is exact even for seals: the ingredient ladder
+            // exists for gated crafts, and spending a higher seal on a lower rite
+            // would silently destroy progression.
+            boolean catalystMatches = Ingredient.isSeal(cat.sfId())
+                    ? cat.sfId().equals(SlimefunItems.idOf(catalyst))
+                    : cat.matches(catalyst);
+            if (!catalystMatches) {
                 continue;
             }
             int[] ring = {0, 1, 2, 5, 8, 7, 6, 3}; // AltarRecipe's pedestal order
@@ -258,30 +334,57 @@ public final class AncientAltar {
             }
 
             int step = r.step() + 1;
-            rituals.set(new Ritual(r.dim(), r.altar(), r.offerings(), r.output(), step));
+            rituals.set(new Ritual(r.dim(), r.altar(), r.offerings(), r.output(), step, r.fx()));
+
+            // The altar block itself being broken cancels the ritual instead of
+            // silently consuming the remaining offerings into nothing.
+            if (!"ANCIENT_ALTAR".equals(SlimefunBlocks.idAt(level, r.altar()))) {
+                FxTimeline.stop(r.fx());
+                cancelFx(level, r.altar());
+                rituals.remove();
+                continue;
+            }
+
+            int stage = step / STEP_DELAY;
+            // Continuous choreography (orbit ring, constellation assembly) runs
+            // on the altar_craft FxTimeline started with the ritual, not here.
+
             if (step % STEP_DELAY != 0) {
                 continue;
             }
 
             // One ritual stage every STEP_DELAY ticks; a pedestal is consumed every
             // 4 stages (8 pedestals by stage 32), and the output drops at stage 36.
-            int stage = step / STEP_DELAY;
             if (!lockedItemsPresent(level, r, (stage - 1) / 4)) {
+                FxTimeline.stop(r.fx());
+                cancelFx(level, r.altar());
                 rituals.remove();
                 continue;
             }
             if (stage <= 32) {
                 if (stage % 4 == 0) {
-                    consumePedestal(level, r.offerings().get(stage / 4 - 1).pos());
+                    consumePedestal(level, r.offerings().get(stage / 4 - 1).pos(), r.altar(), stage / 4);
                 }
                 sparkle(level, r.altar(), stage);
             }
             if (step >= TOTAL_STEPS * STEP_DELAY) {
+                FxTimeline.stop(r.fx());
                 dropAt(level, r.altar().above(), r.output().copy());
                 level.playSound(null, r.altar(), SoundEvents.ZOMBIE_VILLAGER_CURE, SoundSource.BLOCKS, 1.0f, 1.0f);
+                finishFx(level, r.altar());
                 rituals.remove();
             }
         }
+    }
+
+    /** Cancellation runs on the altar_cancel timeline: collapsing smoke and a dying beacon. */
+    private static void cancelFx(ServerLevel level, BlockPos altar) {
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_cancel");
+    }
+
+    /** Completion runs on the altar_finish timeline: flash ring, full constellation, arpeggio. */
+    private static void finishFx(ServerLevel level, BlockPos altar) {
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_finish");
     }
 
     private static boolean lockedItemsPresent(ServerLevel level, Ritual ritual, int consumed) {
@@ -304,20 +407,43 @@ public final class AncientAltar {
         return true;
     }
 
-    private static void consumePedestal(ServerLevel level, BlockPos pos) {
+    private static void consumePedestal(ServerLevel level, BlockPos pos, BlockPos altar, int consumedCount) {
         SlimefunStorage storage = SlimefunStorage.get(level.getServer());
         String dim = dimKey(level);
+        // Horizons seals are never consumed by the crafts they gate: the pedestal
+        // keeps the seal (and its display) while the ritual completes.
+        String offered = SlimefunItems.idOf(storage.pedestalItem(dim, pos.getX(), pos.getY(), pos.getZ()));
+        if (offered != null && offered.startsWith("HZ_SEAL_")) {
+            // per-seal rite variant (art direction 4.5): the seal's own colour
+            // from the fx palette (seal_<name>), falling back to plain witch
+            // sparks when a seal has no palette entry
+            String paletteKey = "seal_" + offered.substring("HZ_SEAL_".length()).toLowerCase(java.util.Locale.ROOT);
+            var palette = com.slimefun.fabric.horizons.FxTimeline.data().getAsJsonObject("palette");
+            if (palette != null && palette.has(paletteKey)) {
+                int rgb = Integer.parseInt(palette.get(paletteKey).getAsString().replace("#", ""), 16);
+                com.slimefun.fabric.horizons.FxTimeline.start(level, Vec3.atBottomCenterOf(pos),
+                        "seal_rite", java.util.Map.of("colour", (double) rgb));
+                com.slimefun.fabric.horizons.SnhSounds.play(level, pos, "seal_rite");
+            } else {
+                level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
+                        20, 0.2, 0.2, 0.2, 0.02);
+            }
+            return;
+        }
         removeDisplay(level, storage.pedestalDisplay(dim, pos.getX(), pos.getY(), pos.getZ()));
         storage.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
-        level.sendParticles(ParticleTypes.WITCH, pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5,
-                20, 0.2, 0.2, 0.2, 0.02);
-        level.playSound(null, pos, SoundEvents.ILLUSIONER_CAST_SPELL, SoundSource.BLOCKS, 0.6f, 1.3f);
+        // The offering streams along a beam from the pedestal into the altar core.
+        Vec3 core = Vec3.atBottomCenterOf(altar).add(0, 1.5, 0);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(pos), "altar_consume", java.util.Map.of(
+                "targetX", core.x, "targetY", core.y, "targetZ", core.z));
+        // Pitch climbs with each consumed offering so progress is audible.
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_consume_core",
+                java.util.Map.of("consumed", (double) consumedCount));
     }
 
     private static void sparkle(ServerLevel level, BlockPos altar, int stage) {
-        level.sendParticles(ParticleTypes.ENCHANT,
-                altar.getX() + 0.5, altar.getY() + 1.3, altar.getZ() + 0.5,
-                12 + stage * 3, 1.2, 0.4, 1.2, 0.05);
+        FxTimeline.start(level, Vec3.atBottomCenterOf(altar), "altar_sparkle",
+                java.util.Map.of("stage", (double) stage));
     }
 
     private static void removeDisplay(Level level, String uuid) {

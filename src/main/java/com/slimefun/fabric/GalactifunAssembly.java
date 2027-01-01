@@ -127,7 +127,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
         BlockPos pos = Electric.blockPos(key);
         return key.equals(Electric.posKey(player.level().dimension().identifier().toString(), pos))
                 && pos.closerToCenterThan(player.position(), 8) && TABLE.equals(SlimefunBlocks.idAt(player.level(), pos))
-                && !Addons.disabled(TABLE) && Researches.isUnlocked(player, TABLE);
+                && !SlimefunItems.disabledFor(player.level().getServer(), TABLE) && Researches.isUnlocked(player, TABLE);
     }
 
     @Override public void clicked(int slot, int button, ContainerInput type, Player player) {
@@ -142,7 +142,7 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
 
     private void craft(ServerPlayer player) {
         var storage = SlimefunStorage.get(player.level().getServer());
-        int cost = Electric.machine(TABLE).energy();
+        long cost = Electric.machine(TABLE).energy();
         if (storage.charge(key) < cost) {
             player.sendSystemMessage(Component.literal("Assembly requires " + cost + " J"));
             return;
@@ -207,37 +207,78 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
     private static final class AssemblyContainer extends SimpleContainer {
         private final SlimefunStorage storage;
         private final String key;
-        private String fingerprint;
+        private final ItemStack[] items = new ItemStack[54];
+        private String fingerprint = "";
         private boolean loading;
 
         AssemblyContainer(SlimefunStorage storage, String key) {
             super(54);
             this.storage = storage;
             this.key = key;
+            for (int i = 0; i < items.length; i++) items[i] = ItemStack.EMPTY;
+            migrateLegacyLayout();
         }
 
-        private ListTag stored() {
-            return storage.machineState(key).getListOrEmpty("assembly");
+        private static int inputIndex(int menuSlot) {
+            int row = menuSlot / 9;
+            int column = menuSlot % 9;
+            return row < 6 && column < 6 ? row * 6 + column : -1;
+        }
+
+        private void migrateLegacyLayout() {
+            var state = storage.machineState(key);
+            ListTag legacy = state.getListOrEmpty("assembly");
+            if (legacy.isEmpty()) return;
+            for (int menuSlot = 0; menuSlot < 54; menuSlot++) {
+                ItemStack stack = menuSlot < legacy.size()
+                        ? Electric.decodeStack(legacy.getCompoundOrEmpty(menuSlot)) : ItemStack.EMPTY;
+                if (stack.isEmpty()) continue;
+                int input = inputIndex(menuSlot);
+                if (input >= 0) writeStored("in", input, stack);
+                else if (menuSlot == OUTPUT) writeStored("out", 0, stack);
+            }
+            state.remove("assembly");
+            storage.touchMachines();
+        }
+
+        private String storedFingerprint() {
+            var state = storage.machineState(key);
+            return state.getListOrEmpty("in") + "\n" + state.getListOrEmpty("out");
+        }
+
+        private ItemStack readStored(String section, int index) {
+            ListTag list = storage.machineState(key).getListOrEmpty(section);
+            return index < list.size() ? Electric.decodeStack(list.getCompoundOrEmpty(index)) : ItemStack.EMPTY;
+        }
+
+        private void writeStored(String section, int index, ItemStack stack) {
+            var state = storage.machineState(key);
+            ListTag list = state.getListOrEmpty(section);
+            Electric.writeSlot(list, index, stack);
+            state.put(section, list);
         }
 
         private void sync() {
-            ListTag current = stored();
-            String currentFingerprint = current.toString();
-            if (currentFingerprint.equals(fingerprint)) return;
+            String current = storedFingerprint();
+            if (current.equals(fingerprint)) return;
             loading = true;
-            for (int i = 0; i < 54; i++) {
-                super.setItem(i, i < current.size()
-                        ? Electric.decodeStack(current.getCompoundOrEmpty(i)) : ItemStack.EMPTY);
+            for (int menuSlot = 0; menuSlot < 54; menuSlot++) {
+                int input = inputIndex(menuSlot);
+                if (input >= 0) items[menuSlot] = readStored("in", input);
+                else if (menuSlot == OUTPUT) items[menuSlot] = readStored("out", 0);
+                else items[menuSlot] = ItemStack.EMPTY;
             }
             loading = false;
-            fingerprint = currentFingerprint;
+            fingerprint = current;
         }
 
         private void save() {
-            ListTag current = new ListTag();
-            for (int i = 0; i < 54; i++) current.add(Electric.encodeStack(super.getItem(i)));
-            storage.machineState(key).put("assembly", current);
-            fingerprint = current.toString();
+            for (int menuSlot = 0; menuSlot < 54; menuSlot++) {
+                int input = inputIndex(menuSlot);
+                if (input >= 0) writeStored("in", input, items[menuSlot]);
+            }
+            writeStored("out", 0, items[OUTPUT]);
+            fingerprint = storedFingerprint();
             storage.touchMachines();
         }
 
@@ -245,35 +286,52 @@ public final class GalactifunAssembly extends AbstractContainerMenu {
             if (slot == BOOK) return bookButton().copy();
             if (slot == CRAFT) return craftButton().copy();
             sync();
-            return super.getItem(slot);
+            return items[slot];
         }
 
         @Override public void setItem(int slot, ItemStack stack) {
             if (slot == BOOK || slot == CRAFT) return;
             sync();
-            super.setItem(slot, stack);
+            items[slot] = stack;
+            save();
         }
 
         @Override public ItemStack removeItem(int slot, int amount) {
             if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
             sync();
-            return super.removeItem(slot, amount);
+            ItemStack removed = items[slot].split(amount);
+            if (items[slot].isEmpty()) items[slot] = ItemStack.EMPTY;
+            save();
+            return removed;
         }
 
         @Override public ItemStack removeItemNoUpdate(int slot) {
             if (slot == BOOK || slot == CRAFT) return ItemStack.EMPTY;
             sync();
-            return super.removeItemNoUpdate(slot);
+            ItemStack current = items[slot];
+            items[slot] = ItemStack.EMPTY;
+            save();
+            return current;
         }
 
         @Override public void clearContent() {
-            sync();
-            super.clearContent();
+            for (int i = 0; i < items.length; i++) items[i] = ItemStack.EMPTY;
+            save();
         }
 
         @Override public void setChanged() {
             super.setChanged();
-            if (!loading) save();
+            if (loading) return;
+            // Cargo can write the backing machine inventory while this menu is
+            // open. User interactions resynchronize before mutating, so a changed
+            // backing fingerprint here means the cached view is stale; refreshing
+            // it must take precedence over flushing stale slots on close.
+            if (!storedFingerprint().equals(fingerprint)) {
+                fingerprint = "";
+                sync();
+            } else {
+                save();
+            }
         }
     }
 }

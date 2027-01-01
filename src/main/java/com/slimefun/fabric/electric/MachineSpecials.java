@@ -85,6 +85,7 @@ public final class MachineSpecials {
         ListTag outBeforeOp = state.getListOrEmpty("out").copy();
         GIVE_FAILED.set(Boolean.FALSE);
         boolean result = switch (kind) {
+            case "AssemblyTable" -> com.slimefun.fabric.GalactifunMachines.tick(storage, pos, id);
             case "BackpackLoader" -> BackpackMachines.load(storage, level.getServer(), state);
             case "BackpackUnloader" -> BackpackMachines.unload(storage, level.getServer(), state);
             case "ElectricFurnace" -> addonFurnace(level, state, cfg.speed());
@@ -538,9 +539,14 @@ public final class MachineSpecials {
             return smartRecipes;
         }
         smartRecipes = new java.util.HashMap<>();
+        smartSeals = new java.util.HashMap<>();
         for (String item : SMART_FACTORY_ITEMS) {
             java.util.Map<String, Integer> raw = new java.util.HashMap<>();
-            reduceInto(item, 1, raw, new java.util.HashSet<>());
+            java.util.Set<String> seals = new java.util.HashSet<>();
+            reduceInto(item, 1, raw, new java.util.HashSet<>(), seals);
+            if (!seals.isEmpty()) {
+                smartSeals.put(item, java.util.Set.copyOf(seals));
+            }
             java.util.List<java.util.Map<String, Integer>> variations = new java.util.ArrayList<>();
             variations.add(raw);
             // upstream magma alternative: for electro magnet/motor/heating coil,
@@ -559,8 +565,17 @@ public final class MachineSpecials {
         return smartRecipes;
     }
 
+    /** Highest-tier Horizons seal each factory target needs present (never consumed). */
+    private static java.util.Map<String, java.util.Set<String>> smartSeals;
+
+    /** Seals a Smart Factory target requires as non-consumed catalysts, or the empty set. */
+    public static java.util.Set<String> smartSealsFor(String target) {
+        smartRecipes();
+        return smartSeals.getOrDefault(target, java.util.Set.of());
+    }
+
     private static void reduceInto(String sfId, int amount, java.util.Map<String, Integer> out,
-            java.util.Set<String> visiting) {
+            java.util.Set<String> visiting, java.util.Set<String> seals) {
         // upstream SmartFactory.reduceRecipe: a copper wire costs one copper dust
         if (sfId.equals("COPPER_WIRE")) {
             out.merge("sf:COPPER_DUST", amount, Integer::sum);
@@ -580,12 +595,18 @@ public final class MachineSpecials {
             if (ing == null) {
                 continue;
             }
+            // Horizons seals gate their recipes but are never consumed by the craft:
+            // they cost no raw materials, but the factory must hold a high-enough one.
+            if (com.slimefun.fabric.crafting.Ingredient.isSeal(ing.sfId())) {
+                seals.add(ing.sfId());
+                continue;
+            }
             int amt = ing.count() * amount;
             if (ing.sfId() != null) {
                 if (ing.sfId().endsWith("_DUST") || com.slimefun.fabric.crafting.SlimefunRecipes.firstRecipeOf(ing.sfId()) == null) {
                     out.merge("sf:" + ing.sfId(), amt, Integer::sum);
                 } else {
-                    reduceInto(ing.sfId(), amt, out, visiting);
+                    reduceInto(ing.sfId(), amt, out, visiting, seals);
                 }
             } else if (ing.item() != null) {
                 String mat = net.minecraft.core.registries.BuiltInRegistries.ITEM
@@ -2153,7 +2174,11 @@ public final class MachineSpecials {
         ItemStack out = unit.copy();
         out.setCount(Math.max(1, speed));
         if (!fitsInOutputs(state, out)) return false;
-        give(state, out);
+        ItemStack rest = Electric.insertIntoMachineList(state, "out", out, 6);
+        if (!rest.isEmpty()) {
+            GIVE_FAILED.set(Boolean.TRUE);
+            return false;
+        }
         return true;
     }
 

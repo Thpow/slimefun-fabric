@@ -271,7 +271,7 @@ public final class Machines {
             }
         }
         if ("AlchemicStation".equals(machine.name())) {
-            return alchemicInteract(player, level, clicked);
+            return alchemicInteract(machine, player, level, clicked);
         }
         return switch (machine.mode()) {
             case GRID -> gridInteract(machine, player, level, clicked);
@@ -360,6 +360,11 @@ public final class Machines {
         for (int i = 0; i < dispenser.getContainerSize(); i++) {
             ItemStack slot = dispenser.getItem(i);
             if (!slot.isEmpty()) {
+                // Horizons seals gate the craft but are never consumed by it;
+                // they are spent only as the next Seal's altar catalyst.
+                if (recipeGrid[i] != null && isNonConsumed(recipeGrid[i].sfId())) {
+                    continue;
+                }
                 int amount = recipeGrid[i] != null ? recipeGrid[i].count() : 1;
                 slot.shrink(Math.min(amount, slot.getCount()));
             }
@@ -367,7 +372,21 @@ public final class Machines {
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.SMITHING_TABLE_USE, SoundSource.BLOCKS, 1.0f, 1.2f);
+        dress(machine, level, dispenser.getBlockPos());
         return InteractionResult.FAIL;
+    }
+
+
+    /** SNH multiblock dressing: discipline-coloured craft fx + opt-in rig accent (fx.json data). */
+    private static void dress(MachineDef machine, Level level, BlockPos corePos) {
+        if (level instanceof net.minecraft.server.level.ServerLevel server) {
+            com.slimefun.fabric.horizons.MultiblockFx.crafted(machine.name(), server, corePos);
+        }
+    }
+
+    /** Horizons gateway items (seals) that a recipe may require without consuming. */
+    public static boolean isNonConsumed(String sfId) {
+        return sfId != null && sfId.startsWith("HZ_SEAL_");
     }
 
     private static boolean canUseKitchen(Player player) {
@@ -438,6 +457,7 @@ public final class Machines {
             KITCHEN_SOUNDS.add(new KitchenSound(level, furnace.getBlockPos(), SoundEvents.METAL_PLACE, 7.0f, tick + delay));
         }
         KITCHEN_SOUNDS.add(new KitchenSound(level, furnace.getBlockPos(), SoundEvents.LAVA_EXTINGUISH, 1.0f, tick + 55));
+        dress(machine, level, dispenser.getBlockPos());
         return InteractionResult.SUCCESS;
     }
 
@@ -517,7 +537,7 @@ public final class Machines {
                 .orElse(false);
     }
 
-    private static InteractionResult alchemicInteract(Player player, Level level, BlockPos clicked) {
+    private static InteractionResult alchemicInteract(MachineDef machine, Player player, Level level, BlockPos clicked) {
         BlockPos dispPos = clicked.below();
         if (!(level.getBlockEntity(dispPos) instanceof DispenserBlockEntity dispenser)) {
             return InteractionResult.FAIL;
@@ -550,6 +570,7 @@ public final class Machines {
         }
         dispenser.setChanged();
         level.playSound(null, dispPos, SoundEvents.BREWING_STAND_BREW, SoundSource.BLOCKS, 1.0f, 1.0f);
+        dress(machine, level, dispPos);
         return InteractionResult.FAIL;
     }
 
@@ -604,6 +625,7 @@ public final class Machines {
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.FURNACE_FIRE_CRACKLE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        dress(machine, level, dispenser.getBlockPos());
         if (machine.recipeType().endsWith("SMELTERY")) {
             consumeFire(player, level, clicked);
         }
@@ -675,6 +697,7 @@ public final class Machines {
         Machines.insertInto(out, output);
         dispenser.setChanged();
         level.playSound(null, dispenser.getBlockPos(), SoundEvents.GRINDSTONE_USE, SoundSource.BLOCKS, 1.0f, 1.0f);
+        dress(machine, level, dispenser.getBlockPos());
         return InteractionResult.FAIL;
     }
 

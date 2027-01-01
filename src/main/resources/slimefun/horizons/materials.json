@@ -1,0 +1,327 @@
+{
+ "description": "Post-Infinity material/component icon assignments (art direction 2.5 material x form grid). form is a fixed silhouette recoloured by the material ramp; tier drives the bottom-left pips; discipline paints one edge. Tier judgement: T6 transcendence, T7 crystamae amalgamate line, T8 endgame cores, T9 spine-tier-4 transuranic, T10 spine-tier-5 quantum, T11 spine-tier-6 event horizon \u2014 art-direction placeholders for the progression designer to confirm, same status as the spine mapping in visual.json.",
+ "items": {
+  "QUIRP_UP": {
+   "form": "shard",
+   "material": "#D96C6C",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "player_head"
+  },
+  "QUIRP_DOWN": {
+   "form": "shard",
+   "material": "#6C8CD9",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "player_head"
+  },
+  "QUIRP_LEFT": {
+   "form": "shard",
+   "material": "#6CD97C",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "player_head"
+  },
+  "QUIRP_RIGHT": {
+   "form": "shard",
+   "material": "#D9C76C",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "player_head"
+  },
+  "QUIRPCONDENSATE": {
+   "form": "dust",
+   "material": "#8A7CD9",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "player_head"
+  },
+  "UNSTABLEINGOT": {
+   "form": "ingot",
+   "material": "#B45AE6",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "nether_brick"
+  },
+  "UNSTABLEINGOT2": {
+   "form": "ingot",
+   "material": "#E65A9C",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "nether_brick"
+  },
+  "UNSTABLEINGOT3": {
+   "form": "ingot",
+   "material": "#E6895A",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "nether_brick"
+  },
+  "UNSTABLEINGOT4": {
+   "form": "ingot",
+   "material": "#E6D45A",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "nether_brick"
+  },
+  "STABLEINGOT": {
+   "form": "ingot",
+   "material": "#9AE65A",
+   "tier": 6,
+   "discipline": "matter",
+   "base": "brick"
+  },
+  "CRY_AMALGAMATE_INGOT_COMMON": {
+   "form": "ingot",
+   "material": "#9AA5B2",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "CRY_AMALGAMATE_INGOT_UNCOMMON": {
+   "form": "ingot",
+   "material": "#8CC06A",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "CRY_AMALGAMATE_INGOT_RARE": {
+   "form": "ingot",
+   "material": "#6C8CD9",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "CRY_AMALGAMATE_INGOT_EPIC": {
+   "form": "ingot",
+   "material": "#A58CC8",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "CRY_AMALGAMATE_INGOT_MYTHICAL": {
+   "form": "ingot",
+   "material": "#E6895A",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "CRY_AMALGAMATE_INGOT_UNIQUE": {
+   "form": "ingot",
+   "material": "#FFC57A",
+   "tier": 7,
+   "discipline": "arcana",
+   "base": "gold_ingot"
+  },
+  "SUPREME_ELECTRIC_CORE_I": {
+   "form": "core",
+   "material": "#B4944A",
+   "tier": 8,
+   "discipline": "grid",
+   "base": "shroomlight"
+  },
+  "SUPREME_ELECTRIC_CORE_II": {
+   "form": "core",
+   "material": "#D4AD5B",
+   "tier": 8,
+   "discipline": "grid",
+   "base": "shroomlight"
+  },
+  "SUPREME_ELECTRIC_CORE_III": {
+   "form": "core",
+   "material": "#F4E7A1",
+   "tier": 8,
+   "discipline": "grid",
+   "base": "shroomlight"
+  },
+  "NTW_AI_CORE": {
+   "form": "core",
+   "material": "#5B7BA8",
+   "tier": 8,
+   "discipline": "route",
+   "base": "brain_coral_block"
+  },
+  "NTW_EMPOWERED_AI_CORE": {
+   "form": "core",
+   "material": "#779ED3",
+   "tier": 8,
+   "discipline": "route",
+   "base": "tube_coral_block"
+  },
+  "NTW_PRISTINE_AI_CORE": {
+   "form": "core",
+   "material": "#A8C8F0",
+   "tier": 8,
+   "discipline": "route",
+   "base": "tube_coral_block"
+  },
+  "SUPREME_MULTIBLOCK_CORE": {
+   "form": "core",
+   "material": "#CF6A62",
+   "tier": 8,
+   "discipline": "works",
+   "base": "shroomlight"
+  },
+  "SUPREME_MULTIBLOCK_MAGICAL": {
+   "form": "core",
+   "material": "#D7A6FF",
+   "tier": 8,
+   "discipline": "arcana",
+   "base": "crying_obsidian"
+  },
+  "SUPREME_MULTIBLOCK_GEAR": {
+   "form": "core",
+   "material": "#7C8896",
+   "tier": 8,
+   "discipline": "works",
+   "base": "smithing_table"
+  },
+  "HZ_ISLAND_ALLOY": {
+   "form": "ingot",
+   "material": "#B8C4D8",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "iron_ingot"
+  },
+  "HZ_NEUTRONIUM_INGOT": {
+   "form": "ingot",
+   "material": "#A8ADB8",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "netherite_ingot"
+  },
+  "HZ_ANTIMATTER_CELL": {
+   "form": "cell",
+   "material": "#E65AE6",
+   "tier": 9,
+   "discipline": "matter",
+   "base": "ender_pearl"
+  },
+  "HZ_ZOT_CRYSTAL": {
+   "form": "crystal",
+   "material": "#5AE6B4",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "echo_shard"
+  },
+  "HZ_CHRONOSTEEL_INGOT": {
+   "form": "ingot",
+   "material": "#7C8CD9",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "netherite_ingot"
+  },
+  "HZ_QUBIT": {
+   "form": "circuit",
+   "material": "#8CF0E6",
+   "tier": 10,
+   "discipline": "arcana",
+   "base": "prismarine_shard"
+  },
+  "HZ_DARK_MATTER": {
+   "form": "shard",
+   "material": "#6A4A9A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "echo_shard"
+  },
+  "HZ_HORIZON_ALLOY": {
+   "form": "ingot",
+   "material": "#5A6CD9",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_HAWKING_CELL": {
+   "form": "cell",
+   "material": "#E6B45A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "prismarine_crystals"
+  },
+  "HZ_GENESIS_SEED": {
+   "form": "core",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "heart_of_the_sea"
+  },
+  "HZ_COSMIC_WEAVE": {
+   "form": "wire",
+   "material": "#8C5AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "phantom_membrane"
+  },
+  "HZ_STARSTEEL_INGOT": {
+   "form": "ingot",
+   "material": "#5AC8E6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_EON_CRYSTAL": {
+   "form": "crystal",
+   "material": "#5AE6D9",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "amethyst_shard"
+  },
+  "HZ_ETERNIUM_INGOT": {
+   "form": "ingot",
+   "material": "#E6A45A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_scrap"
+  },
+  "HZ_REALITY_SHARD": {
+   "form": "shard",
+   "material": "#E6C85A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "prismarine_shard"
+  },
+  "HZ_CREATIVE_CAPACITOR": {
+   "form": "core",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "grid",
+   "base": "player_head"
+  },
+  "HZ_ATLAS_CROWN": {
+   "form": "crystal",
+   "material": "#E6C85A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "golden_helmet"
+  },
+  "HZ_CONTINUUM_INGOT": {
+   "form": "ingot",
+   "material": "#5AE6B4",
+   "tier": 10,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_CAUSALITY_CORE": {
+   "form": "core",
+   "material": "#5A8CE6",
+   "tier": 10,
+   "discipline": "dawn",
+   "base": "echo_shard"
+  },
+  "HZ_HORIZONIUM_INGOT": {
+   "form": "ingot",
+   "material": "#B45AE6",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "netherite_ingot"
+  },
+  "HZ_AXIOM_CRYSTAL": {
+   "form": "crystal",
+   "material": "#E6E65A",
+   "tier": 11,
+   "discipline": "dawn",
+   "base": "amethyst_shard"
+  }
+ }
+}

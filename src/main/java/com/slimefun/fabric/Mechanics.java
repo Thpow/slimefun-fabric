@@ -567,7 +567,9 @@ public final class Mechanics {
             drop = harvestIngredient(plant.harvest(), plant.harvestCount());
         }
         if (drop != null) {
-            Block.popResource(level, pos.above(), drop.stack());
+            ItemStack harvestStack = drop.stack();
+            harvestStack.grow(com.slimefun.fabric.still.StillSiddhi.handHarvestBonus(sp, pos));
+            Block.popResource(level, pos.above(), harvestStack);
         }
         // upstream HarvestablePlant.harvest: resets to growth stage 1 (not 0), so
         // regrowth takes only a fraction of the initial grow time. plants have 2

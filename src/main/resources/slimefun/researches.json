@@ -1512,7 +1512,7 @@
  },
  {
   "key": "bio_reactor",
-  "id": 173,
+  "id": 282,
   "name": "Bio-Reactor",
   "cost": 18,
   "items": [
@@ -2511,7 +2511,7 @@
  {
   "key": "ingredients_and_cheese",
   "id": 276,
-  "name": "Slimefun Cuisine",
+  "name": "Culinary Arts",
   "cost": 5,
   "items": [
    "SALT",

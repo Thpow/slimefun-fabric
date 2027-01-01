@@ -144,13 +144,24 @@ public final class Consumables {
                 || stack.is(net.minecraft.world.item.Items.LINGERING_POTION)) {
             return;
         }
+        int teaFactor = com.slimefun.fabric.still.StillSiddhi.teaDurationFactor(entity, id);
+        applyItemEffects(def, entity, teaFactor);
+    }
+
+    /** Applies the data-defined consumption effects of one slimefun item.
+     *  Shared by normal drinking and the Still Path tea-service ability. */
+    public static int applyItemEffects(SlimefunItems.SfItem def, LivingEntity entity, int durationFactor) {
+        int applied = 0;
         for (var eff : def.effects()) {
             var type = BuiltInRegistries.MOB_EFFECT
                     .get(Identifier.withDefaultNamespace(eff.id())).orElse(null);
             if (type != null) {
-                entity.addEffect(new MobEffectInstance(type, eff.duration(), eff.level() - 1));
+                entity.addEffect(new MobEffectInstance(type,
+                        eff.duration() * durationFactor, eff.level() - 1));
+                applied++;
             }
         }
+        return applied;
     }
 
     // ---------------- Cooler auto-feed ----------------

@@ -113,6 +113,7 @@ public abstract class ExplosionMixin {
             }
             Electric.dropStateItems(level, pos, st.machineState(key));
             Electric.dropStateItems(level, pos, st.machineState("cargo:" + key));
+            com.slimefun.fabric.horizons.Rigs.onBroken(level, pos);
             com.slimefun.fabric.Holograms.clear(level, st.machineState(key));
             st.clearPedestal(dim, pos.getX(), pos.getY(), pos.getZ());
             st.removeBlock(dim, pos.getX(), pos.getY(), pos.getZ());

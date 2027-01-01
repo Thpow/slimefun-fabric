@@ -9,7 +9,7 @@ import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.ItemStack;
 
-/** Read-only chest screen for the Slimefun Guide; slots can carry actions. */
+/** Read-only chest screen for the Horizons Field Guide; slots can carry actions. */
 public final class GuideMenu extends ChestMenu {
 
     private final Map<Integer, Runnable> actions;
@@ -33,7 +33,7 @@ public final class GuideMenu extends ChestMenu {
             return;
         }
         Runnable action = actions.get(slot);
-        if (action != null) {
+        if (input == ContainerInput.PICKUP && action != null) {
             action.run();
         }
         // The client predicts the pickup before the server replies; every
