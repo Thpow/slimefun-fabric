@@ -288,6 +288,35 @@ MANAGED_PREFIXES = (
 )
 
 
+def voxel_rig_files():
+    """Static vanilla-player-rig assets: the voxel cube model (dye-tinted)
+    and its white texture. Versioned in tools/guitex/voxelassets so a pack
+    rebuild can never silently drop the rig's rendering."""
+    base = Path(__file__).resolve().with_name("voxelassets")
+    out = {}
+    for file in base.rglob("*"):
+        if file.is_file():
+            kind = "models" if "models" in file.parts else "textures"
+            out[f"assets/vanillarig/{kind}/{file.name}"] = file.read_bytes()
+    return out
+
+
+def merge_voxel_atlas(doc_bytes):
+    """The custom texture atlas only stitches explicitly-listed textures —
+    vanillarig:white must be registered or the voxel model renders as the
+    missing-texture checkerboard (the purple-black body bug)."""
+    doc = json.loads(doc_bytes)
+    sources = doc.setdefault("sources", [])
+    if not any("vanillarig" in json.dumps(entry) for entry in sources):
+        sources.append({"resource": "vanillarig:white", "type": "single"})
+    return json.dumps(doc)
+
+
+VOXEL_BOOTS_DISPATCH = {"threshold": 3100001, "model": {
+    "type": "minecraft:model", "model": "vanillarig:voxel_cube",
+    "tints": [{"type": "minecraft:dye", "default": -1}]}}
+
+
 def main():
     carrier_map = json.loads((SRC / "carrier_map.json").read_text())
     model_data = json.loads((ROOT / "src/main/resources/slimefun/model_data.json").read_text())
@@ -295,16 +324,36 @@ def main():
     tmp = PACK.with_suffix(".zip.new")
     with ZipFile(PACK) as source:
         dispatches = item_dispatches(source, carrier_map, model_data)
+        voxel_files = voxel_rig_files()
+        boots_path = item_file("leather_boots")
+        raw = dispatches.get(boots_path)
+        if raw is not None:
+            doc = json.loads(raw)
+        else:
+            src_bytes = source.read(boots_path) if boots_path in source.namelist() else None
+            doc = json.loads(src_bytes) if src_bytes else new_dispatch("leather_boots")
+        dispatch = entries(doc)
+        if not any(entry["threshold"] == 3100001 for entry in dispatch):
+            dispatch.append(VOXEL_BOOTS_DISPATCH)
+        entries(doc).sort(key=lambda entry: entry["threshold"])
+        dispatches[boots_path] = json.dumps(doc)
         with ZipFile(tmp, "w", ZIP_DEFLATED) as pack:
+            for path, data in sorted(voxel_files.items()):
+                pack.writestr(path, data)
             for path, file in sorted(generated.items()):
                 if path not in dispatches:
                     pack.write(file, path)
             for path, doc in dispatches.items():
                 pack.writestr(path, doc)
             for entry in source.infolist():
+                if entry.filename in voxel_files:
+                    continue
                 if entry.filename not in generated and entry.filename not in dispatches \
                         and not entry.filename.startswith(MANAGED_PREFIXES):
-                    pack.writestr(entry, source.read(entry.filename))
+                    if entry.filename == "assets/minecraft/atlases/blocks.json":
+                        pack.writestr(entry.filename, merge_voxel_atlas(source.read(entry.filename)))
+                    else:
+                        pack.writestr(entry, source.read(entry.filename))
     tmp.replace(PACK)
     print("injected", len(generated.keys() | dispatches.keys()), "files")
 
